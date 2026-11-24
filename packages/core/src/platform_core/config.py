@@ -40,6 +40,11 @@ class Settings(BaseSettings):
     cookie_secure: bool = True
     trusted_proxy_count: int = 0
 
+    # Tashqi manzillar: webhooklar va Telegram Mini App tugmalari uchun.
+    public_api_url: str = ""
+    tma_url: str = ""
+    site_url: str = ""
+
     templates_dir: Path = _REPO_ROOT / "templates"
     seed_demo_password: SecretStr = SecretStr("")
 

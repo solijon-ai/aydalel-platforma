@@ -10,6 +10,10 @@ from platform_core.services import (  # noqa: F401
     contacts,
     deals,
     imports,
+    inbox,
+    integrations,
     notifications,
+    staff_bot,
     tasks,
+    webhooks,
 )

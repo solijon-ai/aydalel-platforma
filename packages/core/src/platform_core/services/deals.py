@@ -927,3 +927,87 @@ async def _seed_lost_reasons(
         tenant_id,
         [{**r.model_dump(), "position": i} for i, r in enumerate(rows)],
     )
+
+
+async def create_system_deal(
+    session: AsyncSession,
+    *,
+    tenant_id: UUID,
+    title: str,
+    contact: Contact | None,
+    source_id: UUID | None,
+    owner_id: UUID | None,
+    pipeline_kind: str | None = None,
+    market: str = "domestic",
+    extra: dict[str, Any] | None = None,
+) -> Deal:
+    """Tizim nomidan bitim (kiruvchi xabar, sayt formasi, tender, qo'ng'iroq).
+
+    Qoidalar `move_stage` va umumiy CRUD bilan bir xil: birinchi ochiq bosqich, tarix,
+    audit, `deal.created` hodisasi (avtomatlashtirish qoidalari shunga tayanadi).
+    """
+    tenant = await _tenant(session, tenant_id)
+    try:
+        pipeline = await default_pipeline(session, tenant_id, pipeline_kind)
+    except ValidationFailed:
+        pipeline = await default_pipeline(session, tenant_id)
+    stage = await first_open_stage(session, tenant_id, pipeline.id)
+    deal = Deal(
+        tenant_id=tenant_id,
+        title=title[:300],
+        pipeline_id=pipeline.id,
+        stage_id=stage.id,
+        stage_kind="open",
+        contact_id=contact.id if contact else None,
+        company_id=contact.company_id if contact else None,
+        owner_id=owner_id,
+        source_id=source_id or (contact.source_id if contact else None),
+        partner_id=contact.partner_id if contact else None,
+        client_kind=contact.kind if contact else None,
+        currency=tenant.base_currency,
+        market=market,
+        **(extra or {}),
+    )
+    session.add(deal)
+    await session.flush()
+    session.add(
+        DealStageHistory(
+            tenant_id=tenant_id,
+            deal_id=deal.id,
+            to_stage_id=stage.id,
+            to_kind="open",
+            milestone=stage.milestone,
+        )
+    )
+    await session.flush()
+    await audit.record(
+        session,
+        tenant_id=tenant_id,
+        action="deal.created",
+        object_type="deal",
+        object_id=deal.id,
+        new={"title": deal.title, "source_id": str(deal.source_id or ""), "system": True},
+    )
+    await outbox.emit(
+        session,
+        tenant_id=tenant_id,
+        event_type="deal.created",
+        payload={"id": str(deal.id), "by": None, "system": True},
+    )
+    return deal
+
+
+async def open_deal_of(session: AsyncSession, tenant_id: UUID, contact_id: UUID) -> Deal | None:
+    deal: Deal | None = (
+        await session.scalars(
+            select(Deal)
+            .where(
+                Deal.tenant_id == tenant_id,
+                Deal.contact_id == contact_id,
+                Deal.stage_kind == "open",
+                Deal.deleted_at.is_(None),
+            )
+            .order_by(Deal.id.desc())
+        )
+    ).first()
+    return deal

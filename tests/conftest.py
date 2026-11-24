@@ -7,7 +7,7 @@ Har sessiya boshida migratsiya pastga va yuqoriga yurgiziladi — `downgrade` ha
 from __future__ import annotations
 
 import os
-from collections.abc import AsyncIterator, Callable
+from collections.abc import AsyncIterator, Callable, Iterator
 from contextlib import AbstractAsyncContextManager, asynccontextmanager
 from pathlib import Path
 
@@ -52,6 +52,7 @@ from alembic import command  # noqa: E402
 from alembic.config import Config  # noqa: E402
 from sqlalchemy.ext.asyncio import AsyncEngine  # noqa: E402
 
+import platform_workers.handlers  # noqa: E402, F401 - tashqi tizim obunachilari
 from platform_core.config import get_settings  # noqa: E402
 from platform_core.db.session import create_engine  # noqa: E402
 
@@ -101,3 +102,46 @@ def client_factory() -> ClientFactory:
 async def client(client_factory: ClientFactory) -> AsyncIterator[httpx.AsyncClient]:
     async with client_factory() as c:
         yield c
+
+
+class FakeHttp:
+    """Tashqi tizimlar o'rniga: so'rovlarni yozib oladi, oldindan berilgan javobni qaytaradi."""
+
+    def __init__(self) -> None:
+        self.requests: list[httpx.Request] = []
+        self.routes: list[tuple[str, Callable[[httpx.Request], httpx.Response]]] = []
+
+    def on(
+        self,
+        fragment: str,
+        response: Callable[[httpx.Request], httpx.Response] | dict[str, object] | list[object],
+    ) -> None:
+        if callable(response):
+            self.routes.append((fragment, response))
+        else:
+            body = response
+            self.routes.append((fragment, lambda _req: httpx.Response(200, json=body)))
+
+    def __call__(self, request: httpx.Request) -> httpx.Response:
+        self.requests.append(request)
+        for fragment, handler in reversed(self.routes):
+            if fragment in str(request.url):
+                return handler(request)
+        return httpx.Response(404, json={"error": "no fake route"})
+
+    def sent(self, fragment: str) -> list[httpx.Request]:
+        return [r for r in self.requests if fragment in str(r.url)]
+
+
+@pytest.fixture
+def fake_http() -> Iterator[FakeHttp]:
+    from platform_connectors import http as connector_http
+
+    fake = FakeHttp()
+    fake.on(
+        "api.telegram.org",
+        {"ok": True, "result": {"message_id": 777, "id": 42, "username": "test_bot"}},
+    )
+    connector_http.set_transport(httpx.MockTransport(fake))
+    yield fake
+    connector_http.set_transport(None)

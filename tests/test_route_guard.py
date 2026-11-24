@@ -22,6 +22,11 @@ PUBLIC = {
     ("POST", "/api/v1/auth/login"),
     ("POST", "/api/v1/auth/refresh"),
     ("POST", "/api/v1/auth/logout"),
+    # Webhooklar: kirish o'rniga imzo / maxfiy token tekshiriladi (test_inbox.py).
+    ("POST", "/api/v1/webhooks/telegram/{tenant_id}/{channel_id}"),
+    ("POST", "/api/v1/webhooks/staff-bot"),
+    ("GET", "/api/v1/webhooks/meta/{tenant_id}/{integration_id}"),
+    ("POST", "/api/v1/webhooks/meta/{tenant_id}/{integration_id}"),
 }
 # Kirgan har qanday foydalanuvchiga ochiq (faqat o'ziga tegishli ma'lumot).
 AUTHENTICATED = {

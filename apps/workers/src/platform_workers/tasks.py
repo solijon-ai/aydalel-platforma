@@ -9,7 +9,8 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 
 from platform_core.config import get_settings
 from platform_core.db.session import create_engine
-from platform_core.services import outbox
+from platform_core.services import inbox, integrations, jobs, outbox
+from platform_workers import handlers  # noqa: F401 - tashqi tizim obunachilari
 from platform_workers.celery_app import app
 
 
@@ -35,3 +36,19 @@ def run_with_worker_engine[T](job: Callable[[AsyncEngine], Awaitable[T]]) -> T:
 def relay_outbox() -> int:
     """Kutayotgan domen hodisalarini obunachilarga yetkazadi (har 10 soniyada)."""
     return run_with_worker_engine(outbox.relay_all)
+
+
+def _tenant_job(job: jobs.TenantJob, name: str) -> int:
+    return run_with_worker_engine(lambda engine: jobs.for_each_tenant(engine, job, name=name))
+
+
+@app.task(name="platform.inbox_sla")
+def inbox_sla() -> int:
+    """Javobsiz suhbatlar: SLA buzilsa menejerga, keyin rahbarga ogohlantirish (har daqiqa)."""
+    return _tenant_job(inbox.check_sla, "inbox_sla")
+
+
+@app.task(name="platform.integrations_health")
+def integrations_health() -> int:
+    """24 soat ma'lumot kelmagan ulanishlar (har soat)."""
+    return _tenant_job(integrations.check_staleness, "integrations_health")

@@ -66,3 +66,53 @@ async def get_settings_for(session: AsyncSession, tenant_id: UUID) -> dict[str, 
 
 async def get_value(session: AsyncSession, tenant_id: UUID, key: str) -> Any:
     return (await get_settings_for(session, tenant_id))[key]
+
+
+def _same_shape(default: Any, value: Any) -> bool:
+    if default is None or value is None:
+        return True
+    if isinstance(default, bool) or isinstance(value, bool):
+        return isinstance(default, bool) and isinstance(value, bool)
+    if isinstance(default, int | float) and isinstance(value, int | float):
+        return True
+    return isinstance(value, type(default))
+
+
+async def update_settings(
+    session: AsyncSession, principal: Any, changes: dict[str, Any]
+) -> dict[str, Any]:
+    """Tenant sozlamalarini o'zgartirish: faqat ma'lum kalitlar, turi standartga mos."""
+    from platform_core.errors import ValidationFailed
+    from platform_core.services import audit, outbox
+
+    tenant = await session.get(Tenant, principal.tenant_id)
+    if tenant is None:
+        raise ValidationFailed()
+    current = merged(tenant.settings)
+    bad = [
+        key
+        for key, value in changes.items()
+        if key not in current or not _same_shape(current[key], value)
+    ]
+    if bad:
+        raise ValidationFailed("validation.settings", details={"keys": sorted(bad)})
+    old = {k: current.get(k) for k in changes}
+    tenant.settings = {**(tenant.settings or {}), **changes}
+    await session.flush()
+    await audit.record(
+        session,
+        tenant_id=tenant.id,
+        actor=principal,
+        action="tenant.settings_updated",
+        object_type="tenant",
+        object_id=tenant.id,
+        old=old,
+        new=changes,
+    )
+    await outbox.emit(
+        session,
+        tenant_id=tenant.id,
+        event_type="tenant.settings_updated",
+        payload={"keys": sorted(changes)},
+    )
+    return merged(tenant.settings)

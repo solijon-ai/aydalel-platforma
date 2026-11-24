@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends
 
@@ -9,6 +9,7 @@ from platform_api.schemas import ModuleOut, TenantOut, TenantPatchIn
 from platform_core.models import Tenant
 from platform_core.modules import MODULES
 from platform_core.rbac import Principal
+from platform_core.services import settings as settings_service
 from platform_core.services import tenants
 
 router = APIRouter(prefix="/tenant", tags=["tenant"])
@@ -69,3 +70,25 @@ async def list_modules(
         for module in MODULES.values()
         if module.key != "platform"
     ]
+
+
+@router.get("/settings", response_model=dict[str, Any])
+async def get_tenant_settings(
+    session: SessionDep,
+    principal: Annotated[Principal, Depends(require_permission("tenant.read"))],
+) -> dict[str, Any]:
+    """Sozlanadigan qoidalar: muddatlar, foizlar, SLA, ish vaqti, kalkulyator parametrlari."""
+    return await settings_service.get_settings_for(session, principal.tenant_id)
+
+
+@router.patch("/settings", response_model=dict[str, Any])
+async def update_tenant_settings(
+    body: dict[str, Any],
+    session: SessionDep,
+    principal: Annotated[Principal, Depends(require_permission("tenant.manage"))],
+) -> dict[str, Any]:
+    if len(body) > 50:
+        from platform_core.errors import ValidationFailed
+
+        raise ValidationFailed("validation.settings")
+    return await settings_service.update_settings(session, principal, body)

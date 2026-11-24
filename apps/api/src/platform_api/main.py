@@ -12,7 +12,18 @@ from redis.asyncio import Redis
 from platform_api.crud import all_resource_routers
 from platform_api.errors import register_error_handlers
 from platform_api.middleware import RequestContextMiddleware
-from platform_api.routers import audit, auth, crm, health, me, members, roles, tenant
+from platform_api.routers import (
+    audit,
+    auth,
+    crm,
+    health,
+    inbox,
+    me,
+    members,
+    roles,
+    tenant,
+    webhooks,
+)
 from platform_core.config import get_settings
 from platform_core.db.session import default_engine
 from platform_core.logging import configure_logging
@@ -60,7 +71,7 @@ def create_app() -> FastAPI:
 
     v1 = APIRouter(prefix="/api/v1")
     # Maxsus endpointlar umumiy CRUD'dan OLDIN: `/deals/kanban` `/deals/{id}` ga tushmasin.
-    for module in (auth, me, tenant, members, roles, audit, crm):
+    for module in (auth, me, tenant, members, roles, audit, crm, inbox, webhooks):
         v1.include_router(module.router)
     for resource_router in all_resource_routers():
         v1.include_router(resource_router)

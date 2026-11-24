@@ -117,9 +117,21 @@ async def relay_all(engine: AsyncEngine, *, limit_per_tenant: int = 100) -> int:
 @on("security.refresh_token_reuse")
 @on("auth.new_device_login")
 async def _log_security_event(session: AsyncSession, event: OutboxEvent) -> None:
-    # Egaga Telegram xabari staff_bot bilan birga qo'shiladi (7.19, 3-qadam). Hozircha log.
+    """Xavfsizlik hodisasi: logga va egaga xabarnoma (staff_bot Telegram'ga yetkazadi)."""
+    from platform_core.services import notifications
+
     logger.warning(
         "xavfsizlik hodisasi",
         extra={"event_type": event.event_type, "tenant_id": str(event.tenant_id)}
         | mask_mapping(event.payload),
+    )
+    owners = await notifications.members_with_role(session, event.tenant_id, "owner")
+    await notifications.notify(
+        session,
+        tenant_id=event.tenant_id,
+        membership_ids=owners,
+        kind=event.event_type,
+        title_key=f"notify.{event.event_type.replace('.', '_')}",
+        params={"ip": str(event.payload.get("ip", ""))},
+        link="/settings/audit",
     )

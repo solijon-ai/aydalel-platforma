@@ -34,6 +34,8 @@ app.conf.update(
     beat_schedule_filename=str(Path(tempfile.gettempdir()) / "celerybeat-schedule"),
     beat_schedule={
         "relay-outbox": {"task": "platform.relay_outbox", "schedule": 10.0},
+        "inbox-sla": {"task": "platform.inbox_sla", "schedule": 60.0},
+        "integrations-health": {"task": "platform.integrations_health", "schedule": 3600.0},
     },
 )
 
