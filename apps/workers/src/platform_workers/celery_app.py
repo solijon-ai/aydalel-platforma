@@ -50,6 +50,7 @@ app.conf.update(
         "collect-tenders": {"task": "platform.collect_tenders", "schedule": 15 * 60.0},
         "radar-reminders": {"task": "platform.radar_reminders", "schedule": 6 * 3600.0},
         "export-control": {"task": "platform.export_control", "schedule": 3600.0},
+        "weekly-summary": {"task": "platform.weekly_summary", "schedule": 3600.0},
     },
 )
 

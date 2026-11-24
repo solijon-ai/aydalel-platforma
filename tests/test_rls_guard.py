@@ -22,6 +22,7 @@ _EXTRA_POLICIES = {
     "memberships": {"own_memberships"},
     "tenants": {"member_tenants", "worker_tenant_list", "tenant_public_slug"},
     "sequence_enrollments": {"enrollment_unsubscribe"},
+    "plans": {"plans_read"},
 }
 
 

@@ -226,6 +226,40 @@ async def _after_save(
         await session.flush()
 
 
+async def _deal_names(
+    session: AsyncSession, principal: Principal, items: list[dict[str, Any]]
+) -> None:
+    ids = {i["contact_id"] for i in items if i.get("contact_id")}
+    names = (
+        dict(
+            (
+                await session.execute(
+                    select(Contact.id, Contact.full_name).where(Contact.id.in_(ids))
+                )
+            ).all()
+        )
+        if ids
+        else {}
+    )
+    stage_ids = {i["stage_id"] for i in items if i.get("stage_id")}
+    stages = (
+        dict(
+            (
+                await session.execute(
+                    select(PipelineStage.id, PipelineStage.code).where(
+                        PipelineStage.id.in_(stage_ids)
+                    )
+                )
+            ).all()
+        )
+        if stage_ids
+        else {}
+    )
+    for item in items:
+        item["contact_name"] = names.get(item.get("contact_id"))  # type: ignore[arg-type]
+        item["stage_code"] = stages.get(item.get("stage_id"))  # type: ignore[arg-type]
+
+
 DEALS = resources.register(
     resources.ResourceSpec(
         key="deals",
@@ -274,8 +308,11 @@ DEALS = resources.register(
             "approval_status": str,
             "script_progress": dict[str, Any],
             "tender_id": UUID,
+            "contact_name": str,
+            "stage_code": str,
         },
         immutable=("pipeline_id", "stage_id", "currency"),
+        decorate=_deal_names,
         custom_fields_entity="deal",
         before_save=_before_save,
         after_save=_after_save,

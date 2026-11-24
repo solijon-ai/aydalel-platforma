@@ -53,6 +53,7 @@ INTEGRATIONS = resources.register(
         tag="integrations",
         filters=("kind", "status"),
         immutable=("kind",),
+        writeonly=("secret",),
         readonly={
             "secret_id": UUID,
             "last_sync_at": datetime,

@@ -178,7 +178,11 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Update Me
+         * @description O'z tili va ismi (interfeys tili barcha qurilmalarda saqlanadi).
+         */
+        patch: operations["update_me_api_v1_me_patch"];
         trace?: never;
     };
     "/api/v1/me/password": {
@@ -1229,6 +1233,660 @@ export interface paths {
         put?: never;
         /** Click Webhook */
         post: operations["click_webhook_api_v1_webhooks_click__tenant_id___action__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/deals/{deal_id}/script": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Deal Script
+         * @description Bitim uchun sotuv skripti (CLOSER yoki mijoz turiga mos playbook) va belgilangan qadamlar.
+         */
+        get: operations["deal_script_api_v1_deals__deal_id__script_get"];
+        put?: never;
+        /** Deal Script Step */
+        post: operations["deal_script_step_api_v1_deals__deal_id__script_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/funnel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sales Funnel
+         * @description So'rov → uchrashuv → bo'ldi (show) → taklif (offer) → sotuv (close) → yig'ilgan pul; tor joy.
+         */
+        get: operations["sales_funnel_api_v1_analytics_funnel_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/kpi/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Kpi Me
+         * @description O'z rejasi, fakti, prognozi, reytingi va mukofoti (Mini App).
+         */
+        get: operations["kpi_me_api_v1_kpi_me_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/kpi/team": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Kpi Team */
+        get: operations["kpi_team_api_v1_kpi_team_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bonuses/calculate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Bonuses Calculate */
+        post: operations["bonuses_calculate_api_v1_bonuses_calculate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * visits: ro'yxat
+         * @description Filtrlar: deal_id, contact_id, site_object_id, membership_id, result
+         *
+         *     Oraliq (`__gte`/`__lte`): visited_at
+         */
+        get: operations["list_visits_api_v1_visits_get"];
+        put?: never;
+        /**
+         * Create Visit
+         * @description Tashrif (oflayn navbatdan ham): `client_ref` takror kelsa — o'sha yozuv qaytadi (200).
+         */
+        post: operations["create_visit_api_v1_visits_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/visits/route": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Visit Route
+         * @description Kunlik marshrut (eng yaqin qo'shni tartibida).
+         */
+        get: operations["visit_route_api_v1_visits_route_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/webhooks/telephony/{tenant_id}/{integration_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Telephony Webhook
+         * @description Telefoniya provayderi hodisasi. Imzo: `X-Signature: sha256=<HMAC(sir, tana)>`.
+         */
+        post: operations["telephony_webhook_api_v1_webhooks_telephony__tenant_id___integration_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Content Report
+         * @description Video → sotuv: har bir post bo'yicha ko'rish, so'rov, sotuv, tushum + haftalik qoidalar.
+         */
+        get: operations["content_report_api_v1_analytics_content_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/partners/{partner_id}/payout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Partner Payout */
+        post: operations["partner_payout_api_v1_partners__partner_id__payout_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/partners/{partner_id}/points": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Partner Points */
+        post: operations["partner_points_api_v1_partners__partner_id__points_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/partners-leaderboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Partners Leaderboard
+         * @description Yillik o'yin reytingi.
+         */
+        get: operations["partners_leaderboard_api_v1_partners_leaderboard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/retention/metrics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retention Metrics */
+        get: operations["retention_metrics_api_v1_retention_metrics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/contacts/{contact_id}/recommendations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Contact Recommendations
+         * @description Shu mijozga o'xshash mijozlar nima olgan.
+         */
+        get: operations["contact_recommendations_api_v1_contacts__contact_id__recommendations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/retention/audiences/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Retention Audience
+         * @description Reklama auditoriyasi (Meta Custom Audience): SHA-256 telefonlar, faqat rozilik berganlar.
+         */
+        get: operations["retention_audience_api_v1_retention_audiences__kind__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/webhooks/partner-bot/{tenant_id}/{integration_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Partner Bot Webhook
+         * @description Hamkorlar boti: /start KOD, balans, mijozlar.
+         */
+        post: operations["partner_bot_webhook_api_v1_webhooks_partner_bot__tenant_id___integration_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenders/{tender_id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Tender Decision
+         * @description "Qatnashamiz" → bitim (tender voronkasi), mas'ul, hujjatlar ro'yxati. "O'tkazib yuboramiz".
+         */
+        post: operations["tender_decision_api_v1_tenders__tender_id__decision_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenders/{tender_id}/checklist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tender Checklist */
+        post: operations["tender_checklist_api_v1_tenders__tender_id__checklist_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenders/{tender_id}/result": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Tender Result
+         * @description Ariza topshirildi / yutdi / yutqazdi (+ sabab, bizning narx).
+         */
+        post: operations["tender_result_api_v1_tenders__tender_id__result_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/competitors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Competitor Analysis
+         * @description G'oliblar arxivi: kim qancha va qaysi narxda yutgan, bizning narx bilan farq.
+         */
+        get: operations["competitor_analysis_api_v1_analytics_competitors_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{event_id}/leads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Event Lead
+         * @description Ko'rgazma kontakti → mijoz + bitim (+ xatlar ketma-ketligi).
+         */
+        post: operations["event_lead_api_v1_events__event_id__leads_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/export/price": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Export Price
+         * @description Eksport narxi: zavod + qadoqlash + yuk + sug'urta; FCA Navoiy va manzilgacha.
+         */
+        post: operations["export_price_api_v1_export_price_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/export-shipments/{shipment_id}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Export Document */
+        post: operations["export_document_api_v1_export_shipments__shipment_id__documents_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/export-documents/{document_id}/document": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Document Html */
+        get: operations["export_document_html_api_v1_export_documents__document_id__document_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/email-sequences/enroll": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sequence Enroll */
+        post: operations["sequence_enroll_api_v1_email_sequences_enroll_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/unsubscribe/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Public Unsubscribe
+         * @description Xatdagi "obunadan chiqish" havolasi (kirishsiz, bitta bosish).
+         */
+        get: operations["public_unsubscribe_api_v1_public_unsubscribe__token__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload File
+         * @description Fayl yuklash: tur sehrli baytlar bo'yicha, hajm (≤15 MB), antivirus. Ruxsat — maqsadga qarab.
+         */
+        post: operations["upload_file_api_v1_files_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/files/{file_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * File Info
+         * @description Fayl ma'lumoti va yangi vaqtli havola (10 daqiqa).
+         */
+        get: operations["file_info_api_v1_files__file_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/files-download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download File
+         * @description Vaqtli imzolangan havola bo'yicha yuklab olish (kirishsiz, imzo va muddat tekshiriladi).
+         */
+        get: operations["download_file_api_v1_files_download_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/insights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Insights
+         * @description AI va qoidaga asoslangan xulosalar (haftalik, reklama, kontent).
+         */
+        get: operations["list_insights_api_v1_insights_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/billing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Billing Overview */
+        get: operations["billing_overview_api_v1_billing_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Plans */
+        get: operations["list_plans_api_v1_plans_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/onboarding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Onboarding Status
+         * @description Ishga tushirish bosqichlari: shablon, mahsulotlar, mijozlar importi, kanallar, jamoa.
+         */
+        get: operations["onboarding_status_api_v1_onboarding_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ai Ask
+         * @description Xodim savoli: AI faqat shu xodimning ruxsatlari doirasidagi ma'lumotni ko'radi (4.6).
+         */
+        post: operations["ai_ask_api_v1_ai_ask_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2525,6 +3183,1234 @@ export interface paths {
         patch: operations["update_reply_templates_api_v1_reply_templates__item_id__patch"];
         trace?: never;
     };
+    "/api/v1/content-items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * content-items: ro'yxat
+         * @description Filtrlar: platform, kind, status, assignee_id, collab_partner_id, account_ref
+         *
+         *     Oraliq (`__gte`/`__lte`): planned_on, published_at
+         */
+        get: operations["list_content_items_api_v1_content_items_get"];
+        put?: never;
+        /** Create Content Items */
+        post: operations["create_content_items_api_v1_content_items_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/content-items/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Content Items */
+        get: operations["get_content_items_api_v1_content_items__item_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Content Items */
+        delete: operations["delete_content_items_api_v1_content_items__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Content Items */
+        patch: operations["update_content_items_api_v1_content_items__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/content-stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * content-stats: ro'yxat
+         * @description Filtrlar: content_id
+         *
+         *     Oraliq (`__gte`/`__lte`): day
+         */
+        get: operations["list_content_stats_api_v1_content_stats_get"];
+        put?: never;
+        /** Create Content Stats */
+        post: operations["create_content_stats_api_v1_content_stats_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/content-stats/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Content Stats */
+        get: operations["get_content_stats_api_v1_content_stats__item_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Content Stats */
+        delete: operations["delete_content_stats_api_v1_content_stats__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Content Stats */
+        patch: operations["update_content_stats_api_v1_content_stats__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/content-scripts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * content-scripts: ro'yxat
+         * @description Filtrlar: kind, status, tags
+         */
+        get: operations["list_content_scripts_api_v1_content_scripts_get"];
+        put?: never;
+        /** Create Content Scripts */
+        post: operations["create_content_scripts_api_v1_content_scripts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/content-scripts/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Content Scripts */
+        get: operations["get_content_scripts_api_v1_content_scripts__item_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Content Scripts */
+        delete: operations["delete_content_scripts_api_v1_content_scripts__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Content Scripts */
+        patch: operations["update_content_scripts_api_v1_content_scripts__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/shooting-days": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * shooting-days: ro'yxat
+         * @description Oraliq (`__gte`/`__lte`): day
+         */
+        get: operations["list_shooting_days_api_v1_shooting_days_get"];
+        put?: never;
+        /** Create Shooting Days */
+        post: operations["create_shooting_days_api_v1_shooting_days_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shooting-days/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Shooting Days */
+        get: operations["get_shooting_days_api_v1_shooting_days__item_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Shooting Days */
+        delete: operations["delete_shooting_days_api_v1_shooting_days__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Shooting Days */
+        patch: operations["update_shooting_days_api_v1_shooting_days__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/keyword-autoreplies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * keyword-autoreplies: ro'yxat
+         * @description Filtrlar: active, content_item_id, scope
+         */
+        get: operations["list_keyword_autoreplies_api_v1_keyword_autoreplies_get"];
+        put?: never;
+        /** Create Keyword Autoreplies */
+        post: operations["create_keyword_autoreplies_api_v1_keyword_autoreplies_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/keyword-autoreplies/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Keyword Autoreplies */
+        get: operations["get_keyword_autoreplies_api_v1_keyword_autoreplies__item_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Keyword Autoreplies */
+        delete: operations["delete_keyword_autoreplies_api_v1_keyword_autoreplies__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Keyword Autoreplies */
+        patch: operations["update_keyword_autoreplies_api_v1_keyword_autoreplies__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/partners": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * partners: ro'yxat
+         * @description Filtrlar: kind, level, active, contact_id
+         */
+        get: operations["list_partners_api_v1_partners_get"];
+        put?: never;
+        /** Create Partners */
+        post: operations["create_partners_api_v1_partners_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/partners/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Partners */
+        get: operations["get_partners_api_v1_partners__item_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Partners */
+        delete: operations["delete_partners_api_v1_partners__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Partners */
+        patch: operations["update_partners_api_v1_partners__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/cashback-ledger": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * cashback-ledger: ro'yxat
+         * @description Filtrlar: partner_id, deal_id, kind
+         *
+         *     Oraliq (`__gte`/`__lte`): created_at
+         */
+        get: operations["list_cashback_ledger_api_v1_cashback_ledger_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cashback-ledger/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Cashback Ledger */
+        get: operations["get_cashback_ledger_api_v1_cashback_ledger__item_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/loyalty-points": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * loyalty-points: ro'yxat
+         * @description Filtrlar: partner_id, deal_id
+         *
+         *     Oraliq (`__gte`/`__lte`): created_at
+         */
+        get: operations["list_loyalty_points_api_v1_loyalty_points_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/loyalty-points/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Loyalty Points */
+        get: operations["get_loyalty_points_api_v1_loyalty_points__item_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/partner-referrals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * partner-referrals: ro'yxat
+         * @description Filtrlar: partner_id, direction, contact_id
+         */
+        get: operations["list_partner_referrals_api_v1_partner_referrals_get"];
+        put?: never;
+        /** Create Partner Referrals */
+        post: operations["create_partner_referrals_api_v1_partner_referrals_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/partner-referrals/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Partner Referrals */
+        get: operations["get_partner_referrals_api_v1_partner_referrals__item_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Partner Referrals */
+        delete: operations["delete_partner_referrals_api_v1_partner_referrals__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Partner Referrals */
+        patch: operations["update_partner_referrals_api_v1_partner_referrals__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/export-shipments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * export-shipments: ro'yxat
+         * @description Filtrlar: deal_id, status, destination_country, incoterm
+         *
+         *     Oraliq (`__gte`/`__lte`): etd, eta, fx_due_date
+         */
+        get: operations["list_export_shipments_api_v1_export_shipments_get"];
+        put?: never;
+        /** Create Export Shipments */
+        post: operations["create_export_shipments_api_v1_export_shipments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/export-shipments/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Export Shipments */
+        get: operations["get_export_shipments_api_v1_export_shipments__item_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Export Shipments */
+        delete: operations["delete_export_shipments_api_v1_export_shipments__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Export Shipments */
+        patch: operations["update_export_shipments_api_v1_export_shipments__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/samples": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * samples: ro'yxat
+         * @description Filtrlar: contact_id, deal_id, status, product_id
+         *
+         *     Oraliq (`__gte`/`__lte`): sent_on
+         */
+        get: operations["list_samples_api_v1_samples_get"];
+        put?: never;
+        /** Create Samples */
+        post: operations["create_samples_api_v1_samples_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/samples/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Samples */
+        get: operations["get_samples_api_v1_samples__item_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Samples */
+        delete: operations["delete_samples_api_v1_samples__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Samples */
+        patch: operations["update_samples_api_v1_samples__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/export-documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * export-documents: ro'yxat
+         * @description Filtrlar: deal_id, shipment_id, kind
+         */
+        get: operations["list_export_documents_api_v1_export_documents_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/export-documents/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Export Documents */
+        get: operations["get_export_documents_api_v1_export_documents__item_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/email-sequences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * email-sequences: ro'yxat
+         * @description Filtrlar: active, market
+         */
+        get: operations["list_email_sequences_api_v1_email_sequences_get"];
+        put?: never;
+        /** Create Email Sequences */
+        post: operations["create_email_sequences_api_v1_email_sequences_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/email-sequences/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Email Sequences */
+        get: operations["get_email_sequences_api_v1_email_sequences__item_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Email Sequences */
+        delete: operations["delete_email_sequences_api_v1_email_sequences__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Email Sequences */
+        patch: operations["update_email_sequences_api_v1_email_sequences__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/tender-sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * tender-sources: ro'yxat
+         * @description Filtrlar: active
+         */
+        get: operations["list_tender_sources_api_v1_tender_sources_get"];
+        put?: never;
+        /** Create Tender Sources */
+        post: operations["create_tender_sources_api_v1_tender_sources_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tender-sources/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Tender Sources */
+        get: operations["get_tender_sources_api_v1_tender_sources__item_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Tender Sources */
+        delete: operations["delete_tender_sources_api_v1_tender_sources__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Tender Sources */
+        patch: operations["update_tender_sources_api_v1_tender_sources__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/tender-filters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * tender-filters: ro'yxat
+         * @description Filtrlar: active
+         */
+        get: operations["list_tender_filters_api_v1_tender_filters_get"];
+        put?: never;
+        /** Create Tender Filters */
+        post: operations["create_tender_filters_api_v1_tender_filters_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tender-filters/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Tender Filters */
+        get: operations["get_tender_filters_api_v1_tender_filters__item_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Tender Filters */
+        delete: operations["delete_tender_filters_api_v1_tender_filters__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Tender Filters */
+        patch: operations["update_tender_filters_api_v1_tender_filters__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/tenders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * tenders: ro'yxat
+         * @description Filtrlar: status, source_code, region, owner_id, score, ikpu_codes
+         *
+         *     Oraliq (`__gte`/`__lte`): deadline_at, published_at, amount, score
+         */
+        get: operations["list_tenders_api_v1_tenders_get"];
+        put?: never;
+        /** Create Tenders */
+        post: operations["create_tenders_api_v1_tenders_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenders/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Tenders */
+        get: operations["get_tenders_api_v1_tenders__item_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Tenders */
+        delete: operations["delete_tenders_api_v1_tenders__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Tenders */
+        patch: operations["update_tenders_api_v1_tenders__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/tender-awards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * tender-awards: ro'yxat
+         * @description Filtrlar: source_code, winner_inn, region, we_participated
+         *
+         *     Oraliq (`__gte`/`__lte`): awarded_at
+         */
+        get: operations["list_tender_awards_api_v1_tender_awards_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tender-awards/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Tender Awards */
+        get: operations["get_tender_awards_api_v1_tender_awards__item_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/opportunities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * opportunities: ro'yxat
+         * @description Filtrlar: kind, status, region
+         */
+        get: operations["list_opportunities_api_v1_opportunities_get"];
+        put?: never;
+        /** Create Opportunities */
+        post: operations["create_opportunities_api_v1_opportunities_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/opportunities/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Opportunities */
+        get: operations["get_opportunities_api_v1_opportunities__item_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Opportunities */
+        delete: operations["delete_opportunities_api_v1_opportunities__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Opportunities */
+        patch: operations["update_opportunities_api_v1_opportunities__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * events: ro'yxat
+         * @description Filtrlar: status, country
+         *
+         *     Oraliq (`__gte`/`__lte`): starts_on
+         */
+        get: operations["list_events_api_v1_events_get"];
+        put?: never;
+        /** Create Events */
+        post: operations["create_events_api_v1_events_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Events */
+        get: operations["get_events_api_v1_events__item_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Events */
+        delete: operations["delete_events_api_v1_events__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Events */
+        patch: operations["update_events_api_v1_events__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/competitor-prices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * competitor-prices: ro'yxat
+         * @description Filtrlar: competitor, product_id, currency
+         *
+         *     Oraliq (`__gte`/`__lte`): observed_on
+         */
+        get: operations["list_competitor_prices_api_v1_competitor_prices_get"];
+        put?: never;
+        /** Create Competitor Prices */
+        post: operations["create_competitor_prices_api_v1_competitor_prices_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/competitor-prices/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Competitor Prices */
+        get: operations["get_competitor_prices_api_v1_competitor_prices__item_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Competitor Prices */
+        delete: operations["delete_competitor_prices_api_v1_competitor_prices__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Competitor Prices */
+        patch: operations["update_competitor_prices_api_v1_competitor_prices__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/site-objects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * site-objects: ro'yxat
+         * @description Filtrlar: status, owner_id, contact_id, deal_id
+         */
+        get: operations["list_site_objects_api_v1_site_objects_get"];
+        put?: never;
+        /** Create Site Objects */
+        post: operations["create_site_objects_api_v1_site_objects_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/site-objects/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Site Objects */
+        get: operations["get_site_objects_api_v1_site_objects__item_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Site Objects */
+        delete: operations["delete_site_objects_api_v1_site_objects__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Site Objects */
+        patch: operations["update_site_objects_api_v1_site_objects__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/visits/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Visits */
+        get: operations["get_visits_api_v1_visits__item_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Visits */
+        delete: operations["delete_visits_api_v1_visits__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Visits */
+        patch: operations["update_visits_api_v1_visits__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/kpi-plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * kpi-plans: ro'yxat
+         * @description Filtrlar: period, membership_id, metric, channel
+         */
+        get: operations["list_kpi_plans_api_v1_kpi_plans_get"];
+        put?: never;
+        /** Create Kpi Plans */
+        post: operations["create_kpi_plans_api_v1_kpi_plans_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/kpi-plans/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Kpi Plans */
+        get: operations["get_kpi_plans_api_v1_kpi_plans__item_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Kpi Plans */
+        delete: operations["delete_kpi_plans_api_v1_kpi_plans__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Kpi Plans */
+        patch: operations["update_kpi_plans_api_v1_kpi_plans__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/compensations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * compensations: ro'yxat
+         * @description Filtrlar: membership_id
+         */
+        get: operations["list_compensations_api_v1_compensations_get"];
+        put?: never;
+        /** Create Compensations */
+        post: operations["create_compensations_api_v1_compensations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/compensations/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Compensations */
+        get: operations["get_compensations_api_v1_compensations__item_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Compensations */
+        delete: operations["delete_compensations_api_v1_compensations__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Compensations */
+        patch: operations["update_compensations_api_v1_compensations__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/bonuses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * bonuses: ro'yxat
+         * @description Filtrlar: membership_id, period, status
+         */
+        get: operations["list_bonuses_api_v1_bonuses_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bonuses/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Bonuses */
+        get: operations["get_bonuses_api_v1_bonuses__item_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Bonuses */
+        patch: operations["update_bonuses_api_v1_bonuses__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/playbooks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * playbooks: ro'yxat
+         * @description Filtrlar: active, is_default
+         */
+        get: operations["list_playbooks_api_v1_playbooks_get"];
+        put?: never;
+        /** Create Playbooks */
+        post: operations["create_playbooks_api_v1_playbooks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/playbooks/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Playbooks */
+        get: operations["get_playbooks_api_v1_playbooks__item_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Playbooks */
+        delete: operations["delete_playbooks_api_v1_playbooks__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Playbooks */
+        patch: operations["update_playbooks_api_v1_playbooks__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/objections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * objections: ro'yxat
+         * @description Filtrlar: category, active
+         */
+        get: operations["list_objections_api_v1_objections_get"];
+        put?: never;
+        /** Create Objections */
+        post: operations["create_objections_api_v1_objections_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/objections/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Objections */
+        get: operations["get_objections_api_v1_objections__item_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Objections */
+        delete: operations["delete_objections_api_v1_objections__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Objections */
+        patch: operations["update_objections_api_v1_objections__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/offers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * offers: ro'yxat
+         * @description Filtrlar: kind, active
+         */
+        get: operations["list_offers_api_v1_offers_get"];
+        put?: never;
+        /** Create Offers */
+        post: operations["create_offers_api_v1_offers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/offers/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Offers */
+        get: operations["get_offers_api_v1_offers__item_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Offers */
+        delete: operations["delete_offers_api_v1_offers__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Offers */
+        patch: operations["update_offers_api_v1_offers__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/appointments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * appointments: ro'yxat
+         * @description Filtrlar: deal_id, contact_id, owner_id, kind, status
+         *
+         *     Oraliq (`__gte`/`__lte`): scheduled_at
+         */
+        get: operations["list_appointments_api_v1_appointments_get"];
+        put?: never;
+        /** Create Appointments */
+        post: operations["create_appointments_api_v1_appointments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/appointments/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Appointments */
+        get: operations["get_appointments_api_v1_appointments__item_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Appointments */
+        delete: operations["delete_appointments_api_v1_appointments__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Appointments */
+        patch: operations["update_appointments_api_v1_appointments__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/calls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * calls: ro'yxat
+         * @description Filtrlar: direction, status, contact_id, membership_id, deal_id, line
+         *
+         *     Oraliq (`__gte`/`__lte`): started_at
+         */
+        get: operations["list_calls_api_v1_calls_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/calls/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Calls */
+        get: operations["get_calls_api_v1_calls__item_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/call-scores": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * call-scores: ro'yxat
+         * @description Filtrlar: membership_id, call_id, conversation_id
+         *
+         *     Oraliq (`__gte`/`__lte`): created_at
+         */
+        get: operations["list_call_scores_api_v1_call_scores_get"];
+        put?: never;
+        /** Create Call Scores */
+        post: operations["create_call_scores_api_v1_call_scores_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/call-scores/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Call Scores */
+        get: operations["get_call_scores_api_v1_call_scores__item_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Call Scores */
+        delete: operations["delete_call_scores_api_v1_call_scores__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Call Scores */
+        patch: operations["update_call_scores_api_v1_call_scores__item_id__patch"];
+        trace?: never;
+    };
     "/api/v1/ad-accounts": {
         parameters: {
             query?: never;
@@ -3060,12 +4946,105 @@ export interface components {
             /** Amount */
             amount: number | string;
         };
+        /** AppointmentIn */
+        AppointmentIn: {
+            /** Deal Id */
+            deal_id?: string | null;
+            /** Contact Id */
+            contact_id?: string | null;
+            /** Owner Id */
+            owner_id?: string | null;
+            /**
+             * Kind
+             * @default meeting
+             * @enum {string}
+             */
+            kind?: "meeting" | "showroom" | "visit" | "measurement" | "trial" | "call" | "other";
+            /**
+             * Scheduled At
+             * Format: date-time
+             */
+            scheduled_at: string;
+            /**
+             * Status
+             * @default scheduled
+             * @enum {string}
+             */
+            status?: "scheduled" | "held" | "no_show" | "canceled";
+            /** Result */
+            result?: string | null;
+        };
+        /** AppointmentInPatch */
+        AppointmentInPatch: {
+            /** Deal Id */
+            deal_id?: string | null;
+            /** Contact Id */
+            contact_id?: string | null;
+            /** Owner Id */
+            owner_id?: string | null;
+            /** Kind */
+            kind?: ("meeting" | "showroom" | "visit" | "measurement" | "trial" | "call" | "other") | null;
+            /** Scheduled At */
+            scheduled_at?: string | null;
+            /** Status */
+            status?: ("scheduled" | "held" | "no_show" | "canceled") | null;
+            /** Result */
+            result?: string | null;
+        };
+        /** AppointmentOut */
+        AppointmentOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Created By */
+            created_by?: string | null;
+            /** Deal Id */
+            deal_id?: string | null;
+            /** Contact Id */
+            contact_id?: string | null;
+            /** Owner Id */
+            owner_id?: string | null;
+            /** Kind */
+            kind?: ("meeting" | "showroom" | "visit" | "measurement" | "trial" | "call" | "other") | null;
+            /** Scheduled At */
+            scheduled_at?: string | null;
+            /** Status */
+            status?: ("scheduled" | "held" | "no_show" | "canceled") | null;
+            /** Result */
+            result?: string | null;
+        };
+        /** AppointmentOutPage */
+        AppointmentOutPage: {
+            /** Items */
+            items: components["schemas"]["AppointmentOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
         /** ApprovalDecisionIn */
         ApprovalDecisionIn: {
             /** Approve */
             approve: boolean;
             /** Note */
             note?: string | null;
+        };
+        /** AskAnswer */
+        AskAnswer: {
+            /** Answer */
+            answer: string;
+        };
+        /** AskBody */
+        AskBody: {
+            /** Question */
+            question: string;
         };
         /**
          * Attribution
@@ -3216,12 +5195,252 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /** AutoreplyIn */
+        AutoreplyIn: {
+            /** Keyword */
+            keyword: string;
+            /**
+             * Match
+             * @default contains
+             * @enum {string}
+             */
+            match?: "exact" | "contains";
+            /**
+             * Scope
+             * @default both
+             * @enum {string}
+             */
+            scope?: "comments" | "dm" | "both";
+            /** Channels */
+            channels?: ("instagram" | "facebook" | "whatsapp" | "telegram")[];
+            /** Reply Text */
+            reply_text: {
+                [key: string]: string;
+            };
+            /** Questions */
+            questions?: {
+                [key: string]: unknown;
+            }[];
+            /** Content Item Id */
+            content_item_id?: string | null;
+            /**
+             * Task Minutes
+             * @default 5
+             */
+            task_minutes?: number;
+            /**
+             * Active
+             * @default true
+             */
+            active?: boolean;
+        };
+        /** AutoreplyInPatch */
+        AutoreplyInPatch: {
+            /** Keyword */
+            keyword?: string | null;
+            /** Match */
+            match?: ("exact" | "contains") | null;
+            /** Scope */
+            scope?: ("comments" | "dm" | "both") | null;
+            /** Channels */
+            channels?: ("instagram" | "facebook" | "whatsapp" | "telegram")[] | null;
+            /** Reply Text */
+            reply_text?: {
+                [key: string]: string;
+            } | null;
+            /** Questions */
+            questions?: {
+                [key: string]: unknown;
+            }[] | null;
+            /** Content Item Id */
+            content_item_id?: string | null;
+            /** Task Minutes */
+            task_minutes?: number | null;
+            /** Active */
+            active?: boolean | null;
+        };
+        /** AutoreplyOut */
+        AutoreplyOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Created By */
+            created_by?: string | null;
+            /** Keyword */
+            keyword?: string | null;
+            /** Match */
+            match?: ("exact" | "contains") | null;
+            /** Scope */
+            scope?: ("comments" | "dm" | "both") | null;
+            /** Channels */
+            channels?: ("instagram" | "facebook" | "whatsapp" | "telegram")[] | null;
+            /** Reply Text */
+            reply_text?: {
+                [key: string]: string;
+            } | null;
+            /** Questions */
+            questions?: {
+                [key: string]: unknown;
+            }[] | null;
+            /** Content Item Id */
+            content_item_id?: string | null;
+            /** Task Minutes */
+            task_minutes?: number | null;
+            /** Active */
+            active?: boolean | null;
+        };
+        /** AutoreplyOutPage */
+        AutoreplyOutPage: {
+            /** Items */
+            items: components["schemas"]["AutoreplyOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** AwardFieldsOut */
+        AwardFieldsOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Created By */
+            created_by?: string | null;
+            /** Tender External Id */
+            tender_external_id?: string | null;
+            /** Title */
+            title?: string | null;
+            /** Winner Name */
+            winner_name?: string | null;
+            /** Winner Inn */
+            winner_inn?: string | null;
+            /** Amount */
+            amount?: string | null;
+            /** Currency */
+            currency?: string | null;
+            /** Awarded At */
+            awarded_at?: string | null;
+            /** Participants */
+            participants?: number | null;
+            /** Region */
+            region?: string | null;
+            /** Ikpu Codes */
+            ikpu_codes?: string[] | null;
+        };
+        /** AwardFieldsOutPage */
+        AwardFieldsOutPage: {
+            /** Items */
+            items: components["schemas"]["AwardFieldsOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** Body_upload_file_api_v1_files_post */
+        Body_upload_file_api_v1_files_post: {
+            /** Purpose */
+            purpose: string;
+            /** File */
+            file: string;
+            /**
+             * Public
+             * @default false
+             */
+            public?: boolean;
+        };
         /** Body_upload_import_api_v1_imports_post */
         Body_upload_import_api_v1_imports_post: {
             /** Entity */
             entity: string;
             /** File */
             file: string;
+        };
+        /** CallScoreIn */
+        CallScoreIn: {
+            /** Call Id */
+            call_id?: string | null;
+            /** Conversation Id */
+            conversation_id?: string | null;
+            /** Membership Id */
+            membership_id?: string | null;
+            /** Score */
+            score: number;
+            /** Steps */
+            steps?: {
+                [key: string]: boolean;
+            };
+            /** Advice */
+            advice?: string | null;
+        };
+        /** CallScoreInPatch */
+        CallScoreInPatch: {
+            /** Call Id */
+            call_id?: string | null;
+            /** Conversation Id */
+            conversation_id?: string | null;
+            /** Membership Id */
+            membership_id?: string | null;
+            /** Score */
+            score?: number | null;
+            /** Steps */
+            steps?: {
+                [key: string]: boolean;
+            } | null;
+            /** Advice */
+            advice?: string | null;
+        };
+        /** CallScoreOut */
+        CallScoreOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Created By */
+            created_by?: string | null;
+            /** Call Id */
+            call_id?: string | null;
+            /** Conversation Id */
+            conversation_id?: string | null;
+            /** Membership Id */
+            membership_id?: string | null;
+            /** Score */
+            score?: number | null;
+            /** Steps */
+            steps?: {
+                [key: string]: boolean;
+            } | null;
+            /** Advice */
+            advice?: string | null;
+            /** Source */
+            source?: string | null;
+        };
+        /** CallScoreOutPage */
+        CallScoreOutPage: {
+            /** Items */
+            items: components["schemas"]["CallScoreOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
         };
         /** ChannelIn */
         ChannelIn: {
@@ -3322,6 +5541,13 @@ export interface components {
             items: components["schemas"]["ChannelOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+        };
+        /** ChecklistIn */
+        ChecklistIn: {
+            /** Index */
+            index: number;
+            /** Done */
+            done: boolean;
         };
         /** CompanyIn */
         CompanyIn: {
@@ -3440,6 +5666,166 @@ export interface components {
         CompanyOutPage: {
             /** Items */
             items: components["schemas"]["CompanyOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** CompensationIn */
+        CompensationIn: {
+            /**
+             * Membership Id
+             * Format: uuid
+             */
+            membership_id: string;
+            /**
+             * Hired On
+             * Format: date
+             */
+            hired_on: string;
+            /**
+             * Base Salary
+             * @default 0
+             */
+            base_salary?: number | string;
+            /** Currency */
+            currency: string;
+            /** Scheme */
+            scheme?: {
+                [key: string]: unknown;
+            };
+        };
+        /** CompensationInPatch */
+        CompensationInPatch: {
+            /** Hired On */
+            hired_on?: string | null;
+            /** Base Salary */
+            base_salary?: number | string | null;
+            /** Currency */
+            currency?: string | null;
+            /** Scheme */
+            scheme?: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /** CompensationOut */
+        CompensationOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Created By */
+            created_by?: string | null;
+            /** Membership Id */
+            membership_id?: string | null;
+            /** Hired On */
+            hired_on?: string | null;
+            /** Base Salary */
+            base_salary?: string | null;
+            /** Currency */
+            currency?: string | null;
+            /** Scheme */
+            scheme?: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /** CompensationOutPage */
+        CompensationOutPage: {
+            /** Items */
+            items: components["schemas"]["CompensationOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** CompetitorPriceIn */
+        CompetitorPriceIn: {
+            /** Competitor */
+            competitor: string;
+            /** Product Ref */
+            product_ref: string;
+            /** Product Id */
+            product_id?: string | null;
+            /** Price */
+            price: number | string;
+            /** Currency */
+            currency: string;
+            /** Unit */
+            unit?: string | null;
+            /**
+             * Observed On
+             * Format: date
+             */
+            observed_on: string;
+            /** Source Url */
+            source_url?: string | null;
+            /** Note */
+            note?: string | null;
+        };
+        /** CompetitorPriceInPatch */
+        CompetitorPriceInPatch: {
+            /** Competitor */
+            competitor?: string | null;
+            /** Product Ref */
+            product_ref?: string | null;
+            /** Product Id */
+            product_id?: string | null;
+            /** Price */
+            price?: number | string | null;
+            /** Currency */
+            currency?: string | null;
+            /** Unit */
+            unit?: string | null;
+            /** Observed On */
+            observed_on?: string | null;
+            /** Source Url */
+            source_url?: string | null;
+            /** Note */
+            note?: string | null;
+        };
+        /** CompetitorPriceOut */
+        CompetitorPriceOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Created By */
+            created_by?: string | null;
+            /** Competitor */
+            competitor?: string | null;
+            /** Product Ref */
+            product_ref?: string | null;
+            /** Product Id */
+            product_id?: string | null;
+            /** Price */
+            price?: string | null;
+            /** Currency */
+            currency?: string | null;
+            /** Unit */
+            unit?: string | null;
+            /** Observed On */
+            observed_on?: string | null;
+            /** Source Url */
+            source_url?: string | null;
+            /** Note */
+            note?: string | null;
+        };
+        /** CompetitorPriceOutPage */
+        CompetitorPriceOutPage: {
+            /** Items */
+            items: components["schemas"]["CompetitorPriceOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
         };
@@ -3629,6 +6015,329 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /** ContentItemIn */
+        ContentItemIn: {
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "instagram" | "facebook" | "telegram" | "youtube" | "tiktok" | "linkedin" | "other";
+            /** Account Ref */
+            account_ref: string;
+            /** External Id */
+            external_id?: string | null;
+            /**
+             * Kind
+             * @default other
+             * @enum {string}
+             */
+            kind?: "expert" | "test" | "before_after" | "story" | "review" | "other";
+            /** Hook Text */
+            hook_text?: string | null;
+            /** Caption */
+            caption?: string | null;
+            /** Url */
+            url?: string | null;
+            /**
+             * Status
+             * @default idea
+             * @enum {string}
+             */
+            status?: "idea" | "planned" | "filming" | "published" | "archived";
+            /** Planned On */
+            planned_on?: string | null;
+            /** Published At */
+            published_at?: string | null;
+            /** Assignee Id */
+            assignee_id?: string | null;
+            /** Collab Partner Id */
+            collab_partner_id?: string | null;
+            /** Script Id */
+            script_id?: string | null;
+        };
+        /** ContentItemInPatch */
+        ContentItemInPatch: {
+            /** Platform */
+            platform?: ("instagram" | "facebook" | "telegram" | "youtube" | "tiktok" | "linkedin" | "other") | null;
+            /** Account Ref */
+            account_ref?: string | null;
+            /** External Id */
+            external_id?: string | null;
+            /** Kind */
+            kind?: ("expert" | "test" | "before_after" | "story" | "review" | "other") | null;
+            /** Hook Text */
+            hook_text?: string | null;
+            /** Caption */
+            caption?: string | null;
+            /** Url */
+            url?: string | null;
+            /** Status */
+            status?: ("idea" | "planned" | "filming" | "published" | "archived") | null;
+            /** Planned On */
+            planned_on?: string | null;
+            /** Published At */
+            published_at?: string | null;
+            /** Assignee Id */
+            assignee_id?: string | null;
+            /** Collab Partner Id */
+            collab_partner_id?: string | null;
+            /** Script Id */
+            script_id?: string | null;
+        };
+        /** ContentItemOut */
+        ContentItemOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Created By */
+            created_by?: string | null;
+            /** Platform */
+            platform?: ("instagram" | "facebook" | "telegram" | "youtube" | "tiktok" | "linkedin" | "other") | null;
+            /** Account Ref */
+            account_ref?: string | null;
+            /** External Id */
+            external_id?: string | null;
+            /** Kind */
+            kind?: ("expert" | "test" | "before_after" | "story" | "review" | "other") | null;
+            /** Hook Text */
+            hook_text?: string | null;
+            /** Caption */
+            caption?: string | null;
+            /** Url */
+            url?: string | null;
+            /** Status */
+            status?: ("idea" | "planned" | "filming" | "published" | "archived") | null;
+            /** Planned On */
+            planned_on?: string | null;
+            /** Published At */
+            published_at?: string | null;
+            /** Assignee Id */
+            assignee_id?: string | null;
+            /** Collab Partner Id */
+            collab_partner_id?: string | null;
+            /** Script Id */
+            script_id?: string | null;
+            /** Source Id */
+            source_id?: string | null;
+        };
+        /** ContentItemOutPage */
+        ContentItemOutPage: {
+            /** Items */
+            items: components["schemas"]["ContentItemOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** ContentScriptIn */
+        ContentScriptIn: {
+            /** Title */
+            title: string;
+            /**
+             * Kind
+             * @default other
+             * @enum {string}
+             */
+            kind?: "expert" | "test" | "before_after" | "story" | "review" | "other";
+            /** Structure */
+            structure?: {
+                [key: string]: string;
+            };
+            /**
+             * Status
+             * @default draft
+             * @enum {string}
+             */
+            status?: "draft" | "approved" | "used";
+            /** Tags */
+            tags?: string[];
+        };
+        /** ContentScriptInPatch */
+        ContentScriptInPatch: {
+            /** Title */
+            title?: string | null;
+            /** Kind */
+            kind?: ("expert" | "test" | "before_after" | "story" | "review" | "other") | null;
+            /** Structure */
+            structure?: {
+                [key: string]: string;
+            } | null;
+            /** Status */
+            status?: ("draft" | "approved" | "used") | null;
+            /** Tags */
+            tags?: string[] | null;
+        };
+        /** ContentScriptOut */
+        ContentScriptOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Created By */
+            created_by?: string | null;
+            /** Title */
+            title?: string | null;
+            /** Kind */
+            kind?: ("expert" | "test" | "before_after" | "story" | "review" | "other") | null;
+            /** Structure */
+            structure?: {
+                [key: string]: string;
+            } | null;
+            /** Status */
+            status?: ("draft" | "approved" | "used") | null;
+            /** Tags */
+            tags?: string[] | null;
+        };
+        /** ContentScriptOutPage */
+        ContentScriptOutPage: {
+            /** Items */
+            items: components["schemas"]["ContentScriptOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** ContentStatsIn */
+        ContentStatsIn: {
+            /**
+             * Content Id
+             * Format: uuid
+             */
+            content_id: string;
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /**
+             * Views
+             * @default 0
+             */
+            views?: number;
+            /**
+             * Reach
+             * @default 0
+             */
+            reach?: number;
+            /** Retention 3S */
+            retention_3s?: number | string | null;
+            /** Completion Rate */
+            completion_rate?: number | string | null;
+            /**
+             * Likes
+             * @default 0
+             */
+            likes?: number;
+            /**
+             * Comments
+             * @default 0
+             */
+            comments?: number;
+            /**
+             * Shares
+             * @default 0
+             */
+            shares?: number;
+            /**
+             * Saves
+             * @default 0
+             */
+            saves?: number;
+            /**
+             * Profile Visits
+             * @default 0
+             */
+            profile_visits?: number;
+            /**
+             * Direct Messages
+             * @default 0
+             */
+            direct_messages?: number;
+        };
+        /** ContentStatsInPatch */
+        ContentStatsInPatch: {
+            /** Views */
+            views?: number | null;
+            /** Reach */
+            reach?: number | null;
+            /** Retention 3S */
+            retention_3s?: number | string | null;
+            /** Completion Rate */
+            completion_rate?: number | string | null;
+            /** Likes */
+            likes?: number | null;
+            /** Comments */
+            comments?: number | null;
+            /** Shares */
+            shares?: number | null;
+            /** Saves */
+            saves?: number | null;
+            /** Profile Visits */
+            profile_visits?: number | null;
+            /** Direct Messages */
+            direct_messages?: number | null;
+        };
+        /** ContentStatsOut */
+        ContentStatsOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Created By */
+            created_by?: string | null;
+            /** Content Id */
+            content_id?: string | null;
+            /** Day */
+            day?: string | null;
+            /** Views */
+            views?: number | null;
+            /** Reach */
+            reach?: number | null;
+            /** Retention 3S */
+            retention_3s?: string | null;
+            /** Completion Rate */
+            completion_rate?: string | null;
+            /** Likes */
+            likes?: number | null;
+            /** Comments */
+            comments?: number | null;
+            /** Shares */
+            shares?: number | null;
+            /** Saves */
+            saves?: number | null;
+            /** Profile Visits */
+            profile_visits?: number | null;
+            /** Direct Messages */
+            direct_messages?: number | null;
+        };
+        /** ContentStatsOutPage */
+        ContentStatsOutPage: {
+            /** Items */
+            items: components["schemas"]["ContentStatsOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
         /** ContractIn */
         ContractIn: {
             /**
@@ -3771,6 +6480,12 @@ export interface components {
             unread_count?: number | null;
             /** Handoff Reason */
             handoff_reason?: string | null;
+            /** Contact Name */
+            contact_name?: string | null;
+            /** Channel Kind */
+            channel_kind?: string | null;
+            /** Channel Name */
+            channel_name?: string | null;
         };
         /** ConversationOutPage */
         ConversationOutPage: {
@@ -4131,6 +6846,10 @@ export interface components {
             } | null;
             /** Tender Id */
             tender_id?: string | null;
+            /** Contact Name */
+            contact_name?: string | null;
+            /** Stage Code */
+            stage_code?: string | null;
         };
         /** DealOutPage */
         DealOutPage: {
@@ -4357,6 +7076,224 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /** EmailSequenceIn */
+        EmailSequenceIn: {
+            /** Name */
+            name: string;
+            /** Market */
+            market?: string | null;
+            /** Steps */
+            steps: components["schemas"]["SequenceStep"][];
+            /**
+             * Active
+             * @default true
+             */
+            active?: boolean;
+        };
+        /** EmailSequenceInPatch */
+        EmailSequenceInPatch: {
+            /** Name */
+            name?: string | null;
+            /** Market */
+            market?: string | null;
+            /** Steps */
+            steps?: components["schemas"]["SequenceStep"][] | null;
+            /** Active */
+            active?: boolean | null;
+        };
+        /** EmailSequenceOut */
+        EmailSequenceOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Created By */
+            created_by?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Market */
+            market?: string | null;
+            /** Steps */
+            steps?: components["schemas"]["SequenceStep"][] | null;
+            /** Active */
+            active?: boolean | null;
+        };
+        /** EmailSequenceOutPage */
+        EmailSequenceOutPage: {
+            /** Items */
+            items: components["schemas"]["EmailSequenceOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** EnrollIn */
+        EnrollIn: {
+            /**
+             * Sequence Id
+             * Format: uuid
+             */
+            sequence_id: string;
+            /**
+             * Contact Id
+             * Format: uuid
+             */
+            contact_id: string;
+        };
+        /** EventIn */
+        EventIn: {
+            /** Name */
+            name: string;
+            /** City */
+            city?: string | null;
+            /** Country */
+            country?: string | null;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /** Ends On */
+            ends_on?: string | null;
+            /** Registration Deadline */
+            registration_deadline?: string | null;
+            /** Compensation Deadline */
+            compensation_deadline?: string | null;
+            /** Url */
+            url?: string | null;
+            /**
+             * Status
+             * @default planned
+             * @enum {string}
+             */
+            status?: "planned" | "registered" | "attending" | "done" | "skipped";
+            /** Checklist */
+            checklist?: {
+                [key: string]: unknown;
+            }[];
+            /** Budget */
+            budget?: number | string | null;
+            /**
+             * Currency
+             * @default USD
+             */
+            currency?: string;
+            /** Notes */
+            notes?: string | null;
+        };
+        /** EventInPatch */
+        EventInPatch: {
+            /** Name */
+            name?: string | null;
+            /** City */
+            city?: string | null;
+            /** Country */
+            country?: string | null;
+            /** Starts On */
+            starts_on?: string | null;
+            /** Ends On */
+            ends_on?: string | null;
+            /** Registration Deadline */
+            registration_deadline?: string | null;
+            /** Compensation Deadline */
+            compensation_deadline?: string | null;
+            /** Url */
+            url?: string | null;
+            /** Status */
+            status?: ("planned" | "registered" | "attending" | "done" | "skipped") | null;
+            /** Checklist */
+            checklist?: {
+                [key: string]: unknown;
+            }[] | null;
+            /** Budget */
+            budget?: number | string | null;
+            /** Currency */
+            currency?: string | null;
+            /** Notes */
+            notes?: string | null;
+        };
+        /** EventLeadIn */
+        EventLeadIn: {
+            /** Full Name */
+            full_name: string;
+            /** Phone */
+            phone?: string | null;
+            /** Email */
+            email?: string | null;
+            /** Company */
+            company?: string | null;
+            /** Country */
+            country?: string | null;
+            /** Notes */
+            notes?: string | null;
+            /**
+             * Consent Marketing
+             * @default false
+             */
+            consent_marketing?: boolean;
+            /** Sequence Id */
+            sequence_id?: string | null;
+        };
+        /** EventOut */
+        EventOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Created By */
+            created_by?: string | null;
+            /** Name */
+            name?: string | null;
+            /** City */
+            city?: string | null;
+            /** Country */
+            country?: string | null;
+            /** Starts On */
+            starts_on?: string | null;
+            /** Ends On */
+            ends_on?: string | null;
+            /** Registration Deadline */
+            registration_deadline?: string | null;
+            /** Compensation Deadline */
+            compensation_deadline?: string | null;
+            /** Url */
+            url?: string | null;
+            /** Status */
+            status?: ("planned" | "registered" | "attending" | "done" | "skipped") | null;
+            /** Checklist */
+            checklist?: {
+                [key: string]: unknown;
+            }[] | null;
+            /** Budget */
+            budget?: string | null;
+            /** Currency */
+            currency?: string | null;
+            /** Notes */
+            notes?: string | null;
+            /** Source Id */
+            source_id?: string | null;
+        };
+        /** EventOutPage */
+        EventOutPage: {
+            /** Items */
+            items: components["schemas"]["EventOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
         /** ExpenseCategoryIn */
         ExpenseCategoryIn: {
             /** Code */
@@ -4522,6 +7459,52 @@ export interface components {
             items: components["schemas"]["ExpenseOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+        };
+        /** ExportDocumentIn */
+        ExportDocumentIn: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "proforma" | "invoice" | "packing_list" | "dop" | "certificates";
+        };
+        /** ExportPriceIn */
+        ExportPriceIn: {
+            /**
+             * Product Id
+             * Format: uuid
+             */
+            product_id: string;
+            /** Area M2 */
+            area_m2: number | string;
+            /** Destination Country */
+            destination_country: string;
+            /** Thickness Cm */
+            thickness_cm?: number | string | null;
+        };
+        /** FileOut */
+        FileOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Key */
+            key: string;
+            /** Filename */
+            filename: string;
+            /** Mime */
+            mime: string;
+            /** Size */
+            size: number;
+            /** Purpose */
+            purpose: string;
+            /** Public */
+            public: boolean;
+            /** Url */
+            url: string;
+            /** Created At */
+            created_at?: unknown;
         };
         /** FxRateIn */
         FxRateIn: {
@@ -4770,8 +7753,6 @@ export interface components {
             } | null;
             /** Status */
             status?: ("active" | "disabled") | null;
-            /** Secret */
-            secret?: string | null;
             /** Secret Id */
             secret_id?: string | null;
             /** Last Sync At */
@@ -4914,6 +7895,99 @@ export interface components {
             /** Amount */
             amount: string;
         };
+        /** KpiMeOut */
+        KpiMeOut: {
+            /** Period */
+            period: string;
+            /** Plan */
+            plan: {
+                [key: string]: string | null;
+            };
+            /** Fact */
+            fact: {
+                [key: string]: string;
+            };
+            /** Progress */
+            progress: {
+                [key: string]: string | null;
+            };
+            /** Forecast */
+            forecast: {
+                [key: string]: string;
+            };
+            /** Rank */
+            rank: number | null;
+            /** Bonus */
+            bonus: {
+                [key: string]: unknown;
+            };
+        };
+        /** KpiPlanIn */
+        KpiPlanIn: {
+            /**
+             * Period
+             * Format: date
+             */
+            period: string;
+            /** Membership Id */
+            membership_id?: string | null;
+            /** Channel */
+            channel?: string | null;
+            /**
+             * Metric
+             * @enum {string}
+             */
+            metric: "leads" | "contracts" | "quantity" | "revenue" | "profit" | "visits" | "calls";
+            /** Target */
+            target: number | string;
+        };
+        /** KpiPlanInPatch */
+        KpiPlanInPatch: {
+            /** Period */
+            period?: string | null;
+            /** Membership Id */
+            membership_id?: string | null;
+            /** Channel */
+            channel?: string | null;
+            /** Metric */
+            metric?: ("leads" | "contracts" | "quantity" | "revenue" | "profit" | "visits" | "calls") | null;
+            /** Target */
+            target?: number | string | null;
+        };
+        /** KpiPlanOut */
+        KpiPlanOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Created By */
+            created_by?: string | null;
+            /** Period */
+            period?: string | null;
+            /** Membership Id */
+            membership_id?: string | null;
+            /** Channel */
+            channel?: string | null;
+            /** Metric */
+            metric?: ("leads" | "contracts" | "quantity" | "revenue" | "profit" | "visits" | "calls") | null;
+            /** Target */
+            target?: string | null;
+        };
+        /** KpiPlanOutPage */
+        KpiPlanOutPage: {
+            /** Items */
+            items: components["schemas"]["KpiPlanOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
         /**
          * LeadIn
          * @description Sayt formasi: narx so'rash, namuna, katalog, hamkor bo'lish, kalkulyator, qo'ng'iroq.
@@ -4948,6 +8022,8 @@ export interface components {
              * @enum {string}
              */
             lang?: "uz" | "ru" | "en" | "tr" | "zh";
+            /** Partner Code */
+            partner_code?: string | null;
             attribution?: components["schemas"]["Attribution"];
             consent?: components["schemas"]["Consent"];
             /** Website */
@@ -5183,6 +8259,13 @@ export interface components {
             mfa_setup_required: boolean;
             tenant: components["schemas"]["TenantOut"];
         };
+        /** MePatchIn */
+        MePatchIn: {
+            /** Locale */
+            locale?: ("uz" | "ru" | "en") | null;
+            /** Display Name */
+            display_name?: string | null;
+        };
         /**
          * MemberCreateIn
          * @description Shaxs aynan bitta kalit bilan ko'rsatiladi: Telegram ID, email yoki telefon.
@@ -5367,6 +8450,338 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /** ObjectionIn */
+        ObjectionIn: {
+            /** Code */
+            code: string;
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "time" | "money" | "fit" | "authority" | "other";
+            /** Title */
+            title: {
+                [key: string]: string;
+            };
+            /** Responses */
+            responses?: {
+                [key: string]: string[];
+            };
+            /**
+             * Position
+             * @default 0
+             */
+            position?: number;
+            /**
+             * Active
+             * @default true
+             */
+            active?: boolean;
+        };
+        /** ObjectionInPatch */
+        ObjectionInPatch: {
+            /** Category */
+            category?: ("time" | "money" | "fit" | "authority" | "other") | null;
+            /** Title */
+            title?: {
+                [key: string]: string;
+            } | null;
+            /** Responses */
+            responses?: {
+                [key: string]: string[];
+            } | null;
+            /** Position */
+            position?: number | null;
+            /** Active */
+            active?: boolean | null;
+        };
+        /** ObjectionOut */
+        ObjectionOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Created By */
+            created_by?: string | null;
+            /** Code */
+            code?: string | null;
+            /** Category */
+            category?: ("time" | "money" | "fit" | "authority" | "other") | null;
+            /** Title */
+            title?: {
+                [key: string]: string;
+            } | null;
+            /** Responses */
+            responses?: {
+                [key: string]: string[];
+            } | null;
+            /** Position */
+            position?: number | null;
+            /** Active */
+            active?: boolean | null;
+        };
+        /** ObjectionOutPage */
+        ObjectionOutPage: {
+            /** Items */
+            items: components["schemas"]["ObjectionOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** OfferIn */
+        OfferIn: {
+            /** Code */
+            code: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "guarantee" | "free_service" | "bundle" | "discount" | "other";
+            /** Title */
+            title: {
+                [key: string]: string;
+            };
+            /** Description */
+            description?: {
+                [key: string]: string;
+            };
+            /**
+             * Active
+             * @default true
+             */
+            active?: boolean;
+        };
+        /** OfferInPatch */
+        OfferInPatch: {
+            /** Kind */
+            kind?: ("guarantee" | "free_service" | "bundle" | "discount" | "other") | null;
+            /** Title */
+            title?: {
+                [key: string]: string;
+            } | null;
+            /** Description */
+            description?: {
+                [key: string]: string;
+            } | null;
+            /** Active */
+            active?: boolean | null;
+        };
+        /** OfferOut */
+        OfferOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Created By */
+            created_by?: string | null;
+            /** Code */
+            code?: string | null;
+            /** Kind */
+            kind?: ("guarantee" | "free_service" | "bundle" | "discount" | "other") | null;
+            /** Title */
+            title?: {
+                [key: string]: string;
+            } | null;
+            /** Description */
+            description?: {
+                [key: string]: string;
+            } | null;
+            /** Active */
+            active?: boolean | null;
+        };
+        /** OfferOutPage */
+        OfferOutPage: {
+            /** Items */
+            items: components["schemas"]["OfferOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** OpportunityIn */
+        OpportunityIn: {
+            /**
+             * Kind
+             * @default other
+             * @enum {string}
+             */
+            kind?: "tender_winner" | "event_contact" | "competitor" | "other";
+            /** Title */
+            title: string;
+            /** Company Name */
+            company_name?: string | null;
+            /** Inn */
+            inn?: string | null;
+            /** Region */
+            region?: string | null;
+            /**
+             * Status
+             * @default new
+             * @enum {string}
+             */
+            status?: "new" | "contacted" | "converted" | "dismissed";
+            /** Contact Id */
+            contact_id?: string | null;
+            /** Deal Id */
+            deal_id?: string | null;
+        };
+        /** OpportunityInPatch */
+        OpportunityInPatch: {
+            /** Kind */
+            kind?: ("tender_winner" | "event_contact" | "competitor" | "other") | null;
+            /** Title */
+            title?: string | null;
+            /** Company Name */
+            company_name?: string | null;
+            /** Inn */
+            inn?: string | null;
+            /** Region */
+            region?: string | null;
+            /** Status */
+            status?: ("new" | "contacted" | "converted" | "dismissed") | null;
+            /** Contact Id */
+            contact_id?: string | null;
+            /** Deal Id */
+            deal_id?: string | null;
+        };
+        /** OpportunityOut */
+        OpportunityOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Created By */
+            created_by?: string | null;
+            /** Kind */
+            kind?: ("tender_winner" | "event_contact" | "competitor" | "other") | null;
+            /** Title */
+            title?: string | null;
+            /** Company Name */
+            company_name?: string | null;
+            /** Inn */
+            inn?: string | null;
+            /** Region */
+            region?: string | null;
+            /** Status */
+            status?: ("new" | "contacted" | "converted" | "dismissed") | null;
+            /** Contact Id */
+            contact_id?: string | null;
+            /** Deal Id */
+            deal_id?: string | null;
+        };
+        /** OpportunityOutPage */
+        OpportunityOutPage: {
+            /** Items */
+            items: components["schemas"]["OpportunityOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** PartnerIn */
+        PartnerIn: {
+            /**
+             * Contact Id
+             * Format: uuid
+             */
+            contact_id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "master" | "designer" | "builder" | "blogger" | "neighbor" | "other";
+            /** Code */
+            code?: string | null;
+            /** Currency */
+            currency?: string | null;
+            /** Cashback Pct */
+            cashback_pct?: number | string | null;
+            /**
+             * Active
+             * @default true
+             */
+            active?: boolean;
+            /** Business */
+            business?: string | null;
+        };
+        /** PartnerInPatch */
+        PartnerInPatch: {
+            /** Kind */
+            kind?: ("master" | "designer" | "builder" | "blogger" | "neighbor" | "other") | null;
+            /** Currency */
+            currency?: string | null;
+            /** Cashback Pct */
+            cashback_pct?: number | string | null;
+            /** Active */
+            active?: boolean | null;
+            /** Business */
+            business?: string | null;
+        };
+        /** PartnerOut */
+        PartnerOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Created By */
+            created_by?: string | null;
+            /** Contact Id */
+            contact_id?: string | null;
+            /** Kind */
+            kind?: ("master" | "designer" | "builder" | "blogger" | "neighbor" | "other") | null;
+            /** Code */
+            code?: string | null;
+            /** Currency */
+            currency?: string | null;
+            /** Cashback Pct */
+            cashback_pct?: string | null;
+            /** Active */
+            active?: boolean | null;
+            /** Business */
+            business?: string | null;
+            /** Level */
+            level?: string | null;
+            /** Points Balance */
+            points_balance?: number | null;
+            /** Points Year */
+            points_year?: number | null;
+            /** Cashback Balance */
+            cashback_balance?: string | null;
+        };
+        /** PartnerOutPage */
+        PartnerOutPage: {
+            /** Items */
+            items: components["schemas"]["PartnerOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
         /** PasswordChangeIn */
         PasswordChangeIn: {
             /** Current Password */
@@ -5414,6 +8829,19 @@ export interface components {
             received_at?: string | null;
             /** Note */
             note?: string | null;
+        };
+        /** PayoutIn */
+        PayoutIn: {
+            /** Amount */
+            amount: number | string;
+            /** Note */
+            note?: string | null;
+            /**
+             * Method
+             * @default cash
+             * @enum {string}
+             */
+            method?: "cash" | "bank" | "card" | "other";
         };
         /** PermissionOut */
         PermissionOut: {
@@ -5497,6 +8925,102 @@ export interface components {
             items: components["schemas"]["PipelineOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+        };
+        /** PlaybookIn */
+        PlaybookIn: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: {
+                [key: string]: string;
+            };
+            /** Client Kinds */
+            client_kinds?: string[];
+            /** Steps */
+            steps: components["schemas"]["PlaybookStep"][];
+            /**
+             * Is Default
+             * @default false
+             */
+            is_default?: boolean;
+            /**
+             * Active
+             * @default true
+             */
+            active?: boolean;
+        };
+        /** PlaybookInPatch */
+        PlaybookInPatch: {
+            /** Name */
+            name?: {
+                [key: string]: string;
+            } | null;
+            /** Client Kinds */
+            client_kinds?: string[] | null;
+            /** Steps */
+            steps?: components["schemas"]["PlaybookStep"][] | null;
+            /** Is Default */
+            is_default?: boolean | null;
+            /** Active */
+            active?: boolean | null;
+        };
+        /** PlaybookOut */
+        PlaybookOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Created By */
+            created_by?: string | null;
+            /** Code */
+            code?: string | null;
+            /** Name */
+            name?: {
+                [key: string]: string;
+            } | null;
+            /** Client Kinds */
+            client_kinds?: string[] | null;
+            /** Steps */
+            steps?: components["schemas"]["PlaybookStep"][] | null;
+            /** Is Default */
+            is_default?: boolean | null;
+            /** Active */
+            active?: boolean | null;
+        };
+        /** PlaybookOutPage */
+        PlaybookOutPage: {
+            /** Items */
+            items: components["schemas"]["PlaybookOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** PlaybookStep */
+        PlaybookStep: {
+            /** Code */
+            code: string;
+            /** Title */
+            title: {
+                [key: string]: string;
+            };
+            /** Hint */
+            hint?: {
+                [key: string]: string;
+            };
+        };
+        /** PointsAdjustIn */
+        PointsAdjustIn: {
+            /** Points */
+            points: number;
+            /** Reason */
+            reason: string;
         };
         /** PriceListIn */
         PriceListIn: {
@@ -5915,6 +9439,72 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /** ReferralIn */
+        ReferralIn: {
+            /**
+             * Partner Id
+             * Format: uuid
+             */
+            partner_id: string;
+            /**
+             * Direction
+             * @enum {string}
+             */
+            direction: "in" | "out";
+            /** Contact Id */
+            contact_id?: string | null;
+            /** Deal Id */
+            deal_id?: string | null;
+            /** Note */
+            note?: string | null;
+        };
+        /** ReferralInPatch */
+        ReferralInPatch: {
+            /** Partner Id */
+            partner_id?: string | null;
+            /** Direction */
+            direction?: ("in" | "out") | null;
+            /** Contact Id */
+            contact_id?: string | null;
+            /** Deal Id */
+            deal_id?: string | null;
+            /** Note */
+            note?: string | null;
+        };
+        /** ReferralOut */
+        ReferralOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Created By */
+            created_by?: string | null;
+            /** Partner Id */
+            partner_id?: string | null;
+            /** Direction */
+            direction?: ("in" | "out") | null;
+            /** Contact Id */
+            contact_id?: string | null;
+            /** Deal Id */
+            deal_id?: string | null;
+            /** Note */
+            note?: string | null;
+        };
+        /** ReferralOutPage */
+        ReferralOutPage: {
+            /** Items */
+            items: components["schemas"]["ReferralOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
         /** ReplyTemplateIn */
         ReplyTemplateIn: {
             /** Title */
@@ -6127,6 +9717,150 @@ export interface components {
             /** Grants */
             grants?: components["schemas"]["GrantModel"][] | null;
         };
+        /** SampleIn */
+        SampleIn: {
+            /**
+             * Contact Id
+             * Format: uuid
+             */
+            contact_id: string;
+            /** Deal Id */
+            deal_id?: string | null;
+            /** Product Id */
+            product_id?: string | null;
+            /** Description */
+            description?: string | null;
+            /**
+             * Status
+             * @default requested
+             * @enum {string}
+             */
+            status?: "requested" | "sent" | "delivered" | "feedback" | "ordered" | "lost";
+            /** Sent On */
+            sent_on?: string | null;
+            /** Delivered On */
+            delivered_on?: string | null;
+            /** Feedback */
+            feedback?: string | null;
+            /** Carrier */
+            carrier?: string | null;
+            /** Tracking Number */
+            tracking_number?: string | null;
+            /**
+             * Cost
+             * @default 0
+             */
+            cost?: number | string;
+            /**
+             * Currency
+             * @default USD
+             */
+            currency?: string;
+        };
+        /** SampleInPatch */
+        SampleInPatch: {
+            /** Contact Id */
+            contact_id?: string | null;
+            /** Deal Id */
+            deal_id?: string | null;
+            /** Product Id */
+            product_id?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Status */
+            status?: ("requested" | "sent" | "delivered" | "feedback" | "ordered" | "lost") | null;
+            /** Sent On */
+            sent_on?: string | null;
+            /** Delivered On */
+            delivered_on?: string | null;
+            /** Feedback */
+            feedback?: string | null;
+            /** Carrier */
+            carrier?: string | null;
+            /** Tracking Number */
+            tracking_number?: string | null;
+            /** Cost */
+            cost?: number | string | null;
+            /** Currency */
+            currency?: string | null;
+        };
+        /** SampleOut */
+        SampleOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Created By */
+            created_by?: string | null;
+            /** Contact Id */
+            contact_id?: string | null;
+            /** Deal Id */
+            deal_id?: string | null;
+            /** Product Id */
+            product_id?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Status */
+            status?: ("requested" | "sent" | "delivered" | "feedback" | "ordered" | "lost") | null;
+            /** Sent On */
+            sent_on?: string | null;
+            /** Delivered On */
+            delivered_on?: string | null;
+            /** Feedback */
+            feedback?: string | null;
+            /** Carrier */
+            carrier?: string | null;
+            /** Tracking Number */
+            tracking_number?: string | null;
+            /** Cost */
+            cost?: string | null;
+            /** Currency */
+            currency?: string | null;
+        };
+        /** SampleOutPage */
+        SampleOutPage: {
+            /** Items */
+            items: components["schemas"]["SampleOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** ScriptOut */
+        ScriptOut: {
+            /** Playbook Code */
+            playbook_code: string | null;
+            /** Steps */
+            steps: components["schemas"]["ScriptStepOut"][];
+        };
+        /** ScriptStepIn */
+        ScriptStepIn: {
+            /** Step Code */
+            step_code: string;
+            /** Done */
+            done: boolean;
+            /** Note */
+            note?: string | null;
+        };
+        /** ScriptStepOut */
+        ScriptStepOut: {
+            /** Code */
+            code: string;
+            /** Title */
+            title: string;
+            /** Hint */
+            hint: string;
+            /** Done */
+            done: boolean;
+            /** Note */
+            note?: string | null;
+        };
         /** SendMessageIn */
         SendMessageIn: {
             /** Text */
@@ -6140,6 +9874,208 @@ export interface components {
             attachments?: {
                 [key: string]: unknown;
             }[];
+        };
+        /** SequenceStep */
+        SequenceStep: {
+            /** Delay Days */
+            delay_days: number;
+            /** Subject */
+            subject: {
+                [key: string]: string;
+            };
+            /** Body */
+            body: {
+                [key: string]: string;
+            };
+        };
+        /** ShipmentIn */
+        ShipmentIn: {
+            /**
+             * Deal Id
+             * Format: uuid
+             */
+            deal_id: string;
+            /**
+             * Incoterm
+             * @default FCA
+             * @enum {string}
+             */
+            incoterm?: "EXW" | "FCA" | "FOB" | "CFR" | "CIF" | "CPT" | "CIP" | "DAP" | "DDP";
+            /** Destination Country */
+            destination_country: string;
+            /** Destination Port */
+            destination_port?: string | null;
+            /**
+             * Containers
+             * @default 1
+             */
+            containers?: number;
+            /** Area M2 */
+            area_m2?: number | string | null;
+            /** Weight Kg */
+            weight_kg?: number | string | null;
+            /** Pallets */
+            pallets?: number | null;
+            /**
+             * Status
+             * @default planning
+             * @enum {string}
+             */
+            status?: "planning" | "production" | "loaded" | "shipped" | "delivered" | "canceled";
+            /** Etd */
+            etd?: string | null;
+            /** Eta */
+            eta?: string | null;
+            /** Fx Due Date */
+            fx_due_date?: string | null;
+            /** Fx Received On */
+            fx_received_on?: string | null;
+            /** Fx Amount */
+            fx_amount?: number | string | null;
+            /** Currency */
+            currency?: string | null;
+        };
+        /** ShipmentInPatch */
+        ShipmentInPatch: {
+            /** Incoterm */
+            incoterm?: ("EXW" | "FCA" | "FOB" | "CFR" | "CIF" | "CPT" | "CIP" | "DAP" | "DDP") | null;
+            /** Destination Country */
+            destination_country?: string | null;
+            /** Destination Port */
+            destination_port?: string | null;
+            /** Containers */
+            containers?: number | null;
+            /** Area M2 */
+            area_m2?: number | string | null;
+            /** Weight Kg */
+            weight_kg?: number | string | null;
+            /** Pallets */
+            pallets?: number | null;
+            /** Status */
+            status?: ("planning" | "production" | "loaded" | "shipped" | "delivered" | "canceled") | null;
+            /** Etd */
+            etd?: string | null;
+            /** Eta */
+            eta?: string | null;
+            /** Fx Due Date */
+            fx_due_date?: string | null;
+            /** Fx Received On */
+            fx_received_on?: string | null;
+            /** Fx Amount */
+            fx_amount?: number | string | null;
+            /** Currency */
+            currency?: string | null;
+        };
+        /** ShipmentOut */
+        ShipmentOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Created By */
+            created_by?: string | null;
+            /** Deal Id */
+            deal_id?: string | null;
+            /** Incoterm */
+            incoterm?: ("EXW" | "FCA" | "FOB" | "CFR" | "CIF" | "CPT" | "CIP" | "DAP" | "DDP") | null;
+            /** Destination Country */
+            destination_country?: string | null;
+            /** Destination Port */
+            destination_port?: string | null;
+            /** Containers */
+            containers?: number | null;
+            /** Area M2 */
+            area_m2?: string | null;
+            /** Weight Kg */
+            weight_kg?: string | null;
+            /** Pallets */
+            pallets?: number | null;
+            /** Status */
+            status?: ("planning" | "production" | "loaded" | "shipped" | "delivered" | "canceled") | null;
+            /** Etd */
+            etd?: string | null;
+            /** Eta */
+            eta?: string | null;
+            /** Fx Due Date */
+            fx_due_date?: string | null;
+            /** Fx Received On */
+            fx_received_on?: string | null;
+            /** Fx Amount */
+            fx_amount?: string | null;
+            /** Currency */
+            currency?: string | null;
+        };
+        /** ShipmentOutPage */
+        ShipmentOutPage: {
+            /** Items */
+            items: components["schemas"]["ShipmentOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** ShootingDayIn */
+        ShootingDayIn: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Location */
+            location?: string | null;
+            /** Script Ids */
+            script_ids?: string[];
+            /** Notes */
+            notes?: string | null;
+        };
+        /** ShootingDayInPatch */
+        ShootingDayInPatch: {
+            /** Day */
+            day?: string | null;
+            /** Location */
+            location?: string | null;
+            /** Script Ids */
+            script_ids?: string[] | null;
+            /** Notes */
+            notes?: string | null;
+        };
+        /** ShootingDayOut */
+        ShootingDayOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Created By */
+            created_by?: string | null;
+            /** Day */
+            day?: string | null;
+            /** Location */
+            location?: string | null;
+            /** Script Ids */
+            script_ids?: string[] | null;
+            /** Notes */
+            notes?: string | null;
+        };
+        /** ShootingDayOutPage */
+        ShootingDayOutPage: {
+            /** Items */
+            items: components["schemas"]["ShootingDayOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
         };
         /** SiteContentIn */
         SiteContentIn: {
@@ -6200,6 +10136,94 @@ export interface components {
         SiteContentOutPage: {
             /** Items */
             items: components["schemas"]["SiteContentOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** SiteObjectIn */
+        SiteObjectIn: {
+            /** Name */
+            name: string;
+            /** Lat */
+            lat: number | string;
+            /** Lng */
+            lng: number | string;
+            /** Address */
+            address?: string | null;
+            /**
+             * Status
+             * @default new
+             * @enum {string}
+             */
+            status?: "new" | "visited" | "offer" | "contract";
+            /** Contact Id */
+            contact_id?: string | null;
+            /** Deal Id */
+            deal_id?: string | null;
+            /** Owner Id */
+            owner_id?: string | null;
+            /** Notes */
+            notes?: string | null;
+        };
+        /** SiteObjectInPatch */
+        SiteObjectInPatch: {
+            /** Name */
+            name?: string | null;
+            /** Lat */
+            lat?: number | string | null;
+            /** Lng */
+            lng?: number | string | null;
+            /** Address */
+            address?: string | null;
+            /** Status */
+            status?: ("new" | "visited" | "offer" | "contract") | null;
+            /** Contact Id */
+            contact_id?: string | null;
+            /** Deal Id */
+            deal_id?: string | null;
+            /** Owner Id */
+            owner_id?: string | null;
+            /** Notes */
+            notes?: string | null;
+        };
+        /** SiteObjectOut */
+        SiteObjectOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Created By */
+            created_by?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Lat */
+            lat?: string | null;
+            /** Lng */
+            lng?: string | null;
+            /** Address */
+            address?: string | null;
+            /** Status */
+            status?: ("new" | "visited" | "offer" | "contract") | null;
+            /** Contact Id */
+            contact_id?: string | null;
+            /** Deal Id */
+            deal_id?: string | null;
+            /** Owner Id */
+            owner_id?: string | null;
+            /** Notes */
+            notes?: string | null;
+        };
+        /** SiteObjectOutPage */
+        SiteObjectOutPage: {
+            /** Items */
+            items: components["schemas"]["SiteObjectOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
         };
@@ -6715,6 +10739,343 @@ export interface components {
             /** Enabled Modules */
             enabled_modules?: string[] | null;
         };
+        /** TenderDecisionIn */
+        TenderDecisionIn: {
+            /** Participate */
+            participate: boolean;
+            /** Owner Id */
+            owner_id?: string | null;
+            /** Note */
+            note?: string | null;
+        };
+        /** TenderFilterIn */
+        TenderFilterIn: {
+            /** Name */
+            name: string;
+            /** Keywords */
+            keywords?: string[];
+            /** Exclude Keywords */
+            exclude_keywords?: string[];
+            /** Ikpu Codes */
+            ikpu_codes?: string[];
+            /** Regions */
+            regions?: string[];
+            /** Min Amount */
+            min_amount?: number | string | null;
+            /** Max Amount */
+            max_amount?: number | string | null;
+            /**
+             * Active
+             * @default true
+             */
+            active?: boolean;
+        };
+        /** TenderFilterInPatch */
+        TenderFilterInPatch: {
+            /** Name */
+            name?: string | null;
+            /** Keywords */
+            keywords?: string[] | null;
+            /** Exclude Keywords */
+            exclude_keywords?: string[] | null;
+            /** Ikpu Codes */
+            ikpu_codes?: string[] | null;
+            /** Regions */
+            regions?: string[] | null;
+            /** Min Amount */
+            min_amount?: number | string | null;
+            /** Max Amount */
+            max_amount?: number | string | null;
+            /** Active */
+            active?: boolean | null;
+        };
+        /** TenderFilterOut */
+        TenderFilterOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Created By */
+            created_by?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Keywords */
+            keywords?: string[] | null;
+            /** Exclude Keywords */
+            exclude_keywords?: string[] | null;
+            /** Ikpu Codes */
+            ikpu_codes?: string[] | null;
+            /** Regions */
+            regions?: string[] | null;
+            /** Min Amount */
+            min_amount?: string | null;
+            /** Max Amount */
+            max_amount?: string | null;
+            /** Active */
+            active?: boolean | null;
+        };
+        /** TenderFilterOutPage */
+        TenderFilterOutPage: {
+            /** Items */
+            items: components["schemas"]["TenderFilterOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /**
+         * TenderIn
+         * @description Qo'lda kiritilgan tender (portal yig'uvchisidan tashqari).
+         */
+        TenderIn: {
+            /**
+             * Source Code
+             * @default manual
+             */
+            source_code?: string;
+            /** External Id */
+            external_id: string;
+            /** Title */
+            title: string;
+            /** Description */
+            description?: string | null;
+            /** Customer Name */
+            customer_name?: string | null;
+            /** Customer Inn */
+            customer_inn?: string | null;
+            /** Region */
+            region?: string | null;
+            /** Ikpu Codes */
+            ikpu_codes?: string[];
+            /** Quantity Text */
+            quantity_text?: string | null;
+            /** Amount */
+            amount?: number | string | null;
+            /**
+             * Currency
+             * @default UZS
+             */
+            currency?: string;
+            /** Published At */
+            published_at?: string | null;
+            /** Deadline At */
+            deadline_at?: string | null;
+            /** Url */
+            url?: string | null;
+        };
+        /** TenderInPatch */
+        TenderInPatch: {
+            /** Title */
+            title?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Customer Name */
+            customer_name?: string | null;
+            /** Customer Inn */
+            customer_inn?: string | null;
+            /** Region */
+            region?: string | null;
+            /** Ikpu Codes */
+            ikpu_codes?: string[] | null;
+            /** Quantity Text */
+            quantity_text?: string | null;
+            /** Amount */
+            amount?: number | string | null;
+            /** Currency */
+            currency?: string | null;
+            /** Published At */
+            published_at?: string | null;
+            /** Deadline At */
+            deadline_at?: string | null;
+            /** Url */
+            url?: string | null;
+        };
+        /** TenderOut */
+        TenderOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Created By */
+            created_by?: string | null;
+            /** Source Code */
+            source_code?: string | null;
+            /** External Id */
+            external_id?: string | null;
+            /** Title */
+            title?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Customer Name */
+            customer_name?: string | null;
+            /** Customer Inn */
+            customer_inn?: string | null;
+            /** Region */
+            region?: string | null;
+            /** Ikpu Codes */
+            ikpu_codes?: string[] | null;
+            /** Quantity Text */
+            quantity_text?: string | null;
+            /** Amount */
+            amount?: string | null;
+            /** Currency */
+            currency?: string | null;
+            /** Published At */
+            published_at?: string | null;
+            /** Deadline At */
+            deadline_at?: string | null;
+            /** Url */
+            url?: string | null;
+            /** Lot Number */
+            lot_number?: string | null;
+            /** Status */
+            status?: string | null;
+            /** Score */
+            score?: number | null;
+            /** Matched Filters */
+            matched_filters?: string[] | null;
+            /** Summary */
+            summary?: {
+                [key: string]: unknown;
+            } | null;
+            /** Estimate */
+            estimate?: {
+                [key: string]: unknown;
+            } | null;
+            /** Checklist */
+            checklist?: {
+                [key: string]: unknown;
+            }[] | null;
+            /** Deal Id */
+            deal_id?: string | null;
+            /** Owner Id */
+            owner_id?: string | null;
+            /** Decided By */
+            decided_by?: string | null;
+            /** Decided At */
+            decided_at?: string | null;
+            /** Result Reason */
+            result_reason?: string | null;
+            /** Our Price */
+            our_price?: string | null;
+        };
+        /** TenderOutPage */
+        TenderOutPage: {
+            /** Items */
+            items: components["schemas"]["TenderOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** TenderResultIn */
+        TenderResultIn: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "submitted" | "won" | "lost";
+            /** Reason */
+            reason?: string | null;
+            /** Our Price */
+            our_price?: number | string | null;
+        };
+        /** TenderSourceIn */
+        TenderSourceIn: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Base Url */
+            base_url: string;
+            /**
+             * Active
+             * @default true
+             */
+            active?: boolean;
+            /** Settings */
+            settings?: {
+                [key: string]: unknown;
+            };
+            /**
+             * Min Interval Minutes
+             * @default 90
+             */
+            min_interval_minutes?: number;
+        };
+        /** TenderSourceInPatch */
+        TenderSourceInPatch: {
+            /** Name */
+            name?: string | null;
+            /** Base Url */
+            base_url?: string | null;
+            /** Active */
+            active?: boolean | null;
+            /** Settings */
+            settings?: {
+                [key: string]: unknown;
+            } | null;
+            /** Min Interval Minutes */
+            min_interval_minutes?: number | null;
+        };
+        /** TenderSourceOut */
+        TenderSourceOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Created By */
+            created_by?: string | null;
+            /** Code */
+            code?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Base Url */
+            base_url?: string | null;
+            /** Active */
+            active?: boolean | null;
+            /** Settings */
+            settings?: {
+                [key: string]: unknown;
+            } | null;
+            /** Min Interval Minutes */
+            min_interval_minutes?: number | null;
+            /** Last Run At */
+            last_run_at?: string | null;
+            /** Last Success At */
+            last_success_at?: string | null;
+            /** Last Error */
+            last_error?: string | null;
+            /** Error Count */
+            error_count?: number | null;
+        };
+        /** TenderSourceOutPage */
+        TenderSourceOutPage: {
+            /** Items */
+            items: components["schemas"]["TenderSourceOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
         /** TimelineEntry */
         TimelineEntry: {
             /**
@@ -6841,6 +11202,123 @@ export interface components {
             /** Context */
             ctx?: Record<string, never>;
         };
+        /** VisitIn */
+        VisitIn: {
+            /**
+             * Client Ref
+             * Format: uuid
+             */
+            client_ref: string;
+            /** Deal Id */
+            deal_id?: string | null;
+            /** Contact Id */
+            contact_id?: string | null;
+            /** Site Object Id */
+            site_object_id?: string | null;
+            /** Lat */
+            lat: number | string;
+            /** Lng */
+            lng: number | string;
+            /** Accuracy M */
+            accuracy_m?: number | null;
+            /**
+             * Result
+             * @enum {string}
+             */
+            result: "met" | "not_met" | "offer" | "contract" | "other";
+            /** Notes */
+            notes?: string | null;
+            /** Next Step */
+            next_step?: string | null;
+            /** Next Step At */
+            next_step_at?: string | null;
+            /** Photo Keys */
+            photo_keys?: string[];
+            /**
+             * Visited At
+             * Format: date-time
+             */
+            visited_at: string;
+        };
+        /** VisitInPatch */
+        VisitInPatch: {
+            /** Deal Id */
+            deal_id?: string | null;
+            /** Contact Id */
+            contact_id?: string | null;
+            /** Site Object Id */
+            site_object_id?: string | null;
+            /** Lat */
+            lat?: number | string | null;
+            /** Lng */
+            lng?: number | string | null;
+            /** Accuracy M */
+            accuracy_m?: number | null;
+            /** Result */
+            result?: ("met" | "not_met" | "offer" | "contract" | "other") | null;
+            /** Notes */
+            notes?: string | null;
+            /** Next Step */
+            next_step?: string | null;
+            /** Next Step At */
+            next_step_at?: string | null;
+            /** Photo Keys */
+            photo_keys?: string[] | null;
+            /** Visited At */
+            visited_at?: string | null;
+        };
+        /** VisitOut */
+        VisitOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Created By */
+            created_by?: string | null;
+            /** Client Ref */
+            client_ref?: string | null;
+            /** Deal Id */
+            deal_id?: string | null;
+            /** Contact Id */
+            contact_id?: string | null;
+            /** Site Object Id */
+            site_object_id?: string | null;
+            /** Lat */
+            lat?: string | null;
+            /** Lng */
+            lng?: string | null;
+            /** Accuracy M */
+            accuracy_m?: number | null;
+            /** Result */
+            result?: ("met" | "not_met" | "offer" | "contract" | "other") | null;
+            /** Notes */
+            notes?: string | null;
+            /** Next Step */
+            next_step?: string | null;
+            /** Next Step At */
+            next_step_at?: string | null;
+            /** Photo Keys */
+            photo_keys?: string[] | null;
+            /** Visited At */
+            visited_at?: string | null;
+            /** Membership Id */
+            membership_id?: string | null;
+        };
+        /** VisitOutPage */
+        VisitOutPage: {
+            /** Items */
+            items: components["schemas"]["VisitOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
         /** WebhookInfoOut */
         WebhookInfoOut: {
             /** Webhook Url */
@@ -6891,6 +11369,135 @@ export interface components {
         _ApprovalFieldsOutPage: {
             /** Items */
             items: components["schemas"]["_ApprovalFieldsOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** _BonusFieldsOut */
+        _BonusFieldsOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Created By */
+            created_by?: string | null;
+            /** Status */
+            status?: ("calculated" | "approved" | "paid") | null;
+            /** Membership Id */
+            membership_id?: string | null;
+            /** Period */
+            period?: string | null;
+            /** Amount */
+            amount?: string | null;
+            /** Currency */
+            currency?: string | null;
+            /** Details */
+            details?: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /** _BonusFieldsOutPage */
+        _BonusFieldsOutPage: {
+            /** Items */
+            items: components["schemas"]["_BonusFieldsOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** _BonusFieldsPatch */
+        _BonusFieldsPatch: {
+            /** Status */
+            status?: ("calculated" | "approved" | "paid") | null;
+        };
+        /** _CallFieldsOut */
+        _CallFieldsOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Created By */
+            created_by?: string | null;
+            /** Direction */
+            direction?: string | null;
+            /** Status */
+            status?: string | null;
+            /** From Phone */
+            from_phone?: string | null;
+            /** To Phone */
+            to_phone?: string | null;
+            /** Line */
+            line?: string | null;
+            /** Contact Id */
+            contact_id?: string | null;
+            /** Membership Id */
+            membership_id?: string | null;
+            /** Deal Id */
+            deal_id?: string | null;
+            /** Started At */
+            started_at?: string | null;
+            /** Duration Seconds */
+            duration_seconds?: number | null;
+            /** Recording Key */
+            recording_key?: string | null;
+            /** Transcript */
+            transcript?: string | null;
+            /** Summary */
+            summary?: string | null;
+        };
+        /** _CallFieldsOutPage */
+        _CallFieldsOutPage: {
+            /** Items */
+            items: components["schemas"]["_CallFieldsOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** _DocFieldsOut */
+        _DocFieldsOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Created By */
+            created_by?: string | null;
+            /** Shipment Id */
+            shipment_id?: string | null;
+            /** Deal Id */
+            deal_id?: string | null;
+            /** Kind */
+            kind?: string | null;
+            /** Number */
+            number?: string | null;
+            /** Data */
+            data?: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /** _DocFieldsOutPage */
+        _DocFieldsOutPage: {
+            /** Items */
+            items: components["schemas"]["_DocFieldsOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
         };
@@ -7113,6 +11720,74 @@ export interface components {
             items: components["schemas"]["_TouchFieldsOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+        };
+        /** _LedgerFieldsOutPage */
+        platform_api__crud___LedgerFieldsOutPage__1: {
+            /** Items */
+            items: components["schemas"]["platform_core__resources___LedgerFieldsOut__1"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** _LedgerFieldsOutPage */
+        platform_api__crud___LedgerFieldsOutPage__2: {
+            /** Items */
+            items: components["schemas"]["platform_core__resources___LedgerFieldsOut__2"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** _LedgerFieldsOut */
+        platform_core__resources___LedgerFieldsOut__1: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Created By */
+            created_by?: string | null;
+            /** Partner Id */
+            partner_id?: string | null;
+            /** Deal Id */
+            deal_id?: string | null;
+            /** Kind */
+            kind?: string | null;
+            /** Amount */
+            amount?: string | null;
+            /** Currency */
+            currency?: string | null;
+            /** Note */
+            note?: string | null;
+        };
+        /** _LedgerFieldsOut */
+        platform_core__resources___LedgerFieldsOut__2: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Created By */
+            created_by?: string | null;
+            /** Partner Id */
+            partner_id?: string | null;
+            /** Deal Id */
+            deal_id?: string | null;
+            /** Points */
+            points?: number | null;
+            /** Reason */
+            reason?: string | null;
         };
     };
     responses: never;
@@ -7360,6 +12035,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MeOut"];
+                };
+            };
+        };
+    };
+    update_me_api_v1_me_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MePatchIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -9466,6 +14174,1145 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deal_script_api_v1_deals__deal_id__script_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScriptOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deal_script_step_api_v1_deals__deal_id__script_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScriptStepIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScriptOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sales_funnel_api_v1_analytics_funnel_get: {
+        parameters: {
+            query: {
+                start: string;
+                end: string;
+                owner_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    kpi_me_api_v1_kpi_me_get: {
+        parameters: {
+            query?: {
+                period?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiMeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    kpi_team_api_v1_kpi_team_get: {
+        parameters: {
+            query?: {
+                period?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    }[];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    bonuses_calculate_api_v1_bonuses_calculate_post: {
+        parameters: {
+            query: {
+                period: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CountOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_visits_api_v1_visits_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_visit_api_v1_visits_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisitIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    visit_route_api_v1_visits_route_get: {
+        parameters: {
+            query: {
+                day: string;
+                lat?: number | string | null;
+                lng?: number | string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    }[];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    telephony_webhook_api_v1_webhooks_telephony__tenant_id___integration_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenant_id: string;
+                integration_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    content_report_api_v1_analytics_content_get: {
+        parameters: {
+            query: {
+                start: string;
+                end: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    partner_payout_api_v1_partners__partner_id__payout_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                partner_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayoutIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartnerOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    partner_points_api_v1_partners__partner_id__points_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                partner_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PointsAdjustIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartnerOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    partners_leaderboard_api_v1_partners_leaderboard_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    }[];
+                };
+            };
+        };
+    };
+    retention_metrics_api_v1_retention_metrics_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    contact_recommendations_api_v1_contacts__contact_id__recommendations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contact_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    }[];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    retention_audience_api_v1_retention_audiences__kind__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    partner_bot_webhook_api_v1_webhooks_partner_bot__tenant_id___integration_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenant_id: string;
+                integration_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: boolean;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    tender_decision_api_v1_tenders__tender_id__decision_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tender_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TenderDecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TenderOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    tender_checklist_api_v1_tenders__tender_id__checklist_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tender_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChecklistIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TenderOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    tender_result_api_v1_tenders__tender_id__result_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tender_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TenderResultIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TenderOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    competitor_analysis_api_v1_analytics_competitors_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    event_lead_api_v1_events__event_id__leads_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventLeadIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_price_api_v1_export_price_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExportPriceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_document_api_v1_export_shipments__shipment_id__documents_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shipment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExportDocumentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["_DocFieldsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_document_html_api_v1_export_documents__document_id__document_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sequence_enroll_api_v1_email_sequences_enroll_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnrollIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_unsubscribe_api_v1_public_unsubscribe__token__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_file_api_v1_files_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_file_api_v1_files_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    file_info_api_v1_files__file_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_file_api_v1_files_download_get: {
+        parameters: {
+            query: {
+                key: string;
+                expires: number;
+                sig: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_insights_api_v1_insights_get: {
+        parameters: {
+            query?: {
+                kind?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    }[];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    billing_overview_api_v1_billing_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    list_plans_api_v1_plans_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    }[];
+                };
+            };
+        };
+    };
+    onboarding_status_api_v1_onboarding_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    ai_ask_api_v1_ai_ask_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AskAnswer"];
                 };
             };
             /** @description Validation Error */
@@ -14162,6 +20009,4384 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReplyTemplateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_content_items_api_v1_content_items_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentItemOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_content_items_api_v1_content_items_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContentItemIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentItemOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_content_items_api_v1_content_items__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentItemOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_content_items_api_v1_content_items__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_content_items_api_v1_content_items__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContentItemInPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentItemOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_content_stats_api_v1_content_stats_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentStatsOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_content_stats_api_v1_content_stats_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContentStatsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentStatsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_content_stats_api_v1_content_stats__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentStatsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_content_stats_api_v1_content_stats__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_content_stats_api_v1_content_stats__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContentStatsInPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentStatsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_content_scripts_api_v1_content_scripts_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentScriptOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_content_scripts_api_v1_content_scripts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContentScriptIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentScriptOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_content_scripts_api_v1_content_scripts__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentScriptOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_content_scripts_api_v1_content_scripts__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_content_scripts_api_v1_content_scripts__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContentScriptInPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentScriptOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_shooting_days_api_v1_shooting_days_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShootingDayOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_shooting_days_api_v1_shooting_days_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShootingDayIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShootingDayOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_shooting_days_api_v1_shooting_days__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShootingDayOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_shooting_days_api_v1_shooting_days__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_shooting_days_api_v1_shooting_days__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShootingDayInPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShootingDayOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_keyword_autoreplies_api_v1_keyword_autoreplies_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutoreplyOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_keyword_autoreplies_api_v1_keyword_autoreplies_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AutoreplyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutoreplyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_keyword_autoreplies_api_v1_keyword_autoreplies__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutoreplyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_keyword_autoreplies_api_v1_keyword_autoreplies__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_keyword_autoreplies_api_v1_keyword_autoreplies__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AutoreplyInPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutoreplyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_partners_api_v1_partners_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartnerOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_partners_api_v1_partners_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartnerIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartnerOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_partners_api_v1_partners__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartnerOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_partners_api_v1_partners__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_partners_api_v1_partners__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartnerInPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartnerOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_cashback_ledger_api_v1_cashback_ledger_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["platform_api__crud___LedgerFieldsOutPage__1"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_cashback_ledger_api_v1_cashback_ledger__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["platform_core__resources___LedgerFieldsOut__1"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_loyalty_points_api_v1_loyalty_points_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["platform_api__crud___LedgerFieldsOutPage__2"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_loyalty_points_api_v1_loyalty_points__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["platform_core__resources___LedgerFieldsOut__2"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_partner_referrals_api_v1_partner_referrals_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReferralOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_partner_referrals_api_v1_partner_referrals_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReferralIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReferralOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_partner_referrals_api_v1_partner_referrals__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReferralOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_partner_referrals_api_v1_partner_referrals__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_partner_referrals_api_v1_partner_referrals__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReferralInPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReferralOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_export_shipments_api_v1_export_shipments_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShipmentOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_export_shipments_api_v1_export_shipments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShipmentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShipmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_export_shipments_api_v1_export_shipments__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShipmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_export_shipments_api_v1_export_shipments__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_export_shipments_api_v1_export_shipments__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShipmentInPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShipmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_samples_api_v1_samples_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SampleOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_samples_api_v1_samples_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SampleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SampleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_samples_api_v1_samples__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SampleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_samples_api_v1_samples__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_samples_api_v1_samples__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SampleInPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SampleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_export_documents_api_v1_export_documents_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["_DocFieldsOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_export_documents_api_v1_export_documents__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["_DocFieldsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_email_sequences_api_v1_email_sequences_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailSequenceOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_email_sequences_api_v1_email_sequences_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailSequenceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailSequenceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_email_sequences_api_v1_email_sequences__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailSequenceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_email_sequences_api_v1_email_sequences__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_email_sequences_api_v1_email_sequences__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailSequenceInPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailSequenceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_tender_sources_api_v1_tender_sources_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TenderSourceOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_tender_sources_api_v1_tender_sources_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TenderSourceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TenderSourceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_tender_sources_api_v1_tender_sources__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TenderSourceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_tender_sources_api_v1_tender_sources__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_tender_sources_api_v1_tender_sources__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TenderSourceInPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TenderSourceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_tender_filters_api_v1_tender_filters_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TenderFilterOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_tender_filters_api_v1_tender_filters_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TenderFilterIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TenderFilterOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_tender_filters_api_v1_tender_filters__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TenderFilterOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_tender_filters_api_v1_tender_filters__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_tender_filters_api_v1_tender_filters__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TenderFilterInPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TenderFilterOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_tenders_api_v1_tenders_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TenderOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_tenders_api_v1_tenders_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TenderIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TenderOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_tenders_api_v1_tenders__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TenderOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_tenders_api_v1_tenders__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_tenders_api_v1_tenders__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TenderInPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TenderOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_tender_awards_api_v1_tender_awards_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AwardFieldsOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_tender_awards_api_v1_tender_awards__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AwardFieldsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_opportunities_api_v1_opportunities_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunityOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_opportunities_api_v1_opportunities_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpportunityIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunityOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_opportunities_api_v1_opportunities__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunityOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_opportunities_api_v1_opportunities__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_opportunities_api_v1_opportunities__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpportunityInPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunityOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_events_api_v1_events_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_events_api_v1_events_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_events_api_v1_events__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_events_api_v1_events__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_events_api_v1_events__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventInPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_competitor_prices_api_v1_competitor_prices_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompetitorPriceOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_competitor_prices_api_v1_competitor_prices_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompetitorPriceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompetitorPriceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_competitor_prices_api_v1_competitor_prices__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompetitorPriceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_competitor_prices_api_v1_competitor_prices__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_competitor_prices_api_v1_competitor_prices__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompetitorPriceInPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompetitorPriceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_site_objects_api_v1_site_objects_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteObjectOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_site_objects_api_v1_site_objects_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SiteObjectIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteObjectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_site_objects_api_v1_site_objects__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteObjectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_site_objects_api_v1_site_objects__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_site_objects_api_v1_site_objects__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SiteObjectInPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteObjectOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_visits_api_v1_visits__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_visits_api_v1_visits__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_visits_api_v1_visits__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisitInPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_kpi_plans_api_v1_kpi_plans_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiPlanOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_kpi_plans_api_v1_kpi_plans_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KpiPlanIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiPlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_kpi_plans_api_v1_kpi_plans__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiPlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_kpi_plans_api_v1_kpi_plans__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_kpi_plans_api_v1_kpi_plans__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KpiPlanInPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiPlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_compensations_api_v1_compensations_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompensationOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_compensations_api_v1_compensations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompensationIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompensationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_compensations_api_v1_compensations__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompensationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_compensations_api_v1_compensations__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_compensations_api_v1_compensations__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompensationInPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompensationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_bonuses_api_v1_bonuses_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["_BonusFieldsOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_bonuses_api_v1_bonuses__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["_BonusFieldsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_bonuses_api_v1_bonuses__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["_BonusFieldsPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["_BonusFieldsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_playbooks_api_v1_playbooks_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaybookOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_playbooks_api_v1_playbooks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaybookIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaybookOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_playbooks_api_v1_playbooks__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaybookOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_playbooks_api_v1_playbooks__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_playbooks_api_v1_playbooks__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaybookInPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaybookOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_objections_api_v1_objections_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectionOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_objections_api_v1_objections_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ObjectionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_objections_api_v1_objections__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_objections_api_v1_objections__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_objections_api_v1_objections__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ObjectionInPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_offers_api_v1_offers_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfferOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_offers_api_v1_offers_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OfferIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfferOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_offers_api_v1_offers__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfferOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_offers_api_v1_offers__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_offers_api_v1_offers__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OfferInPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfferOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_appointments_api_v1_appointments_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppointmentOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_appointments_api_v1_appointments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppointmentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppointmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_appointments_api_v1_appointments__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppointmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_appointments_api_v1_appointments__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_appointments_api_v1_appointments__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppointmentInPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppointmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_calls_api_v1_calls_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["_CallFieldsOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_calls_api_v1_calls__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["_CallFieldsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_call_scores_api_v1_call_scores_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CallScoreOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_call_scores_api_v1_call_scores_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CallScoreIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CallScoreOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_call_scores_api_v1_call_scores__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CallScoreOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_call_scores_api_v1_call_scores__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_call_scores_api_v1_call_scores__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CallScoreInPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CallScoreOut"];
                 };
             };
             /** @description Validation Error */

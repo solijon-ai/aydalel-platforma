@@ -183,5 +183,21 @@
   "bot.participate": "✅ Participate",
   "bot.skip": "⏭ Skip",
   "bot.tender_participate": "✅ Participating — deal created.",
-  "bot.tender_skipped": "⏭ Skipped."
+  "bot.tender_skipped": "⏭ Skipped.",
+  "ai.handoff_reply": "Thank you! I've passed your question to our manager, who will reply shortly.",
+  "ai.not_configured": "AI is not configured (Settings → Integrations → LLM).",
+  "ai.unavailable": "AI is unavailable right now. Try again later.",
+  "billing.module_not_in_plan": "This module is not included in your plan.",
+  "billing.past_due": "Subscription payment is overdue.",
+  "billing.seat_limit": "Your plan's seat limit is reached ({limit}).",
+  "files.bad_key": "Invalid file key.",
+  "files.bad_purpose": "Invalid file purpose.",
+  "files.infected": "Malware detected; the file was not saved.",
+  "files.link_expired": "The link has expired or is invalid.",
+  "files.public_not_allowed": "Only product photos can be public.",
+  "files.too_large": "The file is too large (max {max_mb} MB).",
+  "files.unsupported_type": "Unsupported file type (JPG, PNG, WEBP, PDF, XLSX, MP4, OGG, MP3).",
+  "notify.call_score": "Call score: {score}/100. Tip: {advice}",
+  "report.weekly": "🧭 Weekly summary\n{text}",
+  "error.route_not_found": "No such endpoint."
 }

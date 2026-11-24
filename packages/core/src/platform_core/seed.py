@@ -102,7 +102,8 @@ async def seed_demo() -> list[str]:
     report: list[str] = []
     for demo in DEMO_TENANTS:
         if await _exists(demo.id):
-            report.append(f"{demo.slug}: allaqachon bor, o'tkazib yuborildi")
+            await tenants.reapply_template(demo.id)
+            report.append(f"{demo.slug}: allaqachon bor, shablon yangilandi")
             continue
 
         created = await tenants.provision_tenant(

@@ -50,6 +50,43 @@ from platform_core.worktime import work_seconds_between
 
 _CODE = re.compile(r"^[a-z0-9][a-z0-9_.-]{0,62}$")
 
+
+async def _conversation_names(
+    session: AsyncSession, principal: Principal, items: list[dict[str, Any]]
+) -> None:
+    contact_ids = {i["contact_id"] for i in items if i.get("contact_id")}
+    channel_ids = {i["channel_id"] for i in items if i.get("channel_id")}
+    names = (
+        dict(
+            (
+                await session.execute(
+                    select(Contact.id, Contact.full_name).where(Contact.id.in_(contact_ids))
+                )
+            ).all()
+        )
+        if contact_ids
+        else {}
+    )
+    channels = (
+        {
+            cid: (kind, name)
+            for cid, kind, name in (
+                await session.execute(
+                    select(Channel.id, Channel.kind, Channel.name).where(
+                        Channel.id.in_(channel_ids)
+                    )
+                )
+            ).all()
+        }
+        if channel_ids
+        else {}
+    )
+    for item in items:
+        item["contact_name"] = names.get(item.get("contact_id"))  # type: ignore[arg-type]
+        kind, name = channels.get(item.get("channel_id"), (None, None))  # type: ignore[arg-type]
+        item["channel_kind"], item["channel_name"] = kind, name
+
+
 CONVERSATIONS = resources.register(
     resources.ResourceSpec(
         key="conversations",
@@ -74,9 +111,13 @@ CONVERSATIONS = resources.register(
             "first_response_seconds": int,
             "unread_count": int,
             "handoff_reason": str,
+            "contact_name": str,
+            "channel_kind": str,
+            "channel_name": str,
         },
         creatable=False,
         deletable=False,
+        decorate=_conversation_names,
     )
 )
 

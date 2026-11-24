@@ -31,3 +31,6 @@ backups/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Lokal fayl ombori (dev)
+storage/

@@ -1,0 +1,205 @@
+"""AI (xodim savoli, xulosalar), fayllar, obuna va onboarding endpointlari."""
+
+from __future__ import annotations
+
+from typing import Annotated, Any
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, File, Form, Query, Response, UploadFile
+from pydantic import BaseModel, Field
+
+from platform_api.deps import AUTHENTICATED, PUBLIC, PrincipalDep, SessionDep, require_permission
+from platform_core.db.session import db_context
+from platform_core.errors import AuthError, NotFound, PermissionDenied
+from platform_core.models.ai import AiInsight, StoredFile
+from platform_core.rbac import Principal
+from platform_core.services import billing, files
+
+router = APIRouter(tags=["platform"])
+
+TenantRead = Annotated[Principal, Depends(require_permission("tenant.read"))]
+BillingManage = Annotated[Principal, Depends(require_permission("billing.manage"))]
+AnalyticsDirector = Annotated[Principal, Depends(require_permission("analytics.director"))]
+
+# Fayl maqsadi → yuklash/o'qish uchun kerakli ruxsat.
+_PURPOSE_PERMISSION = {
+    "visit_photo": "visits.manage",
+    "product_photo": "catalog.manage",
+    "document": "deals.manage",
+    "contract": "deals.manage",
+    "attachment": "inbox.reply",
+    "call_recording": "calls.manage",
+}
+
+
+class FileOut(BaseModel):
+    id: UUID
+    key: str
+    filename: str
+    mime: str
+    size: int
+    purpose: str
+    public: bool
+    url: str
+    created_at: Any = None
+
+
+@router.post("/files", response_model=FileOut, status_code=201, openapi_extra=AUTHENTICATED)
+async def upload_file(
+    session: SessionDep,
+    principal: PrincipalDep,
+    purpose: Annotated[str, Form(pattern=r"^[a-z_]{3,30}$")],
+    file: Annotated[UploadFile, File()],
+    public: Annotated[bool, Form()] = False,
+) -> Any:
+    """Fayl yuklash: tur sehrli baytlar bo'yicha, hajm (≤15 MB), antivirus. Ruxsat — maqsadga qarab."""
+    permission = _PURPOSE_PERMISSION.get(purpose)
+    if permission is None or not principal.can(permission):
+        raise PermissionDenied()
+    if public and purpose != "product_photo":
+        raise PermissionDenied("files.public_not_allowed")
+    content = await file.read(files.MAX_BYTES + 1)
+    item = await files.upload(
+        session,
+        principal,
+        filename=file.filename or "file",
+        content=content,
+        purpose=purpose,
+        public=public,
+    )
+    return FileOut.model_validate(files.file_out(item))
+
+
+@router.get("/files/{file_id}", response_model=FileOut, openapi_extra=AUTHENTICATED)
+async def file_info(file_id: UUID, session: SessionDep, principal: PrincipalDep) -> Any:
+    """Fayl ma'lumoti va yangi vaqtli havola (10 daqiqa)."""
+    item = await session.get(StoredFile, file_id)
+    if item is None or item.tenant_id != principal.tenant_id or item.deleted_at is not None:
+        raise NotFound()
+    permission = _PURPOSE_PERMISSION.get(item.purpose, "tenant.manage")
+    read_permission = permission.replace(".manage", ".read").replace(".reply", ".read")
+    if not (principal.can(permission) or principal.can(read_permission)):
+        raise PermissionDenied()
+    return FileOut.model_validate(files.file_out(item))
+
+
+@router.get("/files-download", openapi_extra=PUBLIC)
+async def download_file(
+    key: Annotated[str, Query(max_length=300)],
+    expires: int,
+    sig: Annotated[str, Query(max_length=128)],
+) -> Response:
+    """Vaqtli imzolangan havola bo'yicha yuklab olish (kirishsiz, imzo va muddat tekshiriladi)."""
+    if not files.verify_signature(key, expires, sig):
+        raise AuthError("files.link_expired")
+    tenant_id = files.tenant_of_key(key)
+    async with db_context(tenant_id=tenant_id) as session:
+        from sqlalchemy import select
+
+        item = await session.scalar(
+            select(StoredFile).where(StoredFile.tenant_id == tenant_id, StoredFile.key == key)
+        )
+        if item is None:
+            raise NotFound()
+        mime, filename = item.mime, item.filename
+    content = await files.storage().get(key)
+    safe_name = "".join(c for c in filename if c.isalnum() or c in "._- ")[:100] or "file"
+    return Response(
+        content,
+        media_type=mime,
+        headers={
+            "Content-Disposition": f'attachment; filename="{safe_name}"',
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "private, max-age=300",
+        },
+    )
+
+
+@router.get("/insights")
+async def list_insights(
+    session: SessionDep, principal: AnalyticsDirector, kind: str | None = None
+) -> list[dict[str, Any]]:
+    """AI va qoidaga asoslangan xulosalar (haftalik, reklama, kontent)."""
+    from sqlalchemy import select
+
+    query = select(AiInsight).where(
+        AiInsight.tenant_id == principal.tenant_id, AiInsight.deleted_at.is_(None)
+    )
+    if kind:
+        query = query.where(AiInsight.kind == kind)
+    rows = (await session.scalars(query.order_by(AiInsight.id.desc()).limit(50))).all()
+    return [
+        {
+            "id": str(i.id),
+            "kind": i.kind,
+            "period_start": i.period_start,
+            "period_end": i.period_end,
+            "source": i.source,
+            "content": i.content,
+            "created_at": i.created_at,
+        }
+        for i in rows
+    ]
+
+
+@router.get("/billing")
+async def billing_overview(session: SessionDep, principal: BillingManage) -> dict[str, Any]:
+    return await billing.overview(session, principal.tenant_id)
+
+
+@router.get("/plans", openapi_extra=AUTHENTICATED)
+async def list_plans(session: SessionDep, principal: PrincipalDep) -> list[dict[str, Any]]:
+    return await billing.plans(session)
+
+
+@router.get("/onboarding")
+async def onboarding_status(session: SessionDep, principal: TenantRead) -> dict[str, Any]:
+    """Ishga tushirish bosqichlari: shablon, mahsulotlar, mijozlar importi, kanallar, jamoa."""
+    return await billing.onboarding(session, principal.tenant_id)
+
+
+AiUser = Annotated[Principal, Depends(require_permission("ai.use"))]
+
+
+class AskBody(BaseModel):
+    question: str = Field(min_length=3, max_length=2000)
+
+
+class AskAnswer(BaseModel):
+    answer: str
+
+
+@router.post("/ai/ask", response_model=AskAnswer)
+async def ai_ask(body: AskBody, session: SessionDep, principal: AiUser) -> AskAnswer:
+    """Xodim savoli: AI faqat shu xodimning ruxsatlari doirasidagi ma'lumotni ko'radi (4.6)."""
+    import json
+
+    from platform_connectors import llm
+    from platform_connectors.http import ConnectorError
+    from platform_core.errors import Conflict
+    from platform_core.services import ai
+
+    credentials = await ai.credentials(session, principal.tenant_id)
+    if credentials is None and llm._backend is None:
+        raise Conflict("ai.not_configured")
+    key, model = credentials or ("", None)
+    context = await ai.staff_context(session, principal)
+    user = (
+        f"<data>{json.dumps(context, ensure_ascii=False)}</data>\n"
+        f"<question>{ai.redact(body.question)}</question>"
+    )
+    try:
+        result = await llm.complete(
+            key, system=ai.STAFF_SYSTEM, user=user, effort="low", model=model
+        )
+    except ConnectorError as exc:
+        raise Conflict("ai.unavailable") from exc
+    await ai.journal(
+        session,
+        tenant_id=principal.tenant_id,
+        membership_id=principal.membership_id,
+        purpose="staff_ask",
+        result=result,
+        request_summary=user,
+    )
+    return AskAnswer(answer=result.text if not result.refused else "")

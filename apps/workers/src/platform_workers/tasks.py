@@ -146,3 +146,9 @@ def export_control() -> int:
     """Valyuta tushumi muddati nazorati va outbound xatlar."""
     total = _tenant_job(export.fx_receipt_control, "fx_receipt")
     return total + _tenant_job(handlers.send_sequences, "email_sequences")
+
+
+@app.task(name="platform.weekly_summary")
+def weekly_summary() -> int:
+    """Haftalik AI xulosa (dushanba 09:00 tenant vaqti): natija + 3 muammo + 3 tavsiya."""
+    return _tenant_job(handlers.weekly_summary, "weekly_summary")

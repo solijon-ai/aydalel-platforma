@@ -178,7 +178,10 @@ async def update_tenant(
             raise ValidationFailed("validation.timezone") from exc
         tenant.timezone = timezone
     if enabled_modules is not None:
+        from platform_core.services import billing
+
         tenant.enabled_modules = _validate_modules(enabled_modules)
+        await billing.assert_modules_allowed(session, tenant.id, tenant.enabled_modules)
 
     new = {key: getattr(tenant, key) for key in old}
     changed = {key: value for key, value in new.items() if value != old[key]}

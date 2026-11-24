@@ -43,6 +43,8 @@ PUBLIC = {
     ("POST", "/api/v1/webhooks/partner-bot/{tenant_id}/{integration_id}"),
     # Xatdagi obunadan chiqish: token xeshi bo'yicha bitta yozuv (test_radar.py).
     ("GET", "/api/v1/public/unsubscribe/{token}"),
+    # Vaqtli imzolangan fayl havolasi (test_ai.py).
+    ("GET", "/api/v1/files-download"),
 }
 # Kirgan har qanday foydalanuvchiga ochiq (faqat o'ziga tegishli ma'lumot).
 AUTHENTICATED = {
@@ -52,6 +54,11 @@ AUTHENTICATED = {
     ("POST", "/api/v1/auth/2fa/enable"),
     ("GET", "/api/v1/notifications"),
     ("POST", "/api/v1/notifications/read"),
+    ("PATCH", "/api/v1/me"),
+    # Fayllar: ruxsat fayl maqsadiga qarab servisda tekshiriladi.
+    ("POST", "/api/v1/files"),
+    ("GET", "/api/v1/files/{file_id}"),
+    ("GET", "/api/v1/plans"),
 }
 _METHODS = {"get", "post", "put", "patch", "delete"}
 
@@ -121,7 +128,7 @@ async def test_every_protected_endpoint_denies_user_without_permissions(
 async def test_docs_do_not_leak_in_error_responses(client: httpx.AsyncClient) -> None:
     missing = await client.get("/api/v1/no-such-endpoint")
     assert missing.status_code == 404
-    assert missing.json()["error"]["code"] == "error.not_found"
+    assert missing.json()["error"]["code"] == "error.route_not_found"
     wrong_method = await client.delete("/api/v1/me")
     assert wrong_method.status_code == 405
     assert "error" in wrong_method.json()

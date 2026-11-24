@@ -183,5 +183,21 @@
   "bot.participate": "✅ Участвуем",
   "bot.skip": "⏭ Пропускаем",
   "bot.tender_participate": "✅ Участвуем — сделка создана.",
-  "bot.tender_skipped": "⏭ Пропущено."
+  "bot.tender_skipped": "⏭ Пропущено.",
+  "ai.handoff_reply": "Спасибо! Передал ваш вопрос менеджеру, он скоро ответит.",
+  "ai.not_configured": "AI не подключён (Настройки → Интеграции → LLM).",
+  "ai.unavailable": "AI сейчас недоступен. Попробуйте позже.",
+  "billing.module_not_in_plan": "Этот модуль не входит в ваш тариф.",
+  "billing.past_due": "Оплата подписки просрочена.",
+  "billing.seat_limit": "Лимит сотрудников по тарифу исчерпан ({limit}).",
+  "files.bad_key": "Неверный ключ файла.",
+  "files.bad_purpose": "Неверное назначение файла.",
+  "files.infected": "В файле найден вирус, он не сохранён.",
+  "files.link_expired": "Ссылка устарела или неверна.",
+  "files.public_not_allowed": "Публичными могут быть только фото товаров.",
+  "files.too_large": "Файл слишком большой (не более {max_mb} МБ).",
+  "files.unsupported_type": "Такой тип файла не принимается (JPG, PNG, WEBP, PDF, XLSX, MP4, OGG, MP3).",
+  "notify.call_score": "Оценка разговора: {score}/100. Совет: {advice}",
+  "report.weekly": "🧭 Итоги недели\n{text}",
+  "error.route_not_found": "Такого адреса нет."
 }

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import logging
 from datetime import UTC, date, datetime, timedelta
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy import select
@@ -23,7 +24,7 @@ from platform_core.models import OutboxEvent
 from platform_core.models.ads import AdAccount, ConversionEvent
 from platform_core.models.crm import Contact, Deal, Notification
 from platform_core.models.inbox import Channel, Conversation, Integration, Message
-from platform_core.services import ads, attribution, fx, integrations, outbox, staff_bot
+from platform_core.services import ads, attribution, fx, inbox, integrations, outbox, staff_bot
 
 logger = logging.getLogger(__name__)
 
@@ -68,6 +69,7 @@ async def deliver_message(session: AsyncSession, event: OutboxEvent) -> None:
     channel = await session.get(Channel, conversation.channel_id) if conversation else None
     if conversation is None or channel is None:
         return
+    await translate_outgoing(session, message)
     text = (
         message.translations.get(message.translate_to)
         if message.translate_to and message.translations.get(message.translate_to)
@@ -360,3 +362,224 @@ async def send_sequences(session: AsyncSession, tenant_id: UUID) -> int:
     if sent:
         await integrations.record_success(session, integration)
     return sent
+
+
+# --- AI (9-qadam): LLM chaqiruvi shu yerda, mantiq `platform_core.services.ai` da ---
+
+
+async def _complete(
+    session: AsyncSession,
+    tenant_id: UUID,
+    *,
+    system: str,
+    user: str,
+    schema: dict[str, Any],
+    effort: str,
+) -> Any:
+    from platform_connectors import llm
+    from platform_core.services import ai as ai_service
+
+    credentials = await ai_service.credentials(session, tenant_id)
+    if credentials is None and llm._backend is None:
+        return None
+    key, model = credentials or ("", None)
+    try:
+        return await llm.complete(
+            key, system=system, user=user, schema=schema, effort=effort, model=model
+        )
+    except ConnectorError:
+        logger.warning("LLM chaqiruvi bajarilmadi", extra={"tenant_id": str(tenant_id)})
+        return None
+
+
+@outbox.on("message.received")
+async def ai_on_message(session: AsyncSession, event: OutboxEvent) -> None:
+    """Kiruvchi xabar: kerak bo'lsa tarjima; suhbat AI rejimida bo'lsa — mijozlar boti javobi."""
+    from platform_core.models import Tenant
+    from platform_core.services import ai
+
+    message = await session.get(Message, UUID(event.payload["id"]))
+    if message is None:
+        return
+    conversation = await session.get(Conversation, message.conversation_id)
+    tenant = await session.get(Tenant, event.tenant_id)
+    if conversation is None or tenant is None:
+        return
+    if (
+        message.language
+        and message.language not in tenant.languages
+        and tenant.default_language not in (message.translations or {})
+    ):
+        system, user = ai.translate_prompt(message.body, tenant.default_language)
+        result = await _complete(
+            session,
+            tenant.id,
+            system=system,
+            user=user,
+            schema=ai.SCHEMAS["translate"],
+            effort="low",
+        )
+        if result is not None:
+            await ai.journal(
+                session,
+                tenant_id=tenant.id,
+                purpose="translate",
+                result=result,
+                request_summary=user,
+                object_type="message",
+                object_id=message.id,
+            )
+            await ai.apply_translation(session, message, tenant.default_language, result)
+    if conversation.handler != "ai" or "ai_assistant" not in tenant.enabled_modules:
+        return
+    already = await session.scalar(
+        select(Message.id).where(
+            Message.tenant_id == tenant.id,
+            Message.conversation_id == conversation.id,
+            Message.direction == "out",
+            Message.id > message.id,
+        )
+    )
+    if already is not None:  # avtojavob yoki odam allaqachon javob berdi
+        return
+    system, user, facts = await ai.assistant_prompt(session, conversation)
+    result = await _complete(
+        session, tenant.id, system=system, user=user, schema=ai.SCHEMAS["assistant"], effort="low"
+    )
+    if result is None:
+        await inbox.handoff_to_human(session, conversation, "ai_unavailable", None)
+        return
+    await ai.journal(
+        session,
+        tenant_id=tenant.id,
+        purpose="assistant",
+        result=result,
+        request_summary=user,
+        object_type="conversation",
+        object_id=conversation.id,
+    )
+    await ai.apply_assistant(session, conversation, result, facts)
+
+
+async def translate_outgoing(session: AsyncSession, message: Message) -> None:
+    from platform_core.services import ai
+
+    if not message.translate_to or (message.translations or {}).get(message.translate_to):
+        return
+    system, user = ai.translate_prompt(message.body, message.translate_to)
+    result = await _complete(
+        session,
+        message.tenant_id,
+        system=system,
+        user=user,
+        schema=ai.SCHEMAS["translate"],
+        effort="low",
+    )
+    if result is not None:
+        await ai.journal(
+            session,
+            tenant_id=message.tenant_id,
+            purpose="translate",
+            result=result,
+            request_summary=user,
+            object_type="message",
+            object_id=message.id,
+        )
+        await ai.apply_translation(session, message, message.translate_to, result)
+
+
+@outbox.on("call.ended")
+async def ai_score_call(session: AsyncSession, event: OutboxEvent) -> None:
+    from platform_core.models.sales import Call
+    from platform_core.services import ai
+
+    call = await session.get(Call, UUID(event.payload["id"]))
+    if call is None or not call.transcript:
+        return
+    system, user = ai.call_score_prompt(call.transcript)
+    result = await _complete(
+        session,
+        call.tenant_id,
+        system=system,
+        user=user,
+        schema=ai.SCHEMAS["call_score"],
+        effort="medium",
+    )
+    if result is not None:
+        await ai.journal(
+            session,
+            tenant_id=call.tenant_id,
+            purpose="call_score",
+            result=result,
+            request_summary=user[:2000],
+            object_type="call",
+            object_id=call.id,
+        )
+        await ai.apply_call_score(session, call, result)
+
+
+@outbox.on("tender.matched")
+async def ai_score_tender(session: AsyncSession, event: OutboxEvent) -> None:
+    from platform_core.models.radar import Tender
+    from platform_core.services import ai
+
+    tender = await session.get(Tender, UUID(event.payload["id"]))
+    if tender is None:
+        return
+    system, user = ai.tender_prompt(tender)
+    result = await _complete(
+        session,
+        tender.tenant_id,
+        system=system,
+        user=user,
+        schema=ai.SCHEMAS["tender"],
+        effort="low",
+    )
+    if result is not None:
+        await ai.journal(
+            session,
+            tenant_id=tender.tenant_id,
+            purpose="tender_score",
+            result=result,
+            request_summary=user[:2000],
+            object_type="tender",
+            object_id=tender.id,
+        )
+        await ai.apply_tender_score(session, tender, result)
+
+
+async def weekly_summary(session: AsyncSession, tenant_id: UUID, *, force: bool = False) -> int:
+    """Dushanba 09:00 (tenant vaqti): natija + 3 muammo + 3 tavsiya + reklama bo'yicha qaror."""
+    from datetime import datetime as _dt
+
+    from platform_core.models import Tenant
+    from platform_core.services import ai
+    from platform_core.services import settings as tenant_settings
+
+    tenant = await session.get(Tenant, tenant_id)
+    if tenant is None:
+        return 0
+    weekday = int(await tenant_settings.get_value(session, tenant_id, "weekly_report_weekday"))
+    stamp = date.today().isocalendar()
+    marker = f"{stamp.year}-W{stamp.week}"
+    if not force and (
+        not ai.due_for_weekly(_dt.now(UTC), tenant.timezone, weekday)
+        or (tenant.settings or {}).get("_weekly_sent") == marker
+    ):
+        return 0
+    system, user, data = await ai.weekly_context(session, tenant_id)
+    result = await _complete(
+        session, tenant_id, system=system, user=user, schema=ai.SCHEMAS["weekly"], effort="medium"
+    )
+    if result is not None:
+        await ai.journal(
+            session,
+            tenant_id=tenant_id,
+            purpose="weekly_summary",
+            result=result,
+            request_summary=user[:4000],
+        )
+    await ai.store_weekly(session, tenant_id, result, data)
+    tenant.settings = {**(tenant.settings or {}), "_weekly_sent": marker}
+    await session.flush()
+    return 1

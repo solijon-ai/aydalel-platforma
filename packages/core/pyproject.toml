@@ -16,6 +16,7 @@ dependencies = [
     "pyyaml>=6",
     "redis>=5.2",
     "openpyxl>=3.1",
+    "boto3>=1.35",
 ]
 
 [build-system]

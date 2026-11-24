@@ -5,9 +5,11 @@ from __future__ import annotations
 import json
 from datetime import date, timedelta
 from decimal import Decimal
+from types import SimpleNamespace
 from typing import Any
 
 import httpx
+import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncEngine
 
@@ -214,9 +216,15 @@ async def test_qr_code_and_export_inquiry_route_to_export_pipeline(
     assert pipelines[deals[0]["pipeline_id"]]["kind"] == "export"
 
 
-async def test_rate_limit_on_public_leads(client: httpx.AsyncClient) -> None:
+async def test_rate_limit_on_public_leads(
+    client: httpx.AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
     from platform_api.main import app
+    from platform_core.security import ratelimit
 
+    # Oyna qat'iy (daqiqa bo'yicha): so'rovlar daqiqa chegarasiga tushib qolmasligi uchun vaqt muzlatiladi.
+    frozen = 1_800_000_000.0
+    monkeypatch.setattr(ratelimit, "time", SimpleNamespace(time=lambda: frozen))
     company = await make_company()
     slug = await _slug(company)
     statuses = []

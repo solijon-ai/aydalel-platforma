@@ -183,5 +183,21 @@
   "bot.participate": "✅ Qatnashamiz",
   "bot.skip": "⏭ O'tkazib yuboramiz",
   "bot.tender_participate": "✅ Qatnashamiz — bitim ochildi.",
-  "bot.tender_skipped": "⏭ O'tkazib yuborildi."
+  "bot.tender_skipped": "⏭ O'tkazib yuborildi.",
+  "ai.handoff_reply": "Rahmat! Savolingizni menejerimizga o'tkazdim, tez orada javob beradi.",
+  "ai.not_configured": "AI ulanmagan (Sozlamalar → Ulanishlar → LLM).",
+  "ai.unavailable": "AI hozir javob bermayapti. Keyinroq urinib ko'ring.",
+  "billing.module_not_in_plan": "Bu modul tarifingizga kirmaydi.",
+  "billing.past_due": "Obuna to'lovi kechikkan.",
+  "billing.seat_limit": "Tarif bo'yicha xodimlar soni tugadi ({limit}).",
+  "files.bad_key": "Fayl kaliti noto'g'ri.",
+  "files.bad_purpose": "Fayl maqsadi noto'g'ri.",
+  "files.infected": "Faylda zararli dastur topildi, saqlanmadi.",
+  "files.link_expired": "Havola muddati o'tgan yoki noto'g'ri.",
+  "files.public_not_allowed": "Faqat mahsulot rasmi ommaviy bo'lishi mumkin.",
+  "files.too_large": "Fayl juda katta (ko'pi bilan {max_mb} MB).",
+  "files.unsupported_type": "Bu turdagi fayl qabul qilinmaydi (JPG, PNG, WEBP, PDF, XLSX, MP4, OGG, MP3).",
+  "notify.call_score": "Suhbat bahosi: {score}/100. Maslahat: {advice}",
+  "report.weekly": "🧭 Haftalik xulosa\n{text}",
+  "error.route_not_found": "Bunday manzil yo'q."
 }

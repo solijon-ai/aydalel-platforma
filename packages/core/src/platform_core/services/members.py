@@ -226,6 +226,9 @@ async def add_member(
     password: str | None = None,
 ) -> MemberView:
     """Xodim qo'shadi. Shaxs boshqa kompaniyada allaqachon bo'lsa — o'sha shaxsga bog'lanadi."""
+    from platform_core.services import billing
+
+    await billing.assert_seat_available(session, principal.tenant_id)
     roles = await get_roles_by_codes(session, principal.tenant_id, role_codes)
     for role in roles:
         assert_can_grant(principal, role.grants)

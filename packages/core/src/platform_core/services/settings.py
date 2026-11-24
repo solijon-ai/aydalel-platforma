@@ -49,6 +49,8 @@ DEFAULTS: dict[str, Any] = {
     "bonus_scheme": {"fixed_months": 3, "base": "profit", "percent": 5},
     # Yangi so'rovni kimga berish (7.17): shu rollardagi eng kam band xodimga.
     "lead_roles": ["manager"],
+    # Mijozlar boti (7.3): bot faqat shu matnlarga va katalogga tayanadi.
+    "ai_assistant": {"delivery": "", "discounts": "", "credit": ""},
     "smart_assignment": False,
     # KPI: oyning shu kunidan keyin rejadan orqada qolish haqida ogohlantirish.
     "kpi_alert_day": 10,

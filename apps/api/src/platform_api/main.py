@@ -22,6 +22,7 @@ from platform_api.routers import (
     marketing,
     me,
     members,
+    platform,
     public,
     radar,
     roles,
@@ -91,6 +92,7 @@ def create_app() -> FastAPI:
         sales,
         marketing,
         radar,
+        platform,
     ):
         v1.include_router(module.router)
     for resource_router in all_resource_routers():

@@ -19,7 +19,7 @@ from platform_core.i18n import pick_language, translate
 
 logger = logging.getLogger(__name__)
 
-_HTTP_CODES = {401: "auth.unauthorized", 403: "auth.forbidden", 404: "error.not_found"}
+_HTTP_CODES = {401: "auth.unauthorized", 403: "auth.forbidden", 404: "error.route_not_found"}
 
 
 def _response(

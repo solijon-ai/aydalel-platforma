@@ -55,6 +55,8 @@ _BASE_OUT = ("id", "created_at", "updated_at", "created_by")
 
 BeforeSave = Callable[[AsyncSession, Principal, dict[str, Any], Any], Awaitable[dict[str, Any]]]
 AfterSave = Callable[[AsyncSession, Principal, Any, dict[str, Any], bool], Awaitable[None]]
+# Ro'yxat/yozuvga hisoblangan maydonlar qo'shish (masalan, mijoz nomi) — bitta so'rov bilan.
+Decorate = Callable[[AsyncSession, Principal, list[dict[str, Any]]], Awaitable[None]]
 
 
 class _Out(BaseModel):
@@ -266,6 +268,9 @@ class ResourceSpec:
     # Ma'lumotnoma (takliflar, manbalar, birliklar...): o'qish ruxsati bo'lsa — hammasi ko'rinadi,
     # `own`/`team` doirasi faqat egasi bor yozuvlarga qo'llanadi.
     reference: bool = False
+    decorate: Decorate | None = None
+    # Faqat yoziladigan maydonlar (masalan, ulanish siri): javob sxemasiga kirmaydi.
+    writeonly: tuple[str, ...] = ()
     before_save: BeforeSave | None = None
     after_save: AfterSave | None = None
     description: str = ""
@@ -295,7 +300,8 @@ class ResourceSpec:
             "created_by": (UUID | None, None),
         }
         for key, info in self.fields.model_fields.items():
-            fields[key] = (_optional(info.annotation, ()), None)
+            if key not in self.writeonly:
+                fields[key] = (_optional(info.annotation, ()), None)
         for key, annotation in self.readonly.items():
             fields[key] = (annotation | None, None)
         name = self.fields.__name__.removesuffix("In") + "Out"
@@ -407,6 +413,8 @@ async def list_items(
         )
     ).all()
     items = [serialize(spec, principal, row) for row in rows[:limit]]
+    if spec.decorate is not None and items:
+        await spec.decorate(session, principal, items)
     return items, (rows[limit - 1].id if len(rows) > limit else None)  # type: ignore[attr-defined]
 
 
@@ -432,7 +440,10 @@ async def load(
 async def get_item(
     session: AsyncSession, principal: Principal, spec: ResourceSpec, item_id: UUID
 ) -> dict[str, Any]:
-    return serialize(spec, principal, await load(session, principal, spec, item_id))
+    item = serialize(spec, principal, await load(session, principal, spec, item_id))
+    if spec.decorate is not None:
+        await spec.decorate(session, principal, [item])
+    return item
 
 
 async def _flush(session: AsyncSession, conflict_code: str) -> None:

@@ -5,10 +5,12 @@ from __future__ import annotations
 
 from platform_core.services import (  # noqa: F401
     ads,
+    ai,
     approvals,
     assignment,
     attribution,
     automation,
+    billing,
     catalog,
     contacts,
     dashboard,
@@ -16,6 +18,7 @@ from platform_core.services import (  # noqa: F401
     documents,
     export,
     field_sales,
+    files,
     finance,
     fx,
     gateways,

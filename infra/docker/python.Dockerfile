@@ -15,13 +15,16 @@ WORKDIR /app
 # Avval faqat bog'liqliklar: kod o'zgarsa bu qatlam keshdan olinadi.
 COPY pyproject.toml uv.lock ./
 COPY packages/core/pyproject.toml packages/core/pyproject.toml
+COPY connectors/pyproject.toml connectors/pyproject.toml
 COPY apps/api/pyproject.toml apps/api/pyproject.toml
 COPY apps/workers/pyproject.toml apps/workers/pyproject.toml
 RUN uv sync --frozen --no-dev --no-install-workspace
 
 COPY alembic.ini ./
 COPY packages ./packages
-COPY apps ./apps
+COPY connectors ./connectors
+COPY apps/api ./apps/api
+COPY apps/workers ./apps/workers
 COPY templates ./templates
 RUN uv sync --frozen --no-dev
 

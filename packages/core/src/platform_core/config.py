@@ -31,7 +31,8 @@ class Settings(BaseSettings):
     access_token_ttl_minutes: int = 15
     refresh_token_ttl_days: int = 30
     refresh_reuse_grace_seconds: int = 10
-    telegram_auth_max_age_seconds: int = 3600
+    # Mini App ochiq turganda initData qayta yangilanmaydi: kun davomida qayta kirish mumkin.
+    telegram_auth_max_age_seconds: int = 86400
     login_max_failures: int = 5
     login_failure_window_minutes: int = 15
     auth_rate_limit_per_minute: int = 20
@@ -46,6 +47,20 @@ class Settings(BaseSettings):
     site_url: str = ""
     # Ommaviy mahsulot rasmlari (CDN yoki ommaviy bucket), masalan https://cdn.example.uz
     media_public_url: str = ""
+
+    # Fayl ombori: `local` (dev/test) yoki `s3` (MinIO / S3, server tomonda shifrlash).
+    file_storage: Literal["local", "s3"] = "local"
+    file_storage_dir: Path = _REPO_ROOT / "storage"
+    s3_endpoint: str = ""
+    s3_bucket: str = "platform"
+    s3_region: str = "us-east-1"
+    s3_access_key: SecretStr = SecretStr("")
+    s3_secret_key: SecretStr = SecretStr("")
+    # Antivirus (ClamAV clamd): bo'sh bo'lsa tekshiruv o'tkazib yuboriladi (dev).
+    clamav_host: str = ""
+    clamav_port: int = 3310
+    # Platforma LLM kaliti (tenant o'z `llm` ulanishini bermagan bo'lsa).
+    llm_api_key: SecretStr = SecretStr("")
 
     templates_dir: Path = _REPO_ROOT / "templates"
     seed_demo_password: SecretStr = SecretStr("")
