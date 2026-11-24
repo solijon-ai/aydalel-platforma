@@ -118,5 +118,6 @@
   "notify.security_bruteforce_suspected": "Xavfsizlik: ko'p marta noto'g'ri parol kiritildi (IP {ip}).",
   "notify.security_refresh_token_reuse": "Xavfsizlik: eski sessiya tokeni qayta ishlatildi, sessiya yopildi.",
   "notify.auth_new_device_login": "Yangi qurilmadan kirish (IP {ip}).",
-  "validation.settings": "Sozlama kaliti yoki qiymati noto'g'ri."
+  "validation.settings": "Sozlama kaliti yoki qiymati noto'g'ri.",
+  "site.contact_required": "Telefon yoki email kiriting."
 }

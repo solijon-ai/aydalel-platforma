@@ -1,0 +1,287 @@
+"""Kompaniya sayti uchun ochiq API (CLAUDE.md 9): katalog, narx, formalar → bitim + manba.
+
+Kirishsiz ishlaydi, shuning uchun faqat ommaga mo'ljallangan ma'lumot qaytariladi:
+`is_public` mahsulotlar, ommaviy narx turlari, tasdiqlangan sayt kontenti. Tannarx, minimal
+narx, qoldiq soni chiqmaydi (faqat "bor / buyurtmaga").
+"""
+
+from __future__ import annotations
+
+from collections.abc import Awaitable, Callable
+from datetime import UTC, datetime
+from decimal import Decimal
+from typing import Any
+from uuid import UUID
+
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from platform_core.db.session import db_context
+from platform_core.errors import NotFound, ValidationFailed
+from platform_core.i18n import localized
+from platform_core.models import Tenant
+from platform_core.models.ads import Consent, SiteContent
+from platform_core.models.crm import Company, CustomFieldDefinition, Price, PriceList, Product
+from platform_core.schemas.ads import LeadIn
+from platform_core.services import (
+    assignment,
+    attribution,
+    audit,
+    contacts,
+    deals,
+    outbox,
+    settings,
+)
+
+# Katalogni boyitish (masalan, ombor: "bor / buyurtmaga") — modullar qo'shadi.
+Enricher = Callable[[AsyncSession, UUID, list[dict[str, Any]]], Awaitable[None]]
+CATALOG_ENRICHERS: list[Enricher] = []
+
+_EXPORT_KINDS = {"export_inquiry"}
+
+
+async def tenant_by_slug(slug: str) -> UUID:
+    if not slug or len(slug) > 63:
+        raise NotFound()
+    async with db_context(login_lookup=f"slug:{slug}") as session:
+        tenant_id: UUID | None = await session.scalar(
+            select(Tenant.id).where(
+                Tenant.slug == slug, Tenant.status == "active", Tenant.deleted_at.is_(None)
+            )
+        )
+    if tenant_id is None:
+        raise NotFound()
+    return tenant_id
+
+
+async def profile(session: AsyncSession, tenant_id: UUID, lang: str) -> dict[str, Any]:
+    tenant = await session.get(Tenant, tenant_id)
+    if tenant is None:
+        raise NotFound()
+    content = (
+        await session.scalars(
+            select(SiteContent).where(
+                SiteContent.tenant_id == tenant_id,
+                SiteContent.locale == lang,
+                SiteContent.published.is_(True),
+                SiteContent.deleted_at.is_(None),
+            )
+        )
+    ).all()
+    site = (await settings.get_settings_for(session, tenant_id)).get("site") or {}
+    return {
+        "name": tenant.name,
+        "languages": tenant.languages,
+        "default_language": tenant.default_language,
+        "currency": tenant.base_currency,
+        "modules": [
+            m
+            for m in tenant.enabled_modules
+            if m in {"stone_tools", "modular_houses", "export", "partners"}
+        ],
+        "site": {k: v for k, v in site.items() if not k.startswith("_")},
+        "content": {c.key: c.content for c in content},
+    }
+
+
+async def _public_attribute_labels(
+    session: AsyncSession, tenant_id: UUID, lang: str
+) -> dict[str, dict[str, Any]]:
+    rows = (
+        await session.scalars(
+            select(CustomFieldDefinition).where(
+                CustomFieldDefinition.tenant_id == tenant_id,
+                CustomFieldDefinition.entity == "product",
+                CustomFieldDefinition.deleted_at.is_(None),
+            )
+        )
+    ).all()
+    return {
+        d.key: {
+            "label": localized(d.label, lang),
+            "options": {o["code"]: localized(o.get("label"), lang) for o in d.options or []},
+        }
+        for d in rows
+    }
+
+
+async def catalog(
+    session: AsyncSession, tenant_id: UUID, lang: str, *, sku: str | None = None
+) -> list[dict[str, Any]]:
+    query = select(Product).where(
+        Product.tenant_id == tenant_id,
+        Product.is_public.is_(True),
+        Product.active.is_(True),
+        Product.deleted_at.is_(None),
+    )
+    if sku is not None:
+        query = query.where(Product.sku == sku)
+    products = (await session.scalars(query.order_by(Product.category, Product.sku))).all()
+    prices = dict(
+        (
+            (product_id, currency),
+            amount,
+        )
+        for product_id, currency, amount in (
+            await session.execute(
+                select(Price.product_id, Price.currency, func.min(Price.amount))
+                .join(PriceList, PriceList.id == Price.price_list_id)
+                .where(
+                    Price.tenant_id == tenant_id,
+                    Price.deleted_at.is_(None),
+                    PriceList.is_public.is_(True),
+                    PriceList.active.is_(True),
+                    PriceList.deleted_at.is_(None),
+                )
+                .group_by(Price.product_id, Price.currency)
+            )
+        ).all()
+    )
+    labels = await _public_attribute_labels(session, tenant_id, lang)
+    items: list[dict[str, Any]] = []
+    for product in products:
+        from_prices = {
+            currency: str(amount)
+            for (product_id, currency), amount in prices.items()
+            if product_id == product.id
+        }
+        attributes = []
+        for key, value in (product.attributes or {}).items():
+            meta = labels.get(key)
+            if meta is None:
+                continue
+            shown = meta["options"].get(value, value) if isinstance(value, str) else value
+            attributes.append({"key": key, "label": meta["label"], "value": shown, "raw": value})
+        items.append(
+            {
+                "sku": product.sku,
+                "name": localized(product.name, lang),
+                "category": product.category,
+                "unit": product.unit_code,
+                "description": (product.description or {}).get(lang)
+                or (product.description or {}).get("uz", ""),
+                "photos": product.photo_keys,
+                "attributes": attributes,
+                "price_from": from_prices,
+                "availability": None,
+            }
+        )
+    for enricher in CATALOG_ENRICHERS:
+        await enricher(session, tenant_id, items)
+    return items
+
+
+async def submit_lead(
+    session: AsyncSession, tenant_id: UUID, lead: LeadIn, *, ip: str | None
+) -> str:
+    """Forma → mijoz (telefon bo'yicha) → tegish va manba → bitim → hodisa. Ma'lumot tekshiriladi."""
+    if lead.website:
+        return "ok"  # bot tuzog'i: javob odatdagidek, lekin hech narsa saqlanmaydi
+    if not lead.phone and not lead.email:
+        raise ValidationFailed("site.contact_required")
+    contact, created = await contacts.resolve_contact(
+        session,
+        tenant_id=tenant_id,
+        channel="site",
+        external_id=None,
+        phone=lead.phone,
+        email=lead.email,
+        full_name=lead.name,
+        language=lead.lang,
+    )
+    if lead.city and not contact.city:
+        contact.city = lead.city
+    if lead.country and not contact.country:
+        contact.country = lead.country
+    if lead.company and contact.company_id is None:
+        company = Company(tenant_id=tenant_id, name=lead.company[:300], country=lead.country)
+        session.add(company)
+        await session.flush()
+        contact.company_id = company.id
+    now = datetime.now(UTC)
+    for purpose, granted in (
+        ("processing", lead.consent.processing),
+        ("marketing", lead.consent.marketing),
+    ):
+        session.add(
+            Consent(
+                tenant_id=tenant_id,
+                contact_id=contact.id,
+                purpose=purpose,
+                granted=granted,
+                source=f"site:{lead.kind}",
+                ip=ip,
+            )
+        )
+    contact.consent_marketing = lead.consent.marketing or contact.consent_marketing
+    if lead.message:
+        stamp = now.strftime("%Y-%m-%d %H:%M")
+        contact.notes = (
+            (contact.notes or "") + f"\n[{stamp}] {lead.kind}: {lead.message}"
+        ).strip()[-20000:]
+
+    await attribution.link_visitor(session, tenant_id, lead.attribution.visitor_id, contact.id)
+    touch = await attribution.record(
+        session,
+        tenant_id=tenant_id,
+        attribution=lead.attribution,
+        channel="site",
+        contact_id=contact.id,
+    )
+    source_id, decisive = await attribution.choose_source(session, tenant_id, contact.id)
+    if contact.source_id is None:
+        contact.source_id = source_id
+
+    deal = await deals.open_deal_of(session, tenant_id, contact.id)
+    if deal is None:
+        owner_id = await assignment.pick_owner(
+            session, tenant_id, contact=contact, source_id=source_id
+        )
+        if contact.owner_id is None:
+            contact.owner_id = owner_id
+        export = lead.kind in _EXPORT_KINDS or (lead.country not in (None, "UZ"))
+        deal = await deals.create_system_deal(
+            session,
+            tenant_id=tenant_id,
+            title=f"{lead.name}: {lead.kind}"[:300],
+            contact=contact,
+            source_id=source_id,
+            owner_id=owner_id,
+            pipeline_kind="export" if export else None,
+            market="export" if export else "domestic",
+        )
+    touch.deal_id = deal.id
+    await session.flush()
+    await audit.record(
+        session,
+        tenant_id=tenant_id,
+        action="lead.received",
+        object_type="deal",
+        object_id=deal.id,
+        new={"kind": lead.kind, "source_id": str(source_id or ""), "new_contact": created},
+    )
+    await outbox.emit(
+        session,
+        tenant_id=tenant_id,
+        event_type="lead.received",
+        payload={
+            "deal_id": str(deal.id),
+            "contact_id": str(contact.id),
+            "kind": lead.kind,
+            "source_id": str(source_id) if source_id else None,
+            "owner_id": str(deal.owner_id) if deal.owner_id else None,
+            "skus": lead.product_skus[:20],
+            "quantity": lead.quantity,
+            "decisive_touch": attribution.summary(decisive) if decisive else None,
+        },
+    )
+    return str(deal.id)[:8]
+
+
+async def record_visit(session: AsyncSession, tenant_id: UUID, data: Any) -> None:
+    await attribution.record(session, tenant_id=tenant_id, attribution=data, channel="site")
+
+
+def from_price(prices: dict[str, str], currency: str) -> Decimal | None:
+    value = prices.get(currency)
+    return Decimal(value) if value is not None else None

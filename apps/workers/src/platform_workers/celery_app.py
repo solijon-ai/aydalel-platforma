@@ -36,6 +36,7 @@ app.conf.update(
         "relay-outbox": {"task": "platform.relay_outbox", "schedule": 10.0},
         "inbox-sla": {"task": "platform.inbox_sla", "schedule": 60.0},
         "integrations-health": {"task": "platform.integrations_health", "schedule": 3600.0},
+        "sync-ads": {"task": "platform.sync_ads", "schedule": 3 * 3600.0},
     },
 )
 

@@ -32,6 +32,11 @@ def sign(app_secret: str, body: bytes) -> str:
     return "sha256=" + hmac.new(app_secret.encode(), body, hashlib.sha256).hexdigest()
 
 
+def _auth(access_token: str) -> dict[str, str]:
+    """Token so'rov manziliga emas, sarlavhaga qo'yiladi (manzil loglarga tushishi mumkin)."""
+    return {"Authorization": f"Bearer {access_token}"}
+
+
 def credentials(raw: str | None) -> dict[str, str]:
     """Meta/WhatsApp ulanish siri JSON: {"access_token": ..., "app_secret": ...}."""
     if not raw:
@@ -120,7 +125,7 @@ async def send_message(access_token: str, recipient_id: str, text: str) -> str:
         PROVIDER,
         "POST",
         f"{GRAPH}/me/messages",
-        params={"access_token": access_token},
+        headers=_auth(access_token),
         json={
             "recipient": {"id": recipient_id},
             "message": {"text": text[:2000]},
@@ -137,7 +142,7 @@ async def private_reply(access_token: str, comment_id: str, text: str) -> str:
         PROVIDER,
         "POST",
         f"{GRAPH}/me/messages",
-        params={"access_token": access_token},
+        headers=_auth(access_token),
         json={"recipient": {"comment_id": comment_id}, "message": {"text": text[:2000]}},
     )
     body = http.ensure_ok(PROVIDER, response)
@@ -162,7 +167,6 @@ async def fetch_ad_insights(
     """Kampaniya bo'yicha kunlik xarajat (Ads Insights API), sahifalash bilan."""
     url: str | None = f"{GRAPH}/act_{ad_account_id.removeprefix('act_')}/insights"
     params: dict[str, Any] | None = {
-        "access_token": access_token,
         "level": "campaign",
         "time_increment": 1,
         "fields": "campaign_id,campaign_name,impressions,clicks,spend,actions,date_start",
@@ -171,7 +175,9 @@ async def fetch_ad_insights(
     }
     rows: list[AdSpendRow] = []
     while url:
-        response = await http.request(PROVIDER, "GET", url, params=params)
+        response = await http.request(
+            PROVIDER, "GET", url, params=params, headers=_auth(access_token)
+        )
         body = http.ensure_ok(PROVIDER, response)
         for item in body.get("data") or []:
             leads = sum(
@@ -239,7 +245,7 @@ async def send_conversion(
         PROVIDER,
         "POST",
         f"{GRAPH}/{pixel_id}/events",
-        params={"access_token": access_token},
+        headers=_auth(access_token),
         json=body,
     )
     http.ensure_ok(PROVIDER, response)

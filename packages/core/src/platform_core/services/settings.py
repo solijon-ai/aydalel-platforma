@@ -45,6 +45,10 @@ DEFAULTS: dict[str, Any] = {
     ],
     # Mukofot (7.4)
     "bonus_scheme": {"fixed_months": 3, "base": "profit", "percent": 5},
+    # Yangi so'rovni kimga berish (7.17): shu rollardagi eng kam band xodimga.
+    "lead_roles": ["manager"],
+    # Sayt (9-bo'lim): aloqa ma'lumotlari, ishonch raqamlari (mijoz tasdiqlagani).
+    "site": {},
     # Tenderlar va ko'rgazmalar (7.14)
     "tender_reminder_days": [3, 1],
     "event_reminder_days": [90, 60, 30],

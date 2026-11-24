@@ -435,7 +435,9 @@ async def test_meta_webhook_signature_and_instagram_dm(
     graph = fake_http.sent("graph.facebook.com")
     assert len(graph) == 1
     assert json.loads(graph[0].content)["recipient"] == {"id": "ig-user-1"}
-    assert "ig-token" in str(graph[0].url)  # token faqat tashqi so'rovda
+    # Token manzilda emas (loglarga tushmasin), faqat sarlavhada.
+    assert "ig-token" not in str(graph[0].url)
+    assert graph[0].headers["authorization"] == "Bearer ig-token"
 
 
 async def test_inbox_isolation(client_factory: Any) -> None:

@@ -8,20 +8,22 @@ tushadi.
 from __future__ import annotations
 
 import logging
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime, timedelta
 from uuid import UUID
 
 from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 import platform_core.domain  # noqa: F401 - domen obunachilari
-from platform_connectors import meta, telegram, whatsapp
+from platform_connectors import google_ads, meta, telegram, whatsapp
 from platform_connectors.http import ConnectorError
 from platform_core.config import get_settings
 from platform_core.models import OutboxEvent
-from platform_core.models.crm import Notification
+from platform_core.models.ads import AdAccount, ConversionEvent
+from platform_core.models.crm import Contact, Deal, Notification
 from platform_core.models.inbox import Channel, Conversation, Integration, Message
-from platform_core.services import integrations, outbox, staff_bot
+from platform_core.services import ads, attribution, integrations, outbox, staff_bot
 
 logger = logging.getLogger(__name__)
 
@@ -123,3 +125,120 @@ async def deliver_notifications(session: AsyncSession, event: OutboxEvent) -> No
         notification.delivered_at = datetime.now(UTC)
         notification.channel = "telegram"
     await session.flush()
+
+
+# --- Reklama: kunlik xarajat va Conversions API (CLAUDE.md 7.8, 9) ---
+
+
+async def sync_ads(session: AsyncSession, tenant_id: UUID) -> int:
+    """Oxirgi 3 kun xarajatini qayta tortadi (kechikkan tuzatishlar ham tushadi)."""
+    since = date.today() - timedelta(days=3)
+    until = date.today()
+    accounts = (
+        await session.scalars(
+            select(AdAccount).where(
+                AdAccount.tenant_id == tenant_id,
+                AdAccount.active.is_(True),
+                AdAccount.integration_id.is_not(None),
+                AdAccount.deleted_at.is_(None),
+            )
+        )
+    ).all()
+    total = 0
+    for account in accounts:
+        integration = await session.get(Integration, account.integration_id)
+        if integration is None or integration.status == "disabled":
+            continue
+        raw = await integrations.secret_of(session, integration)
+        try:
+            if account.platform == "meta":
+                fetched = await meta.fetch_ad_insights(
+                    meta.credentials(raw).get("access_token", ""),
+                    account.external_id,
+                    since,
+                    until,
+                    account.currency,
+                )
+            elif account.platform == "google":
+                fetched = await google_ads.fetch_campaign_spend(
+                    google_ads.credentials(raw), account.external_id, since, until, account.currency
+                )
+            else:
+                continue
+        except ConnectorError as exc:
+            await integrations.record_failure(session, integration, str(exc))
+            continue
+        total += await ads.upsert_spend(
+            session,
+            account,
+            [
+                ads.SpendRow(
+                    campaign_external_id=r.campaign_id,
+                    campaign_name=r.campaign_name,
+                    day=r.day,
+                    impressions=r.impressions,
+                    clicks=r.clicks,
+                    spend=r.spend,
+                    currency=r.currency,
+                    leads=r.leads,
+                )
+                for r in fetched
+            ],
+        )
+        await integrations.record_success(session, integration)
+    return total
+
+
+@outbox.on("deal.created")
+@outbox.on("deal.won")
+async def send_meta_conversion(session: AsyncSession, event: OutboxEvent) -> None:
+    """Meta Conversions API: so'rov (Lead) va sotuv (Purchase). Shaxsiy ma'lumot faqat
+    ruxsat berilganda va xesh ko'rinishida (CLAUDE.md 16 — huquqshunos tasdig'i)."""
+    integration = await integrations.find_active(session, event.tenant_id, "meta_ads")
+    if integration is None or not integration.settings.get("pixel_id"):
+        return
+    deal = await session.get(Deal, UUID(event.payload["id"]))
+    if deal is None:
+        return
+    event_name = "Purchase" if event.event_type == "deal.won" else "Lead"
+    inserted = await session.execute(
+        pg_insert(ConversionEvent)
+        .values(tenant_id=event.tenant_id, deal_id=deal.id, platform="meta", event_name=event_name)
+        .on_conflict_do_nothing(index_elements=["tenant_id", "deal_id", "platform", "event_name"])
+        .returning(ConversionEvent.id)
+    )
+    conversion_id = inserted.scalar_one_or_none()
+    if conversion_id is None:
+        return
+    conversion = await session.get(ConversionEvent, conversion_id)
+    assert conversion is not None  # noqa: S101
+    contact = await session.get(Contact, deal.contact_id) if deal.contact_id else None
+    send_pii = bool(integration.settings.get("send_pii")) and bool(
+        contact and contact.consent_marketing
+    )
+    touch = None
+    if contact is not None:
+        _, touch = await attribution.choose_source(session, event.tenant_id, contact.id)
+    fbclid = attribution.click_id_for(touch, "fbclid")
+    try:
+        await meta.send_conversion(
+            meta.credentials(await integrations.secret_of(session, integration)).get(
+                "access_token", ""
+            ),
+            str(integration.settings["pixel_id"]),
+            event_name=event_name,
+            event_id=f"{deal.id}:{event_name}",
+            event_time=deal.won_at or deal.created_at,
+            phone=contact.phone if send_pii and contact else None,
+            email=contact.email if send_pii and contact else None,
+            value=deal.amount if event_name == "Purchase" else None,
+            currency=deal.currency,
+            click_id=f"fb.1.{int(deal.created_at.timestamp() * 1000)}.{fbclid}" if fbclid else None,
+            test_code=integration.settings.get("test_event_code"),
+        )
+    except ConnectorError as exc:
+        conversion.status, conversion.error = "failed", exc.code
+        await integrations.record_failure(session, integration, str(exc))
+        return
+    conversion.status, conversion.sent_at = "sent", datetime.now(UTC)
+    await integrations.record_success(session, integration)

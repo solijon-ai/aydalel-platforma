@@ -118,5 +118,6 @@
   "notify.security_bruteforce_suspected": "Безопасность: много неверных паролей (IP {ip}).",
   "notify.security_refresh_token_reuse": "Безопасность: повторно использован старый токен, сессия закрыта.",
   "notify.auth_new_device_login": "Вход с нового устройства (IP {ip}).",
-  "validation.settings": "Неверный ключ или значение настройки."
+  "validation.settings": "Неверный ключ или значение настройки.",
+  "site.contact_required": "Укажите телефон или email."
 }

@@ -36,3 +36,7 @@ def configure_logging(level: str = "INFO") -> None:
     root = logging.getLogger()
     root.handlers[:] = [handler]
     root.setLevel(level)
+    # HTTP mijozlari so'rov manzilini logga yozadi; Telegram bot tokeni URL yo'lida bo'ladi.
+    # Sirlar logga tushmasligi uchun ular faqat ogohlantirishlarni yozadi (CLAUDE.md 4.3).
+    for noisy in ("httpx", "httpcore", "hpack"):
+        logging.getLogger(noisy).setLevel(logging.WARNING)

@@ -27,6 +27,12 @@ PUBLIC = {
     ("POST", "/api/v1/webhooks/staff-bot"),
     ("GET", "/api/v1/webhooks/meta/{tenant_id}/{integration_id}"),
     ("POST", "/api/v1/webhooks/meta/{tenant_id}/{integration_id}"),
+    # Sayt: faqat ommaviy ma'lumot, IP limit (test_ads.py).
+    ("GET", "/api/v1/public/{slug}"),
+    ("GET", "/api/v1/public/{slug}/catalog"),
+    ("GET", "/api/v1/public/{slug}/catalog/{sku}"),
+    ("POST", "/api/v1/public/{slug}/leads"),
+    ("POST", "/api/v1/public/{slug}/visits"),
 }
 # Kirgan har qanday foydalanuvchiga ochiq (faqat o'ziga tegishli ma'lumot).
 AUTHENTICATED = {

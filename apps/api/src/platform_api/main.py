@@ -20,6 +20,7 @@ from platform_api.routers import (
     inbox,
     me,
     members,
+    public,
     roles,
     tenant,
     webhooks,
@@ -71,7 +72,7 @@ def create_app() -> FastAPI:
 
     v1 = APIRouter(prefix="/api/v1")
     # Maxsus endpointlar umumiy CRUD'dan OLDIN: `/deals/kanban` `/deals/{id}` ga tushmasin.
-    for module in (auth, me, tenant, members, roles, audit, crm, inbox, webhooks):
+    for module in (auth, me, tenant, members, roles, audit, crm, inbox, webhooks, public):
         v1.include_router(module.router)
     for resource_router in all_resource_routers():
         v1.include_router(resource_router)

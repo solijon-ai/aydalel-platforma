@@ -118,5 +118,6 @@
   "notify.security_bruteforce_suspected": "Security: many wrong passwords (IP {ip}).",
   "notify.security_refresh_token_reuse": "Security: an old session token was reused; the session was closed.",
   "notify.auth_new_device_login": "Sign-in from a new device (IP {ip}).",
-  "validation.settings": "Invalid setting key or value."
+  "validation.settings": "Invalid setting key or value.",
+  "site.contact_required": "Please enter a phone number or email."
 }

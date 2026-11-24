@@ -46,11 +46,13 @@ select = ["E", "F", "I", "UP", "B", "SIM", "ASYNC", "S", "RUF"]
 ignore = [
     "RUF001", "RUF002", "RUF003",  # o'zbekcha matndagi ʻ va ʼ belgilari
     "B008",                        # FastAPI Depends() standart qiymatda
+    "E501",                        # qator uzunligini `ruff format` boshqaradi (100)
 ]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S105", "S106", "S608", "RUF043", "RUF059"]
 "packages/core/migrations/**" = ["S608"]
+"connectors/src/platform_connectors/google_ads.py" = ["S608"]  # GAQL, SQL emas
 
 [tool.mypy]
 python_version = "3.12"

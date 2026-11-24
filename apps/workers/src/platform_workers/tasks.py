@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 from platform_core.config import get_settings
 from platform_core.db.session import create_engine
 from platform_core.services import inbox, integrations, jobs, outbox
-from platform_workers import handlers  # noqa: F401 - tashqi tizim obunachilari
+from platform_workers import handlers
 from platform_workers.celery_app import app
 
 
@@ -52,3 +52,9 @@ def inbox_sla() -> int:
 def integrations_health() -> int:
     """24 soat ma'lumot kelmagan ulanishlar (har soat)."""
     return _tenant_job(integrations.check_staleness, "integrations_health")
+
+
+@app.task(name="platform.sync_ads")
+def sync_ads() -> int:
+    """Meta va Google Ads xarajati (har 3 soatda, oxirgi 3 kun qayta tortiladi)."""
+    return _tenant_job(handlers.sync_ads, "sync_ads")

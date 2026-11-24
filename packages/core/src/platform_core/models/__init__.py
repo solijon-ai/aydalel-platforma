@@ -162,4 +162,6 @@ class OutboxEvent(IdMixin, TenantMixin, CreatedAtMixin, Base):
 
 
 # Modul modellari: metadata to'liq bo'lishi uchun shu yerda yuklanadi.
+from platform_core.models import ads as ads  # noqa: E402
 from platform_core.models import crm as crm  # noqa: E402
+from platform_core.models import inbox as inbox  # noqa: E402

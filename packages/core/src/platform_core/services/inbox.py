@@ -11,6 +11,7 @@ worker ulagich bilan yuboradi.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -26,6 +27,7 @@ from platform_core.models import Tenant
 from platform_core.models.crm import Contact, Deal, LeadSource
 from platform_core.models.inbox import Channel, Conversation, Message, ReplyTemplate
 from platform_core.rbac import Principal
+from platform_core.schemas.ads import Attribution
 from platform_core.schemas.crm import TimelineEntry
 from platform_core.schemas.inbox import (
     ConversationIn,
@@ -33,9 +35,20 @@ from platform_core.schemas.inbox import (
     InboundMessage,
     ReplyTemplateIn,
 )
-from platform_core.services import audit, contacts, deals, notifications, outbox, settings
+from platform_core.services import (
+    assignment,
+    attribution,
+    audit,
+    contacts,
+    deals,
+    notifications,
+    outbox,
+    settings,
+)
 from platform_core.textlang import detect_language
 from platform_core.worktime import work_seconds_between
+
+_CODE = re.compile(r"^[a-z0-9][a-z0-9_.-]{0,62}$")
 
 CONVERSATIONS = resources.register(
     resources.ResourceSpec(
@@ -108,6 +121,11 @@ class IngestResult:
     duplicate: bool = False
 
 
+def _referral_code(referral: dict[str, Any]) -> str | None:
+    code = str(referral.get("start") or referral.get("source") or "").lower().strip()
+    return code if _CODE.match(code) else None
+
+
 async def _source_for(
     session: AsyncSession, tenant_id: UUID, channel: Channel, referral: dict[str, Any]
 ) -> UUID | None:
@@ -134,7 +152,11 @@ async def _assign(
         chosen = await assigner(session, tenant_id, channel, contact)
         if chosen is not None:
             return chosen
-    return channel.default_owner_id
+    if channel.default_owner_id is not None:
+        return channel.default_owner_id
+    return await assignment.pick_owner(
+        session, tenant_id, contact=contact, source_id=channel.source_id
+    )
 
 
 async def ingest(
@@ -152,6 +174,17 @@ async def ingest(
         source_id=source_id,
         language=inbound.language,
     )
+    if contact_created or inbound.referral:
+        await attribution.record(
+            session,
+            tenant_id=tenant_id,
+            attribution=Attribution(
+                source_code=_referral_code(inbound.referral),
+                utm_campaign=inbound.referral.get("ad_id") or inbound.referral.get("source_id"),
+            ),
+            channel=channel.kind,
+            contact_id=contact.id,
+        )
     conversation = await session.scalar(
         select(Conversation)
         .where(
