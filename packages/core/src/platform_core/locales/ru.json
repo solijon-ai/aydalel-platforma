@@ -167,5 +167,21 @@
   "partners.insufficient_balance": "Недостаточно кешбэка на балансе.",
   "partners.negative_points": "Баланс баллов станет отрицательным.",
   "retention.task_hint": "Обычные покупки: {items}. Последний заказ: {amount}. Позвоните с персональным предложением.",
-  "retention.unknown_audience": "Такого типа аудитории нет."
+  "retention.unknown_audience": "Такого типа аудитории нет.",
+  "export.consent_required": "Клиент не дал согласия на маркетинговые письма.",
+  "export.email_required": "У контакта нет email.",
+  "export.unsubscribe_footer": "Чтобы отписаться:",
+  "notify.export_fx_due": "До срока валютной выручки {days} дн. ({country}).",
+  "notify.export_fx_overdue": "Срок валютной выручки просрочен на {days} дн. ({country})!",
+  "notify.tender_assigned": "Вам назначен тендер: {title}",
+  "notify.tender_new": "🏗 Новый тендер ({score}/10): {title}\nСумма: {amount} {currency}\nРегион: {region}\nСрок: {deadline}",
+  "notify.tender_source_failed": "Сборщик тендеров не работает: {name} ({count} ошибок).",
+  "radar.already_decided": "По этому тендеру решение уже принято.",
+  "radar.bad_checklist_item": "Такого пункта нет.",
+  "radar.checklist_incomplete": "Чек-лист документов не выполнен.",
+  "radar.not_participating": "Участие в тендере не оформлено.",
+  "bot.participate": "✅ Участвуем",
+  "bot.skip": "⏭ Пропускаем",
+  "bot.tender_participate": "✅ Участвуем — сделка создана.",
+  "bot.tender_skipped": "⏭ Пропущено."
 }

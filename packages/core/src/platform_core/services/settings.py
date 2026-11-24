@@ -56,7 +56,26 @@ DEFAULTS: dict[str, Any] = {
     "site": {},
     # Tenderlar va ko'rgazmalar (7.14)
     "tender_reminder_days": [3, 1],
+    "tender_checklist": [
+        "Texnik topshiriqni o'qish",
+        "Smeta va narx",
+        "Hujjatlar (litsenziya, sertifikat, ma'lumotnomalar)",
+        "Kafolat ta'minoti",
+        "Arizani topshirish",
+    ],
+    # Kompaniyaning o'z INN: tender g'oliblari arxivida o'zimizni ajratish uchun.
+    "own_inn": "",
     "event_reminder_days": [90, 60, 30],
+    # Eksport kalkulyatori va hujjatlar (7.15): qiymatlar tenant sozlamasida.
+    "export": {
+        "packaging_per_m2": 1.5,
+        "insurance_pct": 0.5,
+        "container_m2": 500,
+        "freight_per_container": {"default": 3000},
+        "fx_due_days": 180,
+        "certificates": [],
+        "seller": {},
+    },
 }
 
 

@@ -41,6 +41,8 @@ PUBLIC = {
     ("POST", "/api/v1/webhooks/telephony/{tenant_id}/{integration_id}"),
     # Hamkorlar boti: Telegram maxfiy tokeni (test_marketing.py).
     ("POST", "/api/v1/webhooks/partner-bot/{tenant_id}/{integration_id}"),
+    # Xatdagi obunadan chiqish: token xeshi bo'yicha bitta yozuv (test_radar.py).
+    ("GET", "/api/v1/public/unsubscribe/{token}"),
 }
 # Kirgan har qanday foydalanuvchiga ochiq (faqat o'ziga tegishli ma'lumot).
 AUTHENTICATED = {

@@ -296,3 +296,67 @@ async def sync_content(session: AsyncSession, tenant_id: UUID) -> int:
     )
     await integrations.record_success(session, integration)
     return count
+
+
+# --- Tender portallari (har 1–2 soatda, yumshoq tezlikda) va outbound xatlar ---
+
+
+async def collect_tenders(session: AsyncSession, tenant_id: UUID) -> int:
+    from platform_connectors import tenders as tender_connector
+    from platform_core.models.radar import TenderSource
+    from platform_core.services import radar
+
+    sources = (
+        await session.scalars(
+            select(TenderSource).where(
+                TenderSource.tenant_id == tenant_id,
+                TenderSource.active.is_(True),
+                TenderSource.deleted_at.is_(None),
+            )
+        )
+    ).all()
+    total = 0
+    for source in sources:
+        if not radar.due(source):
+            continue
+        try:
+            items, awards = await tender_connector.collect(source.base_url, source.settings or {})
+        except ConnectorError as exc:
+            await radar.source_failed(session, source, str(exc))
+            continue
+        total += await radar.ingest(session, tenant_id, source.code, items)
+        if awards:
+            await radar.ingest_awards(session, tenant_id, source.code, awards)
+        await radar.source_succeeded(session, source)
+    return total
+
+
+async def send_sequences(session: AsyncSession, tenant_id: UUID) -> int:
+    from platform_connectors import email as email_connector
+    from platform_core.services import export
+
+    integration = await integrations.find_active(session, tenant_id, "smtp")
+    if integration is None:
+        return 0
+    password = await integrations.secret_of(session, integration) or ""
+    base = get_settings().public_api_url.rstrip("/")
+    sent = 0
+    for message in await export.due_messages(session, tenant_id):
+        try:
+            await email_connector.send(
+                integration.settings,
+                password,
+                to=message["to"],
+                subject=message["subject"],
+                body=message["body"]
+                + export.unsubscribe_footer(base, message["token"], message["lang"]),
+                unsubscribe_url=f"{base}/api/v1/public/unsubscribe/{message['token']}",
+            )
+        except ConnectorError as exc:
+            await integrations.record_failure(session, integration, str(exc))
+            break
+        await export.advance(session, message["enrollment_id"])
+        sent += 1
+    if sent:
+        await integrations.record_success(session, integration)
+    return sent

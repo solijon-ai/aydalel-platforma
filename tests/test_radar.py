@@ -1,0 +1,539 @@
+"""8-qadam: tender radari (filtr, baho, smeta, qaror, natija), g'oliblar, ko'rgazmalar, eksport."""
+
+from __future__ import annotations
+
+import json
+from datetime import UTC, date, datetime, timedelta
+from decimal import Decimal
+from email.message import EmailMessage
+from typing import Any
+
+import httpx
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncEngine
+
+from platform_connectors import email as email_connector
+from platform_connectors import telegram
+from platform_core.config import get_settings
+from platform_core.db.session import db_context
+from platform_core.models.crm import Contact, Notification, Task
+from platform_core.models.radar import Opportunity, SequenceEnrollment, Tender
+from platform_core.schemas.radar import AwardItem, TenderItem
+from platform_core.services import outbox, radar
+from platform_workers import handlers
+from tests.conftest import FakeHttp
+from tests.helpers import API, Company, add_staff, login_owner, make_company
+
+
+async def _items(client: httpx.AsyncClient, path: str, headers: dict[str, str]) -> list[Any]:
+    response = await client.get(f"{API}/{path}", headers=headers)
+    assert response.status_code == 200, response.text
+    return list(response.json()["items"])
+
+
+async def _catalog(client: httpx.AsyncClient, owner: dict[str, str]) -> str:
+    product = (
+        await client.post(
+            f"{API}/products",
+            headers=owner,
+            json={
+                "sku": "BR-6",
+                "name": {"uz": "Bruschatka granit 6 sm", "ru": "Брусчатка гранит 6 см"},
+                "unit_code": "m2",
+                "attributes": {"thickness_cm": 6},
+            },
+        )
+    ).json()
+    lists = {i["code"]: i for i in await _items(client, "price-lists", owner)}
+    await client.put(
+        f"{API}/prices",
+        headers=owner,
+        json={
+            "price_list_id": lists["cash_usd"]["id"],
+            "product_id": product["id"],
+            "amount": "25",
+        },
+    )
+    await client.put(
+        f"{API}/prices",
+        headers=owner,
+        json={"price_list_id": lists["export"]["id"], "product_id": product["id"], "amount": "22"},
+    )
+    await client.post(
+        f"{API}/product-costs",
+        headers=owner,
+        json={
+            "product_id": product["id"],
+            "cost_price": "15",
+            "currency": "USD",
+            "valid_from": "2020-01-01",
+        },
+    )
+    await client.post(
+        f"{API}/stock-batches",
+        headers=owner,
+        json={
+            "product_id": product["id"],
+            "batch_code": "B1",
+            "quantity": "2000",
+            "unit_code": "m2",
+        },
+    )
+    return str(product["id"])
+
+
+def _lot(external_id: str, title: str, **extra: Any) -> TenderItem:
+    return TenderItem(
+        external_id=external_id,
+        title=title,
+        customer_name="Navoiy shahar hokimligi",
+        customer_inn="200000001",
+        region="Navoiy viloyati",
+        quantity_text=extra.pop("quantity_text", "1 200 m2"),
+        amount=Decimal("450000000"),
+        deadline_at=extra.pop("deadline_at", datetime.now(UTC) + timedelta(days=10)),
+        **extra,
+    )
+
+
+async def test_tender_filter_score_estimate_and_notification(client: httpx.AsyncClient) -> None:
+    company = await make_company()
+    owner, _ = await login_owner(client, company)
+    await _catalog(client, owner)
+    filters = await _items(client, "tender-filters", owner)
+    assert filters and "bruschatka" in filters[0]["keywords"]
+    sources = await _items(client, "tender-sources", owner)
+    assert {s["code"] for s in sources} >= {"xarid_uzex", "etender_uzex", "xt_xarid", "tender_mc"}
+    assert all(s["active"] is False for s in sources)  # format tasdiqlanmaguncha o'chiq
+
+    async with db_context(tenant_id=company.tenant_id) as session:
+        matched = await radar.ingest(
+            session,
+            company.tenant_id,
+            "xarid_uzex",
+            [
+                _lot("L-1", "Bruschatka yotqizish (granit), park obodonlashtirish"),
+                _lot("L-2", "Keramik plitka yetkazib berish"),  # istisno so'z
+                _lot("L-3", "Kompyuter xarid qilish"),
+            ],
+        )
+        again = await radar.ingest(
+            session, company.tenant_id, "xarid_uzex", [_lot("L-1", "Bruschatka yotqizish")]
+        )
+    assert matched == 1 and again == 0
+    tenders = await _items(client, "tenders", owner)
+    tender = tenders[0]
+    assert tender["external_id"] == "L-1" and 1 <= tender["score"] <= 10
+    assert tender["estimate"]["quantity"] == "1200"
+    assert tender["estimate"]["our_total"] == "30000.00"
+    assert tender["estimate"]["profit_estimate"] == "12000.00"
+    assert tender["estimate"]["stock_enough"] is True
+    async with db_context(tenant_id=company.tenant_id) as session:
+        notes = (
+            await session.scalars(select(Notification).where(Notification.kind == "tender.new"))
+        ).all()
+    assert notes and notes[0].membership_id == company.owner_membership_id
+
+
+async def test_tender_to_contract_chain(client: httpx.AsyncClient) -> None:
+    company = await make_company()
+    head, _ = await add_staff(company, ["sales_head"])
+    owner, _ = await login_owner(client, company)
+    async with db_context(tenant_id=company.tenant_id) as session:
+        await radar.ingest(
+            session, company.tenant_id, "etender_uzex", [_lot("E-9", "Bordyur o'rnatish")]
+        )
+    tender = (await _items(client, "tenders", owner))[0]
+    decided = await client.post(
+        f"{API}/tenders/{tender['id']}/decision",
+        headers=owner,
+        json={"participate": True, "owner_id": str(head.id)},
+    )
+    assert decided.status_code == 200, decided.text
+    data = decided.json()
+    assert data["status"] == "participating" and data["deal_id"] and len(data["checklist"]) == 5
+    deal = (await client.get(f"{API}/deals/{data['deal_id']}", headers=owner)).json()
+    assert deal["tender_id"] == tender["id"] and deal["owner_id"] == str(head.id)
+    pipelines = {p["id"]: p for p in await _items(client, "pipelines", owner)}
+    assert pipelines[deal["pipeline_id"]]["kind"] == "tender"
+    twice = await client.post(
+        f"{API}/tenders/{tender['id']}/decision", headers=owner, json={"participate": False}
+    )
+    assert twice.status_code == 409
+
+    early = await client.post(
+        f"{API}/tenders/{tender['id']}/result", headers=owner, json={"status": "submitted"}
+    )
+    assert early.status_code == 409  # hujjatlar ro'yxati to'liq emas
+    for index in range(5):
+        await client.post(
+            f"{API}/tenders/{tender['id']}/checklist",
+            headers=owner,
+            json={"index": index, "done": True},
+        )
+    submitted = await client.post(
+        f"{API}/tenders/{tender['id']}/result",
+        headers=owner,
+        json={"status": "submitted", "our_price": "30000"},
+    )
+    assert submitted.json()["status"] == "submitted"
+    won = await client.post(
+        f"{API}/tenders/{tender['id']}/result",
+        headers=owner,
+        json={"status": "won", "reason": "Eng past narx"},
+    )
+    assert won.json()["status"] == "won"
+    assert (await client.get(f"{API}/deals/{data['deal_id']}", headers=owner)).json()[
+        "stage_kind"
+    ] == "won"
+
+
+async def test_staff_bot_tender_buttons(
+    client: httpx.AsyncClient, fake_http: FakeHttp, worker_engine: AsyncEngine
+) -> None:
+    company = await make_company()
+    await add_staff(company, ["owner"], telegram_id=810001, name="Direktor")
+    async with db_context(tenant_id=company.tenant_id) as session:
+        await radar.ingest(
+            session, company.tenant_id, "xt_xarid", [_lot("X-1", "Granit plitka trotuar uchun")]
+        )
+    await outbox.relay_all(worker_engine)
+    cards = [json.loads(r.content) for r in fake_http.sent("/sendMessage")]
+    card = next(c for c in cards if c["chat_id"] == 810001)
+    buttons = card["reply_markup"]["inline_keyboard"][0]
+    assert buttons[0]["callback_data"].startswith("td:") and buttons[0]["callback_data"].endswith(
+        ":y"
+    )
+    secret = telegram.webhook_secret(get_settings().staff_bot_token.get_secret_value(), "staff")
+    pressed = await client.post(
+        f"{API}/webhooks/staff-bot",
+        json={
+            "update_id": 9,
+            "callback_query": {
+                "id": "cb",
+                "from": {"id": 810001},
+                "data": buttons[1]["callback_data"],
+                "message": {"message_id": 5, "chat": {"id": 810001, "type": "private"}},
+            },
+        },
+        headers={"X-Telegram-Bot-Api-Secret-Token": secret},
+    )
+    assert pressed.status_code == 200
+    async with db_context(tenant_id=company.tenant_id) as session:
+        tender = (await session.scalars(select(Tender))).one()
+    assert tender.status == "skipped"
+
+
+async def test_awards_become_opportunities_and_competitor_analysis(
+    client: httpx.AsyncClient,
+) -> None:
+    company = await make_company()
+    owner, _ = await login_owner(client, company)
+    await client.patch(f"{API}/tenant/settings", headers=owner, json={"own_inn": "300000003"})
+    async with db_context(tenant_id=company.tenant_id) as session:
+        added = await radar.ingest_awards(
+            session,
+            company.tenant_id,
+            "xarid_uzex",
+            [
+                AwardItem(
+                    tender_external_id="A1",
+                    title="Obodonlashtirish 1",
+                    winner_name="Tosh Qurilish MChJ",
+                    winner_inn="100",
+                    amount=Decimal("100"),
+                ),
+                AwardItem(
+                    tender_external_id="A2",
+                    title="Obodonlashtirish 2",
+                    winner_name="Tosh Qurilish MChJ",
+                    winner_inn="100",
+                    amount=Decimal("300"),
+                ),
+                AwardItem(
+                    tender_external_id="A3",
+                    title="Bordyur",
+                    winner_name="Biz",
+                    winner_inn="300000003",
+                    amount=Decimal("50"),
+                ),
+            ],
+        )
+        again = await radar.ingest_awards(
+            session,
+            company.tenant_id,
+            "xarid_uzex",
+            [
+                AwardItem(
+                    tender_external_id="A1",
+                    title="x",
+                    winner_name="Tosh Qurilish MChJ",
+                    winner_inn="100",
+                )
+            ],
+        )
+        opportunities = (await session.scalars(select(Opportunity))).all()
+    assert (added, again) == (3, 0)
+    assert len(opportunities) == 1 and opportunities[0].inn == "100"
+    analysis = (await client.get(f"{API}/analytics/competitors", headers=owner)).json()
+    top = analysis["competitors"][0]
+    assert top["name"] == "Tosh Qurilish MChJ" and top["wins"] == 2 and top["total"] == "400.00"
+    assert analysis["our_wins"] == 1
+
+
+async def test_tender_collector_uses_source_mapping(fake_http: FakeHttp) -> None:
+    company = await make_company()
+    async with db_context(tenant_id=company.tenant_id) as session:
+        from platform_core.models.radar import TenderSource
+
+        source = (
+            await session.scalars(select(TenderSource).where(TenderSource.code == "tender_mc"))
+        ).one()
+        source.active = True
+        source.settings = {
+            "list_url": "/api/lots",
+            "items_path": "data.items",
+            "delay_seconds": 1,
+            "max_pages": 1,
+            "fields": {
+                "external_id": "id",
+                "title": "name",
+                "amount": "price",
+                "region": "region.name",
+                "deadline_at": "deadline",
+                "quantity": "volume",
+            },
+            "url_template": "https://tender.mc.uz/lot/{id}",
+        }
+    fake_http.on(
+        "tender.mc.uz/api/lots",
+        {
+            "data": {
+                "items": [
+                    {
+                        "id": 77,
+                        "name": "Granit bordyur",
+                        "price": "1000",
+                        "region": {"name": "Navoiy"},
+                        "deadline": (datetime.now(UTC) + timedelta(days=5)).isoformat(),
+                        "volume": "300 m2",
+                    }
+                ]
+            }
+        },
+    )
+    async with db_context(tenant_id=company.tenant_id) as session:
+        assert await handlers.collect_tenders(session, company.tenant_id) == 1
+        assert await handlers.collect_tenders(session, company.tenant_id) == 0  # oraliq o'tmagan
+    async with db_context(tenant_id=company.tenant_id) as session:
+        tender = (await session.scalars(select(Tender))).one()
+    assert tender.url == "https://tender.mc.uz/lot/77" and tender.region == "Navoiy"
+
+
+async def test_tender_reminders_and_event_leads(client: httpx.AsyncClient) -> None:
+    company = await make_company()
+    owner, _ = await login_owner(client, company)
+    async with db_context(tenant_id=company.tenant_id) as session:
+        await radar.ingest(
+            session,
+            company.tenant_id,
+            "xarid_uzex",
+            [_lot("R-1", "Bruschatka", deadline_at=None)],
+        )
+    tender = (await _items(client, "tenders", owner))[0]
+    await client.post(
+        f"{API}/tenders/{tender['id']}/decision", headers=owner, json={"participate": True}
+    )
+    async with db_context(tenant_id=company.tenant_id) as session:
+        stored = await session.get(Tender, tender["id"])
+        assert stored is not None
+        stored.deadline_at = datetime.now(UTC) + timedelta(days=3, hours=2)
+    async with db_context(tenant_id=company.tenant_id) as session:
+        assert await radar.reminders(session, company.tenant_id) == 1
+        assert await radar.reminders(session, company.tenant_id) == 0
+    event = await client.post(
+        f"{API}/events",
+        headers=owner,
+        json={
+            "name": "Marmomac 2027",
+            "city": "Verona",
+            "country": "IT",
+            "starts_on": (date.today() + timedelta(days=90)).isoformat(),
+        },
+    )
+    assert event.status_code == 201 and event.json()["source_id"]
+    async with db_context(tenant_id=company.tenant_id) as session:
+        assert await radar.event_reminders(session, company.tenant_id) == 1
+        tasks = (await session.scalars(select(Task).where(Task.related_type == "event"))).all()
+    assert len(tasks) == 1
+    lead = await client.post(
+        f"{API}/events/{event.json()['id']}/leads",
+        headers=owner,
+        json={
+            "full_name": "Marco Rossi",
+            "email": "marco@example.test",
+            "country": "IT",
+            "consent_marketing": True,
+        },
+    )
+    assert lead.status_code == 201, lead.text
+    deal = (await client.get(f"{API}/deals/{lead.json()['deal_id']}", headers=owner)).json()
+    assert deal["market"] == "export" and deal["source_id"] == event.json()["source_id"]
+
+
+async def test_export_price_documents_and_fx_control(client: httpx.AsyncClient) -> None:
+    company = await make_company()
+    owner, _ = await login_owner(client, company)
+    product_id = await _catalog(client, owner)
+    price = await client.post(
+        f"{API}/export/price",
+        headers=owner,
+        json={"product_id": product_id, "area_m2": "500", "destination_country": "TR"},
+    )
+    assert price.status_code == 200, price.text
+    data = price.json()
+    # 500 m² × 6 sm × 2,7 t/m³ = 81 t → 25 t konteyner chegarasi: 4 konteyner.
+    assert data["containers"] == 4
+    assert data["components_per_m2"]["factory"] == "22.00"
+    fca = next(v for v in data["variants"] if v["code"] == "FCA")
+    assert fca["per_m2"] == "23.50"  # 22 + 1,5 qadoqlash
+    contact = (
+        await client.post(
+            f"{API}/contacts", headers=owner, json={"full_name": "Importer", "country": "TR"}
+        )
+    ).json()
+    deal = (
+        await client.post(
+            f"{API}/deals",
+            headers=owner,
+            json={"title": "TR", "contact_id": contact["id"], "market": "export"},
+        )
+    ).json()
+    await client.post(
+        f"{API}/deals/{deal['id']}/items",
+        headers=owner,
+        json={"product_id": product_id, "quantity": "500"},
+    )
+    shipment = await client.post(
+        f"{API}/export-shipments",
+        headers=owner,
+        json={
+            "deal_id": deal["id"],
+            "destination_country": "TR",
+            "incoterm": "CIF",
+            "etd": (date.today() - timedelta(days=173)).isoformat(),
+        },
+    )
+    assert shipment.status_code == 201, shipment.text
+    assert shipment.json()["fx_due_date"] == (date.today() + timedelta(days=7)).isoformat()
+    doc = await client.post(
+        f"{API}/export-shipments/{shipment.json()['id']}/documents",
+        headers=owner,
+        json={"kind": "proforma"},
+    )
+    assert doc.status_code == 201, doc.text
+    assert doc.json()["number"].startswith("PI-") and doc.json()["data"]["certificates"]
+    html_doc = await client.get(
+        f"{API}/export-documents/{doc.json()['id']}/document", headers=owner
+    )
+    assert "PROFORMA INVOICE" in html_doc.text
+    from platform_core.services import export
+
+    async with db_context(tenant_id=company.tenant_id) as session:
+        assert await export.fx_receipt_control(session, company.tenant_id) == 1
+
+
+async def test_outbound_sequence_requires_consent_and_unsubscribe(
+    client: httpx.AsyncClient,
+) -> None:
+    company = await make_company()
+    owner, _ = await login_owner(client, company)
+    await client.post(
+        f"{API}/integrations",
+        headers=owner,
+        json={
+            "kind": "smtp",
+            "name": "Pochta",
+            "secret": "smtp-pass",
+            "settings": {
+                "host": "smtp.example.test",
+                "port": 587,
+                "username": "sales@example.test",
+                "from_address": "sales@example.test",
+            },
+        },
+    )
+    sequence = (
+        await client.post(
+            f"{API}/email-sequences",
+            headers=owner,
+            json={
+                "name": "Importyorlar",
+                "steps": [
+                    {
+                        "delay_days": 0,
+                        "subject": {"en": "Granite from Uzbekistan, {name}"},
+                        "body": {"en": "Hello {name}!"},
+                    },
+                    {"delay_days": 3, "subject": {"en": "Samples"}, "body": {"en": "Free samples"}},
+                ],
+            },
+        )
+    ).json()
+    no_consent = (
+        await client.post(
+            f"{API}/contacts",
+            headers=owner,
+            json={"full_name": "Hans", "email": "hans@example.test"},
+        )
+    ).json()
+    refused = await client.post(
+        f"{API}/email-sequences/enroll",
+        headers=owner,
+        json={"sequence_id": sequence["id"], "contact_id": no_consent["id"]},
+    )
+    assert refused.status_code == 409
+    contact = (
+        await client.post(
+            f"{API}/contacts",
+            headers=owner,
+            json={
+                "full_name": "Ayse",
+                "email": "ayse@example.test",
+                "consent_marketing": True,
+                "language": "en",
+            },
+        )
+    ).json()
+    enrolled = await client.post(
+        f"{API}/email-sequences/enroll",
+        headers=owner,
+        json={"sequence_id": sequence["id"], "contact_id": contact["id"]},
+    )
+    assert enrolled.status_code == 201, enrolled.text
+
+    sent: list[EmailMessage] = []
+    email_connector.set_sender(lambda config, password, message: sent.append(message))
+    try:
+        async with db_context(tenant_id=company.tenant_id) as session:
+            assert await handlers.send_sequences(session, company.tenant_id) == 1
+            assert (
+                await handlers.send_sequences(session, company.tenant_id) == 0
+            )  # keyingi qadam 3 kundan keyin
+    finally:
+        email_connector.set_sender(None)
+    assert (
+        sent[0]["To"] == "ayse@example.test"
+        and sent[0]["Subject"] == "Granite from Uzbekistan, Ayse"
+    )
+    link = sent[0]["List-Unsubscribe"].strip("<>")
+    token = link.rsplit("/", 1)[-1]
+    response = await client.get(f"{API}/public/unsubscribe/{token}")
+    assert response.status_code == 200
+    assert (await client.get(f"{API}/public/unsubscribe/bad-token")).status_code == 404
+    async with db_context(tenant_id=company.tenant_id) as session:
+        stored = await session.get(Contact, contact["id"])
+        enrollment = (await session.scalars(select(SequenceEnrollment))).one()
+    assert stored is not None and stored.consent_marketing is False
+    assert enrollment.status == "unsubscribed"
+    _ = Company

@@ -10,6 +10,7 @@ ulagich orqali (connectors/telegram). Imkoniyatlar:
 
 from __future__ import annotations
 
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, time, timedelta
 from typing import Any
@@ -17,14 +18,14 @@ from uuid import UUID
 from zoneinfo import ZoneInfo
 
 from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncEngine
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
 from platform_core.db.session import db_context
 from platform_core.errors import AppError
 from platform_core.i18n import translate
 from platform_core.models import Account, Membership, Tenant
 from platform_core.models.crm import Approval, Notification, Task
-from platform_core.rbac import load_principal
+from platform_core.rbac import Principal, load_principal
 from platform_core.services import approvals
 
 
@@ -150,17 +151,45 @@ def _escape(value: str) -> str:
     return value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
+# Tugma ishlovchilari: prefiks → (sessiya, xodim, obyekt ID, "y"/"n") → natija kaliti yoki None
+# (obyekt shu kompaniyada yo'q). Modullar o'zinikini qo'shadi (radar: "td").
+CallbackHandler = Callable[[AsyncSession, Principal, UUID, str], Awaitable[str | None]]
+CALLBACKS: dict[str, CallbackHandler] = {}
+# Xabarnoma turi → tugmalar: (prefiks, "ha" kaliti, "yo'q" kaliti).
+BUTTONS: dict[str, tuple[str, str, str]] = {
+    "approval.requested": ("ap", "bot.approve", "bot.reject"),
+}
+
+
+async def _approval_callback(
+    session: AsyncSession, principal: Principal, object_id: UUID, verdict: str
+) -> str | None:
+    exists = await session.scalar(
+        select(Approval.id).where(
+            Approval.tenant_id == principal.tenant_id, Approval.id == object_id
+        )
+    )
+    if exists is None:
+        return None
+    await approvals.decide(session, principal, object_id, approve=verdict == "y", note="Telegram")
+    return "bot.approval_done_yes" if verdict == "y" else "bot.approval_done_no"
+
+
+CALLBACKS["ap"] = _approval_callback
+
+
 async def _handle_callback(callback: dict[str, Any], engine: AsyncEngine | None) -> list[BotReply]:
     data = str(callback.get("data") or "")
     sender = callback.get("from") or {}
     message = callback.get("message") or {}
     chat_id = int((message.get("chat") or {}).get("id") or sender.get("id") or 0)
     callback_id = str(callback.get("id") or "")
-    if not data.startswith("ap:") or not sender.get("id"):
+    prefix, raw_id, verdict = [*data.split(":"), "", ""][:3]
+    handler = CALLBACKS.get(prefix)
+    if handler is None or not sender.get("id"):
         return [BotReply(chat_id, "", answer_callback_id=callback_id)]
-    _, raw_id, verdict = [*data.split(":"), "", ""][:3]
     try:
-        approval_id = UUID(raw_id)
+        object_id = UUID(raw_id)
     except ValueError:
         return [BotReply(chat_id, "", answer_callback_id=callback_id)]
     account = await _account(int(sender["id"]), engine)
@@ -168,14 +197,8 @@ async def _handle_callback(callback: dict[str, Any], engine: AsyncEngine | None)
         return [BotReply(chat_id, "", answer_callback_id=callback_id)]
     lang = _lang(account)
     for membership, tenant in await _memberships(account, engine):
+        key: str | None = None
         async with db_context(tenant_id=tenant.id, account_id=account.id, engine=engine) as session:
-            exists = await session.scalar(
-                select(Approval.id).where(
-                    Approval.tenant_id == tenant.id, Approval.id == approval_id
-                )
-            )
-            if exists is None:
-                continue
             principal = await load_principal(
                 session,
                 tenant_id=tenant.id,
@@ -184,12 +207,11 @@ async def _handle_callback(callback: dict[str, Any], engine: AsyncEngine | None)
                 session_id=None,
             )
             try:
-                await approvals.decide(
-                    session, principal, approval_id, approve=verdict == "y", note="Telegram"
-                )
-                key = "bot.approval_done_yes" if verdict == "y" else "bot.approval_done_no"
+                key = await handler(session, principal, object_id, verdict)
             except AppError as exc:
                 key = exc.code
+        if key is None:
+            continue
         return [
             BotReply(
                 chat_id,
@@ -221,12 +243,13 @@ async def notification_reply(
     lang = row.locale or "uz"
     text = translate(notification.title_key, lang, notification.params)
     buttons: list[list[BotButton]] = []
-    if notification.kind == "approval.requested" and notification.link:
-        approval_id = notification.link.rsplit("/", 1)[-1]
+    if notification.kind in BUTTONS and notification.link:
+        prefix, yes_key, no_key = BUTTONS[notification.kind]
+        object_id = notification.link.rsplit("/", 1)[-1]
         buttons.append(
             [
-                BotButton(translate("bot.approve", lang), callback_data=f"ap:{approval_id}:y"),
-                BotButton(translate("bot.reject", lang), callback_data=f"ap:{approval_id}:n"),
+                BotButton(translate(yes_key, lang), callback_data=f"{prefix}:{object_id}:y"),
+                BotButton(translate(no_key, lang), callback_data=f"{prefix}:{object_id}:n"),
             ]
         )
     if tma_url and notification.link:

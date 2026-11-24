@@ -35,8 +35,9 @@ Ko'p kompaniyali (multi-tenant) **biznes boshqaruv platformasi**: savdo, marketi
 | Veb-panel | Next.js (App Router; versiya ish boshlangan kundagi barqaror), TypeScript, Tailwind, shadcn/ui |
 | Sayt (landing) | Next.js (SSR/SSG), alohida ilova, xuddi shu API'dan foydalanadi |
 | Xodimlar ilovasi | Telegram Mini App (React + Vite, TypeScript) |
-| Botlar | aiogram 3 (mijozlar boti, xodimlar boti, hamkorlar boti) |
-| AI | LLM API (ma'lumot o'qitishga ishlatilmaydigan shartlar bilan), embeddinglar pgvector'da |
+| Botlar | Telegram webhooklari API ichida (mijozlar, xodimlar, hamkorlar boti); mantiq yadroda (ADR 0002) |
+| AI | Claude (`claude-opus-5-5`, rasmiy `anthropic` SDK), JSON sxemali javoblar, `fallbacks: "default"` |
+| AI ma'lumoti | Faktlar bazadan (katalog, narx, siyosat); embeddinglar (pgvector) kerak bo'lganda qo'shiladi |
 | Infra | Docker, docker compose (dev), CI/CD (GitHub Actions), O'zbekistondagi serverlar |
 | Kuzatuv | Sentry, Prometheus + Grafana, uptime monitoring, strukturalangan JSON loglar |
 
@@ -52,9 +53,8 @@ Jamoa boshqa stekni tanlasa, shu faylni yangilang. Stekni vazifa o'rtasida o'zga
   /web            Next.js — veb-panel (direktor, buxgalter, marketolog, admin)
   /site           Next.js — kompaniya sayti / landing (5 til)
   /tma            Telegram Mini App — xodimlar ilovasi
-  /bots           aiogram botlar (client_bot, staff_bot, partner_bot)
   /workers        Celery vazifalari (sinxronlash, hisobotlar, AI, tenderlar)
-/connectors       Tashqi tizimlar ulagichlari (har biri alohida paket)
+/connectors       Tashqi tizimlar ulagichlari (`platform_connectors`: har tizim alohida modul)
   /meta  /telegram  /whatsapp  /google  /linkedin  /onec  /payme  /click
   /bank  /cbu_rate  /telephony  /tenders/{xarid_uzex,etender,xt_xarid,tender_mc}
 /packages
@@ -68,7 +68,7 @@ Jamoa boshqa stekni tanlasa, shu faylni yangilang. Stekni vazifa o'rtasida o'zga
 /docs             Qo'shimcha hujjatlar, ADR (arxitektura qarorlari)
 ```
 
-Hozirgi holat: 7.19-bo'limning **1-qadami (yadro) qurilgan**. `apps/web`, `apps/site`, `apps/tma`, `apps/bots`, `connectors/` hali yo'q — o'z qadamida qo'shiladi.
+Hozirgi holat: 7.19-bo'limning **barcha 9 qadami qurilgan** (backend, `apps/web`, `apps/site`, `apps/tma`, `connectors/`). Botlar alohida jarayon emas — API'dagi webhooklar. Arxitektura qarorlari: `docs/adr/0001`, `0002`. Pilotdan oldingi tashqi ishlar: `docs/ishga-tushirish.md`.
 
 ---
 
@@ -234,7 +234,7 @@ Asosiy (har bir tenantda yoqilgan): 1–6. Qolganlari tenant sozlamasida yoqilad
 ### 7.6 Analitika va hisobotlar
 - Ekranlar: direktor (bugun/hafta/oy), savdo voronkasi, kanallar, reklama, menejerlar, pul, ombor, tenderlar, eksport.
 - Kunlik Telegram hisobot (owner belgilagan vaqtda), haftalik AI xulosa (dushanba: natija + 3 muammo + 3 tavsiya), oylik PDF.
-- Ko'rsatkichlar ta'riflari — 8-bo'limda. Ta'riflar kodda bitta joyda (`apps/api/analytics/metrics.py`).
+- Ko'rsatkichlar ta'riflari — 8-bo'limda. Ta'riflar kodda bitta joyda (`packages/core/src/platform_core/analytics/metrics.py`).
 
 ### 7.7 Marketing va tarmoqlar
 - Instagram, Facebook, Telegram kanal, LinkedIn, sayt, Google Maps statistikasi (kunlik snapshot `social_stats_daily`).

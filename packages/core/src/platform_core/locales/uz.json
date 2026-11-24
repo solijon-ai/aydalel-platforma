@@ -167,5 +167,21 @@
   "partners.insufficient_balance": "Keshbek balansi yetarli emas.",
   "partners.negative_points": "Ball balansi manfiy bo'lib qoladi.",
   "retention.task_hint": "Odatdagi xaridi: {items}. Oxirgi buyurtma: {amount}. Shaxsiy taklif bilan qo'ng'iroq qiling.",
-  "retention.unknown_audience": "Bunday auditoriya turi yo'q."
+  "retention.unknown_audience": "Bunday auditoriya turi yo'q.",
+  "export.consent_required": "Mijoz marketing xatlariga rozilik bermagan.",
+  "export.email_required": "Mijozning emaili yo'q.",
+  "export.unsubscribe_footer": "Xatlar kelishini istamasangiz:",
+  "notify.export_fx_due": "Valyuta tushumi muddatiga {days} kun qoldi ({country}).",
+  "notify.export_fx_overdue": "Valyuta tushumi muddati {days} kun o'tdi ({country})!",
+  "notify.tender_assigned": "Sizga tender biriktirildi: {title}",
+  "notify.tender_new": "🏗 Yangi tender ({score}/10): {title}\nSumma: {amount} {currency}\nHudud: {region}\nMuddat: {deadline}",
+  "notify.tender_source_failed": "Tender yig'uvchisi ishlamayapti: {name} ({count} marta xato).",
+  "radar.already_decided": "Bu tender bo'yicha qaror qabul qilingan.",
+  "radar.bad_checklist_item": "Ro'yxatda bunday band yo'q.",
+  "radar.checklist_incomplete": "Hujjatlar ro'yxati to'liq bajarilmagan.",
+  "radar.not_participating": "Tenderda qatnashilmayapti.",
+  "bot.participate": "✅ Qatnashamiz",
+  "bot.skip": "⏭ O'tkazib yuboramiz",
+  "bot.tender_participate": "✅ Qatnashamiz — bitim ochildi.",
+  "bot.tender_skipped": "⏭ O'tkazib yuborildi."
 }

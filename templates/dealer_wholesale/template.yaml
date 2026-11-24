@@ -51,6 +51,11 @@ settings:
   export:
     packaging_per_m2: 1.5
     insurance_pct: 0.5
+    container_m2: 500
+    freight_per_container: { default: 3000, TR: 2800, PL: 4200, DE: 4500, CN: 3600 }
+    fx_due_days: 180
+    certificates: ["CE DoP (EN 1341 / EN 1343)", "Muvofiqlik sertifikati", "Kelib chiqish sertifikati (ST-1)"]
+    seller: { address: "Navoiy viloyati, Karmana" }
   # Obyekt bosqichlari: retention keyingi bosqich uchun taklif beradi (7.16).
   object_stages: [floor, stairs, facade, landscaping]
 
@@ -446,3 +451,17 @@ seed:
         - text: { uz: "Necha m² kerak?", ru: "Сколько м² нужно?", en: "How many m² do you need?" }
         - text: { uz: "Qaysi shahar / tuman?", ru: "Какой город / район?", en: "Which city?" }
       task_minutes: 5
+
+  # Tender portallari: yig'uvchi sozlamalari portal javob formati tasdiqlangach to'ldiriladi
+  # va yoqiladi (`active: true`). Har biri alohida, ishlamay qolsa ogohlantirish keladi.
+  tender_sources:
+    - { code: xarid_uzex, name: "xarid.uzex.uz", base_url: "https://xarid.uzex.uz", min_interval_minutes: 90 }
+    - { code: etender_uzex, name: "etender.uzex.uz", base_url: "https://etender.uzex.uz", min_interval_minutes: 90 }
+    - { code: xt_xarid, name: "xt-xarid.uz", base_url: "https://xt-xarid.uz", min_interval_minutes: 120 }
+    - { code: tender_mc, name: "tender.mc", base_url: "https://tender.mc.uz", min_interval_minutes: 120 }
+
+  tender_filters:
+    - name: Granit va obodonlashtirish
+      keywords: [granit, bruschatka, bordyur, plitka, obodonlashtirish, trotuar, гранит, брусчатка, бордюр, плитка, благоустройство, тротуар]
+      exclude_keywords: [keramik, кафель, ламинат]
+      regions: []

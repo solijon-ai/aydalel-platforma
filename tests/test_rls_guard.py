@@ -21,6 +21,7 @@ _EXTRA_POLICIES = {
     "auth_sessions": {"session_owner", "session_token_lookup"},
     "memberships": {"own_memberships"},
     "tenants": {"member_tenants", "worker_tenant_list", "tenant_public_slug"},
+    "sequence_enrollments": {"enrollment_unsubscribe"},
 }
 
 

@@ -47,6 +47,9 @@ app.conf.update(
         "retention": {"task": "platform.retention", "schedule": 24 * 3600.0},
         "partners-year": {"task": "platform.partners_year", "schedule": 24 * 3600.0},
         "sync-content": {"task": "platform.sync_content", "schedule": 12 * 3600.0},
+        "collect-tenders": {"task": "platform.collect_tenders", "schedule": 15 * 60.0},
+        "radar-reminders": {"task": "platform.radar_reminders", "schedule": 6 * 3600.0},
+        "export-control": {"task": "platform.export_control", "schedule": 3600.0},
     },
 )
 

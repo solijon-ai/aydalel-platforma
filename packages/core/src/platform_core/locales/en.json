@@ -167,5 +167,21 @@
   "partners.insufficient_balance": "Insufficient cashback balance.",
   "partners.negative_points": "The points balance would become negative.",
   "retention.task_hint": "Usual purchases: {items}. Last order: {amount}. Call with a personal offer.",
-  "retention.unknown_audience": "Unknown audience type."
+  "retention.unknown_audience": "Unknown audience type.",
+  "export.consent_required": "The contact has not consented to marketing emails.",
+  "export.email_required": "The contact has no email.",
+  "export.unsubscribe_footer": "To unsubscribe:",
+  "notify.export_fx_due": "FX proceeds due in {days} days ({country}).",
+  "notify.export_fx_overdue": "FX proceeds overdue by {days} days ({country})!",
+  "notify.tender_assigned": "A tender was assigned to you: {title}",
+  "notify.tender_new": "🏗 New tender ({score}/10): {title}\nAmount: {amount} {currency}\nRegion: {region}\nDeadline: {deadline}",
+  "notify.tender_source_failed": "Tender collector failing: {name} ({count} errors).",
+  "radar.already_decided": "This tender has already been decided.",
+  "radar.bad_checklist_item": "No such checklist item.",
+  "radar.checklist_incomplete": "The document checklist is not complete.",
+  "radar.not_participating": "Not participating in this tender.",
+  "bot.participate": "✅ Participate",
+  "bot.skip": "⏭ Skip",
+  "bot.tender_participate": "✅ Participating — deal created.",
+  "bot.tender_skipped": "⏭ Skipped."
 }

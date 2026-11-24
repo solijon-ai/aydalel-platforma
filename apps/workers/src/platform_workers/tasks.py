@@ -11,6 +11,7 @@ from platform_core.config import get_settings
 from platform_core.db.session import create_engine
 from platform_core.services import (
     dashboard,
+    export,
     finance,
     inbox,
     integrations,
@@ -18,6 +19,7 @@ from platform_core.services import (
     kpi,
     outbox,
     partners,
+    radar,
     retention,
     sales_method,
     warehouse,
@@ -125,3 +127,22 @@ def partners_year() -> int:
 @app.task(name="platform.sync_content")
 def sync_content() -> int:
     return _tenant_job(handlers.sync_content, "sync_content")
+
+
+@app.task(name="platform.collect_tenders")
+def collect_tenders() -> int:
+    """Tender portallari (har bir manba o'z oralig'ida: 1–2 soat)."""
+    return _tenant_job(handlers.collect_tenders, "collect_tenders")
+
+
+@app.task(name="platform.radar_reminders")
+def radar_reminders() -> int:
+    total = _tenant_job(radar.reminders, "tender_reminders")
+    return total + _tenant_job(radar.event_reminders, "event_reminders")
+
+
+@app.task(name="platform.export_control")
+def export_control() -> int:
+    """Valyuta tushumi muddati nazorati va outbound xatlar."""
+    total = _tenant_job(export.fx_receipt_control, "fx_receipt")
+    return total + _tenant_job(handlers.send_sequences, "email_sequences")
