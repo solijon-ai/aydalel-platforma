@@ -1,0 +1,212 @@
+import "fake-indexeddb/auto";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { ApiError } from "../api/client";
+import type { VisitIn } from "../api/types";
+import { resetDbForTests } from "./idb";
+import {
+  backoffMs,
+  IdbStore,
+  MemoryStore,
+  VisitQueue,
+  type QueueStore,
+  type VisitDraft,
+} from "./visitQueue";
+
+const draft = (over: Partial<VisitDraft> = {}): VisitDraft => ({
+  lat: 40.1,
+  lng: 65.3,
+  result: "met",
+  photo_keys: [],
+  visited_at: "2026-11-24T10:00:00.000Z",
+  ...over,
+});
+
+/** Server: client_ref bo'yicha takrorni tashlaydi (backend shartnomasi kabi). */
+function fakeServer() {
+  const saved = new Map<string, VisitIn>();
+  const send = vi.fn(async (p: VisitIn) => {
+    if (!saved.has(p.client_ref)) saved.set(p.client_ref, p);
+    return { id: p.client_ref };
+  });
+  return { saved, send };
+}
+
+const stores: [string, () => QueueStore][] = [
+  ["MemoryStore", () => new MemoryStore()],
+  ["IdbStore", () => new IdbStore()],
+];
+
+afterEach(async () => {
+  await resetDbForTests();
+  indexedDB.deleteDatabase("tma-offline");
+});
+
+describe.each(stores)("VisitQueue (%s)", (_name, makeStore) => {
+  it("enqueue client_ref beradi va saqlaydi", async () => {
+    const q = new VisitQueue(makeStore(), vi.fn());
+    const item = await q.enqueue(draft());
+    expect(item.client_ref).toMatch(/^[0-9a-f-]{36}$/);
+    expect(item.payload.client_ref).toBe(item.client_ref);
+    expect(await q.list()).toHaveLength(1);
+  });
+
+  it("bir xil client_ref ikki marta qo'shilsa — bitta yozuv (dedupe)", async () => {
+    const q = new VisitQueue(makeStore(), vi.fn());
+    await q.enqueue(draft({ client_ref: "11111111-1111-4111-8111-111111111111" }));
+    await q.enqueue(draft({ client_ref: "11111111-1111-4111-8111-111111111111", notes: "x" }));
+    const items = await q.list();
+    expect(items).toHaveLength(1);
+    expect(items[0]!.payload.notes).toBeUndefined();
+  });
+
+  it("sync muvaffaqiyatli yuborilganlarni navbatdan o'chiradi", async () => {
+    const server = fakeServer();
+    const q = new VisitQueue(makeStore(), server.send);
+    await q.enqueue(draft());
+    await q.enqueue(draft({ result: "offer" }));
+    const r = await q.sync();
+    expect(r).toEqual({ sent: 2, failed: 0, remaining: 0 });
+    expect(server.saved.size).toBe(2);
+    expect(await q.list()).toHaveLength(0);
+  });
+
+  it("tarmoq xatosida saqlanib qoladi, kutish vaqti qo'yiladi va keyin yuboriladi", async () => {
+    let now = 1_000_000;
+    const server = fakeServer();
+    let online = false;
+    const send = vi.fn(async (p: VisitIn) => {
+      if (!online) throw new ApiError(0, "network", "");
+      return server.send(p);
+    });
+    const q = new VisitQueue(makeStore(), send, () => now);
+    await q.enqueue(draft());
+    await q.enqueue(draft());
+
+    const r1 = await q.sync();
+    expect(r1.sent).toBe(0);
+    expect(r1.remaining).toBe(2);
+    // Tarmoq yo'q — birinchi xatodan keyin qolganlari urinilmaydi.
+    expect(send).toHaveBeenCalledTimes(1);
+    const [first] = await q.list();
+    expect(first!.attempts).toBe(1);
+    expect(first!.next_attempt_at).toBe(now + backoffMs(1));
+
+    online = true;
+    // Kutish muddati tugamagan: birinchisi o'tkazib yuboriladi, ikkinchisi yuboriladi.
+    const r2 = await q.sync();
+    expect(r2.sent).toBe(1);
+
+    now += backoffMs(1) + 1;
+    const r3 = await q.sync();
+    expect(r3).toEqual({ sent: 1, failed: 0, remaining: 0 });
+    expect(server.saved.size).toBe(2);
+  });
+
+  it("force: kutish muddatiga qaramay darhol yuboradi", async () => {
+    const now = 5_000;
+    let fail = true;
+    const send = vi.fn(async () => {
+      if (fail) throw new ApiError(503, "http.503", "");
+      return {};
+    });
+    const q = new VisitQueue(makeStore(), send, () => now);
+    await q.enqueue(draft());
+    await q.sync();
+    fail = false;
+    expect((await q.sync()).sent).toBe(0);
+    expect((await q.sync({ force: true })).sent).toBe(1);
+  });
+
+  it("404 (endpoint hali yo'q) — qayta urinadi, xato deb belgilamaydi", async () => {
+    const q = new VisitQueue(
+      makeStore(),
+      vi.fn(async () => {
+        throw new ApiError(404, "error.not_found", "");
+      }),
+    );
+    await q.enqueue(draft());
+    const r = await q.sync();
+    expect(r.failed).toBe(0);
+    const [item] = await q.list();
+    expect(item!.status).toBe("pending");
+    expect(item!.last_error).toBe("error.not_found");
+  });
+
+  it("422 — 'failed' holatiga o'tadi; retry bilan qayta navbatga", async () => {
+    let invalid = true;
+    const q = new VisitQueue(
+      makeStore(),
+      vi.fn(async () => {
+        if (invalid) throw new ApiError(422, "validation.invalid", "");
+        return {};
+      }),
+    );
+    const item = await q.enqueue(draft());
+    expect((await q.sync()).failed).toBe(1);
+    expect((await q.list())[0]!.status).toBe("failed");
+    // failed yozuv avtomatik qayta yuborilmaydi
+    expect((await q.sync({ force: true })).sent).toBe(0);
+
+    invalid = false;
+    await q.retry(item.client_ref);
+    expect((await q.sync()).sent).toBe(1);
+    expect(await q.list()).toHaveLength(0);
+  });
+
+  it("409 — server allaqachon qabul qilgan, navbatdan o'chiriladi", async () => {
+    const q = new VisitQueue(
+      makeStore(),
+      vi.fn(async () => {
+        throw new ApiError(409, "visits.duplicate", "");
+      }),
+    );
+    await q.enqueue(draft());
+    expect(await q.sync()).toEqual({ sent: 1, failed: 0, remaining: 0 });
+  });
+
+  it("parallel sync chaqiruvlari bitta yuborishga birlashadi (takror yo'q)", async () => {
+    const server = fakeServer();
+    const q = new VisitQueue(makeStore(), server.send);
+    await q.enqueue(draft());
+    const [a, b] = await Promise.all([q.sync(), q.sync()]);
+    expect(a).toBe(b);
+    expect(server.send).toHaveBeenCalledTimes(1);
+  });
+
+  it("javob yo'qolsa (yuborildi, lekin tasdiq kelmadi) qayta yuborish serverda takror yaratmaydi", async () => {
+    const server = fakeServer();
+    let dropResponse = true;
+    const send = vi.fn(async (p: VisitIn) => {
+      await server.send(p);
+      if (dropResponse) throw new ApiError(0, "network", "");
+      return {};
+    });
+    const q = new VisitQueue(makeStore(), send);
+    await q.enqueue(draft());
+    await q.sync();
+    dropResponse = false;
+    await q.sync({ force: true });
+    expect(send).toHaveBeenCalledTimes(2);
+    expect(server.saved.size).toBe(1);
+    expect(await q.list()).toHaveLength(0);
+  });
+
+  it("discard yozuvni o'chiradi va obunachilarga xabar beradi", async () => {
+    const q = new VisitQueue(makeStore(), vi.fn());
+    const listener = vi.fn();
+    q.subscribe(listener);
+    const item = await q.enqueue(draft());
+    await q.discard(item.client_ref);
+    expect(await q.list()).toHaveLength(0);
+    expect(listener).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("backoffMs", () => {
+  it("eksponensial o'sadi va 30 daqiqada to'xtaydi", () => {
+    expect(backoffMs(1)).toBe(15_000);
+    expect(backoffMs(2)).toBe(30_000);
+    expect(backoffMs(3)).toBe(60_000);
+    expect(backoffMs(50)).toBe(30 * 60_000);
+  });
+});
