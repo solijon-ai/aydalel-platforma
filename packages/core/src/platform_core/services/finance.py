@@ -84,6 +84,7 @@ async def _tenant(session: AsyncSession, tenant_id: UUID) -> Tenant:
 EXPENSE_CATEGORIES = resources.register(
     resources.ResourceSpec(
         key="expense-categories",
+        reference=True,
         object_type="expense_category",
         model=ExpenseCategory,
         fields=ExpenseCategoryIn,

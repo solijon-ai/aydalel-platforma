@@ -75,6 +75,7 @@ roles:
       - code: crm.read
       - code: crm.manage
       - code: crm.import
+      - code: crm.configure
       - code: deals.read
       - code: deals.manage
       - code: tasks.read
@@ -134,6 +135,7 @@ roles:
     permissions:
       - code: tenant.read
       - code: crm.read
+      - code: crm.configure
       - code: catalog.read
       - code: marketing.read
       - code: marketing.manage
@@ -347,3 +349,100 @@ seed:
     - { code: tax, name: { uz: Soliq, ru: Налоги, en: Taxes }, kind: tax }
     - { code: office, name: { uz: Ofis, ru: Офис, en: Office }, kind: office }
     - { code: other, name: { uz: Boshqa, ru: Прочее, en: Other }, kind: other }
+
+  # Sotuv yo'llari (7.17): mijoz turi bo'yicha uch xil skript.
+  playbooks:
+    - code: homeowner_closer
+      name: { uz: Uy egasi (CLOSER), ru: Частный клиент (CLOSER), en: Homeowner (CLOSER) }
+      client_kinds: [private, designer]
+      is_default: true
+      steps:
+        - { code: clarify, title: { uz: "C — Nega murojaat qildi?", ru: "C — Почему обратился?", en: "C — Why did they reach out?" }, hint: { uz: "Obyekt, maydon (m²), muddat, kim qaror qiladi", ru: "Объект, площадь, сроки, кто решает", en: "Site, area, timing, decision maker" } }
+        - { code: label, title: { uz: "L — Muammoni nomlash", ru: "L — Назвать проблему", en: "L — Label the problem" }, hint: { uz: "Mijoz muammosini uning so'zlari bilan qaytaring", ru: "Сформулируйте задачу клиента его словами", en: "Restate the problem in their words" } }
+        - { code: overview, title: { uz: "O — Avval nima qilgan?", ru: "O — Что пробовал раньше?", en: "O — What have they tried?" }, hint: { uz: "Boshqa joyda narx so'raganmi, nima yoqmagan", ru: "Где ещё смотрел, что не понравилось", en: "Other quotes, what didn't work" } }
+        - { code: sell_vacation, title: { uz: "S — Natijani tasvirlash", ru: "S — Нарисовать результат", en: "S — Sell the vacation" }, hint: { uz: "Obyekt tayyor ko'rinishi, muddat, narx; namuna yoki showroom", ru: "Готовый объект, сроки, цена; образец или шоурум", en: "Finished site, timing, price; samples or showroom" } }
+        - { code: explain_concerns, title: { uz: "E — E'tirozlar", ru: "E — Возражения", en: "E — Explain away concerns" }, hint: { uz: "To'siqlar kutubxonasidan javob: vaqt, pul, mos kelish, qaror qiluvchi", ru: "Ответы из библиотеки возражений", en: "Use the objection library" } }
+        - { code: reinforce, title: { uz: "R — Qarorni mustahkamlash", ru: "R — Закрепить решение", en: "R — Reinforce the decision" }, hint: { uz: "To'lovdan keyin: yetkazish sanasi, keyingi qadam, tavsiya so'rash", ru: "После оплаты: дата доставки, рекомендация", en: "After payment: delivery date, referral" } }
+    - code: account_management
+      name: { uz: Quruvchi / diler (doimiy), ru: Застройщик / дилер, en: Builder / dealer (account) }
+      client_kinds: [builder, shop, master, distributor]
+      steps:
+        - { code: fast_quote, title: { uz: Tez smeta (1 soat ichida), ru: Быстрая смета (в течение часа), en: Fast quote (within an hour) } }
+        - { code: volume_price, title: { uz: Hajm narxi va to'lov muddati, ru: Цена за объём и срок оплаты, en: Volume price and payment terms } }
+        - { code: delivery_plan, title: { uz: Yetkazish jadvali, ru: График доставки, en: Delivery schedule } }
+        - { code: next_stage, title: { uz: Obyektning keyingi bosqichi, ru: Следующий этап объекта, en: Next project stage } }
+    - code: export_qualification
+      name: { uz: Eksport va tender, ru: Экспорт и тендер, en: Export and tender }
+      client_kinds: [importer, export]
+      steps:
+        - { code: budget, title: { uz: Byudjet, ru: Бюджет, en: Budget } }
+        - { code: decision_maker, title: { uz: Qaror qiluvchilar, ru: ЛПР, en: Decision makers } }
+        - { code: timeline, title: { uz: Muddat, ru: Сроки, en: Timeline } }
+        - { code: certificates, title: { uz: Sertifikat talablari (CE DoP), ru: Требования к сертификатам, en: Certificate requirements } }
+        - { code: sample, title: { uz: Namuna yuborish, ru: Отправка образца, en: Send sample } }
+
+  objections:
+    - code: credit
+      category: money
+      title: { uz: "Qarzga berasizmi?", ru: "Дадите в долг?", en: "Can you give credit?" }
+      responses:
+        uz: ["Doimiy mijozlarga limit bilan beramiz: birinchi buyurtma oldindan to'lov bilan, keyin limit ochiladi.", "50% oldindan, qolgani yetkazilgach — shunday variant mumkin."]
+        ru: ["Постоянным клиентам даём лимит: первый заказ по предоплате, затем открываем лимит."]
+    - code: competitor_cheaper
+      category: money
+      title: { uz: Raqobatchida arzonroq, ru: У конкурента дешевле, en: Competitor is cheaper }
+      responses:
+        uz: ["O'z konimiz va zavodimiz bor — bu zavod narxi. Qalinlik va navni bir xil qilib taqqoslaylik.", "Rang namunaga mos kelmasa almashtiramiz — buni boshqasi kafolatlaydimi?"]
+        ru: ["У нас свой карьер и завод — это заводская цена. Сравним при одинаковой толщине и сорте."]
+    - code: color_mismatch
+      category: fit
+      title: { uz: Rangi mos kelmaydi, ru: Не подходит цвет, en: The colour doesn't fit }
+      responses:
+        uz: ["Showroomda partiyadan olingan haqiqiy namunani ko'ring; partiya rasmini yuboraman.", "Vizualizatsiyani bepul qilib beramiz."]
+    - code: consult_boss
+      category: authority
+      title: { uz: Rahbar bilan maslahatlashaman, ru: Посоветуюсь с руководством, en: Need to ask my boss }
+      responses:
+        uz: ["Albatta. Rahbaringizga qulay vaqtda 10 daqiqalik qo'ng'iroq yoki uchrashuv belgilaymizmi?", "Taklifni rahbaringiz uchun qisqa PDF qilib yuboraman."]
+    - code: no_time
+      category: time
+      title: { uz: Hozir vaqtim yo'q, ru: Сейчас нет времени, en: No time now }
+      responses:
+        uz: ["Tushunarli. Qaysi kuni qo'ng'iroq qilsam qulay — aniq sanani belgilaymiz."]
+
+  offers:
+    - { code: color_guarantee, kind: guarantee, title: { uz: "Rang namunaga mos kelmasa — almashtiramiz", ru: "Не совпал цвет с образцом — заменим", en: "Colour doesn't match the sample — we replace it" } }
+    - { code: delay_discount, kind: guarantee, title: { uz: "Yetkazish kechiksa — har kuniga chegirma", ru: "Задержка доставки — скидка за каждый день", en: "Late delivery — discount per day" } }
+    - { code: free_measurement, kind: free_service, title: { uz: Bepul o'lchash, ru: Бесплатный замер, en: Free measurement } }
+    - { code: free_visualization, kind: free_service, title: { uz: Bepul vizualizatsiya, ru: Бесплатная визуализация, en: Free visualisation } }
+    - { code: bundle_install, kind: bundle, title: { uz: "To'plam: plitka + bordyur + yotqizish", ru: "Комплект: плитка + бордюр + укладка", en: "Bundle: tiles + kerbs + installation" } }
+
+  # Ssenariy kutubxonasi (7.7): ilmoq 0–3 s → muammo → tushuntirish → isbot → chaqiriq.
+  content_scripts:
+    - title: "Andaza: ilmoq → muammo → tushuntirish → isbot → chaqiriq"
+      kind: expert
+      structure:
+        hook: "0–3 s: kutilmagan fakt yoki savol (\"Hovlingizdagi plitka 3 yilda nega yorildi?\")"
+        problem: "Mijoz og'rig'i: arzon plitka, rang o'chishi, sirpanish"
+        explanation: "Granit nima uchun chidamli: zichlik 2,7 t/m³, qalinlik tanlash"
+        proof: "Obyekt oldin/keyin, sinov (bolg'a, olov, suv)"
+        cta: "Izohga SMETA deb yozing — 5 daqiqada narx"
+    - title: "Sinov videosi: granit vs beton plitka"
+      kind: test
+      structure:
+        hook: "Bitta zarba — qaysi biri sinadi?"
+        proof: "Sekin kadr, natija"
+        cta: "SMETA deb yozing"
+
+  keyword_autoreplies:
+    - keyword: smeta
+      channels: [instagram, facebook, telegram]
+      scope: both
+      reply_text:
+        uz: "Assalomu alaykum! Smeta tayyorlash uchun 2 ta savol:"
+        ru: "Здравствуйте! Для сметы 2 вопроса:"
+        en: "Hello! Two quick questions for your quote:"
+      questions:
+        - text: { uz: "Necha m² kerak?", ru: "Сколько м² нужно?", en: "How many m² do you need?" }
+        - text: { uz: "Qaysi shahar / tuman?", ru: "Какой город / район?", en: "Which city?" }
+      task_minutes: 5

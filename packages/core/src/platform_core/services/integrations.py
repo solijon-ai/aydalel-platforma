@@ -67,6 +67,7 @@ INTEGRATIONS = resources.register(
 CHANNELS = resources.register(
     resources.ResourceSpec(
         key="channels",
+        reference=True,
         object_type="channel",
         model=Channel,
         fields=ChannelIn,

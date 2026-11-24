@@ -83,6 +83,7 @@ CONVERSATIONS = resources.register(
 REPLY_TEMPLATES = resources.register(
     resources.ResourceSpec(
         key="reply-templates",
+        reference=True,
         object_type="reply_template",
         model=ReplyTemplate,
         fields=ReplyTemplateIn,
@@ -185,6 +186,11 @@ async def ingest(
             channel=channel.kind,
             contact_id=contact.id,
         )
+    start = str(inbound.referral.get("start") or "")
+    if start.lower().startswith("partner-"):
+        from platform_core.services import partners
+
+        await partners.attach_code(session, contact, start[8:])
     conversation = await session.scalar(
         select(Conversation)
         .where(

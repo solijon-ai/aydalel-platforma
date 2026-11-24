@@ -15,7 +15,11 @@ from platform_core.services import (
     inbox,
     integrations,
     jobs,
+    kpi,
     outbox,
+    partners,
+    retention,
+    sales_method,
     warehouse,
 )
 from platform_workers import handlers
@@ -93,3 +97,31 @@ def daily_report() -> int:
 @app.task(name="platform.expire_reservations")
 def expire_reservations() -> int:
     return _tenant_job(warehouse.expire_reservations, "expire_reservations")
+
+
+@app.task(name="platform.speed_to_lead")
+def speed_to_lead() -> int:
+    """Yangi so'rovga aloqa kechiksa: 5 daqiqada menejerga, 15 daqiqada rahbarga (har daqiqa)."""
+    return _tenant_job(sales_method.check_speed_to_lead, "speed_to_lead")
+
+
+@app.task(name="platform.kpi_alerts")
+def kpi_alerts() -> int:
+    return _tenant_job(kpi.behind_plan_alerts, "kpi_alerts")
+
+
+@app.task(name="platform.retention")
+def retention_job() -> int:
+    """Mijozlar holati (xavf ostida / ketgan), keyingi bosqich takliflari (har kuni)."""
+    total = _tenant_job(retention.run, "retention")
+    return total + _tenant_job(retention.next_stage_offers, "next_stage_offers")
+
+
+@app.task(name="platform.partners_year")
+def partners_year() -> int:
+    return _tenant_job(partners.reset_year, "partners_year")
+
+
+@app.task(name="platform.sync_content")
+def sync_content() -> int:
+    return _tenant_job(handlers.sync_content, "sync_content")

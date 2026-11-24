@@ -44,6 +44,8 @@ class Settings(BaseSettings):
     public_api_url: str = ""
     tma_url: str = ""
     site_url: str = ""
+    # Ommaviy mahsulot rasmlari (CDN yoki ommaviy bucket), masalan https://cdn.example.uz
+    media_public_url: str = ""
 
     templates_dir: Path = _REPO_ROOT / "templates"
     seed_demo_password: SecretStr = SecretStr("")

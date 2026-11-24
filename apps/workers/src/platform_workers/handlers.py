@@ -28,7 +28,13 @@ from platform_core.services import ads, attribution, fx, integrations, outbox, s
 logger = logging.getLogger(__name__)
 
 
-async def _send(channel: Channel, token: str, conversation: Conversation, text: str) -> str:
+async def _send(
+    channel: Channel,
+    token: str,
+    conversation: Conversation,
+    text: str,
+    comment_id: str | None = None,
+) -> str:
     if channel.kind == "telegram":
         return str(
             await telegram.TelegramBot(token).send_message(
@@ -37,6 +43,8 @@ async def _send(channel: Channel, token: str, conversation: Conversation, text: 
         )
     if channel.kind in {"instagram", "facebook"}:
         creds = meta.credentials(token)
+        if comment_id:
+            return await meta.private_reply(creds.get("access_token", ""), comment_id, text)
         return await meta.send_message(
             creds.get("access_token", ""), conversation.external_thread_id, text
         )
@@ -76,7 +84,15 @@ async def deliver_message(session: AsyncSession, event: OutboxEvent) -> None:
         await session.flush()
         return
     try:
-        external_id = await _send(channel, token, conversation, str(text))
+        comment_id = next(
+            (
+                a.get("comment_id")
+                for a in message.attachments or []
+                if a.get("type") == "comment_reply"
+            ),
+            None,
+        )
+        external_id = await _send(channel, token, conversation, str(text), comment_id)
     except ConnectorError as exc:
         message.status, message.error = "failed", exc.code
         if integration is not None:
@@ -256,3 +272,27 @@ async def sync_fx(session: AsyncSession, tenant_id: UUID) -> int:
         logger.warning("CBU kursi olinmadi", extra={"tenant_id": str(tenant_id)})
         return 0
     return await fx.store_rates(session, tenant_id, rates, "cbu")
+
+
+# --- Instagram kontent statistikasi (har kuni, 7.7) ---
+
+
+async def sync_content(session: AsyncSession, tenant_id: UUID) -> int:
+    from platform_core.services import marketing as marketing_service
+
+    integration = await integrations.find_active(session, tenant_id, "instagram")
+    if integration is None or not integration.settings.get("ig_user_id"):
+        return 0
+    token = meta.credentials(await integrations.secret_of(session, integration)).get(
+        "access_token", ""
+    )
+    try:
+        media = await meta.fetch_media_insights(token, str(integration.settings["ig_user_id"]))
+    except ConnectorError as exc:
+        await integrations.record_failure(session, integration, str(exc))
+        return 0
+    count = await marketing_service.upsert_media(
+        session, tenant_id, str(integration.settings["ig_user_id"]), media
+    )
+    await integrations.record_success(session, integration)
+    return count

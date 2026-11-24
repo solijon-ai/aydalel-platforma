@@ -37,6 +37,10 @@ PUBLIC = {
     # To'lov tizimlari: Payme — Basic auth, Click — md5 imzo (test_finance.py).
     ("POST", "/api/v1/webhooks/payme/{tenant_id}"),
     ("POST", "/api/v1/webhooks/click/{tenant_id}/{action}"),
+    # Telefoniya provayderi: HMAC imzo (test_sales.py).
+    ("POST", "/api/v1/webhooks/telephony/{tenant_id}/{integration_id}"),
+    # Hamkorlar boti: Telegram maxfiy tokeni (test_marketing.py).
+    ("POST", "/api/v1/webhooks/partner-bot/{tenant_id}/{integration_id}"),
 }
 # Kirgan har qanday foydalanuvchiga ochiq (faqat o'ziga tegishli ma'lumot).
 AUTHENTICATED = {

@@ -151,5 +151,21 @@
   "doc.discount": "Скидка",
   "doc.total": "Сумма",
   "doc.grand_total": "Итого",
-  "doc.offers": "Условия предложения"
+  "doc.offers": "Условия предложения",
+  "kpi.future_period": "Нельзя рассчитать премию за будущий месяц.",
+  "notify.kpi_behind_plan": "Отставание от плана: прогноз {forecast} / план {plan} {currency}.",
+  "sales.unknown_step": "В скрипте нет такого шага.",
+  "notify.speed_to_lead_1": "Нет контакта с новой заявкой уже {minutes} мин: {title}",
+  "notify.speed_to_lead_2": "Задержка: заявка без контакта {minutes} мин — {title}",
+  "partner_bot.balance": "Код: {code}\nУровень: {level}\nБаллы: {points} (за год: {points_year})\nКешбэк: {cashback} {currency}\nРейтинг: {rank}",
+  "partner_bot.balance_button": "💰 Баланс",
+  "partner_bot.clients_button": "👥 Мои клиенты",
+  "partner_bot.clients": "Ваши клиенты (заказы / м²):",
+  "partner_bot.no_clients": "Пока клиентов нет. Дайте свой код клиентам.",
+  "partner_bot.unknown": "Отправьте код партнёра: /start КОД",
+  "partner_bot.welcome": "Добро пожаловать! Ваш код партнёра: {code}. Передавайте его клиентам.",
+  "partners.insufficient_balance": "Недостаточно кешбэка на балансе.",
+  "partners.negative_points": "Баланс баллов станет отрицательным.",
+  "retention.task_hint": "Обычные покупки: {items}. Последний заказ: {amount}. Позвоните с персональным предложением.",
+  "retention.unknown_audience": "Такого типа аудитории нет."
 }

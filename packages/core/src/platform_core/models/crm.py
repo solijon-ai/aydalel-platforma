@@ -272,6 +272,7 @@ class Deal(BusinessMixin, Base):
     tender_id: Mapped[UUID | None]
     custom_fields: Mapped[dict[str, Any]] = mapped_column(default=dict)
     tags: Mapped[list[str]] = mapped_column(default=list)
+    speed_alert_level: Mapped[int] = mapped_column(default=0)
 
 
 class DealItem(BusinessMixin, Base):

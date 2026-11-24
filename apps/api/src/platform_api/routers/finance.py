@@ -218,8 +218,11 @@ async def stone_calculator(
 
 
 @router.post("/public/{slug}/calculate", openapi_extra=PUBLIC, response_model=StoneCalcOut)
-async def public_stone_calculator(slug: str, body: StoneCalcIn) -> StoneCalcOut:
+async def public_stone_calculator(slug: str, body: StoneCalcIn, request: Request) -> StoneCalcOut:
     """Saytdagi narx kalkulyatori (natija — so'rov: forma bilan yuboriladi)."""
+    from platform_api.routers.public import _limit
+
+    await _limit(request, "calc", 30)
     tenant_id = await public_site.tenant_by_slug(slug)
     async with db_context(tenant_id=tenant_id) as session:
         tenant = await session.get(Tenant, tenant_id)

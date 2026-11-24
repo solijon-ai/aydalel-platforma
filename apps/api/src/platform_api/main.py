@@ -19,10 +19,12 @@ from platform_api.routers import (
     finance,
     health,
     inbox,
+    marketing,
     me,
     members,
     public,
     roles,
+    sales,
     tenant,
     webhooks,
 )
@@ -85,6 +87,8 @@ def create_app() -> FastAPI:
         webhooks,
         public,
         finance,
+        sales,
+        marketing,
     ):
         v1.include_router(module.router)
     for resource_router in all_resource_routers():

@@ -151,5 +151,21 @@
   "doc.discount": "Chegirma",
   "doc.total": "Summa",
   "doc.grand_total": "Jami",
-  "doc.offers": "Taklif shartlari"
+  "doc.offers": "Taklif shartlari",
+  "kpi.future_period": "Kelajakdagi oy uchun mukofot hisoblanmaydi.",
+  "notify.kpi_behind_plan": "Rejadan orqadasiz: prognoz {forecast} / reja {plan} {currency}.",
+  "sales.unknown_step": "Skriptda bunday qadam yo'q.",
+  "notify.speed_to_lead_1": "Yangi so'rovga {minutes} daqiqadan beri aloqa yo'q: {title}",
+  "notify.speed_to_lead_2": "Kechikish: so'rovga {minutes} daqiqa aloqa qilinmadi — {title}",
+  "partner_bot.balance": "Kod: {code}\nDaraja: {level}\nBallar: {points} (shu yil: {points_year})\nKeshbek: {cashback} {currency}\nReyting: {rank}",
+  "partner_bot.balance_button": "💰 Balans",
+  "partner_bot.clients_button": "👥 Mijozlarim",
+  "partner_bot.clients": "Siz olib kelgan mijozlar (buyurtmalar / m²):",
+  "partner_bot.no_clients": "Hozircha mijoz yo'q. Kodingizni mijozlarga bering.",
+  "partner_bot.unknown": "Hamkor kodingizni yuboring: /start KOD",
+  "partner_bot.welcome": "Xush kelibsiz! Hamkor kodingiz: {code}. Mijozlaringizga shu kodni bering.",
+  "partners.insufficient_balance": "Keshbek balansi yetarli emas.",
+  "partners.negative_points": "Ball balansi manfiy bo'lib qoladi.",
+  "retention.task_hint": "Odatdagi xaridi: {items}. Oxirgi buyurtma: {amount}. Shaxsiy taklif bilan qo'ng'iroq qiling.",
+  "retention.unknown_audience": "Bunday auditoriya turi yo'q."
 }

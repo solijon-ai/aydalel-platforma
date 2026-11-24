@@ -159,3 +159,25 @@ seed:
     - { code: rent, name: { uz: Ijara, ru: Аренда, en: Rent }, kind: rent }
     - { code: materials, name: { uz: O'quv materiallari, ru: Учебные материалы, en: Materials }, kind: cogs }
     - { code: other, name: { uz: Boshqa, ru: Прочее, en: Other }, kind: other }
+
+  playbooks:
+    - code: enrollment_closer
+      name: { uz: Yozilish (CLOSER), ru: Запись (CLOSER), en: Enrollment (CLOSER) }
+      is_default: true
+      steps:
+        - { code: clarify, title: { uz: "C — Maqsad nima?", ru: "C — Какая цель?", en: "C — What's the goal?" } }
+        - { code: label, title: { uz: "L — Muammoni nomlash", ru: "L — Назвать проблему", en: "L — Label the problem" } }
+        - { code: overview, title: { uz: "O — Avval qayerda o'qigan?", ru: "O — Где учился раньше?", en: "O — Previous attempts" } }
+        - { code: sell_vacation, title: { uz: "S — 3 oydan keyingi natija", ru: "S — Результат через 3 месяца", en: "S — Result in 3 months" } }
+        - { code: explain_concerns, title: { uz: "E — E'tirozlar", ru: "E — Возражения", en: "E — Concerns" } }
+        - { code: reinforce, title: { uz: "R — To'lov va birinchi dars", ru: "R — Оплата и первое занятие", en: "R — Payment and first class" } }
+
+  objections:
+    - code: price
+      category: money
+      title: { uz: Qimmat, ru: Дорого, en: Too expensive }
+      responses:
+        uz: ["Bo'lib to'lash mumkin: oyma-oy."]
+
+  offers:
+    - { code: free_trial, kind: free_service, title: { uz: Bepul sinov darsi, ru: Бесплатный пробный урок, en: Free trial lesson } }

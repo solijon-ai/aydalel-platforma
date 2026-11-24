@@ -263,6 +263,9 @@ class ResourceSpec:
     creatable: bool = True
     updatable: bool = True
     custom_fields_column: str = "custom_fields"
+    # Ma'lumotnoma (takliflar, manbalar, birliklar...): o'qish ruxsati bo'lsa — hammasi ko'rinadi,
+    # `own`/`team` doirasi faqat egasi bor yozuvlarga qo'llanadi.
+    reference: bool = False
     before_save: BeforeSave | None = None
     after_save: AfterSave | None = None
     description: str = ""
@@ -326,6 +329,10 @@ async def _visible(
     conditions: list[ColumnElement[bool]] = [spec.column("tenant_id") == principal.tenant_id]
     if spec.has_soft_delete:
         conditions.append(spec.column("deleted_at").is_(None))
+    if spec.reference and permission == spec.read:
+        if principal.scope_of(permission) is None:
+            raise PermissionDenied()
+        return conditions
     scoped = await scope_condition(session, principal, permission, spec.scope_column)
     if scoped is not None:
         conditions.append(scoped)

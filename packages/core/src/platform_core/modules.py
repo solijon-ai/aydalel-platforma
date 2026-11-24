@@ -49,6 +49,7 @@ _MANIFESTS: tuple[ModuleManifest, ...] = (
             "crm.read",
             "crm.manage",
             "crm.import",
+            "crm.configure",
             "deals.read",
             "deals.manage",
             "tasks.read",

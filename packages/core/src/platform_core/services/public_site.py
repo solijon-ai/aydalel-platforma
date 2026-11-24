@@ -11,11 +11,12 @@ from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Any
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from platform_core.config import get_settings
 from platform_core.db.session import db_context
 from platform_core.errors import NotFound, ValidationFailed
 from platform_core.i18n import localized
@@ -38,6 +39,18 @@ Enricher = Callable[[AsyncSession, UUID, list[dict[str, Any]]], Awaitable[None]]
 CATALOG_ENRICHERS: list[Enricher] = []
 
 _EXPORT_KINDS = {"export_inquiry"}
+
+
+def media_url(key: str) -> str:
+    """Ommaviy mahsulot rasmi: CDN / ommaviy bucket manzili (`MEDIA_PUBLIC_URL`) + kalit.
+
+    Shaxsiy fayllar (shartnoma, hujjat) bu yo'l bilan berilmaydi — ular vaqtli imzolangan havola
+    orqali (CLAUDE.md 4.1). Ommaviyga faqat `tenants/{id}/public/...` kalitlari qo'yiladi.
+    """
+    if key.startswith(("http://", "https://")):
+        return key
+    base = get_settings().media_public_url.rstrip("/")
+    return f"{base}/{key.lstrip('/')}" if base else key
 
 
 async def tenant_by_slug(slug: str) -> UUID:
@@ -160,7 +173,7 @@ async def catalog(
                 "unit": product.unit_code,
                 "description": (product.description or {}).get(lang)
                 or (product.description or {}).get("uz", ""),
-                "photos": product.photo_keys,
+                "photos": [media_url(key) for key in product.photo_keys],
                 "attributes": attributes,
                 "price_from": from_prices,
                 "availability": None,
@@ -176,7 +189,8 @@ async def submit_lead(
 ) -> str:
     """Forma → mijoz (telefon bo'yicha) → tegish va manba → bitim → hodisa. Ma'lumot tekshiriladi."""
     if lead.website:
-        return "ok"  # bot tuzog'i: javob odatdagidek, lekin hech narsa saqlanmaydi
+        # Bot tuzog'i: javob haqiqiysidan farq qilmaydi, lekin hech narsa saqlanmaydi.
+        return uuid4().hex
     if not lead.phone and not lead.email:
         raise ValidationFailed("site.contact_required")
     contact, created = await contacts.resolve_contact(
@@ -220,6 +234,10 @@ async def submit_lead(
             (contact.notes or "") + f"\n[{stamp}] {lead.kind}: {lead.message}"
         ).strip()[-20000:]
 
+    if lead.partner_code:
+        from platform_core.services import partners
+
+        await partners.attach_code(session, contact, lead.partner_code)
     await attribution.link_visitor(session, tenant_id, lead.attribution.visitor_id, contact.id)
     touch = await attribution.record(
         session,
@@ -275,7 +293,8 @@ async def submit_lead(
             "decisive_touch": attribution.summary(decisive) if decisive else None,
         },
     )
-    return str(deal.id)[:8]
+    # Har bir forma uchun noyob (Pixel/CAPI event_id): bir mijozning ikkinchi so'rovi ham alohida.
+    return touch.id.hex
 
 
 async def record_visit(session: AsyncSession, tenant_id: UUID, data: Any) -> None:

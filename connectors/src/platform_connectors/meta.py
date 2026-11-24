@@ -249,3 +249,68 @@ async def send_conversion(
         json=body,
     )
     http.ensure_ok(PROVIDER, response)
+
+
+@dataclass(frozen=True, slots=True)
+class MediaInsight:
+    media_id: str
+    caption: str
+    media_type: str
+    permalink: str
+    published_at: datetime | None
+    views: int
+    reach: int
+    likes: int
+    comments: int
+    shares: int
+    saves: int
+
+
+async def fetch_media_insights(
+    access_token: str, ig_user_id: str, limit: int = 50
+) -> list[MediaInsight]:
+    """Instagram postlari/reels va ularning statistikasi (Graph API: media + insights)."""
+    response = await http.request(
+        PROVIDER,
+        "GET",
+        f"{GRAPH}/{ig_user_id}/media",
+        params={
+            "fields": "id,caption,media_type,permalink,timestamp,like_count,comments_count",
+            "limit": limit,
+        },
+        headers=_auth(access_token),
+    )
+    body = http.ensure_ok(PROVIDER, response)
+    result: list[MediaInsight] = []
+    for item in body.get("data") or []:
+        metrics: dict[str, int] = {}
+        insights = await http.request(
+            PROVIDER,
+            "GET",
+            f"{GRAPH}/{item['id']}/insights",
+            params={"metric": "reach,views,saved,shares"},
+            headers=_auth(access_token),
+        )
+        if insights.status_code < 400:
+            for metric in insights.json().get("data") or []:
+                values = metric.get("values") or [{}]
+                metrics[str(metric.get("name"))] = int(values[0].get("value", 0) or 0)
+        timestamp = item.get("timestamp")
+        result.append(
+            MediaInsight(
+                media_id=str(item["id"]),
+                caption=str(item.get("caption") or ""),
+                media_type=str(item.get("media_type") or ""),
+                permalink=str(item.get("permalink") or ""),
+                published_at=datetime.fromisoformat(timestamp.replace("+0000", "+00:00"))
+                if timestamp
+                else None,
+                views=metrics.get("views", 0),
+                reach=metrics.get("reach", 0),
+                likes=int(item.get("like_count", 0) or 0),
+                comments=int(item.get("comments_count", 0) or 0),
+                shares=metrics.get("shares", 0),
+                saves=metrics.get("saved", 0),
+            )
+        )
+    return result

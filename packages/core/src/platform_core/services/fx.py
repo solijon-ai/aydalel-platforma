@@ -26,6 +26,7 @@ LOCAL = "UZS"
 FX_RATES = resources.register(
     resources.ResourceSpec(
         key="fx-rates",
+        reference=True,
         object_type="fx_rate",
         model=FxRate,
         fields=FxRateIn,

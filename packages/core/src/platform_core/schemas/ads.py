@@ -111,6 +111,7 @@ class LeadIn(In):
     product_skus: list[str] = Field(default_factory=list, max_length=20)
     quantity: str | None = Field(default=None, max_length=40)
     lang: Literal["uz", "ru", "en", "tr", "zh"] = "uz"
+    partner_code: str | None = Field(default=None, max_length=32, pattern=r"^[A-Za-z0-9-]+$")
     attribution: Attribution = Field(default_factory=Attribution)
     consent: Consent = Field(default_factory=Consent)
     # Bot tuzog'i: odam ko'rmaydigan maydon, to'ldirilsa so'rov jimgina e'tiborsiz qoladi.

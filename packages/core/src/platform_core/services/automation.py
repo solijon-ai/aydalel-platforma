@@ -36,6 +36,7 @@ _ENTITY_MODELS: dict[str, type[Any]] = {"deal": Deal, "contact": Contact, "task"
 SPEC = resources.register(
     resources.ResourceSpec(
         key="automation-rules",
+        reference=True,
         object_type="automation_rule",
         model=AutomationRule,
         fields=AutomationRuleIn,

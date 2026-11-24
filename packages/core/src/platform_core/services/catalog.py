@@ -58,6 +58,7 @@ async def _check_options(
 CUSTOM_FIELDS = resources.register(
     resources.ResourceSpec(
         key="custom-fields",
+        reference=True,
         object_type="custom_field",
         model=CustomFieldDefinition,
         fields=CustomFieldIn,
@@ -73,6 +74,7 @@ CUSTOM_FIELDS = resources.register(
 UNITS = resources.register(
     resources.ResourceSpec(
         key="units",
+        reference=True,
         object_type="unit",
         model=Unit,
         fields=UnitIn,
@@ -97,11 +99,12 @@ async def _source_phone(
 LEAD_SOURCES = resources.register(
     resources.ResourceSpec(
         key="lead-sources",
+        reference=True,
         object_type="lead_source",
         model=LeadSource,
         fields=LeadSourceIn,
         read="crm.read",
-        manage="crm.manage",
+        manage="crm.configure",
         tag="crm",
         search=("name", "code", "utm_campaign"),
         filters=("kind", "channel", "market", "active", "ad_campaign_id", "content_item_id"),
@@ -123,6 +126,7 @@ async def _check_unit(
 PRODUCTS = resources.register(
     resources.ResourceSpec(
         key="products",
+        reference=True,
         object_type="product",
         model=Product,
         fields=ProductIn,
@@ -161,6 +165,7 @@ async def _one_default_list(
 PRICE_LISTS = resources.register(
     resources.ResourceSpec(
         key="price-lists",
+        reference=True,
         object_type="price_list",
         model=PriceList,
         fields=PriceListIn,
@@ -185,6 +190,7 @@ class _PriceFields(BaseModel):
 PRICES = resources.register(
     resources.ResourceSpec(
         key="prices",
+        reference=True,
         object_type="price",
         model=Price,
         fields=_PriceFields,
@@ -211,6 +217,7 @@ class _HistoryFields(BaseModel):
 PRICE_HISTORY = resources.register(
     resources.ResourceSpec(
         key="price-history",
+        reference=True,
         object_type="price_history",
         model=PriceHistory,
         fields=_HistoryFields,

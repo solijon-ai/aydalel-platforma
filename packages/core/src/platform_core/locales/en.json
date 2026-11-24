@@ -151,5 +151,21 @@
   "doc.discount": "Discount",
   "doc.total": "Total",
   "doc.grand_total": "Grand total",
-  "doc.offers": "Offer terms"
+  "doc.offers": "Offer terms",
+  "kpi.future_period": "Bonuses cannot be calculated for a future month.",
+  "notify.kpi_behind_plan": "Behind plan: forecast {forecast} / plan {plan} {currency}.",
+  "sales.unknown_step": "No such step in the script.",
+  "notify.speed_to_lead_1": "No contact with a new lead for {minutes} min: {title}",
+  "notify.speed_to_lead_2": "Delay: lead without contact for {minutes} min — {title}",
+  "partner_bot.balance": "Code: {code}\nLevel: {level}\nPoints: {points} (this year: {points_year})\nCashback: {cashback} {currency}\nRank: {rank}",
+  "partner_bot.balance_button": "💰 Balance",
+  "partner_bot.clients_button": "👥 My clients",
+  "partner_bot.clients": "Clients you referred (orders / m²):",
+  "partner_bot.no_clients": "No clients yet. Share your code with clients.",
+  "partner_bot.unknown": "Send your partner code: /start CODE",
+  "partner_bot.welcome": "Welcome! Your partner code: {code}. Share it with your clients.",
+  "partners.insufficient_balance": "Insufficient cashback balance.",
+  "partners.negative_points": "The points balance would become negative.",
+  "retention.task_hint": "Usual purchases: {items}. Last order: {amount}. Call with a personal offer.",
+  "retention.unknown_audience": "Unknown audience type."
 }

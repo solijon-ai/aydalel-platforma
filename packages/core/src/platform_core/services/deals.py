@@ -46,6 +46,7 @@ from platform_core.services import (
 PIPELINES = resources.register(
     resources.ResourceSpec(
         key="pipelines",
+        reference=True,
         object_type="pipeline",
         model=Pipeline,
         fields=PipelineIn,
@@ -60,6 +61,7 @@ PIPELINES = resources.register(
 STAGES = resources.register(
     resources.ResourceSpec(
         key="pipeline-stages",
+        reference=True,
         object_type="pipeline_stage",
         model=PipelineStage,
         fields=StageIn,
@@ -74,6 +76,7 @@ STAGES = resources.register(
 LOST_REASONS = resources.register(
     resources.ResourceSpec(
         key="lost-reasons",
+        reference=True,
         object_type="lost_reason",
         model=LostReason,
         fields=LostReasonIn,

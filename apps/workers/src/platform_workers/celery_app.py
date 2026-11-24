@@ -42,6 +42,11 @@ app.conf.update(
         "refresh-aggregates": {"task": "platform.refresh_aggregates", "schedule": 3600.0},
         "daily-report": {"task": "platform.daily_report", "schedule": 3600.0},
         "expire-reservations": {"task": "platform.expire_reservations", "schedule": 3600.0},
+        "speed-to-lead": {"task": "platform.speed_to_lead", "schedule": 60.0},
+        "kpi-alerts": {"task": "platform.kpi_alerts", "schedule": 24 * 3600.0},
+        "retention": {"task": "platform.retention", "schedule": 24 * 3600.0},
+        "partners-year": {"task": "platform.partners_year", "schedule": 24 * 3600.0},
+        "sync-content": {"task": "platform.sync_content", "schedule": 12 * 3600.0},
     },
 )
 

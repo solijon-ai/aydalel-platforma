@@ -33,6 +33,8 @@ DEFAULTS: dict[str, Any] = {
     # Retention (7.16)
     "risk_interval_multiplier": 1.5,
     "churn_interval_multiplier": 3,
+    # Xavf ostidagi mijozga avtomatik shaxsiy taklif ({"uz": "...{name}..."}); None — yuborilmaydi.
+    "retention_offer": None,
     # Qarz (7.11)
     "default_credit_term_days": 30,
     "block_on_overdue": True,
@@ -47,6 +49,9 @@ DEFAULTS: dict[str, Any] = {
     "bonus_scheme": {"fixed_months": 3, "base": "profit", "percent": 5},
     # Yangi so'rovni kimga berish (7.17): shu rollardagi eng kam band xodimga.
     "lead_roles": ["manager"],
+    "smart_assignment": False,
+    # KPI: oyning shu kunidan keyin rejadan orqada qolish haqida ogohlantirish.
+    "kpi_alert_day": 10,
     # Sayt (9-bo'lim): aloqa ma'lumotlari, ishonch raqamlari (mijoz tasdiqlagani).
     "site": {},
     # Tenderlar va ko'rgazmalar (7.14)
