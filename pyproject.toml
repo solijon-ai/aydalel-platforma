@@ -1,0 +1,64 @@
+[project]
+name = "platform-monorepo"
+version = "0.1.0"
+description = "Biznes boshqaruv platformasi (monorepo ildizi)"
+requires-python = ">=3.12,<3.13"
+dependencies = ["platform-core", "platform-api", "platform-workers"]
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["packages/core", "apps/api", "apps/workers"]
+
+[tool.uv.sources]
+platform-core = { workspace = true }
+platform-api = { workspace = true }
+platform-workers = { workspace = true }
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=1.0",
+    "httpx>=0.27",
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "types-PyYAML",
+    "celery-types",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+filterwarnings = ["error::RuntimeWarning"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["packages/core/src", "apps/api/src", "apps/workers/src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "ASYNC", "S", "RUF"]
+ignore = [
+    "RUF001", "RUF002", "RUF003",  # o'zbekcha matndagi ʻ va ʼ belgilari
+    "B008",                        # FastAPI Depends() standart qiymatda
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S608", "RUF043"]
+"packages/core/migrations/**" = ["S608"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+mypy_path = ["packages/core/src", "apps/api/src", "apps/workers/src"]
+explicit_package_bases = true
+files = ["packages/core/src", "apps/api/src", "apps/workers/src"]
+
+[[tool.mypy.overrides]]
+module = ["pyotp.*", "celery.*"]
+ignore_missing_imports = true

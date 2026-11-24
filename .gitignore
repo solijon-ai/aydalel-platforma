@@ -1,0 +1,33 @@
+# Sirlar
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+.next/
+.turbo/
+
+# Ma'lumot va zaxiralar
+backups/
+*.dump
+*.dump.enc
+
+# Muharrirlar va OT
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,89 @@
+# Diler va ulgurji savdo shabloni. Birinchi foydalanuvchi: Aydalel (granit, bordyur, bruschatka).
+# Bu fayl — ma'lumot: yangi tenant ochilganda rollar, modullar va sozlamalar shu yerdan olinadi.
+# Keyingi qadamlarda shu yerga qo'shiladi: bitim bosqichlari, mahsulot atributlari, mijoz
+# turlari, KPI, sotuv skriptlari.
+key: dealer_wholesale
+name:
+  uz: Diler va ulgurji savdo
+  ru: Дилер и оптовая торговля
+  en: Dealer and wholesale
+description:
+  uz: Ishlab chiqaruvchi yoki diler. Ichki bozor, eksport, dala savdosi, ombor va hamkorlar.
+  ru: Производитель или дилер. Внутренний рынок, экспорт, полевые продажи, склад и партнёры.
+  en: Manufacturer or dealer. Domestic market, export, field sales, warehouse and partners.
+
+languages: [uz, ru, en]
+default_language: uz
+base_currency: USD
+timezone: Asia/Tashkent
+
+optional_modules:
+  - marketing
+  - ads
+  - warehouse
+  - field_sales
+  - credit
+  - partners
+  - telephony
+  - radar
+  - export
+  - retention
+  - sales_method
+  - stone_tools
+  - modular_houses
+
+roles:
+  - code: owner
+    name: { uz: Egasi, ru: Владелец, en: Owner }
+    requires_2fa: true
+    permissions:
+      - code: "*"
+
+  - code: admin
+    name: { uz: Administrator, ru: Администратор, en: Administrator }
+    requires_2fa: true
+    permissions:
+      - code: tenant.read
+      - code: tenant.manage
+      - code: members.read
+      - code: members.manage
+      - code: roles.read
+      - code: roles.manage
+      - code: audit.read
+
+  - code: sales_head
+    name: { uz: Savdo rahbari, ru: Руководитель продаж, en: Head of sales }
+    permissions:
+      - code: tenant.read
+      - code: members.read
+      - code: roles.read
+
+  - code: manager
+    name: { uz: Menejer, ru: Менеджер, en: Sales manager }
+    permissions:
+      - code: tenant.read
+      - { code: members.read, scope: own }
+
+  - code: marketer
+    name: { uz: Marketolog, ru: Маркетолог, en: Marketer }
+    permissions:
+      - code: tenant.read
+
+  - code: accountant
+    name: { uz: Buxgalter, ru: Бухгалтер, en: Accountant }
+    requires_2fa: true
+    permissions:
+      - code: tenant.read
+      - code: members.read
+
+  - code: warehouse
+    name: { uz: Omborchi, ru: Кладовщик, en: Warehouse keeper }
+    permissions:
+      - code: tenant.read
+      - { code: members.read, scope: own }
+
+  - code: partner
+    name: { uz: Hamkor, ru: Партнёр, en: Partner }
+
+  - code: client
+    name: { uz: Mijoz, ru: Клиент, en: Client }

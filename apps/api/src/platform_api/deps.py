@@ -1,0 +1,111 @@
+"""FastAPI bog'liqliklari: token → tenant konteksti → foydalanuvchi → ruxsat.
+
+Har bir `/api/v1` endpointi `require_permission(...)` ishlatishi yoki `PUBLIC` /
+`AUTHENTICATED` deb belgilanishi shart — buni `tests/test_route_guard.py` tekshiradi.
+"""
+
+from __future__ import annotations
+
+import logging
+from collections.abc import AsyncIterator, Awaitable, Callable
+from typing import Annotated, Any
+
+from fastapi import Depends, Request
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from redis.exceptions import RedisError
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from platform_core.config import get_settings
+from platform_core.context import get_request_context
+from platform_core.db.session import db_context
+from platform_core.errors import AuthError, PermissionDenied, RateLimited
+from platform_core.modules import module_of
+from platform_core.rbac import Principal, Scope, load_principal
+from platform_core.security.ratelimit import RateLimiter
+from platform_core.security.tokens import AccessClaims, decode_access_token
+from platform_core.services import audit
+
+logger = logging.getLogger(__name__)
+
+# Endpoint kirish turi (`openapi_extra=`): ruxsat talab qilmaydigan endpointlar ochiq belgilanadi.
+PUBLIC: dict[str, Any] = {"x-access": "public"}
+AUTHENTICATED: dict[str, Any] = {"x-access": "authenticated"}
+
+_bearer = HTTPBearer(auto_error=False)
+
+
+async def get_claims(
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
+) -> AccessClaims:
+    if credentials is None:
+        raise AuthError()
+    return decode_access_token(credentials.credentials)
+
+
+ClaimsDep = Annotated[AccessClaims, Depends(get_claims)]
+
+
+async def get_session(claims: ClaimsDep) -> AsyncIterator[AsyncSession]:
+    """So'rov uchun bitta tranzaksiya, RLS konteksti tokendan olinadi."""
+    async with db_context(tenant_id=claims.tenant_id, account_id=claims.account_id) as session:
+        yield session
+
+
+# scope="function": tranzaksiya javob yuborilishidan OLDIN yopiladi, shuning uchun commit
+# xatosi mijozga 200 bo'lib ketmaydi.
+SessionDep = Annotated[AsyncSession, Depends(get_session, scope="function")]
+
+
+async def get_any_principal(claims: ClaimsDep, session: SessionDep) -> Principal:
+    """2FA sozlanmagan foydalanuvchini ham qaytaradi (faqat 2FA va /me endpointlari uchun)."""
+    return await load_principal(
+        session,
+        tenant_id=claims.tenant_id,
+        account_id=claims.account_id,
+        membership_id=claims.membership_id,
+        session_id=claims.session_id,
+    )
+
+
+AnyPrincipalDep = Annotated[Principal, Depends(get_any_principal)]
+
+
+async def get_principal(principal: AnyPrincipalDep) -> Principal:
+    if principal.mfa_pending:
+        raise PermissionDenied("auth.mfa_setup_required")
+    return principal
+
+
+PrincipalDep = Annotated[Principal, Depends(get_principal)]
+
+
+def require_permission(
+    permission: str, at_least: Scope = Scope.OWN
+) -> Callable[..., Awaitable[Principal]]:
+    """Ruxsatni backendda tekshiradi; rad etilgan urinish auditga yoziladi."""
+    module_of(permission)  # noto'g'ri yozilgan ruxsat ilova ishga tushishidayoq xato beradi
+
+    async def dependency(request: Request, principal: PrincipalDep) -> Principal:
+        if not principal.can(permission, at_least):
+            await audit.record_denied(principal, permission, request.url.path)
+            raise PermissionDenied()
+        return principal
+
+    dependency.__permission__ = permission  # type: ignore[attr-defined]
+    return dependency
+
+
+async def auth_rate_limit(request: Request) -> None:
+    """Kirish endpointlari uchun IP bo'yicha qattiq limit (CLAUDE.md 4.5)."""
+    limiter: RateLimiter = request.app.state.rate_limiter
+    ip = get_request_context().ip or "unknown"
+    try:
+        allowed = await limiter.allow(
+            f"auth:{ip}", limit=get_settings().auth_rate_limit_per_minute, window_seconds=60
+        )
+    except RedisError:
+        # Redis ishlamasa kirish to'xtamaydi: parol terish bazadagi qulf bilan baribir cheklangan.
+        logger.exception("rate limiter ishlamayapti")
+        return
+    if not allowed:
+        raise RateLimited()

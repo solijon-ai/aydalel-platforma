@@ -1,0 +1,77 @@
+from __future__ import annotations
+
+from dataclasses import asdict
+from typing import Annotated
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, Query
+
+from platform_api.deps import SessionDep, require_permission
+from platform_api.schemas import MemberCreateIn, MemberOut, MemberPage, MemberPatchIn
+from platform_core.rbac import Principal
+from platform_core.services import members
+from platform_core.services.accounts import AccountLookup
+
+router = APIRouter(prefix="/members", tags=["members"])
+
+Reader = Annotated[Principal, Depends(require_permission("members.read"))]
+Manager = Annotated[Principal, Depends(require_permission("members.manage"))]
+
+
+def _lookup(body: MemberCreateIn) -> AccountLookup:
+    if body.telegram_id is not None:
+        return AccountLookup.telegram(body.telegram_id)
+    if body.email is not None:
+        return AccountLookup.email(body.email)
+    assert body.phone is not None  # noqa: S101 - sxema aynan bitta kalitni kafolatlaydi
+    return AccountLookup.phone(body.phone)
+
+
+@router.get("", response_model=MemberPage)
+async def list_members(
+    session: SessionDep,
+    principal: Reader,
+    cursor: UUID | None = None,
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+) -> MemberPage:
+    """Xodimlar ro'yxati. Doira ruxsatga bog'liq: o'zi, jamoasi yoki hamma."""
+    items, next_cursor = await members.list_members(session, principal, cursor=cursor, limit=limit)
+    return MemberPage(items=[MemberOut(**asdict(m)) for m in items], next_cursor=next_cursor)
+
+
+@router.post("", response_model=MemberOut, status_code=201)
+async def add_member(body: MemberCreateIn, session: SessionDep, principal: Manager) -> MemberOut:
+    member = await members.add_member(
+        session,
+        principal,
+        lookup=_lookup(body),
+        display_name=body.display_name,
+        role_codes=list(body.roles),
+        reports_to_id=body.reports_to_id,
+    )
+    return MemberOut(**asdict(member))
+
+
+@router.patch("/{membership_id}", response_model=MemberOut)
+async def update_member(
+    membership_id: UUID, body: MemberPatchIn, session: SessionDep, principal: Manager
+) -> MemberOut:
+    member = await members.update_member(
+        session,
+        principal,
+        membership_id,
+        display_name=body.display_name,
+        role_codes=list(body.roles) if body.roles is not None else None,
+        reports_to_id=body.reports_to_id,
+        clear_reports_to="reports_to_id" in body.model_fields_set and body.reports_to_id is None,
+    )
+    return MemberOut(**asdict(member))
+
+
+@router.post("/{membership_id}/deactivate", response_model=MemberOut)
+async def deactivate_member(
+    membership_id: UUID, session: SessionDep, principal: Manager
+) -> MemberOut:
+    """Xodim ishdan ketdi: kirish bir amal bilan yopiladi, barcha sessiyalari bekor bo'ladi."""
+    member = await members.deactivate_member(session, principal, membership_id)
+    return MemberOut(**asdict(member))

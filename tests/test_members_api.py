@@ -1,0 +1,356 @@
+"""Xodimlar va ruxsatlar: backend tekshiruvi, audit, imtiyozni oshirishga qarshi himoya."""
+
+from __future__ import annotations
+
+from uuid import uuid4
+
+import httpx
+
+from tests.conftest import ClientFactory
+from tests.helpers import (
+    API,
+    add_staff,
+    audit_actions,
+    login,
+    login_owner,
+    login_staff,
+    make_company,
+    outbox_events,
+    unique_email,
+)
+from tests.test_auth_api import error_code
+
+
+async def test_owner_adds_member_with_audit_and_event(client: httpx.AsyncClient) -> None:
+    company = await make_company()
+    headers, _ = await login_owner(client, company)
+    email = unique_email("yangi")
+
+    created = await client.post(
+        f"{API}/members",
+        headers=headers,
+        json={"display_name": "  Yangi Menejer ", "email": email.upper(), "roles": ["manager"]},
+    )
+    assert created.status_code == 201, created.text
+    member = created.json()
+    assert member["display_name"] == "Yangi Menejer"
+    assert member["email"] == email  # kichik harfga keltirilgan
+    assert member["roles"] == ["manager"]
+    assert member["status"] == "active"
+
+    entry = (await audit_actions(company.tenant_id, "member.added"))[-1]
+    assert entry.object_id == member["id"]
+    assert entry.actor_account_id == company.owner_account_id
+    assert entry.new_values == {
+        "display_name": "Yangi Menejer",
+        "roles": ["manager"],
+        "lookup": "email",
+    }
+    assert entry.ip == "127.0.0.1"
+    events = await outbox_events(company.tenant_id, "member.added")
+    assert events[-1].payload["membership_id"] == member["id"]
+
+    duplicate = await client.post(
+        f"{API}/members",
+        headers=headers,
+        json={"display_name": "Yana", "email": email, "roles": ["manager"]},
+    )
+    assert (duplicate.status_code, error_code(duplicate)) == (409, "members.already_exists")
+
+
+async def test_member_input_is_validated(client: httpx.AsyncClient) -> None:
+    company = await make_company()
+    headers, _ = await login_owner(client, company)
+    cases: list[tuple[dict[str, object], str]] = [
+        ({"display_name": "A", "roles": ["manager"]}, "validation.invalid"),
+        (
+            {
+                "display_name": "A",
+                "email": "a@b.uz",
+                "phone": "+998901234567",
+                "roles": ["manager"],
+            },
+            "validation.invalid",
+        ),
+        ({"display_name": "A", "email": "a@b.uz", "roles": []}, "validation.invalid"),
+        ({"display_name": "A", "email": "email-emas", "roles": ["manager"]}, "validation.email"),
+        ({"display_name": "A", "phone": "901234567", "roles": ["manager"]}, "validation.phone"),
+        ({"display_name": "A", "email": "a@b.uz", "roles": ["no_such"]}, "validation.unknown_role"),
+        (
+            {
+                "display_name": "A",
+                "email": "a@b.uz",
+                "roles": ["manager"],
+                "reports_to_id": str(uuid4()),
+            },
+            "validation.reports_to",
+        ),
+    ]
+    for body, code in cases:
+        response = await client.post(f"{API}/members", headers=headers, json=body)
+        assert (response.status_code, error_code(response)) == (422, code), body
+
+
+async def test_manager_cannot_manage_members_and_attempt_is_audited(
+    client: httpx.AsyncClient,
+) -> None:
+    company = await make_company()
+    member, email = await add_staff(company, ["manager"])
+    headers = await login_staff(client, email)
+
+    denied = await client.post(
+        f"{API}/members",
+        headers=headers,
+        json={"display_name": "X", "email": unique_email(), "roles": ["manager"]},
+    )
+    assert (denied.status_code, error_code(denied)) == (403, "auth.forbidden")
+    assert (await client.get(f"{API}/audit", headers=headers)).status_code == 403
+    assert (
+        await client.post(
+            f"{API}/members/{company.owner_membership_id}/deactivate", headers=headers
+        )
+    ).status_code == 403
+
+    # Shubhali harakat: ruxsatsiz urinishlar jurnalda (CLAUDE.md 4.4).
+    attempts = await audit_actions(company.tenant_id, "access.denied")
+    assert [(a.object_id, a.actor_membership_id) for a in attempts] == [
+        ("members.manage", member.id),
+        ("audit.read", member.id),
+        ("members.manage", member.id),
+    ]
+    assert attempts[0].new_values == {"path": "/api/v1/members"}
+
+
+async def test_read_scope_limits_member_list(
+    client: httpx.AsyncClient, client_factory: ClientFactory
+) -> None:
+    """own → faqat o'zi, team → o'zi va bo'ysunuvchilari, all → hamma."""
+    company = await make_company()
+    head, head_email = await add_staff(company, ["sales_head"])
+    manager, manager_email = await add_staff(company, ["manager"], reports_to_id=head.id)
+    await add_staff(company, ["manager"])
+
+    # own
+    own = await client.get(f"{API}/members", headers=await login_staff(client, manager_email))
+    assert [m["id"] for m in own.json()["items"]] == [str(manager.id)]
+
+    # all
+    async with client_factory() as head_client:
+        head_headers = await login_staff(head_client, head_email)
+        everyone = await head_client.get(f"{API}/members", headers=head_headers)
+        assert len(everyone.json()["items"]) == 4
+
+    # team: egasi yangi rol yaratib, savdo rahbariga beradi
+    async with client_factory() as owner_client:
+        owner_headers, _ = await login_owner(owner_client, company)
+        role = await owner_client.post(
+            f"{API}/roles",
+            headers=owner_headers,
+            json={
+                "code": "team_lead",
+                "name": {"uz": "Guruh rahbari", "ru": "Тимлид", "en": "Team lead"},
+                "grants": [{"permission": "members.read", "scope": "team"}],
+            },
+        )
+        assert role.status_code == 201, role.text
+        assert (
+            await owner_client.patch(
+                f"{API}/members/{head.id}", headers=owner_headers, json={"roles": ["team_lead"]}
+            )
+        ).status_code == 200
+
+    async with client_factory() as head_client:
+        team = await head_client.get(
+            f"{API}/members", headers=await login_staff(head_client, head_email)
+        )
+        assert {m["id"] for m in team.json()["items"]} == {str(head.id), str(manager.id)}
+
+
+async def test_member_list_is_paginated_by_cursor(client: httpx.AsyncClient) -> None:
+    company = await make_company()
+    for _ in range(4):
+        await add_staff(company, ["manager"])
+    headers, _ = await login_owner(client, company)
+
+    seen: list[str] = []
+    cursor: str | None = None
+    for _ in range(5):
+        params = {"limit": "2"} | ({"cursor": cursor} if cursor else {})
+        page = (await client.get(f"{API}/members", headers=headers, params=params)).json()
+        seen += [m["id"] for m in page["items"]]
+        cursor = page["next_cursor"]
+        if cursor is None:
+            break
+    assert len(seen) == len(set(seen)) == 5
+    assert seen == sorted(seen, reverse=True)  # yangidan eskiga
+    assert (await client.get(f"{API}/members?limit=0", headers=headers)).status_code == 422
+    assert (await client.get(f"{API}/members?limit=500", headers=headers)).status_code == 422
+
+
+async def test_admin_cannot_escalate_or_touch_owner(
+    client: httpx.AsyncClient, client_factory: ClientFactory
+) -> None:
+    company = await make_company()
+    admin, admin_email = await add_staff(company, ["admin"])
+    victim, _ = await add_staff(company, ["manager"])
+
+    # admin roli 2FA talab qiladi
+    first = await login(client, admin_email)
+    assert first.json()["mfa_setup_required"] is True
+    async with client_factory() as owner_client:
+        await login_owner(owner_client, company)  # egasi ham tizimda
+
+    from urllib.parse import parse_qs, urlparse
+
+    from platform_core.security import totp
+
+    headers = {"Authorization": f"Bearer {first.json()['access_token']}"}
+    setup = await client.post(f"{API}/auth/2fa/setup", headers=headers)
+    secret = parse_qs(urlparse(setup.json()["otpauth_uri"]).query)["secret"][0]
+    await client.post(
+        f"{API}/auth/2fa/enable", headers=headers, json={"code": totp.current_code(secret)}
+    )
+
+    # O'zida yo'q ruxsatli rolni ('*') hech kimga, jumladan o'ziga bera olmaydi.
+    for target in (victim.id, admin.id):
+        escalate = await client.patch(
+            f"{API}/members/{target}", headers=headers, json={"roles": ["owner"]}
+        )
+        assert (escalate.status_code, error_code(escalate)) == (403, "roles.cannot_grant")
+    new_owner = await client.post(
+        f"{API}/members",
+        headers=headers,
+        json={"display_name": "X", "email": unique_email(), "roles": ["owner"]},
+    )
+    assert (new_owner.status_code, error_code(new_owner)) == (403, "roles.cannot_grant")
+
+    # Egani o'zgartira ham, o'chira ham olmaydi.
+    for request in (
+        client.patch(
+            f"{API}/members/{company.owner_membership_id}",
+            headers=headers,
+            json={"roles": ["manager"]},
+        ),
+        client.post(f"{API}/members/{company.owner_membership_id}/deactivate", headers=headers),
+    ):
+        response = await request
+        assert (response.status_code, error_code(response)) == (
+            403,
+            "members.cannot_manage_higher",
+        )
+
+    # O'z vakolati doirasidagi ishni qila oladi.
+    ok = await client.patch(
+        f"{API}/members/{victim.id}", headers=headers, json={"roles": ["sales_head"]}
+    )
+    assert ok.status_code == 200
+    assert ok.json()["roles"] == ["sales_head"]
+
+
+async def test_company_always_keeps_an_owner(client: httpx.AsyncClient) -> None:
+    company = await make_company()
+    headers, _ = await login_owner(client, company)
+    own_id = company.owner_membership_id
+
+    demote = await client.patch(
+        f"{API}/members/{own_id}", headers=headers, json={"roles": ["manager"]}
+    )
+    assert (demote.status_code, error_code(demote)) == (409, "members.last_owner")
+    suicide = await client.post(f"{API}/members/{own_id}/deactivate", headers=headers)
+    assert (suicide.status_code, error_code(suicide)) == (409, "members.cannot_deactivate_self")
+
+    # Xato so'rov hech narsani o'zgartirmagan (tranzaksiya bekor bo'lgan).
+    me = (await client.get(f"{API}/me", headers=headers)).json()
+    assert me["roles"] == ["owner"]
+    assert await audit_actions(company.tenant_id, "member.updated") == []
+
+
+async def test_deactivation_cuts_access_immediately(
+    client: httpx.AsyncClient, client_factory: ClientFactory
+) -> None:
+    """Xodim ishdan ketdi: bir amal bilan kirish yopiladi (CLAUDE.md 4.8)."""
+    company = await make_company()
+    manager, email = await add_staff(company, ["manager"])
+
+    async with client_factory() as staff_client:
+        staff_headers = await login_staff(staff_client, email)
+        assert (await staff_client.get(f"{API}/me", headers=staff_headers)).status_code == 200
+
+        headers, _ = await login_owner(client, company)
+        done = await client.post(f"{API}/members/{manager.id}/deactivate", headers=headers)
+        assert done.status_code == 200
+        assert done.json()["status"] == "deactivated"
+
+        # Amaldagi access token ham, refresh ham, qayta kirish ham ishlamaydi.
+        assert (await staff_client.get(f"{API}/me", headers=staff_headers)).status_code == 401
+        refresh = await staff_client.post(
+            f"{API}/auth/refresh", headers={"Origin": "http://testserver"}
+        )
+        assert refresh.status_code == 401
+        relogin = await login(staff_client, email)
+        assert (relogin.status_code, error_code(relogin)) == (403, "auth.no_membership")
+
+    entry = (await audit_actions(company.tenant_id, "member.deactivated"))[-1]
+    assert entry.old_values == {"status": "active"}
+    assert entry.new_values == {"status": "deactivated", "sessions_revoked": 1}
+    event = (await outbox_events(company.tenant_id, "member.deactivated"))[-1]
+    assert event.payload["membership_id"] == str(manager.id)  # CRM shu hodisaga obuna bo'ladi
+
+    # Takroriy chaqiruv xavfsiz; qayta qo'shish mumkin.
+    again = await client.post(f"{API}/members/{manager.id}/deactivate", headers=headers)
+    assert again.status_code == 200
+    assert len(await audit_actions(company.tenant_id, "member.deactivated")) == 1
+    back = await client.post(
+        f"{API}/members",
+        headers=headers,
+        json={"display_name": "Qaytgan Xodim", "email": email, "roles": ["manager"]},
+    )
+    assert back.status_code == 201
+    assert back.json()["id"] == str(manager.id)
+    assert (await login(client, email)).status_code == 200
+
+
+async def test_members_of_other_company_are_unreachable(client: httpx.AsyncClient) -> None:
+    mine, theirs = await make_company(), await make_company()
+    foreign, _ = await add_staff(theirs, ["manager"])
+    headers, _ = await login_owner(client, mine)
+
+    patch = await client.patch(
+        f"{API}/members/{foreign.id}", headers=headers, json={"display_name": "Egallandi"}
+    )
+    deactivate = await client.post(f"{API}/members/{foreign.id}/deactivate", headers=headers)
+    assert patch.status_code == deactivate.status_code == 404
+    listed = (await client.get(f"{API}/members", headers=headers)).json()["items"]
+    assert str(foreign.id) not in {m["id"] for m in listed}
+
+    # Boshqa kompaniya xodimini rahbar qilib ko'rsatib bo'lmaydi.
+    reports = await client.patch(
+        f"{API}/members/{mine.owner_membership_id}",
+        headers=headers,
+        json={"reports_to_id": str(foreign.id)},
+    )
+    assert (reports.status_code, error_code(reports)) == (422, "validation.reports_to")
+
+
+async def test_reports_to_can_be_set_and_cleared(client: httpx.AsyncClient) -> None:
+    company = await make_company()
+    head, _ = await add_staff(company, ["sales_head"])
+    manager, _ = await add_staff(company, ["manager"])
+    headers, _ = await login_owner(client, company)
+    url = f"{API}/members/{manager.id}"
+
+    assigned = await client.patch(url, headers=headers, json={"reports_to_id": str(head.id)})
+    assert assigned.json()["reports_to_id"] == str(head.id)
+    untouched = await client.patch(url, headers=headers, json={"display_name": "Yangi Ism"})
+    assert untouched.json()["reports_to_id"] == str(head.id)
+    cleared = await client.patch(url, headers=headers, json={"reports_to_id": None})
+    assert cleared.json()["reports_to_id"] is None
+    itself = await client.patch(url, headers=headers, json={"reports_to_id": str(manager.id)})
+    assert error_code(itself) == "validation.reports_to"
+
+    changes = [a.new_values for a in await audit_actions(company.tenant_id, "member.updated")]
+    assert changes == [
+        {"reports_to_id": str(head.id)},
+        {"display_name": "Yangi Ism"},
+        {"reports_to_id": None},
+    ]

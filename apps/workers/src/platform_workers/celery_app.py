@@ -1,0 +1,43 @@
+"""Celery ilovasi. Ishga tushirish:
+
+    celery -A platform_workers.celery_app worker -B --loglevel=INFO
+
+Prod'da beat alohida va bitta nusxada ishlaydi.
+"""
+
+from __future__ import annotations
+
+import tempfile
+from pathlib import Path
+
+from celery import Celery
+from celery.signals import setup_logging
+
+from platform_core.config import get_settings
+from platform_core.logging import configure_logging
+
+settings = get_settings()
+
+app = Celery("platform", broker=settings.redis_url, include=["platform_workers.tasks"])
+app.conf.update(
+    task_serializer="json",
+    accept_content=["json"],
+    result_backend=None,
+    task_ignore_result=True,
+    task_acks_late=True,
+    worker_prefetch_multiplier=1,
+    timezone="UTC",
+    enable_utc=True,
+    broker_connection_retry_on_startup=True,
+    # Konteynerda ilova root bo'lmagan foydalanuvchi bilan ishlaydi: ilova papkasiga yoza
+    # olmaydi, shuning uchun beat holati vaqtinchalik papkada saqlanadi.
+    beat_schedule_filename=str(Path(tempfile.gettempdir()) / "celerybeat-schedule"),
+    beat_schedule={
+        "relay-outbox": {"task": "platform.relay_outbox", "schedule": 10.0},
+    },
+)
+
+
+@setup_logging.connect
+def _configure_logging(**_: object) -> None:
+    configure_logging()

@@ -1,0 +1,37 @@
+"""Fon vazifalari. Mantiq `platform_core.services` da; bu yerda faqat ishga tushirish."""
+
+from __future__ import annotations
+
+import asyncio
+from collections.abc import Awaitable, Callable
+
+from sqlalchemy.ext.asyncio import AsyncEngine
+
+from platform_core.config import get_settings
+from platform_core.db.session import create_engine
+from platform_core.services import outbox
+from platform_workers.celery_app import app
+
+
+def run_with_worker_engine[T](job: Callable[[AsyncEngine], Awaitable[T]]) -> T:
+    """Async servisni Celery vazifasi ichida ishga tushiradi.
+
+    Har chaqiruvda yangi event loop ochiladi, shuning uchun ulanishlar hovuzi saqlanmaydi
+    (NullPool). Baza roli — `app_worker`: tenantlar ro'yxatini ko'radi, qolganida RLS amal qiladi.
+    """
+    settings = get_settings()
+
+    async def runner() -> T:
+        engine = create_engine(settings.database_worker_url or settings.database_url, pooled=False)
+        try:
+            return await job(engine)
+        finally:
+            await engine.dispose()
+
+    return asyncio.run(runner())
+
+
+@app.task(name="platform.relay_outbox")
+def relay_outbox() -> int:
+    """Kutayotgan domen hodisalarini obunachilarga yetkazadi (har 10 soniyada)."""
+    return run_with_worker_engine(outbox.relay_all)

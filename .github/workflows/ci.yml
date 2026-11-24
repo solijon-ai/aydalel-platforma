@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.7"
+          enable-cache: true
+
+      - name: Bog'liqliklar
+        run: uv sync --frozen
+
+      - name: Lint
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+
+      - name: Turlar (mypy --strict)
+        run: uv run mypy
+
+      - name: Bog'liqliklar zaifligi (pip-audit)
+        run: |
+          uv export --frozen --no-dev --no-emit-workspace --format requirements-txt > requirements.audit.txt
+          uvx pip-audit --requirement requirements.audit.txt --disable-pip
+
+      # Testlar haqiqiy PostgreSQL'da: rollar va RLS lokaldagi bilan bir xil yaratiladi.
+      - name: PostgreSQL va Redis
+        run: |
+          cp .env.example .env
+          docker compose --env-file .env -f infra/compose.yaml up -d --wait postgres redis
+
+      - name: Testlar (izolyatsiya, ruxsatlar, audit)
+        run: uv run pytest
+
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Obraz yig'iladi va to'liq stek ishga tushadi
+        run: |
+          cp .env.example .env
+          docker compose --env-file .env -f infra/compose.yaml --profile app up -d --build --wait
+          curl --fail --silent http://127.0.0.1:8010/health/ready
+      - name: Zaxira va tiklash sinovi
+        run: |
+          docker compose --env-file .env -f infra/compose.yaml --profile tools run --rm --build backup backup.sh
+          docker compose --env-file .env -f infra/compose.yaml --profile tools run --rm backup restore_test.sh

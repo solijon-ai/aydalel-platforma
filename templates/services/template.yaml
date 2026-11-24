@@ -1,0 +1,64 @@
+# Xizmat ko'rsatish shabloni (klinika, o'quv markazi, servis).
+# Aydalel'dan butunlay boshqa soha: platforma universalligini tekshiradigan "ikkinchi tenant"
+# shu shablondan ochiladi (CLAUDE.md 11-bo'lim). Ombor, eksport va dala savdosi yo'q.
+key: services
+name:
+  uz: Xizmat ko'rsatish
+  ru: Услуги
+  en: Services
+description:
+  uz: Klinika, o'quv markazi yoki servis. Yozilish, takroriy tashriflar, reklama va to'lovlar.
+  ru: Клиника, учебный центр или сервис. Запись, повторные визиты, реклама и оплаты.
+  en: Clinic, training centre or service business. Bookings, repeat visits, ads and payments.
+
+languages: [uz, ru]
+default_language: uz
+base_currency: UZS
+timezone: Asia/Tashkent
+
+optional_modules:
+  - marketing
+  - ads
+  - telephony
+  - retention
+
+roles:
+  - code: owner
+    name: { uz: Egasi, ru: Владелец, en: Owner }
+    requires_2fa: true
+    permissions:
+      - code: "*"
+
+  - code: admin
+    name: { uz: Administrator, ru: Администратор, en: Administrator }
+    requires_2fa: true
+    permissions:
+      - code: tenant.read
+      - code: tenant.manage
+      - code: members.read
+      - code: members.manage
+      - code: roles.read
+      - code: roles.manage
+      - code: audit.read
+
+  - code: receptionist
+    name: { uz: Qabulxona xodimi, ru: Администратор ресепшена, en: Receptionist }
+    permissions:
+      - code: tenant.read
+      - { code: members.read, scope: own }
+
+  - code: specialist
+    name: { uz: Mutaxassis, ru: Специалист, en: Specialist }
+    permissions:
+      - code: tenant.read
+      - { code: members.read, scope: own }
+
+  - code: accountant
+    name: { uz: Buxgalter, ru: Бухгалтер, en: Accountant }
+    requires_2fa: true
+    permissions:
+      - code: tenant.read
+      - code: members.read
+
+  - code: client
+    name: { uz: Mijoz, ru: Клиент, en: Client }

@@ -1,0 +1,395 @@
+"""Xodimlar (a'zolik): qo'shish, rol berish, kirishni bir amal bilan o'chirish (CLAUDE.md 4.8)."""
+
+from __future__ import annotations
+
+from collections.abc import Iterable
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from uuid import UUID
+
+from sqlalchemy import ColumnElement, delete, func, or_, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from platform_core.errors import Conflict, NotFound, PermissionDenied, ValidationFailed
+from platform_core.models import Account, Membership, MembershipRole, Role
+from platform_core.rbac import Principal, Scope
+from platform_core.services import audit, outbox
+from platform_core.services.accounts import AccountLookup, find_or_create_account
+from platform_core.services.auth import revoke_sessions
+from platform_core.services.roles import OWNER, RoleView, assert_can_grant, get_roles_by_codes
+
+
+@dataclass(frozen=True, slots=True)
+class MemberView:
+    id: UUID
+    account_id: UUID
+    display_name: str
+    status: str
+    roles: list[str]
+    reports_to_id: UUID | None
+    telegram_id: int | None
+    email: str | None
+    phone: str | None
+    created_at: datetime
+
+
+async def _roles_of(
+    session: AsyncSession, tenant_id: UUID, membership_ids: Iterable[UUID]
+) -> dict[UUID, list[str]]:
+    ids = list(membership_ids)
+    if not ids:
+        return {}
+    rows = (
+        await session.execute(
+            select(MembershipRole.membership_id, Role.code)
+            .join(Role, Role.id == MembershipRole.role_id)
+            .where(
+                MembershipRole.tenant_id == tenant_id,
+                MembershipRole.membership_id.in_(ids),
+                Role.deleted_at.is_(None),
+            )
+            .order_by(Role.code)
+        )
+    ).all()
+    result: dict[UUID, list[str]] = {}
+    for membership_id, code in rows:
+        result.setdefault(membership_id, []).append(code)
+    return result
+
+
+def _view(membership: Membership, account: Account, roles: list[str]) -> MemberView:
+    return MemberView(
+        id=membership.id,
+        account_id=account.id,
+        display_name=membership.display_name,
+        status=membership.status,
+        roles=roles,
+        reports_to_id=membership.reports_to_id,
+        telegram_id=account.telegram_id,
+        email=account.email,
+        phone=account.phone,
+        created_at=membership.created_at,
+    )
+
+
+def _visible(principal: Principal) -> list[ColumnElement[bool]]:
+    """`members.read` doirasiga mos shart: o'zi, jamoasi yoki hamma."""
+    # Tenant sharti RLS'dan tashqari ham ochiq yoziladi: `own_memberships` policy'si
+    # foydalanuvchining boshqa tenantlardagi a'zoliklarini ham ko'rsatadi.
+    conditions: list[ColumnElement[bool]] = [
+        Membership.tenant_id == principal.tenant_id,
+        Membership.deleted_at.is_(None),
+    ]
+    scope = principal.scope_of("members.read")
+    if scope is Scope.OWN:
+        conditions.append(Membership.id == principal.membership_id)
+    elif scope is Scope.TEAM:
+        conditions.append(
+            or_(
+                Membership.id == principal.membership_id,
+                Membership.reports_to_id == principal.membership_id,
+            )
+        )
+    elif scope is None:
+        raise PermissionDenied()
+    return conditions
+
+
+async def list_members(
+    session: AsyncSession, principal: Principal, *, cursor: UUID | None = None, limit: int = 50
+) -> tuple[list[MemberView], UUID | None]:
+    query = (
+        select(Membership, Account)
+        .join(Account, Account.id == Membership.account_id)
+        .where(*_visible(principal))
+    )
+    if cursor is not None:
+        query = query.where(Membership.id < cursor)
+    rows = (await session.execute(query.order_by(Membership.id.desc()).limit(limit + 1))).all()
+    page = [(m, a) for m, a in rows[:limit]]
+    roles = await _roles_of(session, principal.tenant_id, (m.id for m, _ in page))
+    items = [_view(m, a, roles.get(m.id, [])) for m, a in page]
+    return items, (items[-1].id if len(rows) > limit else None)
+
+
+async def _get(session: AsyncSession, tenant_id: UUID, membership_id: UUID) -> Membership:
+    membership = (
+        await session.execute(
+            select(Membership).where(
+                Membership.id == membership_id,
+                Membership.tenant_id == tenant_id,
+                Membership.deleted_at.is_(None),
+            )
+        )
+    ).scalar_one_or_none()
+    if membership is None:
+        raise NotFound()
+    return membership
+
+
+async def _load_view(
+    session: AsyncSession, tenant_id: UUID, *conditions: ColumnElement[bool]
+) -> MemberView:
+    row = (
+        await session.execute(
+            select(Membership, Account)
+            .join(Account, Account.id == Membership.account_id)
+            .where(Membership.tenant_id == tenant_id, *conditions)
+        )
+    ).one_or_none()
+    if row is None:
+        raise NotFound()
+    membership, account = row
+    roles = await _roles_of(session, tenant_id, [membership.id])
+    return _view(membership, account, roles.get(membership.id, []))
+
+
+async def get_member(
+    session: AsyncSession, principal: Principal, membership_id: UUID
+) -> MemberView:
+    """Bitta xodim, `members.read` doirasi ichida."""
+    return await _load_view(
+        session, principal.tenant_id, *_visible(principal), Membership.id == membership_id
+    )
+
+
+async def _set_roles(
+    session: AsyncSession, membership: Membership, roles: list[RoleView], created_by: UUID | None
+) -> None:
+    await session.execute(
+        delete(MembershipRole).where(MembershipRole.membership_id == membership.id)
+    )
+    session.add_all(
+        MembershipRole(
+            tenant_id=membership.tenant_id,
+            membership_id=membership.id,
+            role_id=role.id,
+            created_by=created_by,
+        )
+        for role in roles
+    )
+    await session.flush()
+
+
+async def _assert_owner_remains(session: AsyncSession, tenant_id: UUID) -> None:
+    owners = (
+        await session.execute(
+            select(func.count())
+            .select_from(MembershipRole)
+            .join(Role, Role.id == MembershipRole.role_id)
+            .join(Membership, Membership.id == MembershipRole.membership_id)
+            .where(
+                MembershipRole.tenant_id == tenant_id,
+                Role.code == OWNER,
+                Membership.status == "active",
+                Membership.deleted_at.is_(None),
+            )
+        )
+    ).scalar_one()
+    if owners < 1:
+        raise Conflict("members.last_owner")
+
+
+async def _assert_can_manage(
+    session: AsyncSession, principal: Principal, membership: Membership
+) -> None:
+    """O'zidan kengroq ruxsatli xodimni (masalan, admin egani) o'zgartirib bo'lmaydi."""
+    codes = (await _roles_of(session, principal.tenant_id, [membership.id])).get(membership.id, [])
+    try:
+        for role in await get_roles_by_codes(session, principal.tenant_id, codes):
+            assert_can_grant(principal, role.grants)
+    except PermissionDenied as exc:
+        raise PermissionDenied("members.cannot_manage_higher") from exc
+
+
+async def _validate_reports_to(
+    session: AsyncSession, tenant_id: UUID, membership_id: UUID | None, reports_to_id: UUID
+) -> None:
+    if reports_to_id == membership_id:
+        raise ValidationFailed("validation.reports_to")
+    try:
+        manager = await _get(session, tenant_id, reports_to_id)
+    except NotFound as exc:
+        raise ValidationFailed("validation.reports_to") from exc
+    if manager.status != "active":
+        raise ValidationFailed("validation.reports_to")
+
+
+async def add_member(
+    session: AsyncSession,
+    principal: Principal,
+    *,
+    lookup: AccountLookup,
+    display_name: str,
+    role_codes: list[str],
+    reports_to_id: UUID | None = None,
+    password: str | None = None,
+) -> MemberView:
+    """Xodim qo'shadi. Shaxs boshqa kompaniyada allaqachon bo'lsa — o'sha shaxsga bog'lanadi."""
+    roles = await get_roles_by_codes(session, principal.tenant_id, role_codes)
+    for role in roles:
+        assert_can_grant(principal, role.grants)
+    if reports_to_id is not None:
+        await _validate_reports_to(session, principal.tenant_id, None, reports_to_id)
+
+    account, _ = await find_or_create_account(
+        session, lookup, full_name=display_name, locale=principal.locale, password=password
+    )
+    membership = (
+        await session.execute(
+            select(Membership).where(
+                Membership.tenant_id == principal.tenant_id, Membership.account_id == account.id
+            )
+        )
+    ).scalar_one_or_none()
+    if membership is not None and membership.status == "active" and membership.deleted_at is None:
+        raise Conflict("members.already_exists")
+
+    if membership is None:
+        membership = Membership(
+            tenant_id=principal.tenant_id,
+            account_id=account.id,
+            display_name=display_name,
+            reports_to_id=reports_to_id,
+            created_by=principal.account_id,
+        )
+        session.add(membership)
+    else:  # avval o'chirilgan xodim qayta qo'shilmoqda
+        membership.display_name = display_name
+        membership.reports_to_id = reports_to_id
+        membership.status = "active"
+        membership.deactivated_at = None
+        membership.deleted_at = None
+    await session.flush()
+    await _set_roles(session, membership, roles, principal.account_id)
+
+    await audit.record(
+        session,
+        tenant_id=principal.tenant_id,
+        actor=principal,
+        action="member.added",
+        object_type="membership",
+        object_id=membership.id,
+        new={"display_name": display_name, "roles": role_codes, "lookup": lookup.kind},
+    )
+    await outbox.emit(
+        session,
+        tenant_id=principal.tenant_id,
+        event_type="member.added",
+        payload={"membership_id": str(membership.id), "roles": role_codes},
+    )
+    return _view(membership, account, sorted(role_codes))
+
+
+async def update_member(
+    session: AsyncSession,
+    principal: Principal,
+    membership_id: UUID,
+    *,
+    display_name: str | None = None,
+    role_codes: list[str] | None = None,
+    reports_to_id: UUID | None = None,
+    clear_reports_to: bool = False,
+) -> MemberView:
+    membership = await _get(session, principal.tenant_id, membership_id)
+    await _assert_can_manage(session, principal, membership)
+    old: dict[str, object] = {}
+    new: dict[str, object] = {}
+
+    if display_name is not None and display_name != membership.display_name:
+        old["display_name"], new["display_name"] = membership.display_name, display_name
+        membership.display_name = display_name
+
+    target_reports_to = None if clear_reports_to else reports_to_id
+    if (clear_reports_to or reports_to_id is not None) and (
+        target_reports_to != membership.reports_to_id
+    ):
+        if target_reports_to is not None:
+            await _validate_reports_to(
+                session, principal.tenant_id, membership.id, target_reports_to
+            )
+        old["reports_to_id"] = str(membership.reports_to_id) if membership.reports_to_id else None
+        new["reports_to_id"] = str(target_reports_to) if target_reports_to else None
+        membership.reports_to_id = target_reports_to
+
+    if role_codes is not None:
+        current = (await _roles_of(session, principal.tenant_id, [membership.id])).get(
+            membership.id, []
+        )
+        if sorted(set(role_codes)) != current:
+            roles = await get_roles_by_codes(session, principal.tenant_id, role_codes)
+            for role in roles:
+                assert_can_grant(principal, role.grants)
+            await _set_roles(session, membership, roles, principal.account_id)
+            await _assert_owner_remains(session, principal.tenant_id)
+            old["roles"], new["roles"] = current, sorted(set(role_codes))
+
+    if new:
+        await session.flush()
+        await audit.record(
+            session,
+            tenant_id=principal.tenant_id,
+            actor=principal,
+            action="member.updated",
+            object_type="membership",
+            object_id=membership.id,
+            old=old,
+            new=new,
+        )
+        if "roles" in new:
+            await outbox.emit(
+                session,
+                tenant_id=principal.tenant_id,
+                event_type="member.roles_changed",
+                payload={"membership_id": str(membership.id), "roles": new["roles"]},
+            )
+    return await _load_view(session, principal.tenant_id, Membership.id == membership.id)
+
+
+async def deactivate_member(
+    session: AsyncSession, principal: Principal, membership_id: UUID
+) -> MemberView:
+    """Xodim ishdan ketdi: kirish darhol yopiladi, sessiyalar bekor qilinadi.
+
+    Uning mijozlari va yozishmalarini boshqa menejerga o'tkazishni CRM moduli
+    `member.deactivated` hodisasiga obuna bo'lib bajaradi.
+    """
+    membership = await _get(session, principal.tenant_id, membership_id)
+    if membership.id == principal.membership_id:
+        raise Conflict("members.cannot_deactivate_self")
+    await _assert_can_manage(session, principal, membership)
+
+    if membership.status != "deactivated":
+        membership.status = "deactivated"
+        membership.deactivated_at = datetime.now(UTC)
+        await session.flush()
+        await _assert_owner_remains(session, principal.tenant_id)
+        revoked = await revoke_sessions(
+            session,
+            tenant_id=principal.tenant_id,
+            membership_id=membership.id,
+            reason="member_deactivated",
+        )
+        await audit.record(
+            session,
+            tenant_id=principal.tenant_id,
+            actor=principal,
+            action="member.deactivated",
+            object_type="membership",
+            object_id=membership.id,
+            old={"status": "active"},
+            new={"status": "deactivated", "sessions_revoked": revoked},
+        )
+        await outbox.emit(
+            session,
+            tenant_id=principal.tenant_id,
+            event_type="member.deactivated",
+            payload={
+                "membership_id": str(membership.id),
+                "account_id": str(membership.account_id),
+                "reports_to_id": str(membership.reports_to_id)
+                if membership.reports_to_id
+                else None,
+            },
+        )
+    return await _load_view(session, principal.tenant_id, Membership.id == membership.id)

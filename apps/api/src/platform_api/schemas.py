@@ -1,0 +1,202 @@
+"""API sxemalari (Pydantic). OpenAPI'dan TS turlar generatsiya qilinadi."""
+
+from __future__ import annotations
+
+from datetime import datetime
+from typing import Annotated, Any, Literal, Self
+from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+
+Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+TotpCode = Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^\d{3}\s?\d{3}$")]
+RoleCode = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{1,39}$")]
+
+
+class Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+# --- Kirish ---
+
+
+class TelegramLoginIn(Strict):
+    init_data: str = Field(min_length=1, max_length=8192)
+    tenant_id: UUID | None = None
+    totp_code: TotpCode | None = None
+
+
+class PasswordLoginIn(Strict):
+    login: str = Field(min_length=3, max_length=320)
+    password: str = Field(min_length=1, max_length=1024)
+    tenant_id: UUID | None = None
+    totp_code: TotpCode | None = None
+
+
+class TokenOut(BaseModel):
+    access_token: str
+    token_type: Literal["bearer"] = "bearer"  # noqa: S105 - token turi, parol emas
+    expires_in: int
+    tenant_id: UUID
+    mfa_setup_required: bool
+
+
+class TotpSetupOut(BaseModel):
+    otpauth_uri: str
+
+
+class TotpEnableIn(Strict):
+    code: TotpCode
+
+
+class PasswordChangeIn(Strict):
+    current_password: str | None = Field(default=None, max_length=1024)
+    new_password: str = Field(min_length=10, max_length=1024)
+
+
+# --- Joriy foydalanuvchi va tenant ---
+
+
+class TenantOut(BaseModel):
+    id: UUID
+    slug: str
+    name: str
+    template_key: str
+    enabled_modules: list[str]
+    languages: list[str]
+    default_language: str
+    base_currency: str
+    timezone: str
+
+
+class TenantPatchIn(Strict):
+    name: Name | None = None
+    languages: list[str] | None = Field(default=None, min_length=1, max_length=10)
+    default_language: str | None = None
+    timezone: str | None = Field(default=None, max_length=64)
+    enabled_modules: list[str] | None = Field(default=None, max_length=64)
+
+
+class ModuleOut(BaseModel):
+    key: str
+    core: bool
+    enabled: bool
+    depends_on: list[str]
+
+
+class MeOut(BaseModel):
+    account_id: UUID
+    membership_id: UUID
+    display_name: str
+    locale: str
+    roles: list[str]
+    permissions: dict[str, str]
+    mfa_setup_required: bool
+    tenant: TenantOut
+
+
+# --- Xodimlar ---
+
+
+class MemberOut(BaseModel):
+    id: UUID
+    account_id: UUID
+    display_name: str
+    status: str
+    roles: list[str]
+    reports_to_id: UUID | None
+    telegram_id: int | None
+    email: str | None
+    phone: str | None
+    created_at: datetime
+
+
+class MemberPage(BaseModel):
+    items: list[MemberOut]
+    next_cursor: UUID | None
+
+
+class MemberCreateIn(Strict):
+    """Shaxs aynan bitta kalit bilan ko'rsatiladi: Telegram ID, email yoki telefon."""
+
+    display_name: Name
+    telegram_id: int | None = Field(default=None, gt=0)
+    email: str | None = Field(default=None, max_length=320)
+    phone: str | None = Field(default=None, max_length=32)
+    roles: list[RoleCode] = Field(min_length=1, max_length=20)
+    reports_to_id: UUID | None = None
+
+    @model_validator(mode="after")
+    def _one_identifier(self) -> Self:
+        if sum(v is not None for v in (self.telegram_id, self.email, self.phone)) != 1:
+            raise ValueError("telegram_id, email yoki phone dan aynan bittasi kerak")
+        return self
+
+
+class MemberPatchIn(Strict):
+    display_name: Name | None = None
+    roles: list[RoleCode] | None = Field(default=None, min_length=1, max_length=20)
+    reports_to_id: UUID | None = None
+
+
+# --- Rollar ---
+
+
+class GrantModel(Strict):
+    permission: str = Field(max_length=100)
+    scope: Literal["own", "team", "all"] = "all"
+
+
+class RoleName(Strict):
+    uz: Name
+    ru: Name
+    en: Name
+
+
+class RoleOut(BaseModel):
+    id: UUID
+    code: str
+    name: dict[str, Any]
+    requires_2fa: bool
+    is_system: bool
+    grants: list[GrantModel]
+
+
+class RoleCreateIn(Strict):
+    code: RoleCode
+    name: RoleName
+    requires_2fa: bool = False
+    grants: list[GrantModel] = Field(default_factory=list, max_length=500)
+
+
+class RolePatchIn(Strict):
+    name: RoleName | None = None
+    requires_2fa: bool | None = None
+    grants: list[GrantModel] | None = Field(default=None, max_length=500)
+
+
+class PermissionOut(BaseModel):
+    code: str
+    module: str
+    module_enabled: bool
+
+
+# --- Audit ---
+
+
+class AuditEntryOut(BaseModel):
+    id: UUID
+    created_at: datetime
+    actor_account_id: UUID | None
+    actor_membership_id: UUID | None
+    action: str
+    object_type: str
+    object_id: str | None
+    old_values: dict[str, Any] | None
+    new_values: dict[str, Any] | None
+    ip: str | None
+
+
+class AuditPage(BaseModel):
+    items: list[AuditEntryOut]
+    next_cursor: UUID | None
