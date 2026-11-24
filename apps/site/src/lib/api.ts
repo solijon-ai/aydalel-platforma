@@ -1,0 +1,139 @@
+/**
+ * Ommaviy API (server tomonda, ISR). API ishlamasa yoki tenant topilmasa — `null` / bo'sh katalog:
+ * sayt standart matn bilan ochiladi, build ham to'xtamaydi.
+ */
+
+import "server-only";
+
+import { REVALIDATE_SECONDS, serverApiUrl, tenantSlug } from "./config";
+import type { Locale } from "./i18n/locales";
+
+export interface ProductAttribute {
+  key: string;
+  label: string;
+  value: unknown;
+  raw: unknown;
+}
+
+export interface Product {
+  sku: string;
+  name: string;
+  category: string | null;
+  unit: string | null;
+  description: string;
+  photos: string[];
+  attributes: ProductAttribute[];
+  price_from: Record<string, string>;
+  availability: "in_stock" | "on_order" | null;
+}
+
+export interface SiteProfile {
+  name: string;
+  languages: string[];
+  default_language: string;
+  currency: string;
+  modules: string[];
+  site: Record<string, unknown>;
+  content: Record<string, unknown>;
+}
+
+const TIMEOUT_MS = 6000;
+
+async function getJson(path: string, tags: string[]): Promise<unknown> {
+  try {
+    const response = await fetch(`${serverApiUrl}${path}`, {
+      headers: { Accept: "application/json" },
+      next: { revalidate: REVALIDATE_SECONDS, tags },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (!response.ok) return null;
+    return (await response.json()) as unknown;
+  } catch {
+    return null;
+  }
+}
+
+function asRecord(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
+}
+
+function asStrings(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((v): v is string => typeof v === "string") : [];
+}
+
+export function parseProduct(value: unknown): Product | null {
+  const raw = asRecord(value);
+  if (typeof raw.sku !== "string" || !raw.sku) return null;
+  const prices: Record<string, string> = {};
+  for (const [currency, amount] of Object.entries(asRecord(raw.price_from))) {
+    if (/^[A-Z]{3}$/.test(currency) && (typeof amount === "string" || typeof amount === "number")) {
+      prices[currency] = String(amount);
+    }
+  }
+  const attributes: ProductAttribute[] = Array.isArray(raw.attributes)
+    ? raw.attributes
+        .map(asRecord)
+        .filter((a) => typeof a.key === "string" && typeof a.label === "string")
+        .map((a) => ({
+          key: a.key as string,
+          label: a.label as string,
+          value: a.value,
+          raw: a.raw,
+        }))
+    : [];
+  const availability =
+    raw.availability === "in_stock" || raw.availability === "on_order" ? raw.availability : null;
+  return {
+    sku: raw.sku,
+    name: typeof raw.name === "string" && raw.name ? raw.name : raw.sku,
+    category: typeof raw.category === "string" ? raw.category : null,
+    unit: typeof raw.unit === "string" ? raw.unit : null,
+    description: typeof raw.description === "string" ? raw.description : "",
+    photos: asStrings(raw.photos),
+    attributes,
+    price_from: prices,
+    availability,
+  };
+}
+
+export async function getProfile(lang: Locale): Promise<SiteProfile | null> {
+  const data = await getJson(`/api/v1/public/${encodeURIComponent(tenantSlug)}?lang=${lang}`, [
+    "site-profile",
+  ]);
+  if (!data) return null;
+  const raw = asRecord(data);
+  return {
+    name: typeof raw.name === "string" ? raw.name : "",
+    languages: asStrings(raw.languages),
+    default_language: typeof raw.default_language === "string" ? raw.default_language : "uz",
+    currency: typeof raw.currency === "string" ? raw.currency : "USD",
+    modules: asStrings(raw.modules),
+    site: asRecord(raw.site),
+    content: asRecord(raw.content),
+  };
+}
+
+export async function getCatalog(lang: Locale): Promise<Product[]> {
+  const data = await getJson(
+    `/api/v1/public/${encodeURIComponent(tenantSlug)}/catalog?lang=${lang}`,
+    ["site-catalog"],
+  );
+  if (!Array.isArray(data)) return [];
+  return data.map(parseProduct).filter((p): p is Product => p !== null);
+}
+
+/**
+ * Bitta mahsulot. Build paytida API'ga so'rovlar sonini kamaytirish uchun (rate limit) avval
+ * keshlangan katalogdan qidiriladi, topilmasa alohida endpointdan.
+ */
+export async function getProduct(lang: Locale, sku: string): Promise<Product | null> {
+  const fromCatalog = (await getCatalog(lang)).find((p) => p.sku === sku);
+  if (fromCatalog) return fromCatalog;
+  const data = await getJson(
+    `/api/v1/public/${encodeURIComponent(tenantSlug)}/catalog/${encodeURIComponent(sku)}?lang=${lang}`,
+    ["site-catalog"],
+  );
+  return data ? parseProduct(data) : null;
+}

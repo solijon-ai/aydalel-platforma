@@ -1,0 +1,149 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  calculatorBlock,
+  faqBlock,
+  formatMoney,
+  heroBlock,
+  localizedText,
+  parseSiteSettings,
+  photoUrl,
+  pickPrice,
+  safeUrl,
+  whatsappDigits,
+} from "@/lib/content";
+import { getDictionary } from "@/lib/i18n";
+import { jsonLd } from "@/lib/seo";
+
+const uz = getDictionary("uz");
+
+describe("kontent bloklari", () => {
+  it("blok yo'q bo'lsa standart matn", () => {
+    expect(heroBlock({}, "uz", uz).title).toBe(
+      "10 yillik tajriba. O'z konimiz va zavodimiz. Zavod narxida.",
+    );
+    expect(faqBlock(undefined, "uz", uz).items).toEqual(uz.faq.items);
+  });
+
+  it("API kontenti standartni almashtiradi, xavfli URL rad etiladi", () => {
+    const hero = heroBlock(
+      {
+        "home.hero": {
+          title: "Yangi sarlavha",
+          video_url: "javascript:alert(1)",
+          poster_url: "https://cdn.example.com/p.jpg",
+        },
+      },
+      "uz",
+      uz,
+    );
+    expect(hero.title).toBe("Yangi sarlavha");
+    expect(hero.subtitle).toBe(uz.hero.subtitle);
+    expect(hero.videoUrl).toBeUndefined();
+    expect(hero.posterUrl).toBe("https://cdn.example.com/p.jpg");
+  });
+
+  it("noto'g'ri elementlar tashlanadi", () => {
+    const faq = faqBlock(
+      { "home.faq": { items: [{ q: "Q?", a: "A." }, { q: "faqat savol" }, 5] } },
+      "uz",
+      uz,
+    );
+    expect(faq.items).toEqual([{ q: "Q?", a: "A." }]);
+  });
+
+  it("kalkulyator qalinliklari va ishlovlari", () => {
+    const calc = calculatorBlock(
+      {
+        "home.calculator": {
+          thicknesses: [2, "3", -1, 99],
+          finishes: [{ code: "polished", label: { uz: "Silliq", ru: "Полир." } }],
+        },
+      },
+      "ru",
+      uz,
+    );
+    expect(calc.thicknesses).toEqual([2, 3]);
+    expect(calc.finishes).toEqual([{ code: "polished", label: "Полир." }]);
+  });
+
+  it("localizedText: til → uz → en", () => {
+    expect(localizedText({ uz: "Salom", en: "Hi" }, "zh")).toBe("Salom");
+    expect(localizedText({ ru: "Привет" }, "ru")).toBe("Привет");
+    expect(localizedText(null, "uz")).toBeUndefined();
+  });
+});
+
+describe("sayt sozlamalari", () => {
+  it("kontaktlar, messenjerlar, xarita, ishonch raqamlari", () => {
+    const settings = parseSiteSettings(
+      {
+        phones: ["+998 90 123 45 67", "abc"],
+        whatsapp: "+998 (90) 123-45-67",
+        telegram: "@aydalel",
+        instagram: "https://instagram.com/aydalel",
+        map: { lat: "40.1", lng: 65.37 },
+        trust: [{ value: "10+", label: { uz: "yil", ru: "лет" } }, { value: "x" }],
+        address: { uz: "Navoiy, Karmana", ru: "Навои" },
+        email: "bad",
+        catalog_url: "ftp://x",
+      },
+      "ru",
+    );
+    expect(settings.phones).toEqual(["+998 90 123 45 67"]);
+    expect(settings.whatsapp).toBe("998901234567");
+    expect(settings.telegramUrl).toBe("https://t.me/aydalel");
+    expect(settings.instagramUrl).toBe("https://instagram.com/aydalel");
+    expect(settings.map).toEqual({ lat: 40.1, lng: 65.37, zoom: 14 });
+    expect(settings.trust).toEqual([{ value: "10+", label: "лет" }]);
+    expect(settings.address).toBe("Навои");
+    expect(settings.email).toBeUndefined();
+    expect(settings.catalogUrl).toBeUndefined();
+  });
+
+  it("bo'sh sozlama — xatosiz", () => {
+    expect(parseSiteSettings(undefined, "uz")).toEqual({ phones: [], trust: [], projects: [] });
+  });
+
+  it("whatsappDigits", () => {
+    expect(whatsappDigits("https://wa.me/998901234567")).toBe("998901234567");
+    expect(whatsappDigits("123")).toBeUndefined();
+  });
+});
+
+describe("narx va rasm", () => {
+  it("asosiy valyuta, aks holda birinchisi", () => {
+    expect(pickPrice({ UZS: "380000.00", USD: "30.00" }, "USD")).toEqual({
+      currency: "USD",
+      amount: "30.00",
+    });
+    expect(pickPrice({ UZS: "380000.00" }, "USD")).toEqual({
+      currency: "UZS",
+      amount: "380000.00",
+    });
+    expect(pickPrice({}, "USD")).toBeNull();
+  });
+
+  it("formatMoney (satrdan, float'siz)", () => {
+    expect(formatMoney("30.00", "USD", "en-US")).toBe("$30");
+    expect(formatMoney("1234.5", "USD", "en-US")).toBe("$1,234.5");
+  });
+
+  it("photoUrl", () => {
+    expect(photoUrl("https://cdn.x/a.jpg", "")).toBe("https://cdn.x/a.jpg");
+    expect(photoUrl("tenants/t1/p.jpg", "https://media.x")).toBe(
+      "https://media.x/tenants/t1/p.jpg",
+    );
+    expect(photoUrl("tenants/t1/p.jpg", "")).toBeUndefined();
+    expect(photoUrl("../secret", "https://media.x")).toBeUndefined();
+  });
+
+  it("safeUrl", () => {
+    expect(safeUrl("data:text/html,x")).toBeUndefined();
+    expect(safeUrl("https://ok.uz/a")).toBe("https://ok.uz/a");
+  });
+
+  it("JSON-LD ichida </script> qochiriladi", () => {
+    expect(jsonLd({ name: "</script><script>alert(1)</script>" })).not.toContain("</script>");
+  });
+});

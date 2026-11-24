@@ -1,0 +1,89 @@
+import type { Metadata, Viewport } from "next";
+import { Inter } from "next/font/google";
+import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
+
+import "../globals.css";
+
+import { Analytics } from "@/components/Analytics";
+import { AttributionCapture } from "@/components/AttributionCapture";
+import { ConsentBanner } from "@/components/ConsentBanner";
+import { Footer } from "@/components/Footer";
+import { Header } from "@/components/Header";
+import { JsonLd } from "@/components/JsonLd";
+import { getProfile } from "@/lib/api";
+import { gtagId, metaPixelId, siteUrl } from "@/lib/config";
+import { parseSiteSettings } from "@/lib/content";
+import { getDictionary } from "@/lib/i18n";
+import { isLocale, LOCALES, type Locale } from "@/lib/i18n/locales";
+import { siteName } from "@/lib/site";
+import { alternates, openGraph, organizationJsonLd } from "@/lib/seo";
+
+const inter = Inter({
+  subsets: ["latin", "latin-ext", "cyrillic"],
+  display: "swap",
+  variable: "--font-inter",
+});
+
+export const dynamicParams = false;
+export const revalidate = 300;
+
+export function generateStaticParams(): { lang: Locale }[] {
+  return LOCALES.map((lang) => ({ lang }));
+}
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#1d2126",
+};
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}): Promise<Metadata> {
+  const { lang } = await params;
+  if (!isLocale(lang)) return {};
+  const dict = getDictionary(lang);
+  const profile = await getProfile(lang);
+  const name = siteName(profile);
+  return {
+    metadataBase: new URL(siteUrl),
+    title: { default: `${name} — ${dict.meta.title}`, template: `%s — ${name}` },
+    description: dict.meta.description,
+    alternates: alternates(lang, ""),
+    openGraph: openGraph(lang, "", name, dict.meta.description, name),
+    formatDetection: { telephone: false },
+  };
+}
+
+export default async function LangLayout({
+  children,
+  params,
+}: {
+  children: ReactNode;
+  params: Promise<{ lang: string }>;
+}) {
+  const { lang } = await params;
+  if (!isLocale(lang)) notFound();
+  const dict = getDictionary(lang);
+  const profile = await getProfile(lang);
+  const settings = parseSiteSettings(profile?.site, lang);
+  const name = siteName(profile);
+  const modules = profile?.modules ?? [];
+
+  return (
+    <html lang={lang} className={inter.variable}>
+      <body className="min-h-dvh font-sans">
+        <Header lang={lang} dict={dict} name={name} logoUrl={settings.logoUrl} modules={modules} />
+        <main>{children}</main>
+        <Footer lang={lang} dict={dict} name={name} settings={settings} />
+        <ConsentBanner lang={lang} labels={dict.consent} />
+        <Analytics pixelId={metaPixelId} gtagId={gtagId} />
+        <AttributionCapture />
+        <JsonLd data={organizationJsonLd(name, settings, lang)} />
+      </body>
+    </html>
+  );
+}
