@@ -1,0 +1,167 @@
+"use client";
+
+import { useInfiniteQuery } from "@tanstack/react-query";
+import * as React from "react";
+import { api, unwrap } from "@/api/client";
+import { DateText } from "@/components/data/display";
+import { MemberName } from "@/components/data/refs";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card, PageHeader } from "@/components/ui/misc";
+import { EmptyState, ErrorState, LoadMore, Spinner } from "@/components/ui/states";
+import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
+import { useI18n } from "@/i18n/I18nProvider";
+
+interface Filters {
+  action: string;
+  object_type: string;
+  object_id: string;
+}
+
+const UUID_RE = /^[0-9a-f-]{36}$/i;
+
+function Values({ value }: { value: Record<string, unknown> | null | undefined }) {
+  if (!value || Object.keys(value).length === 0) return <>—</>;
+  return (
+    <details>
+      <summary className="cursor-pointer text-xs text-primary">
+        {Object.keys(value).slice(0, 3).join(", ")}…
+      </summary>
+      <pre className="mt-1 max-w-md overflow-x-auto whitespace-pre-wrap break-all rounded bg-muted p-2 font-mono text-[11px]">
+        {JSON.stringify(value, null, 2)}
+      </pre>
+    </details>
+  );
+}
+
+export default function AuditPage() {
+  const { t, tx } = useI18n();
+  const [draft, setDraft] = React.useState<Filters>({ action: "", object_type: "", object_id: "" });
+  const [applied, setApplied] = React.useState<Filters>(draft);
+
+  const query = useInfiniteQuery({
+    queryKey: ["audit", applied],
+    queryFn: ({ pageParam }) =>
+      unwrap(
+        api.GET("/api/v1/audit", {
+          params: {
+            query: {
+              limit: 50,
+              cursor: pageParam,
+              action: applied.action || undefined,
+              object_type: applied.object_type || undefined,
+              object_id: UUID_RE.test(applied.object_id) ? applied.object_id : undefined,
+            },
+          },
+        }),
+      ),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (last) => last.next_cursor ?? undefined,
+  });
+  const rows = query.data?.pages.flatMap((p) => p.items) ?? [];
+
+  return (
+    <div>
+      <PageHeader title={t("nav.audit")} description={t("audit.description")} />
+      <Card>
+        <form
+          className="flex flex-wrap items-end gap-3 border-b p-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            setApplied(draft);
+          }}
+        >
+          {(["action", "object_type", "object_id"] as const).map((k) => (
+            <label key={k} className="flex min-w-44 flex-col gap-1 text-xs text-muted-foreground">
+              {t(`audit.${k}` as const)}
+              <Input
+                value={draft[k]}
+                onChange={(e) => setDraft((d) => ({ ...d, [k]: e.target.value }))}
+              />
+            </label>
+          ))}
+          <Button type="submit" variant="outline">
+            {t("common.apply")}
+          </Button>
+        </form>
+        {query.isPending ? (
+          <Spinner />
+        ) : query.isError ? (
+          <ErrorState error={query.error} onRetry={() => void query.refetch()} />
+        ) : rows.length === 0 ? (
+          <EmptyState />
+        ) : (
+          <>
+            <Table>
+              <THead>
+                <tr>
+                  <TH>{t("field.created_at")}</TH>
+                  <TH>{t("audit.actor")}</TH>
+                  <TH>{t("audit.action")}</TH>
+                  <TH>{t("audit.object_type")}</TH>
+                  <TH>{t("audit.oldValues")}</TH>
+                  <TH>{t("audit.newValues")}</TH>
+                  <TH>IP</TH>
+                </tr>
+              </THead>
+              <TBody>
+                {rows.map((r) => (
+                  <TR key={r.id}>
+                    <TD>
+                      <DateText value={r.created_at} time />
+                    </TD>
+                    <TD>
+                      {r.actor_membership_id ? (
+                        <MemberName id={r.actor_membership_id} />
+                      ) : (
+                        t("audit.system")
+                      )}
+                    </TD>
+                    <TD>
+                      <span className="block">{tx(`audit.${r.action}`, undefined, r.action)}</span>
+                      <span className="font-mono text-[11px] text-muted-foreground">
+                        {r.action}
+                      </span>
+                    </TD>
+                    <TD>
+                      <span className="block">{r.object_type}</span>
+                      {r.object_id ? (
+                        <button
+                          type="button"
+                          className="font-mono text-[11px] text-primary hover:underline"
+                          onClick={() => {
+                            const next = {
+                              ...draft,
+                              object_type: r.object_type,
+                              object_id: r.object_id ?? "",
+                            };
+                            setDraft(next);
+                            setApplied(next);
+                          }}
+                        >
+                          {r.object_id.slice(0, 8)}
+                        </button>
+                      ) : null}
+                    </TD>
+                    <TD>
+                      <Values value={r.old_values} />
+                    </TD>
+                    <TD>
+                      <Values value={r.new_values} />
+                    </TD>
+                    <TD className="font-mono text-xs">{r.ip ?? "—"}</TD>
+                  </TR>
+                ))}
+              </TBody>
+            </Table>
+            <LoadMore
+              hasNextPage={query.hasNextPage}
+              isFetchingNextPage={query.isFetchingNextPage}
+              fetchNextPage={query.fetchNextPage}
+            />
+          </>
+        )}
+      </Card>
+    </div>
+  );
+}

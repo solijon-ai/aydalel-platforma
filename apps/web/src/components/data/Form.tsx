@@ -1,0 +1,367 @@
+"use client";
+
+import * as React from "react";
+import { isApiError } from "@/api/http";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
+import { Checkbox, Input, Select, Textarea } from "@/components/ui/input";
+import { Field } from "@/components/ui/misc";
+import { InlineError } from "@/components/ui/states";
+import { useI18n } from "@/i18n/I18nProvider";
+import type { MessageKey } from "@/i18n/messages";
+import { cn } from "@/lib/utils";
+import {
+  initialValues,
+  LOCALIZED_LANGS,
+  toBody,
+  type ConvertResult,
+  type FormField,
+  type FormValues,
+} from "./fields";
+import { EntityPicker, MemberPicker } from "./refs";
+
+export function FieldInput({
+  field,
+  value,
+  onChange,
+  id,
+  invalid,
+  values,
+}: {
+  field: FormField;
+  values?: FormValues;
+  value: unknown;
+  onChange: (value: unknown) => void;
+  id: string;
+  invalid?: boolean;
+}) {
+  const { t, te } = useI18n();
+  const text = typeof value === "string" ? value : "";
+  const common = { id, "aria-invalid": invalid || undefined };
+  switch (field.kind) {
+    case "textarea":
+      return <Textarea {...common} value={text} onChange={(e) => onChange(e.target.value)} />;
+    case "json":
+      return (
+        <Textarea
+          {...common}
+          className="min-h-32 font-mono text-xs"
+          spellCheck={false}
+          value={text}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      );
+    case "bool":
+      return (
+        <Checkbox
+          id={id}
+          checked={Boolean(value)}
+          onChange={(e) => onChange(e.target.checked)}
+          label={t("common.yes")}
+        />
+      );
+    case "select":
+      return (
+        <Select {...common} value={text} onChange={(e) => onChange(e.target.value)}>
+          <option value="">{t("common.choose")}</option>
+          {(field.options ?? []).map((o) => (
+            <option key={o} value={o}>
+              {field.optionLabels?.[o] || (field.enumGroup ? te(field.enumGroup, o) : o)}
+            </option>
+          ))}
+        </Select>
+      );
+    case "ref":
+      if (!field.ref) return null;
+      return (
+        <EntityPicker
+          id={id}
+          resource={field.ref.resource}
+          valueKey={field.ref.valueKey}
+          params={
+            field.ref.paramsFrom && values
+              ? { ...field.ref.params, ...field.ref.paramsFrom(values) }
+              : field.ref.params
+          }
+          value={text || null}
+          required={field.required}
+          onChange={(v) => onChange(v ?? "")}
+        />
+      );
+    case "member":
+      return <MemberPicker id={id} value={text || null} onChange={(v) => onChange(v ?? "")} />;
+    case "localized": {
+      const obj = (value ?? {}) as Record<string, string>;
+      return (
+        <div className="grid gap-2 sm:grid-cols-3">
+          {LOCALIZED_LANGS.map((l) => (
+            <Input
+              key={l}
+              id={l === "uz" ? id : `${id}-${l}`}
+              aria-label={`${l.toUpperCase()}`}
+              placeholder={l.toUpperCase()}
+              value={obj[l] ?? ""}
+              onChange={(e) => onChange({ ...obj, [l]: e.target.value })}
+            />
+          ))}
+        </div>
+      );
+    }
+    case "password":
+      return (
+        <Input
+          {...common}
+          type="password"
+          autoComplete="new-password"
+          value={text}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      );
+    case "int":
+    case "decimal":
+      return (
+        <Input
+          {...common}
+          inputMode="decimal"
+          value={text}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      );
+    case "currency":
+      return (
+        <Input
+          {...common}
+          maxLength={3}
+          className="uppercase"
+          value={text}
+          onChange={(e) => onChange(e.target.value.toUpperCase())}
+        />
+      );
+    default:
+      return (
+        <Input
+          {...common}
+          type={
+            field.kind === "date"
+              ? "date"
+              : field.kind === "datetime"
+                ? "datetime-local"
+                : field.kind === "email"
+                  ? "email"
+                  : field.kind === "tel"
+                    ? "tel"
+                    : field.kind === "url"
+                      ? "url"
+                      : "text"
+          }
+          value={text}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      );
+  }
+}
+
+const ERROR_KEYS: Record<ConvertResult["errors"][string], MessageKey> = {
+  required: "form.required",
+  invalid_number: "form.invalidNumber",
+  invalid_int: "form.invalidInt",
+  invalid_json: "form.invalidJson",
+};
+
+export interface ResourceFormProps {
+  fields: readonly FormField[];
+  source?: FormValues | null;
+  mode: "create" | "patch";
+  submitLabel?: string;
+  onSubmit: (body: FormValues) => Promise<unknown>;
+  onCancel?: () => void;
+  extraFooter?: React.ReactNode;
+  /** Server xatosiga qo'shimcha (masalan, dublikatga havola) */
+  renderErrorExtra?: (error: unknown) => React.ReactNode;
+}
+
+/** Maydonlar ro'yxatidan forma (validatsiya + server xatolari). */
+export function ResourceForm({
+  fields,
+  source,
+  mode,
+  submitLabel,
+  onSubmit,
+  onCancel,
+  extraFooter,
+  renderErrorExtra,
+}: ResourceFormProps) {
+  const { t, tf } = useI18n();
+  const formId = React.useId();
+  const initial = React.useMemo(() => initialValues(fields, source), [fields, source]);
+  const [values, setValues] = React.useState<FormValues>(initial);
+  const [errors, setErrors] = React.useState<ConvertResult["errors"]>({});
+  const [serverError, setServerError] = React.useState<unknown>(null);
+  const [fieldServerErrors, setFieldServerErrors] = React.useState<Record<string, string>>({});
+  const [busy, setBusy] = React.useState(false);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    const result = toBody(fields, values, mode, mode === "patch" ? initial : undefined);
+    setErrors(result.errors);
+    setServerError(null);
+    setFieldServerErrors({});
+    if (Object.keys(result.errors).length > 0) return;
+    setBusy(true);
+    try {
+      await onSubmit(result.body);
+    } catch (err) {
+      setServerError(err);
+      if (
+        isApiError(err) &&
+        err.code === "validation.invalid" &&
+        Array.isArray(err.details.fields)
+      ) {
+        const map: Record<string, string> = {};
+        for (const item of err.details.fields as { field?: string; type?: string }[]) {
+          const name = (item.field ?? "").split(".")[0] ?? "";
+          if (name) map[name] = item.type ?? "invalid";
+        }
+        setFieldServerErrors(map);
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const visible = fields.filter(
+    (f) => (!f.visible || f.visible(values)) && !(mode === "patch" && f.createOnly),
+  );
+
+  return (
+    <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+      <div className="grid gap-4 sm:grid-cols-2">
+        {visible.map((f) => {
+          const id = `${formId}-${f.name}`;
+          const err = errors[f.name];
+          const serverErr = fieldServerErrors[f.name];
+          return (
+            <Field
+              key={f.name}
+              htmlFor={id}
+              label={f.labelText ?? (f.label ? t(f.label) : tf(f.name))}
+              required={f.required}
+              hint={f.hint ? t(f.hint) : undefined}
+              error={err ? t(ERROR_KEYS[err]) : serverErr ? t("form.invalidValue") : null}
+              className={cn(
+                (f.wide || f.kind === "localized" || f.kind === "json" || f.kind === "textarea") &&
+                  "sm:col-span-2",
+              )}
+            >
+              <FieldInput
+                field={f}
+                id={id}
+                value={values[f.name]}
+                values={values}
+                invalid={Boolean(err || serverErr)}
+                onChange={(v) => setValues((prev) => ({ ...prev, [f.name]: v }))}
+              />
+            </Field>
+          );
+        })}
+      </div>
+      <InlineError error={serverError} />
+      {serverError && renderErrorExtra ? renderErrorExtra(serverError) : null}
+      <div className="flex flex-wrap justify-end gap-2">
+        {extraFooter}
+        {onCancel ? (
+          <Button variant="outline" onClick={onCancel}>
+            {t("common.cancel")}
+          </Button>
+        ) : null}
+        <Button type="submit" loading={busy}>
+          {submitLabel ?? (mode === "create" ? t("common.create") : t("common.save"))}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+export function FormDialog({
+  open,
+  onOpenChange,
+  title,
+  wide,
+  ...form
+}: ResourceFormProps & {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  title: React.ReactNode;
+  wide?: boolean;
+}) {
+  const { t } = useI18n();
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      {open ? (
+        <DialogContent title={title} closeLabel={t("common.close")} wide={wide}>
+          <ResourceForm {...form} onCancel={() => onOpenChange(false)} />
+        </DialogContent>
+      ) : null}
+    </Dialog>
+  );
+}
+
+export function ConfirmDialog({
+  open,
+  onOpenChange,
+  title,
+  description,
+  confirmLabel,
+  destructive,
+  onConfirm,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  confirmLabel?: string;
+  destructive?: boolean;
+  onConfirm: () => Promise<unknown>;
+}) {
+  const { t } = useI18n();
+  const [busy, setBusy] = React.useState(false);
+  const [error, setError] = React.useState<unknown>(null);
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(v) => {
+        setError(null);
+        onOpenChange(v);
+      }}
+    >
+      {open ? (
+        <DialogContent title={title} description={description} closeLabel={t("common.close")}>
+          <InlineError error={error} />
+          <DialogFooter>
+            <Button variant="outline" onClick={() => onOpenChange(false)}>
+              {t("common.cancel")}
+            </Button>
+            <Button
+              variant={destructive ? "destructive" : "default"}
+              loading={busy}
+              onClick={async () => {
+                setBusy(true);
+                setError(null);
+                try {
+                  await onConfirm();
+                  onOpenChange(false);
+                } catch (err) {
+                  setError(err);
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            >
+              {confirmLabel ?? t("common.confirm")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      ) : null}
+    </Dialog>
+  );
+}

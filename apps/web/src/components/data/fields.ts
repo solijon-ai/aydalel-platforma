@@ -1,0 +1,227 @@
+/**
+ * Forma maydonlari va qiymatlarni API tanasiga o'girish (sof funksiyalar, test qilinadi).
+ * Pul/miqdor qiymatlari satr bo'lib qoladi (float yo'q).
+ */
+import type { ListParams, ResourceKey } from "@/api/types";
+import { isDecimal } from "@/lib/decimal";
+import { isoToLocalInput, localInputToIso } from "@/lib/format";
+import type { MessageKey } from "@/i18n/messages";
+
+export type FieldKind =
+  | "text"
+  | "textarea"
+  | "email"
+  | "tel"
+  | "url"
+  | "int"
+  | "decimal"
+  | "date"
+  | "datetime"
+  | "bool"
+  | "select"
+  | "json"
+  | "localized"
+  | "ref"
+  | "member"
+  | "tags"
+  | "password"
+  | "currency";
+
+export interface FormField {
+  name: string;
+  kind: FieldKind;
+  label?: MessageKey;
+  /** Dinamik (tarjima qilingan) yorliq — sozlanadigan maydonlar uchun */
+  labelText?: string;
+  required?: boolean;
+  /** select: qiymatlar ro'yxati; tarjima `enum.<enumGroup>.<value>` */
+  options?: readonly string[];
+  enumGroup?: string;
+  /** select: qiymat → yorliq (enumGroup o'rniga) */
+  optionLabels?: Record<string, string>;
+  ref?: {
+    resource: ResourceKey;
+    valueKey?: "id" | "code";
+    params?: ListParams;
+    /** Boshqa maydonlarga bog'liq filtr (masalan, bosqichlar — tanlangan voronka bo'yicha) */
+    paramsFrom?: (values: FormValues) => ListParams;
+  };
+  /** Faqat yaratishda ko'rsatiladi (masalan, kod yoki bog'lanish) */
+  createOnly?: boolean;
+  /** Ko'rsatish sharti (boshqa qiymatlarga qarab) */
+  visible?: (values: FormValues) => boolean;
+  default?: unknown;
+  hint?: MessageKey;
+  /** To'liq kenglik (grid'da 2 ustun) */
+  wide?: boolean;
+  /** JSON maydon uchun bo'sh qiymat ([] yoki {}) */
+  jsonEmpty?: "array" | "object";
+}
+
+export type FormValues = Record<string, unknown>;
+
+export const LOCALIZED_LANGS = ["uz", "ru", "en"] as const;
+
+function asString(v: unknown): string {
+  if (v === null || v === undefined) return "";
+  if (typeof v === "string") return v;
+  if (typeof v === "number" || typeof v === "boolean") return String(v);
+  return "";
+}
+
+/** Obyektdan forma boshlang'ich qiymatlari. */
+export function initialValues(
+  fields: readonly FormField[],
+  source?: FormValues | null,
+): FormValues {
+  const out: FormValues = {};
+  for (const f of fields) {
+    const raw = source ? source[f.name] : undefined;
+    const v = raw === undefined || raw === null ? f.default : raw;
+    switch (f.kind) {
+      case "bool":
+        out[f.name] = Boolean(v);
+        break;
+      case "json":
+        out[f.name] =
+          v === undefined || v === null
+            ? f.jsonEmpty === "array"
+              ? "[]"
+              : "{}"
+            : JSON.stringify(v, null, 2);
+        break;
+      case "localized": {
+        const obj = (typeof v === "object" && v !== null ? v : {}) as Record<string, unknown>;
+        out[f.name] = Object.fromEntries(LOCALIZED_LANGS.map((l) => [l, asString(obj[l])]));
+        break;
+      }
+      case "tags":
+        out[f.name] = Array.isArray(v) ? v.join(", ") : asString(v);
+        break;
+      case "datetime":
+        out[f.name] = isoToLocalInput(asString(v));
+        break;
+      case "password":
+        out[f.name] = "";
+        break;
+      default:
+        out[f.name] = asString(v);
+    }
+  }
+  return out;
+}
+
+export interface ConvertResult {
+  body: FormValues;
+  errors: Record<string, "required" | "invalid_number" | "invalid_json" | "invalid_int">;
+}
+
+/**
+ * Forma qiymatlari → API tanasi.
+ * - create: bo'sh ixtiyoriy maydonlar yuborilmaydi (server standart qiymati ishlaydi).
+ * - patch: faqat o'zgargan maydonlar; bo'shatilgani `null`.
+ */
+export function toBody(
+  fields: readonly FormField[],
+  values: FormValues,
+  mode: "create" | "patch",
+  initial?: FormValues,
+): ConvertResult {
+  const body: FormValues = {};
+  const errors: ConvertResult["errors"] = {};
+  for (const f of fields) {
+    if (f.visible && !f.visible(values)) continue;
+    if (mode === "patch" && f.createOnly) continue;
+    const raw = values[f.name];
+    if (mode === "patch" && initial && JSON.stringify(initial[f.name]) === JSON.stringify(raw)) {
+      continue;
+    }
+    let value: unknown;
+    let empty = false;
+    switch (f.kind) {
+      case "bool":
+        value = Boolean(raw);
+        break;
+      case "int": {
+        const s = asString(raw).trim();
+        if (s === "") empty = true;
+        else if (!/^-?\d+$/.test(s)) errors[f.name] = "invalid_int";
+        else value = Number.parseInt(s, 10);
+        break;
+      }
+      case "decimal": {
+        const s = asString(raw).trim().replace(",", ".").replace(/\s/g, "");
+        if (s === "") empty = true;
+        else if (!isDecimal(s)) errors[f.name] = "invalid_number";
+        else value = s;
+        break;
+      }
+      case "json": {
+        const s = asString(raw).trim();
+        if (s === "") empty = true;
+        else {
+          try {
+            value = JSON.parse(s);
+          } catch {
+            errors[f.name] = "invalid_json";
+          }
+        }
+        break;
+      }
+      case "localized": {
+        const obj = (raw ?? {}) as Record<string, string>;
+        const cleaned: Record<string, string> = {};
+        for (const l of LOCALIZED_LANGS) {
+          const text = (obj[l] ?? "").trim();
+          if (text) cleaned[l] = text;
+        }
+        if (Object.keys(cleaned).length === 0) empty = true;
+        else value = cleaned;
+        break;
+      }
+      case "tags": {
+        const list = asString(raw)
+          .split(",")
+          .map((x) => x.trim())
+          .filter(Boolean);
+        value = list;
+        empty = list.length === 0 && mode === "create";
+        break;
+      }
+      case "datetime": {
+        const s = asString(raw);
+        if (s === "") empty = true;
+        else value = localInputToIso(s);
+        break;
+      }
+      case "password": {
+        const s = asString(raw);
+        if (s === "") {
+          // Sir bo'sh qoldirilsa — o'zgarmaydi (hech qachon ko'rsatilmaydi).
+          continue;
+        }
+        value = s;
+        break;
+      }
+      case "currency": {
+        const s = asString(raw).trim().toUpperCase();
+        if (s === "") empty = true;
+        else value = s;
+        break;
+      }
+      default: {
+        const s = asString(raw).trim();
+        if (s === "") empty = true;
+        else value = s;
+      }
+    }
+    if (errors[f.name]) continue;
+    if (empty) {
+      if (f.required) errors[f.name] = "required";
+      else if (mode === "patch") body[f.name] = f.kind === "tags" ? [] : null;
+      continue;
+    }
+    body[f.name] = value;
+  }
+  return { body, errors };
+}

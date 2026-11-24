@@ -1,0 +1,303 @@
+"use client";
+
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Pencil, Plus, Trash2 } from "lucide-react";
+import * as React from "react";
+import { api, unwrap } from "@/api/client";
+import type { Role, S } from "@/api/types";
+import { useAuth } from "@/auth/AuthProvider";
+import { ConfirmDialog } from "@/components/data/Form";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
+import { Checkbox, Input, Select } from "@/components/ui/input";
+import { Badge, Card, Field, PageHeader } from "@/components/ui/misc";
+import { EmptyState, ErrorState, InlineError, Spinner } from "@/components/ui/states";
+import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
+import { useToast } from "@/components/ui/toast";
+import { useI18n } from "@/i18n/I18nProvider";
+import { localized } from "@/lib/utils";
+
+type Scope = "own" | "team" | "all";
+type Permission = S["PermissionOut"];
+
+function RoleDialog({
+  role,
+  permissions,
+  onClose,
+}: {
+  role: Role | null;
+  permissions: Permission[];
+  onClose: () => void;
+}) {
+  const { t, te, tx } = useI18n();
+  const { access } = useAuth();
+  const qc = useQueryClient();
+  const toast = useToast();
+  const names = (role?.name ?? {}) as Record<string, string>;
+  const [code, setCode] = React.useState(role?.code ?? "");
+  const [nameUz, setNameUz] = React.useState(names.uz ?? "");
+  const [nameRu, setNameRu] = React.useState(names.ru ?? "");
+  const [nameEn, setNameEn] = React.useState(names.en ?? "");
+  const [requires2fa, setRequires2fa] = React.useState(role?.requires_2fa ?? false);
+  const [grants, setGrants] = React.useState<Record<string, Scope>>(() =>
+    Object.fromEntries(
+      (role?.grants ?? []).map((g) => [g.permission, (g.scope ?? "all") as Scope]),
+    ),
+  );
+  const [error, setError] = React.useState<unknown>(null);
+  const [local, setLocal] = React.useState<string | null>(null);
+  const [busy, setBusy] = React.useState(false);
+
+  const byModule = React.useMemo(() => {
+    const map = new Map<string, Permission[]>();
+    for (const p of permissions) map.set(p.module, [...(map.get(p.module) ?? []), p]);
+    return [...map.entries()];
+  }, [permissions]);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    if (!nameUz.trim() || !nameRu.trim() || !nameEn.trim() || (!role && !code.trim())) {
+      return setLocal(t("form.required"));
+    }
+    setLocal(null);
+    const body = {
+      name: { uz: nameUz.trim(), ru: nameRu.trim(), en: nameEn.trim() },
+      requires_2fa: requires2fa,
+      grants: Object.entries(grants).map(([permission, scope]) => ({ permission, scope })),
+    };
+    setBusy(true);
+    try {
+      if (role) {
+        await unwrap(
+          api.PATCH("/api/v1/roles/{role_id}", { params: { path: { role_id: role.id } }, body }),
+        );
+      } else {
+        await unwrap(api.POST("/api/v1/roles", { body: { ...body, code: code.trim() } }));
+      }
+      await qc.invalidateQueries({ queryKey: ["roles"] });
+      toast.success(t("common.saved"));
+      onClose();
+    } catch (err) {
+      setError(err);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Dialog open onOpenChange={(v) => !v && onClose()}>
+      <DialogContent
+        title={role ? t("roles.edit") : t("roles.create")}
+        closeLabel={t("common.close")}
+        wide
+      >
+        <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label={t("field.code")} htmlFor="r-code" required>
+              <Input
+                id="r-code"
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                disabled={Boolean(role)}
+              />
+            </Field>
+            <Checkbox
+              className="self-end"
+              checked={requires2fa}
+              onChange={(e) => setRequires2fa(e.target.checked)}
+              label={t("roles.requires2fa")}
+            />
+            <Field label={`${t("field.name")} (UZ)`} htmlFor="r-uz" required>
+              <Input id="r-uz" value={nameUz} onChange={(e) => setNameUz(e.target.value)} />
+            </Field>
+            <Field label={`${t("field.name")} (RU)`} htmlFor="r-ru" required>
+              <Input id="r-ru" value={nameRu} onChange={(e) => setNameRu(e.target.value)} />
+            </Field>
+            <Field label={`${t("field.name")} (EN)`} htmlFor="r-en" required>
+              <Input id="r-en" value={nameEn} onChange={(e) => setNameEn(e.target.value)} />
+            </Field>
+          </div>
+          <p className="text-xs text-muted-foreground">{t("roles.grantHint")}</p>
+          <div className="flex flex-col gap-4">
+            {byModule.map(([module, perms]) => (
+              <fieldset key={module} className="rounded-md border p-3">
+                <legend className="px-1 text-sm font-medium">
+                  {te("module", module)}
+                  {perms[0] && !perms[0].module_enabled ? (
+                    <Badge className="ml-2">{t("roles.moduleDisabled")}</Badge>
+                  ) : null}
+                </legend>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {perms.map((p) => {
+                    const own = access.permissions[p.code];
+                    return (
+                      <label
+                        key={p.code}
+                        className="flex items-center justify-between gap-2 text-sm"
+                      >
+                        <span className="min-w-0">
+                          <span className="block truncate">
+                            {tx(`perm.${p.code}`, undefined, p.code)}
+                          </span>
+                          <span className="block font-mono text-[11px] text-muted-foreground">
+                            {p.code}
+                          </span>
+                        </span>
+                        <Select
+                          className="h-8 w-28 text-xs"
+                          value={grants[p.code] ?? ""}
+                          disabled={!own}
+                          title={!own ? t("roles.cannotGrant") : undefined}
+                          onChange={(e) => {
+                            const v = e.target.value as Scope | "";
+                            setGrants((g) => {
+                              const next = { ...g };
+                              if (v) next[p.code] = v;
+                              else delete next[p.code];
+                              return next;
+                            });
+                          }}
+                        >
+                          <option value="">—</option>
+                          <option value="own">{te("scope", "own")}</option>
+                          <option value="team">{te("scope", "team")}</option>
+                          <option value="all">{te("scope", "all")}</option>
+                        </Select>
+                      </label>
+                    );
+                  })}
+                </div>
+              </fieldset>
+            ))}
+          </div>
+          {local ? (
+            <p className="text-sm text-destructive" role="alert">
+              {local}
+            </p>
+          ) : null}
+          <InlineError error={error} />
+          <DialogFooter>
+            <Button variant="outline" onClick={onClose}>
+              {t("common.cancel")}
+            </Button>
+            <Button type="submit" loading={busy}>
+              {t("common.save")}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export default function RolesPage() {
+  const { t, lang } = useI18n();
+  const { can } = useAuth();
+  const qc = useQueryClient();
+  const roles = useQuery({ queryKey: ["roles"], queryFn: () => unwrap(api.GET("/api/v1/roles")) });
+  const permissions = useQuery({
+    queryKey: ["roles", "permissions"],
+    queryFn: () => unwrap(api.GET("/api/v1/roles/permissions")),
+  });
+  const [editing, setEditing] = React.useState<Role | "new" | null>(null);
+  const [deleting, setDeleting] = React.useState<Role | null>(null);
+  const canManage = can("roles.manage");
+
+  return (
+    <div>
+      <PageHeader
+        title={t("nav.roles")}
+        description={t("roles.description")}
+        actions={
+          canManage ? (
+            <Button onClick={() => setEditing("new")} disabled={!permissions.data}>
+              <Plus />
+              {t("roles.create")}
+            </Button>
+          ) : null
+        }
+      />
+      <Card>
+        {roles.isPending ? (
+          <Spinner />
+        ) : roles.isError ? (
+          <ErrorState error={roles.error} onRetry={() => void roles.refetch()} />
+        ) : roles.data.length === 0 ? (
+          <EmptyState />
+        ) : (
+          <Table>
+            <THead>
+              <tr>
+                <TH>{t("field.name")}</TH>
+                <TH>{t("field.code")}</TH>
+                <TH>{t("roles.grants")}</TH>
+                <TH>2FA</TH>
+                {canManage ? <TH className="w-px" /> : null}
+              </tr>
+            </THead>
+            <TBody>
+              {roles.data.map((r) => (
+                <TR key={r.id}>
+                  <TD className="font-medium">
+                    {localized(r.name, lang, r.code)}
+                    {r.is_system ? <Badge className="ml-2">{t("roles.system")}</Badge> : null}
+                  </TD>
+                  <TD className="font-mono text-xs">{r.code}</TD>
+                  <TD className="tabular-nums">{r.grants.length}</TD>
+                  <TD>{r.requires_2fa ? t("common.yes") : t("common.no")}</TD>
+                  {canManage ? (
+                    <TD className="whitespace-nowrap text-right">
+                      {r.code !== "owner" ? (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label={t("common.edit")}
+                          onClick={() => setEditing(r)}
+                        >
+                          <Pencil />
+                        </Button>
+                      ) : null}
+                      {!r.is_system ? (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label={t("common.delete")}
+                          onClick={() => setDeleting(r)}
+                        >
+                          <Trash2 className="text-destructive" />
+                        </Button>
+                      ) : null}
+                    </TD>
+                  ) : null}
+                </TR>
+              ))}
+            </TBody>
+          </Table>
+        )}
+      </Card>
+      {editing && permissions.data ? (
+        <RoleDialog
+          role={editing === "new" ? null : editing}
+          permissions={permissions.data}
+          onClose={() => setEditing(null)}
+        />
+      ) : null}
+      <ConfirmDialog
+        open={Boolean(deleting)}
+        onOpenChange={(v) => !v && setDeleting(null)}
+        title={t("common.deleteConfirmTitle")}
+        description={t("common.deleteConfirmText")}
+        confirmLabel={t("common.delete")}
+        destructive
+        onConfirm={async () => {
+          if (!deleting) return;
+          await unwrap(
+            api.DELETE("/api/v1/roles/{role_id}", { params: { path: { role_id: deleting.id } } }),
+          );
+          await qc.invalidateQueries({ queryKey: ["roles"] });
+        }}
+      />
+    </div>
+  );
+}

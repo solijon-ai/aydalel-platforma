@@ -1,0 +1,322 @@
+"use client";
+
+import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Pencil, Plus, UserX } from "lucide-react";
+import * as React from "react";
+import { api, request, unwrap } from "@/api/client";
+import type { Member, Page, Role } from "@/api/types";
+import { useAuth } from "@/auth/AuthProvider";
+import { DateText, EnumBadge } from "@/components/data/display";
+import { ConfirmDialog } from "@/components/data/Form";
+import { MemberName, MemberPicker } from "@/components/data/refs";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
+import { Checkbox, Input } from "@/components/ui/input";
+import { Card, Field, PageHeader } from "@/components/ui/misc";
+import { EmptyState, ErrorState, InlineError, LoadMore, Spinner } from "@/components/ui/states";
+import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
+import { useToast } from "@/components/ui/toast";
+import { useI18n } from "@/i18n/I18nProvider";
+import { localized } from "@/lib/utils";
+
+function useRoles() {
+  return useQuery({ queryKey: ["roles"], queryFn: () => unwrap(api.GET("/api/v1/roles")) });
+}
+
+function MemberDialog({
+  member,
+  roles,
+  onClose,
+}: {
+  member: Member | null;
+  roles: Role[];
+  onClose: () => void;
+}) {
+  const { t, lang } = useI18n();
+  const qc = useQueryClient();
+  const toast = useToast();
+  const [name, setName] = React.useState(member?.display_name ?? "");
+  const [email, setEmail] = React.useState(member?.email ?? "");
+  const [phone, setPhone] = React.useState(member?.phone ?? "");
+  const [telegram, setTelegram] = React.useState(
+    member?.telegram_id ? String(member.telegram_id) : "",
+  );
+  const [selected, setSelected] = React.useState<string[]>(member?.roles ?? []);
+  const [reportsTo, setReportsTo] = React.useState<string | null>(member?.reports_to_id ?? null);
+  const [error, setError] = React.useState<unknown>(null);
+  const [local, setLocal] = React.useState<string | null>(null);
+  const [busy, setBusy] = React.useState(false);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    if (!name.trim()) return setLocal(t("form.required"));
+    if (selected.length === 0) return setLocal(t("members.roleRequired"));
+    if (!member && !email.trim() && !phone.trim() && !telegram.trim())
+      return setLocal(t("members.contactRequired"));
+    if (telegram && !/^\d+$/.test(telegram.trim())) return setLocal(t("form.invalidInt"));
+    setLocal(null);
+    setBusy(true);
+    try {
+      if (member) {
+        await unwrap(
+          api.PATCH("/api/v1/members/{membership_id}", {
+            params: { path: { membership_id: member.id } },
+            body: { display_name: name.trim(), roles: selected, reports_to_id: reportsTo },
+          }),
+        );
+      } else {
+        await unwrap(
+          api.POST("/api/v1/members", {
+            body: {
+              display_name: name.trim(),
+              email: email.trim() || null,
+              phone: phone.trim() || null,
+              telegram_id: telegram.trim() ? Number.parseInt(telegram.trim(), 10) : null,
+              roles: selected,
+              reports_to_id: reportsTo,
+            },
+          }),
+        );
+      }
+      await qc.invalidateQueries({ queryKey: ["members"] });
+      toast.success(member ? t("common.saved") : t("members.invited"));
+      onClose();
+    } catch (err) {
+      setError(err);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Dialog open onOpenChange={(v) => !v && onClose()}>
+      <DialogContent
+        title={member ? t("common.edit") : t("members.invite")}
+        closeLabel={t("common.close")}
+        wide
+      >
+        <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2" noValidate>
+          <Field label={t("field.display_name")} htmlFor="m-name" required>
+            <Input id="m-name" value={name} onChange={(e) => setName(e.target.value)} />
+          </Field>
+          <Field label={t("field.reports_to_id")} htmlFor="m-reports">
+            <MemberPicker id="m-reports" value={reportsTo} onChange={setReportsTo} />
+          </Field>
+          {!member ? (
+            <>
+              <Field label={t("field.email")} htmlFor="m-email">
+                <Input
+                  id="m-email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+              </Field>
+              <Field label={t("field.phone")} htmlFor="m-phone">
+                <Input
+                  id="m-phone"
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                />
+              </Field>
+              <Field label={t("field.telegram_id")} htmlFor="m-tg" hint={t("members.telegramHint")}>
+                <Input
+                  id="m-tg"
+                  inputMode="numeric"
+                  value={telegram}
+                  onChange={(e) => setTelegram(e.target.value)}
+                />
+              </Field>
+            </>
+          ) : null}
+          <fieldset className="sm:col-span-2">
+            <legend className="mb-2 text-sm font-medium">{t("nav.roles")}</legend>
+            <div className="grid gap-2 sm:grid-cols-3">
+              {roles.map((r) => (
+                <Checkbox
+                  key={r.id}
+                  checked={selected.includes(r.code)}
+                  onChange={(e) =>
+                    setSelected((prev) =>
+                      e.target.checked ? [...prev, r.code] : prev.filter((x) => x !== r.code),
+                    )
+                  }
+                  label={
+                    <span>
+                      {localized(r.name, lang, r.code)}
+                      {r.requires_2fa ? (
+                        <span className="ml-1 text-xs text-muted-foreground">(2FA)</span>
+                      ) : null}
+                    </span>
+                  }
+                />
+              ))}
+            </div>
+          </fieldset>
+          {local ? (
+            <p className="text-sm text-destructive sm:col-span-2" role="alert">
+              {local}
+            </p>
+          ) : null}
+          <div className="sm:col-span-2">
+            <InlineError error={error} />
+            <DialogFooter>
+              <Button variant="outline" onClick={onClose}>
+                {t("common.cancel")}
+              </Button>
+              <Button type="submit" loading={busy}>
+                {member ? t("common.save") : t("members.invite")}
+              </Button>
+            </DialogFooter>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export default function MembersPage() {
+  const { t, lang } = useI18n();
+  const { can, me } = useAuth();
+  const qc = useQueryClient();
+  const toast = useToast();
+  const roles = useRoles();
+  const [editing, setEditing] = React.useState<Member | "new" | null>(null);
+  const [deactivating, setDeactivating] = React.useState<Member | null>(null);
+  const canManage = can("members.manage");
+  const list = useInfiniteQuery({
+    queryKey: ["members", "list"],
+    queryFn: ({ pageParam }) =>
+      request<Page<Member>>("GET", "/members", { query: { limit: 50, cursor: pageParam } }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (last) => last.next_cursor ?? undefined,
+  });
+  const rows = list.data?.pages.flatMap((p) => p.items) ?? [];
+  const roleName = (code: string) =>
+    localized(roles.data?.find((r) => r.code === code)?.name, lang, code);
+
+  return (
+    <div>
+      <PageHeader
+        title={t("nav.members")}
+        description={t("members.description")}
+        actions={
+          canManage ? (
+            <Button onClick={() => setEditing("new")} disabled={!roles.data}>
+              <Plus />
+              {t("members.invite")}
+            </Button>
+          ) : null
+        }
+      />
+      <Card>
+        {list.isPending ? (
+          <Spinner />
+        ) : list.isError ? (
+          <ErrorState error={list.error} onRetry={() => void list.refetch()} />
+        ) : rows.length === 0 ? (
+          <EmptyState />
+        ) : (
+          <>
+            <Table>
+              <THead>
+                <tr>
+                  <TH>{t("field.display_name")}</TH>
+                  <TH>{t("nav.roles")}</TH>
+                  <TH>{t("field.status")}</TH>
+                  <TH>{t("field.reports_to_id")}</TH>
+                  <TH>{t("members.contacts")}</TH>
+                  <TH>{t("field.created_at")}</TH>
+                  {canManage ? <TH className="w-px" /> : null}
+                </tr>
+              </THead>
+              <TBody>
+                {rows.map((m) => (
+                  <TR key={m.id}>
+                    <TD className="font-medium">
+                      {m.display_name}
+                      {m.id === me?.membership_id ? (
+                        <span className="ml-1 text-xs text-muted-foreground">
+                          ({t("common.me")})
+                        </span>
+                      ) : null}
+                    </TD>
+                    <TD>{m.roles.map(roleName).join(", ")}</TD>
+                    <TD>
+                      <EnumBadge group="memberStatus" value={m.status} />
+                    </TD>
+                    <TD>
+                      <MemberName id={m.reports_to_id} />
+                    </TD>
+                    <TD className="text-xs">
+                      {[m.email, m.phone, m.telegram_id ? `tg:${m.telegram_id}` : null]
+                        .filter(Boolean)
+                        .join(" · ") || "—"}
+                    </TD>
+                    <TD>
+                      <DateText value={m.created_at} />
+                    </TD>
+                    {canManage ? (
+                      <TD className="whitespace-nowrap text-right">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label={t("common.edit")}
+                          onClick={() => setEditing(m)}
+                        >
+                          <Pencil />
+                        </Button>
+                        {m.status === "active" && m.id !== me?.membership_id ? (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label={t("members.deactivate")}
+                            onClick={() => setDeactivating(m)}
+                          >
+                            <UserX className="text-destructive" />
+                          </Button>
+                        ) : null}
+                      </TD>
+                    ) : null}
+                  </TR>
+                ))}
+              </TBody>
+            </Table>
+            <LoadMore
+              hasNextPage={list.hasNextPage}
+              isFetchingNextPage={list.isFetchingNextPage}
+              fetchNextPage={list.fetchNextPage}
+            />
+          </>
+        )}
+      </Card>
+      {editing && roles.data ? (
+        <MemberDialog
+          member={editing === "new" ? null : editing}
+          roles={roles.data}
+          onClose={() => setEditing(null)}
+        />
+      ) : null}
+      <ConfirmDialog
+        open={Boolean(deactivating)}
+        onOpenChange={(v) => !v && setDeactivating(null)}
+        title={t("members.deactivate")}
+        description={t("members.deactivateText", { name: deactivating?.display_name ?? "" })}
+        confirmLabel={t("members.deactivate")}
+        destructive
+        onConfirm={async () => {
+          if (!deactivating) return;
+          await unwrap(
+            api.POST("/api/v1/members/{membership_id}/deactivate", {
+              params: { path: { membership_id: deactivating.id } },
+            }),
+          );
+          await qc.invalidateQueries({ queryKey: ["members"] });
+          toast.success(t("members.deactivated"));
+        }}
+      />
+    </div>
+  );
+}
