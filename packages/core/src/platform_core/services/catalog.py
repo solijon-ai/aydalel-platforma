@@ -1,0 +1,612 @@
+"""Katalog va narxlar (CLAUDE.md 7.9): mahsulotlar, birliklar, narx turlari, narx tarixi,
+tannarx. Keskin narx o'zgarishi tasdiqsiz qo'llanmaydi."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import UTC, date, datetime
+from decimal import Decimal
+from typing import Any
+from uuid import UUID
+
+from pydantic import BaseModel, Field
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from platform_core import resources
+from platform_core.errors import NotFound, PermissionDenied, ValidationFailed
+from platform_core.models.crm import (
+    CustomFieldDefinition,
+    LeadSource,
+    Price,
+    PriceHistory,
+    PriceList,
+    Product,
+    ProductCost,
+    Unit,
+)
+from platform_core.money import q2
+from platform_core.phones import normalize_phone
+from platform_core.rbac import Principal
+from platform_core.schemas.crm import (
+    CustomFieldIn,
+    LeadSourceIn,
+    PriceListIn,
+    ProductCostIn,
+    ProductIn,
+    UnitIn,
+)
+from platform_core.services import approvals, audit, outbox, settings
+
+
+async def _check_options(
+    session: AsyncSession, principal: Principal, data: dict[str, Any], existing: Any
+) -> dict[str, Any]:
+    field_type = data.get("field_type") or (existing.field_type if existing else None)
+    options = data.get("options")
+    if options is not None:
+        for option in options:
+            if not isinstance(option, dict) or not isinstance(option.get("code"), str):
+                raise ValidationFailed("validation.custom_fields", details={"field": "options"})
+    if field_type in {"select", "multiselect"} and not (
+        options or (existing.options if existing else None)
+    ):
+        raise ValidationFailed("validation.custom_fields", details={"field": "options"})
+    return data
+
+
+CUSTOM_FIELDS = resources.register(
+    resources.ResourceSpec(
+        key="custom-fields",
+        object_type="custom_field",
+        model=CustomFieldDefinition,
+        fields=CustomFieldIn,
+        read="tenant.read",
+        manage="tenant.manage",
+        tag="settings",
+        filters=("entity",),
+        immutable=("entity", "key"),
+        before_save=_check_options,
+    )
+)
+
+UNITS = resources.register(
+    resources.ResourceSpec(
+        key="units",
+        object_type="unit",
+        model=Unit,
+        fields=UnitIn,
+        read="tenant.read",
+        manage="tenant.manage",
+        tag="settings",
+        filters=("kind",),
+        immutable=("code",),
+    )
+)
+
+
+async def _source_phone(
+    session: AsyncSession, principal: Principal, data: dict[str, Any], existing: Any
+) -> dict[str, Any]:
+    if data.get("phone") is not None:
+        code = await settings.get_value(session, principal.tenant_id, "phone_country_code")
+        data["phone"] = normalize_phone(data["phone"], code)
+    return data
+
+
+LEAD_SOURCES = resources.register(
+    resources.ResourceSpec(
+        key="lead-sources",
+        object_type="lead_source",
+        model=LeadSource,
+        fields=LeadSourceIn,
+        read="crm.read",
+        manage="crm.manage",
+        tag="crm",
+        search=("name", "code", "utm_campaign"),
+        filters=("kind", "channel", "market", "active", "ad_campaign_id", "content_item_id"),
+        immutable=("code",),
+        before_save=_source_phone,
+    )
+)
+
+
+async def _check_unit(
+    session: AsyncSession, principal: Principal, data: dict[str, Any], existing: Any
+) -> dict[str, Any]:
+    code = data.get("unit_code")
+    if code is not None and not await unit_exists(session, principal.tenant_id, code):
+        raise ValidationFailed("catalog.unknown_unit", details={"unit": code})
+    return data
+
+
+PRODUCTS = resources.register(
+    resources.ResourceSpec(
+        key="products",
+        object_type="product",
+        model=Product,
+        fields=ProductIn,
+        read="catalog.read",
+        manage="catalog.manage",
+        tag="catalog",
+        search=("sku", "name", "category"),
+        filters=("category", "unit_code", "is_public", "active", "tags"),
+        custom_fields_entity="product",
+        custom_fields_column="attributes",
+        before_save=_check_unit,
+    )
+)
+
+
+async def _one_default_list(
+    session: AsyncSession, principal: Principal, data: dict[str, Any], existing: Any
+) -> dict[str, Any]:
+    if data.get("is_default"):
+        lists = (
+            await session.scalars(
+                select(PriceList).where(
+                    PriceList.tenant_id == principal.tenant_id,
+                    PriceList.is_default.is_(True),
+                    PriceList.deleted_at.is_(None),
+                )
+            )
+        ).all()
+        for item in lists:
+            if existing is None or item.id != existing.id:
+                item.is_default = False
+        await session.flush()
+    return data
+
+
+PRICE_LISTS = resources.register(
+    resources.ResourceSpec(
+        key="price-lists",
+        object_type="price_list",
+        model=PriceList,
+        fields=PriceListIn,
+        read="catalog.read",
+        manage="prices.manage",
+        tag="catalog",
+        filters=("currency", "is_public", "active"),
+        immutable=("code", "currency"),
+        before_save=_one_default_list,
+    )
+)
+
+
+class _PriceFields(BaseModel):
+    price_list_id: UUID
+    product_id: UUID
+    amount: Decimal
+    currency: str
+    min_price: Decimal | None = None
+
+
+PRICES = resources.register(
+    resources.ResourceSpec(
+        key="prices",
+        object_type="price",
+        model=Price,
+        fields=_PriceFields,
+        read="catalog.read",
+        manage="prices.manage",
+        tag="catalog",
+        filters=("price_list_id", "product_id", "currency"),
+        creatable=False,
+        updatable=False,
+    )
+)
+
+
+class _HistoryFields(BaseModel):
+    price_list_id: UUID
+    product_id: UUID
+    old_amount: Decimal | None = None
+    new_amount: Decimal
+    currency: str
+    change_pct: Decimal | None = None
+    approval_id: UUID | None = None
+
+
+PRICE_HISTORY = resources.register(
+    resources.ResourceSpec(
+        key="price-history",
+        object_type="price_history",
+        model=PriceHistory,
+        fields=_HistoryFields,
+        read="catalog.read",
+        manage="prices.manage",
+        tag="catalog",
+        filters=("price_list_id", "product_id"),
+        ranges=("created_at",),
+        creatable=False,
+        updatable=False,
+        deletable=False,
+    )
+)
+
+PRODUCT_COSTS = resources.register(
+    resources.ResourceSpec(
+        key="product-costs",
+        object_type="product_cost",
+        model=ProductCost,
+        fields=ProductCostIn,
+        read="finance.view_margin",
+        manage="finance.view_margin",
+        tag="catalog",
+        filters=("product_id", "currency"),
+        ranges=("valid_from",),
+    )
+)
+
+
+async def unit_exists(session: AsyncSession, tenant_id: UUID, code: str) -> bool:
+    found = await session.scalar(
+        select(Unit.id).where(
+            Unit.tenant_id == tenant_id, Unit.code == code, Unit.deleted_at.is_(None)
+        )
+    )
+    return found is not None
+
+
+async def unit_kind(session: AsyncSession, tenant_id: UUID, code: str) -> str | None:
+    kind: str | None = await session.scalar(
+        select(Unit.kind).where(
+            Unit.tenant_id == tenant_id, Unit.code == code, Unit.deleted_at.is_(None)
+        )
+    )
+    return kind
+
+
+async def get_product(session: AsyncSession, tenant_id: UUID, product_id: UUID) -> Product:
+    product = await session.scalar(
+        select(Product).where(
+            Product.tenant_id == tenant_id,
+            Product.id == product_id,
+            Product.deleted_at.is_(None),
+        )
+    )
+    if product is None:
+        raise ValidationFailed("validation.invalid_reference", details={"field": "product_id"})
+    return product
+
+
+async def find_product_by_sku(session: AsyncSession, tenant_id: UUID, sku: str) -> Product | None:
+    product: Product | None = await session.scalar(
+        select(Product).where(
+            Product.tenant_id == tenant_id, Product.sku == sku, Product.deleted_at.is_(None)
+        )
+    )
+    return product
+
+
+async def find_price_list(session: AsyncSession, tenant_id: UUID, code: str) -> PriceList | None:
+    item: PriceList | None = await session.scalar(
+        select(PriceList).where(
+            PriceList.tenant_id == tenant_id,
+            PriceList.code == code,
+            PriceList.deleted_at.is_(None),
+        )
+    )
+    return item
+
+
+async def price_for(
+    session: AsyncSession, tenant_id: UUID, product_id: UUID, currency: str
+) -> Price | None:
+    """Bitim valyutasidagi narx: avval standart narx turi, keyin shu valyutadagi birinchisi."""
+    rows = (
+        await session.execute(
+            select(Price, PriceList)
+            .join(PriceList, PriceList.id == Price.price_list_id)
+            .where(
+                Price.tenant_id == tenant_id,
+                Price.product_id == product_id,
+                Price.currency == currency,
+                Price.deleted_at.is_(None),
+                PriceList.active.is_(True),
+                PriceList.deleted_at.is_(None),
+            )
+            .order_by(PriceList.is_default.desc(), PriceList.position, PriceList.code)
+        )
+    ).all()
+    return rows[0][0] if rows else None
+
+
+async def latest_cost(
+    session: AsyncSession, tenant_id: UUID, product_id: UUID, currency: str
+) -> Decimal | None:
+    cost: Decimal | None = await session.scalar(
+        select(ProductCost.cost_price)
+        .where(
+            ProductCost.tenant_id == tenant_id,
+            ProductCost.product_id == product_id,
+            ProductCost.currency == currency,
+            ProductCost.deleted_at.is_(None),
+            ProductCost.valid_from <= date.today(),
+        )
+        .order_by(ProductCost.valid_from.desc(), ProductCost.id.desc())
+        .limit(1)
+    )
+    return cost
+
+
+@dataclass(frozen=True, slots=True)
+class PriceSetResult:
+    status: str
+    price: Price | None
+    approval_id: UUID | None = None
+
+
+async def _apply_price(
+    session: AsyncSession,
+    *,
+    tenant_id: UUID,
+    price_list: PriceList,
+    product_id: UUID,
+    amount: Decimal,
+    min_price: Decimal | None,
+    actor: UUID | None,
+    approval_id: UUID | None = None,
+) -> Price:
+    price = await session.scalar(
+        select(Price)
+        .where(
+            Price.tenant_id == tenant_id,
+            Price.price_list_id == price_list.id,
+            Price.product_id == product_id,
+            Price.deleted_at.is_(None),
+        )
+        .with_for_update()
+    )
+    old_amount = price.amount if price else None
+    if price is None:
+        price = Price(
+            tenant_id=tenant_id,
+            price_list_id=price_list.id,
+            product_id=product_id,
+            amount=amount,
+            currency=price_list.currency,
+            min_price=min_price,
+            created_by=actor,
+        )
+        session.add(price)
+    else:
+        price.amount = amount
+        if min_price is not None:
+            price.min_price = min_price
+    change_pct = q2((amount - old_amount) / old_amount * 100) if old_amount else None
+    session.add(
+        PriceHistory(
+            tenant_id=tenant_id,
+            price_list_id=price_list.id,
+            product_id=product_id,
+            old_amount=old_amount,
+            new_amount=amount,
+            currency=price_list.currency,
+            change_pct=change_pct,
+            approval_id=approval_id,
+            created_by=actor,
+        )
+    )
+    await session.flush()
+    await outbox.emit(
+        session,
+        tenant_id=tenant_id,
+        event_type="price.changed",
+        payload={
+            "product_id": str(product_id),
+            "price_list_id": str(price_list.id),
+            "old": str(old_amount) if old_amount is not None else None,
+            "new": str(amount),
+        },
+    )
+    return price
+
+
+async def set_price(
+    session: AsyncSession,
+    principal: Principal,
+    *,
+    price_list_id: UUID,
+    product_id: UUID,
+    amount: Decimal,
+    min_price: Decimal | None = None,
+    reason: str | None = None,
+) -> PriceSetResult:
+    """Narx o'rnatish. Oldingisidan keskin farq qilsa (sozlama, standart 30%) — tasdiq so'raladi."""
+    if not principal.can("prices.manage"):
+        raise PermissionDenied()
+    if min_price is not None:
+        resources.assert_sensitive_write(principal, {"min_price": min_price})
+    price_list = await session.scalar(
+        select(PriceList).where(
+            PriceList.tenant_id == principal.tenant_id,
+            PriceList.id == price_list_id,
+            PriceList.deleted_at.is_(None),
+        )
+    )
+    if price_list is None:
+        raise NotFound()
+    await get_product(session, principal.tenant_id, product_id)
+    current = await session.scalar(
+        select(Price).where(
+            Price.tenant_id == principal.tenant_id,
+            Price.price_list_id == price_list_id,
+            Price.product_id == product_id,
+            Price.deleted_at.is_(None),
+        )
+    )
+    if (
+        current is not None
+        and current.amount == amount
+        and (min_price is None or current.min_price == min_price)
+    ):
+        return PriceSetResult("unchanged", current)
+
+    threshold = Decimal(
+        str(await settings.get_value(session, principal.tenant_id, "price_change_threshold_pct"))
+    )
+    if current is not None and current.amount > 0:
+        change = abs(amount - current.amount) / current.amount * 100
+        if change > threshold and not principal.is_superuser:
+            approval = await approvals.request(
+                session,
+                tenant_id=principal.tenant_id,
+                kind="price_change",
+                object_type="price",
+                object_id=current.id,
+                requested_by=principal.membership_id,
+                reason=reason,
+                payload={
+                    "price_list_id": str(price_list_id),
+                    "product_id": str(product_id),
+                    "old": str(current.amount),
+                    "new": str(amount),
+                    "min_price": str(min_price) if min_price is not None else None,
+                    "change_pct": str(q2(change)),
+                },
+            )
+            return PriceSetResult("pending_approval", current, approval.id)
+
+    price = await _apply_price(
+        session,
+        tenant_id=principal.tenant_id,
+        price_list=price_list,
+        product_id=product_id,
+        amount=amount,
+        min_price=min_price,
+        actor=principal.membership_id,
+    )
+    await audit.record(
+        session,
+        tenant_id=principal.tenant_id,
+        actor=principal,
+        action="price.set",
+        object_type="price",
+        object_id=price.id,
+        old={"amount": str(current.amount)} if current else None,
+        new={"amount": str(amount), "reason": reason or ""},
+    )
+    return PriceSetResult("applied", price)
+
+
+@approvals.handler("price_change")
+async def _on_price_decision(
+    session: AsyncSession, approval: Any, approved: bool, decided_by: UUID | None
+) -> None:
+    if not approved:
+        return
+    payload = approval.payload
+    price_list = await session.scalar(
+        select(PriceList).where(
+            PriceList.tenant_id == approval.tenant_id,
+            PriceList.id == UUID(payload["price_list_id"]),
+        )
+    )
+    if price_list is None:
+        return
+    await _apply_price(
+        session,
+        tenant_id=approval.tenant_id,
+        price_list=price_list,
+        product_id=UUID(payload["product_id"]),
+        amount=Decimal(payload["new"]),
+        min_price=Decimal(payload["min_price"]) if payload.get("min_price") else None,
+        actor=approval.requested_by,
+        approval_id=approval.id,
+    )
+
+
+def now() -> datetime:
+    return datetime.now(UTC)
+
+
+# --- Shablon bo'limlari ---
+
+from platform_core.services import template_data  # noqa: E402
+
+
+class _UnitRow(template_data.Row):
+    code: str
+    name: dict[str, str]
+    kind: str = "other"
+
+
+class _PriceListRow(template_data.Row):
+    code: str
+    name: dict[str, str]
+    currency: str
+    is_public: bool = False
+    is_default: bool = False
+    position: int = 0
+
+
+class _CustomFieldRow(template_data.Row):
+    entity: str
+    key: str
+    label: dict[str, str]
+    field_type: str
+    options: list[dict[str, Any]] = Field(default_factory=list)
+    required: bool = False
+    position: int = 0
+
+
+class _SourceRow(template_data.Row):
+    code: str
+    name: str
+    kind: str
+    channel: str
+    market: str = "domestic"
+    utm_source: str | None = None
+    utm_medium: str | None = None
+    utm_campaign: str | None = None
+
+
+@template_data.section("units", _UnitRow)
+async def _seed_units(session: AsyncSession, tenant_id: UUID, rows: list[_UnitRow]) -> int:
+    return await template_data.insert_missing(
+        session, Unit, tenant_id, [r.model_dump() for r in rows]
+    )
+
+
+@template_data.section("price_lists", _PriceListRow)
+async def _seed_price_lists(
+    session: AsyncSession, tenant_id: UUID, rows: list[_PriceListRow]
+) -> int:
+    has_default = await session.scalar(
+        select(PriceList.id).where(
+            PriceList.tenant_id == tenant_id,
+            PriceList.is_default.is_(True),
+            PriceList.deleted_at.is_(None),
+        )
+    )
+    data = [r.model_dump() for r in rows]
+    if has_default:
+        for row in data:
+            row["is_default"] = False
+    return await template_data.insert_missing(session, PriceList, tenant_id, data)
+
+
+@template_data.section("custom_fields", _CustomFieldRow)
+async def _seed_custom_fields(
+    session: AsyncSession, tenant_id: UUID, rows: list[_CustomFieldRow]
+) -> int:
+    added = 0
+    for entity in {r.entity for r in rows}:
+        added += await template_data.insert_missing(
+            session,
+            CustomFieldDefinition,
+            tenant_id,
+            [r.model_dump(exclude={"entity"}) for r in rows if r.entity == entity],
+            key="key",
+            scope={"entity": entity},
+        )
+    return added
+
+
+@template_data.section("lead_sources", _SourceRow)
+async def _seed_sources(session: AsyncSession, tenant_id: UUID, rows: list[_SourceRow]) -> int:
+    return await template_data.insert_missing(
+        session, LeadSource, tenant_id, [r.model_dump() for r in rows]
+    )

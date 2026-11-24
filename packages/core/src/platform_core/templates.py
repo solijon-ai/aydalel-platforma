@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal, Self
+from typing import Any, Literal, Self
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -20,6 +20,7 @@ from platform_core.modules import (
     CORE_MODULES,
     MODULES,
     WILDCARD,
+    all_permissions,
     is_permission,
     missing_dependencies,
 )
@@ -50,6 +51,28 @@ class TemplateRole(BaseModel):
     name: LocalizedText
     requires_2fa: bool = False
     permissions: list[TemplatePermission] = []
+    # Administrator kabi keng rol: katalogdagi barcha ruxsatlar, ro'yxatdagilardan tashqari.
+    # Katalogga yangi ruxsat qo'shilsa, shablonni o'zgartirmasdan rolga tushadi.
+    all_permissions_except: list[str] | None = None
+
+    @model_validator(mode="after")
+    def _expand(self) -> Self:
+        if self.all_permissions_except is not None:
+            unknown = [p for p in self.all_permissions_except if not is_permission(p)]
+            if unknown:
+                raise ValueError(f"noma'lum ruxsat: {unknown}")
+            listed = {p.code for p in self.permissions}
+            excluded = set(self.all_permissions_except)
+            self.permissions = [
+                *self.permissions,
+                *(
+                    TemplatePermission(code=code)
+                    for code in all_permissions()
+                    if code not in excluded and code not in listed
+                ),
+            ]
+            self.all_permissions_except = None
+        return self
 
 
 class Template(BaseModel):
@@ -63,6 +86,9 @@ class Template(BaseModel):
     timezone: str = "Asia/Tashkent"
     optional_modules: list[str] = []
     roles: list[TemplateRole]
+    # Tenant sozlamalari (services/settings.DEFAULTS ustidan) va modul ma'lumotlari.
+    settings: dict[str, Any] = {}
+    seed: dict[str, list[dict[str, Any]]] = {}
 
     @property
     def enabled_modules(self) -> list[str]:

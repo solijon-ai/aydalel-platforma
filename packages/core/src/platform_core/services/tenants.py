@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Any
 from uuid import UUID, uuid4
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -16,7 +17,7 @@ from platform_core.i18n import SUPPORTED
 from platform_core.models import Membership, MembershipRole, Role, RolePermission, Tenant
 from platform_core.modules import CORE_MODULES, MODULES, missing_dependencies
 from platform_core.rbac import Principal
-from platform_core.services import audit, outbox
+from platform_core.services import audit, outbox, template_data
 from platform_core.services.accounts import AccountLookup, find_or_create_account
 from platform_core.templates import load_template
 
@@ -94,6 +95,8 @@ async def provision_tenant(
         session.add(
             MembershipRole(tenant_id=new_id, membership_id=membership.id, role_id=owner_role.id)
         )
+
+        await template_data.apply(session, new_id, settings=template.settings, seed=template.seed)
 
         await audit.record(
             session,
@@ -198,3 +201,60 @@ async def update_tenant(
             payload={"changed": sorted(changed)},
         )
     return tenant
+
+
+async def reapply_template(tenant_id: UUID) -> dict[str, int]:
+    """Shablondagi yangi bo'limlarni mavjud tenantga qo'shadi (o'zgartirilganlarga tegmaydi)."""
+    async with db_context(tenant_id=tenant_id) as session:
+        tenant = await get_tenant(session, tenant_id)
+        template = load_template(tenant.template_key)
+        added_permissions = await _sync_system_roles(session, tenant_id, template)
+        counts = await template_data.apply(
+            session, tenant_id, settings=template.settings, seed=template.seed
+        )
+        return {**counts, "role_permissions": added_permissions}
+
+
+async def _sync_system_roles(session: AsyncSession, tenant_id: UUID, template: Any) -> int:
+    """Shablonga qo'shilgan yangi ruxsatlarni tizim rollariga qo'shadi (olib tashlamaydi)."""
+    added = 0
+    for spec in template.roles:
+        role = (
+            await session.scalars(
+                select(Role).where(
+                    Role.tenant_id == tenant_id, Role.code == spec.code, Role.deleted_at.is_(None)
+                )
+            )
+        ).first()
+        if role is None:
+            role = Role(
+                tenant_id=tenant_id,
+                code=spec.code,
+                name=spec.name.model_dump(),
+                requires_2fa=spec.requires_2fa,
+                is_system=True,
+            )
+            session.add(role)
+            await session.flush()
+        if not role.is_system:
+            continue
+        existing = set(
+            (
+                await session.scalars(
+                    select(RolePermission.permission).where(RolePermission.role_id == role.id)
+                )
+            ).all()
+        )
+        for permission in spec.permissions:
+            if permission.code not in existing:
+                session.add(
+                    RolePermission(
+                        tenant_id=tenant_id,
+                        role_id=role.id,
+                        permission=permission.code,
+                        scope=permission.scope,
+                    )
+                )
+                added += 1
+    await session.flush()
+    return added

@@ -1,7 +1,6 @@
 # Diler va ulgurji savdo shabloni. Birinchi foydalanuvchi: Aydalel (granit, bordyur, bruschatka).
-# Bu fayl — ma'lumot: yangi tenant ochilganda rollar, modullar va sozlamalar shu yerdan olinadi.
-# Keyingi qadamlarda shu yerga qo'shiladi: bitim bosqichlari, mahsulot atributlari, mijoz
-# turlari, KPI, sotuv skriptlari.
+# Bu fayl — ma'lumot: yangi tenant ochilganda rollar, modullar, sozlamalar va boshlang'ich
+# ma'lumotlar (bosqichlar, birliklar, narx turlari, qoidalar...) shu yerdan olinadi.
 key: dealer_wholesale
 name:
   uz: Diler va ulgurji savdo
@@ -32,6 +31,29 @@ optional_modules:
   - stone_tools
   - modular_houses
 
+settings:
+  phone_country_code: "998"
+  max_discount_pct: 10
+  price_change_threshold_pct: 30
+  rethink_reminder_days: 2
+  repeat_purchase_days: 45
+  points_unit: quantity
+  points_per_unit: 1
+  # Tosh kalkulyatori (7.9): zichlik va mashinalar sozlamada, kodda emas.
+  stone:
+    density_t_m3: 2.7
+    pallet_max_kg: 1500
+    vehicles:
+      - { code: isuzu, max_kg: 5000 }
+      - { code: kamaz, max_kg: 15000 }
+      - { code: fura, max_kg: 22000 }
+    container: { max_m2: 500, max_kg: 25000 }
+  export:
+    packaging_per_m2: 1.5
+    insurance_pct: 0.5
+  # Obyekt bosqichlari: retention keyingi bosqich uchun taklif beradi (7.16).
+  object_stages: [floor, stairs, facade, landscaping]
+
 roles:
   - code: owner
     name: { uz: Egasi, ru: Владелец, en: Owner }
@@ -42,32 +64,85 @@ roles:
   - code: admin
     name: { uz: Administrator, ru: Администратор, en: Administrator }
     requires_2fa: true
-    permissions:
-      - code: tenant.read
-      - code: tenant.manage
-      - code: members.read
-      - code: members.manage
-      - code: roles.read
-      - code: roles.manage
-      - code: audit.read
-
+    # Hamma narsa, egasining maxfiy huquqlaridan tashqari (marja, ommaviy eksport, obuna).
+    all_permissions_except: [finance.view_margin, data.bulk_export, billing.manage]
   - code: sales_head
     name: { uz: Savdo rahbari, ru: Руководитель продаж, en: Head of sales }
     permissions:
       - code: tenant.read
       - code: members.read
       - code: roles.read
+      - code: crm.read
+      - code: crm.manage
+      - code: crm.import
+      - code: deals.read
+      - code: deals.manage
+      - code: tasks.read
+      - code: tasks.manage
+      - code: catalog.read
+      - code: approvals.read
+      - code: inbox.read
+      - code: inbox.reply
+      - code: kpi.read
+      - code: kpi.manage
+      - code: bonus.read
+      - code: analytics.read
+      - code: sales_method.read
+      - code: sales_method.manage
+      - code: visits.read
+      - code: calls.read
+      - code: partners.read
+      - code: retention.read
+      - code: stock.read
+      - code: radar.read
+      - code: export.read
+      - code: credit.read
+      - code: ai.use
 
   - code: manager
     name: { uz: Menejer, ru: Менеджер, en: Sales manager }
     permissions:
       - code: tenant.read
       - { code: members.read, scope: own }
+      - { code: crm.read, scope: own }
+      - { code: crm.manage, scope: own }
+      - { code: deals.read, scope: own }
+      - { code: deals.manage, scope: own }
+      - { code: tasks.read, scope: own }
+      - { code: tasks.manage, scope: own }
+      - code: catalog.read
+      - { code: approvals.read, scope: own }
+      - { code: inbox.read, scope: own }
+      - { code: inbox.reply, scope: own }
+      - { code: kpi.read, scope: own }
+      - { code: bonus.read, scope: own }
+      - { code: visits.read, scope: own }
+      - { code: visits.manage, scope: own }
+      - { code: calls.read, scope: own }
+      - code: stock.read
+      - { code: stock.reserve, scope: own }
+      - code: sales_method.read
+      - { code: partners.read, scope: own }
+      - { code: export.read, scope: own }
+      - { code: radar.read }
+      - code: stone_tools.use
+      - code: houses.read
+      - code: ai.use
 
   - code: marketer
     name: { uz: Marketolog, ru: Маркетолог, en: Marketer }
     permissions:
       - code: tenant.read
+      - code: crm.read
+      - code: catalog.read
+      - code: marketing.read
+      - code: marketing.manage
+      - code: ads.read
+      - code: ads.manage
+      - code: analytics.read
+      - code: retention.read
+      - code: partners.read
+      - code: ai.use
 
   - code: accountant
     name: { uz: Buxgalter, ru: Бухгалтер, en: Accountant }
@@ -75,15 +150,187 @@ roles:
     permissions:
       - code: tenant.read
       - code: members.read
+      - code: crm.read
+      - code: deals.read
+      - code: catalog.read
+      - code: finance.read
+      - code: finance.manage
+      - code: expenses.manage
+      - code: credit.read
+      - code: credit.manage
+      - code: partners.read
+      - code: partners.payout
+      - code: analytics.read
 
   - code: warehouse
     name: { uz: Omborchi, ru: Кладовщик, en: Warehouse keeper }
     permissions:
       - code: tenant.read
       - { code: members.read, scope: own }
+      - code: catalog.read
+      - code: deals.read
+      - code: stock.read
+      - code: stock.manage
+      - code: stock.reserve
+      - code: deliveries.manage
 
   - code: partner
     name: { uz: Hamkor, ru: Партнёр, en: Partner }
 
   - code: client
     name: { uz: Mijoz, ru: Клиент, en: Client }
+
+seed:
+  units:
+    - { code: m2, name: { uz: m², ru: м², en: m² }, kind: area }
+    - { code: m, name: { uz: pog. m, ru: пог. м, en: lin. m }, kind: length }
+    - { code: pcs, name: { uz: dona, ru: шт., en: pcs }, kind: count }
+    - { code: pallet, name: { uz: paddon, ru: поддон, en: pallet }, kind: count }
+    - { code: t, name: { uz: tonna, ru: тонна, en: ton }, kind: weight }
+    - { code: m3, name: { uz: m³, ru: м³, en: m³ }, kind: volume }
+    - { code: house, name: { uz: uy, ru: дом, en: house }, kind: count }
+
+  price_lists:
+    - { code: cash_usd, name: { uz: Naqd (USD), ru: Наличные (USD), en: Cash (USD) }, currency: USD, is_public: true, is_default: true, position: 0 }
+    - { code: transfer_uzs, name: { uz: O'tkazma (UZS), ru: Перечисление (UZS), en: Bank transfer (UZS) }, currency: UZS, position: 1 }
+    - { code: wholesale, name: { uz: Ulgurji, ru: Оптовая, en: Wholesale }, currency: USD, position: 2 }
+    - { code: export, name: { uz: Eksport, ru: Экспорт, en: Export }, currency: USD, position: 3 }
+
+  custom_fields:
+    - entity: product
+      key: stone_type
+      label: { uz: Tosh turi, ru: Вид камня, en: Stone type }
+      field_type: select
+      options:
+        - { code: kok_saroy, label: { uz: Ko'k saroy, ru: Кук сарой, en: Kok Saroy } }
+        - { code: black_diamond, label: { uz: Black Diamond, ru: Black Diamond, en: Black Diamond } }
+        - { code: other, label: { uz: Boshqa, ru: Другой, en: Other } }
+    - entity: product
+      key: grade
+      label: { uz: Nav, ru: Сорт, en: Grade }
+      field_type: select
+      options:
+        - { code: a, label: { uz: A nav, ru: Сорт A, en: Grade A } }
+        - { code: b, label: { uz: B nav, ru: Сорт B, en: Grade B } }
+    - entity: product
+      key: thickness_cm
+      label: { uz: Qalinlik (sm), ru: Толщина (см), en: Thickness (cm) }
+      field_type: number
+    - entity: product
+      key: finish
+      label: { uz: Ishlov, ru: Обработка, en: Finish }
+      field_type: select
+      options:
+        - { code: polished, label: { uz: Silliqlangan, ru: Полированный, en: Polished } }
+        - { code: flamed, label: { uz: Termo, ru: Термо, en: Flamed } }
+        - { code: sawn, label: { uz: Arralangan, ru: Пиленый, en: Sawn } }
+        - { code: bush_hammered, label: { uz: Bujarda, ru: Бучардированный, en: Bush-hammered } }
+    - entity: product
+      key: size
+      label: { uz: O'lcham, ru: Размер, en: Size }
+      field_type: text
+    - entity: contact
+      key: object_stage
+      label: { uz: Obyekt bosqichi, ru: Этап объекта, en: Project stage }
+      field_type: select
+      options:
+        - { code: floor, label: { uz: Pol, ru: Пол, en: Floor } }
+        - { code: stairs, label: { uz: Zinapoya, ru: Лестница, en: Stairs } }
+        - { code: facade, label: { uz: Fasad, ru: Фасад, en: Facade } }
+        - { code: landscaping, label: { uz: Obodonlashtirish, ru: Благоустройство, en: Landscaping } }
+    - entity: deal
+      key: object_address
+      label: { uz: Obyekt manzili, ru: Адрес объекта, en: Site address }
+      field_type: text
+
+  pipelines:
+    - code: sales
+      name: { uz: Savdo, ru: Продажи, en: Sales }
+      kind: sales
+      is_default: true
+      stages:
+        - { code: new, name: { uz: Yangi, ru: Новая, en: New }, kind: open, probability: 5 }
+        - { code: contacted, name: { uz: Bog'lanildi, ru: Связались, en: Contacted }, kind: open, probability: 15, milestone: contacted }
+        - { code: meeting, name: { uz: Uchrashuv / namuna, ru: Встреча / образец, en: Meeting / sample }, kind: open, probability: 30, milestone: appointment }
+        - { code: quoted, name: { uz: Narx taklifi, ru: КП отправлено, en: Quoted }, kind: open, probability: 50, milestone: offer }
+        - { code: negotiating, name: { uz: Muzokara, ru: Переговоры, en: Negotiating }, kind: open, probability: 70 }
+        - { code: won, name: { uz: Shartnoma, ru: Договор, en: Won }, kind: won, probability: 100 }
+        - { code: delivered, name: { uz: Yetkazildi, ru: Доставлено, en: Delivered }, kind: won, probability: 100, milestone: delivered }
+        - { code: lost, name: { uz: Yo'qotildi, ru: Потеряна, en: Lost }, kind: lost }
+    - code: tender
+      name: { uz: Tenderlar, ru: Тендеры, en: Tenders }
+      kind: tender
+      stages:
+        - { code: found, name: { uz: Topildi, ru: Найден, en: Found }, kind: open, probability: 5 }
+        - { code: preparing, name: { uz: Hujjat tayyorlash, ru: Подготовка, en: Preparing }, kind: open, probability: 20, milestone: contacted }
+        - { code: submitted, name: { uz: Ariza topshirildi, ru: Заявка подана, en: Submitted }, kind: open, probability: 40, milestone: offer }
+        - { code: won, name: { uz: Yutildi, ru: Выигран, en: Won }, kind: won, probability: 100 }
+        - { code: lost, name: { uz: Yutqazildi, ru: Проигран, en: Lost }, kind: lost }
+    - code: export
+      name: { uz: Eksport, ru: Экспорт, en: Export }
+      kind: export
+      stages:
+        - { code: lead, name: { uz: Yangi xaridor, ru: Новый покупатель, en: New buyer }, kind: open, probability: 5 }
+        - { code: qualified, name: { uz: Saralandi, ru: Квалифицирован, en: Qualified }, kind: open, probability: 15, milestone: contacted }
+        - { code: sample, name: { uz: Namuna yuborildi, ru: Образец отправлен, en: Sample sent }, kind: open, probability: 30, milestone: appointment }
+        - { code: proforma, name: { uz: Proforma, ru: Проформа, en: Proforma }, kind: open, probability: 60, milestone: offer }
+        - { code: won, name: { uz: Buyurtma, ru: Заказ, en: Order }, kind: won, probability: 100 }
+        - { code: shipped, name: { uz: Jo'natildi, ru: Отгружено, en: Shipped }, kind: won, probability: 100, milestone: delivered }
+        - { code: lost, name: { uz: Yo'qotildi, ru: Потеряна, en: Lost }, kind: lost }
+
+  # To'siqlar kutubxonasiga mos: vaqt, pul, mos kelish, qaror qiluvchi (7.17).
+  lost_reasons:
+    - { code: price_high, name: { uz: Narx qimmat, ru: Дорого, en: Price too high }, category: money }
+    - { code: competitor_cheaper, name: { uz: Raqobatchida arzonroq, ru: У конкурента дешевле, en: Competitor cheaper }, category: money }
+    - { code: credit_requested, name: { uz: Qarzga so'radi, ru: Просил в долг, en: Asked for credit }, category: money }
+    - { code: color_mismatch, name: { uz: Rangi mos kelmadi, ru: Не подошёл цвет, en: Colour mismatch }, category: fit }
+    - { code: quality_doubt, name: { uz: Sifatga ishonmadi, ru: Сомнения в качестве, en: Quality doubts }, category: fit }
+    - { code: decision_maker, name: { uz: Rahbar bilan maslahatlashadi, ru: Советуется с руководством, en: Consulting decision maker }, category: authority }
+    - { code: postponed, name: { uz: Keyinga qoldirdi, ru: Отложил, en: Postponed }, category: time }
+    - { code: no_answer, name: { uz: Javob bermadi, ru: Не отвечает, en: No answer }, category: other }
+    - { code: other, name: { uz: Boshqa, ru: Другое, en: Other }, category: other }
+
+  lead_sources:
+    - { code: instagram, name: Instagram, kind: channel, channel: instagram }
+    - { code: facebook, name: Facebook, kind: channel, channel: facebook }
+    - { code: telegram, name: Telegram, kind: channel, channel: telegram }
+    - { code: whatsapp, name: WhatsApp, kind: channel, channel: whatsapp }
+    - { code: google, name: Google, kind: channel, channel: google }
+    - { code: site, name: Sayt, kind: form, channel: site }
+    - { code: phone, name: Qo'ng'iroq, kind: phone, channel: phone }
+    - { code: field, name: Dala savdosi, kind: field, channel: field }
+    - { code: referral, name: Tavsiya, kind: referral, channel: referral }
+    - { code: partner, name: Hamkor usta, kind: partner, channel: partner }
+    - { code: tender, name: Tender, kind: tender, channel: tender }
+    - { code: exhibition, name: Ko'rgazma, kind: event, channel: exhibition }
+    - { code: walk_in, name: Showroomga keldi, kind: other, channel: walk_in }
+    - { code: export_outbound, name: Eksport (xat), kind: campaign, channel: email, market: export }
+
+  automation_rules:
+    - code: new_lead_call
+      name: Yangi so'rov — 5 daqiqada bog'lanish
+      trigger: deal.created
+      actions:
+        - type: create_task
+          title: { uz: "Yangi so'rov: {title} — bog'laning", ru: "Новая заявка: {title} — свяжитесь", en: "New lead: {title} — call back" }
+          kind: call
+          priority: high
+          assignee: owner
+          due_in_minutes: 5
+    - code: won_referral
+      name: Shartnomadan keyin tavsiya so'rash
+      trigger: deal.won
+      actions:
+        - type: create_task
+          title: { uz: "Tavsiya so'rang: {contact_name}", ru: "Попросите рекомендацию: {contact_name}", en: "Ask for a referral: {contact_name}" }
+          kind: referral
+          assignee: owner
+          due_in_minutes: 2880
+    - code: lost_notify_head
+      name: Yo'qotilgan bitim — rahbarga xabar
+      trigger: deal.lost
+      actions:
+        - type: notify
+          to: manager_of_owner
+          title_key: notify.deal_lost
+          text: "{title}"

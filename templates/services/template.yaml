@@ -32,26 +32,40 @@ roles:
   - code: admin
     name: { uz: Administrator, ru: Администратор, en: Administrator }
     requires_2fa: true
-    permissions:
-      - code: tenant.read
-      - code: tenant.manage
-      - code: members.read
-      - code: members.manage
-      - code: roles.read
-      - code: roles.manage
-      - code: audit.read
-
+    # Hamma narsa, egasining maxfiy huquqlaridan tashqari (marja, ommaviy eksport, obuna).
+    all_permissions_except: [finance.view_margin, data.bulk_export, billing.manage]
   - code: receptionist
     name: { uz: Qabulxona xodimi, ru: Администратор ресепшена, en: Receptionist }
     permissions:
       - code: tenant.read
       - { code: members.read, scope: own }
+      - code: crm.read
+      - code: crm.manage
+      - code: crm.import
+      - code: deals.read
+      - code: deals.manage
+      - code: tasks.read
+      - code: tasks.manage
+      - code: catalog.read
+      - code: inbox.read
+      - code: inbox.reply
+      - code: finance.read
+      - code: calls.read
+      - code: ai.use
 
   - code: specialist
     name: { uz: Mutaxassis, ru: Специалист, en: Specialist }
     permissions:
       - code: tenant.read
       - { code: members.read, scope: own }
+      - { code: crm.read, scope: own }
+      - { code: deals.read, scope: own }
+      - { code: deals.manage, scope: own }
+      - { code: tasks.read, scope: own }
+      - { code: tasks.manage, scope: own }
+      - code: catalog.read
+      - { code: kpi.read, scope: own }
+      - { code: bonus.read, scope: own }
 
   - code: accountant
     name: { uz: Buxgalter, ru: Бухгалтер, en: Accountant }
@@ -59,6 +73,82 @@ roles:
     permissions:
       - code: tenant.read
       - code: members.read
+      - code: crm.read
+      - code: deals.read
+      - code: catalog.read
+      - code: finance.read
+      - code: finance.manage
+      - code: expenses.manage
+      - code: analytics.read
 
   - code: client
     name: { uz: Mijoz, ru: Клиент, en: Client }
+
+settings:
+  phone_country_code: "998"
+  max_discount_pct: 15
+  rethink_reminder_days: 1
+  repeat_purchase_days: 30
+
+seed:
+  units:
+    - { code: session, name: { uz: mashg'ulot, ru: занятие, en: session }, kind: count }
+    - { code: month, name: { uz: oy, ru: месяц, en: month }, kind: count }
+    - { code: hour, name: { uz: soat, ru: час, en: hour }, kind: count }
+    - { code: pcs, name: { uz: dona, ru: шт., en: pcs }, kind: count }
+
+  price_lists:
+    - { code: standard, name: { uz: Asosiy, ru: Основной, en: Standard }, currency: UZS, is_public: true, is_default: true }
+
+  custom_fields:
+    - entity: contact
+      key: interest
+      label: { uz: Qiziqishi, ru: Интерес, en: Interest }
+      field_type: select
+      options:
+        - { code: english, label: { uz: Ingliz tili, ru: Английский, en: English } }
+        - { code: math, label: { uz: Matematika, ru: Математика, en: Maths } }
+        - { code: it, label: { uz: Dasturlash, ru: Программирование, en: Programming } }
+    - entity: contact
+      key: birth_date
+      label: { uz: Tug'ilgan sana, ru: Дата рождения, en: Date of birth }
+      field_type: date
+
+  pipelines:
+    - code: enrollment
+      name: { uz: Yozilish, ru: Запись, en: Enrollment }
+      kind: sales
+      is_default: true
+      stages:
+        - { code: new, name: { uz: Yangi, ru: Новая, en: New }, kind: open, probability: 10 }
+        - { code: contacted, name: { uz: Bog'lanildi, ru: Связались, en: Contacted }, kind: open, probability: 25, milestone: contacted }
+        - { code: trial, name: { uz: Sinov darsi, ru: Пробное занятие, en: Trial lesson }, kind: open, probability: 50, milestone: appointment }
+        - { code: offer, name: { uz: Taklif, ru: Предложение, en: Offer }, kind: open, probability: 70, milestone: offer }
+        - { code: enrolled, name: { uz: Yozildi, ru: Записан, en: Enrolled }, kind: won, probability: 100 }
+        - { code: lost, name: { uz: Yo'qotildi, ru: Потеряна, en: Lost }, kind: lost }
+
+  lost_reasons:
+    - { code: price, name: { uz: Narx, ru: Цена, en: Price }, category: money }
+    - { code: schedule, name: { uz: Jadval to'g'ri kelmadi, ru: Не подошло расписание, en: Schedule }, category: time }
+    - { code: chose_other, name: { uz: Boshqasini tanladi, ru: Выбрал другой, en: Chose another }, category: fit }
+    - { code: parents, name: { uz: Ota-onasi bilan maslahat, ru: Советуется с родителями, en: Asking parents }, category: authority }
+    - { code: no_answer, name: { uz: Javob bermadi, ru: Не отвечает, en: No answer }, category: other }
+
+  lead_sources:
+    - { code: instagram, name: Instagram, kind: channel, channel: instagram }
+    - { code: telegram, name: Telegram, kind: channel, channel: telegram }
+    - { code: site, name: Sayt, kind: form, channel: site }
+    - { code: referral, name: Tavsiya, kind: referral, channel: referral }
+    - { code: walk_in, name: O'zi keldi, kind: other, channel: walk_in }
+
+  automation_rules:
+    - code: new_lead_call
+      name: Yangi so'rov — tezda bog'lanish
+      trigger: deal.created
+      actions:
+        - type: create_task
+          title: { uz: "Yangi so'rov: {title}", ru: "Новая заявка: {title}", en: "New lead: {title}" }
+          kind: call
+          priority: high
+          assignee: owner
+          due_in_minutes: 10

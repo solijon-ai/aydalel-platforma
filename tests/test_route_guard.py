@@ -29,6 +29,8 @@ AUTHENTICATED = {
     ("PUT", "/api/v1/me/password"),
     ("POST", "/api/v1/auth/2fa/setup"),
     ("POST", "/api/v1/auth/2fa/enable"),
+    ("GET", "/api/v1/notifications"),
+    ("POST", "/api/v1/notifications/read"),
 }
 _METHODS = {"get", "post", "put", "patch", "delete"}
 

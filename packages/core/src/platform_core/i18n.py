@@ -1,8 +1,9 @@
-"""Backend matnlari (xato xabarlari). Kalitlar locales/{uz,ru,en}.json fayllarida."""
+"""Backend matnlari (xato xabarlari, xabarnomalar). Kalitlar locales/{uz,ru,en}.json da."""
 
 from __future__ import annotations
 
 import json
+from collections.abc import Mapping
 from functools import lru_cache
 from pathlib import Path
 
@@ -18,6 +19,10 @@ def _catalog(lang: str) -> dict[str, str]:
     return data
 
 
+def catalog_keys(lang: str) -> set[str]:
+    return set(_catalog(lang))
+
+
 def pick_language(accept_language: str | None, fallback: str = DEFAULT) -> str:
     """`Accept-Language` sarlavhasidan qo'llab-quvvatlanadigan birinchi tilni tanlaydi."""
     for part in (accept_language or "").split(","):
@@ -27,6 +32,21 @@ def pick_language(accept_language: str | None, fallback: str = DEFAULT) -> str:
     return fallback if fallback in SUPPORTED else DEFAULT
 
 
-def translate(key: str, lang: str = DEFAULT) -> str:
+class _SafeParams(dict[str, object]):
+    def __missing__(self, key: str) -> str:
+        return "{" + key + "}"
+
+
+def translate(key: str, lang: str = DEFAULT, params: Mapping[str, object] | None = None) -> str:
     lang = lang if lang in SUPPORTED else DEFAULT
-    return _catalog(lang).get(key) or _catalog(DEFAULT).get(key) or key
+    text = _catalog(lang).get(key) or _catalog(DEFAULT).get(key) or key
+    if params:
+        text = text.format_map(_SafeParams(params))
+    return text
+
+
+def localized(value: Mapping[str, str] | None, lang: str = DEFAULT) -> str:
+    """Tarjima qilinadigan nom ({"uz": ..., "ru": ...}) dan kerakli tildagisi."""
+    if not value:
+        return ""
+    return value.get(lang) or value.get(DEFAULT) or next(iter(value.values()), "")

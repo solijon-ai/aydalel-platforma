@@ -159,3 +159,7 @@ class OutboxEvent(IdMixin, TenantMixin, CreatedAtMixin, Base):
     processed_at: Mapped[datetime | None]
     attempts: Mapped[int] = mapped_column(default=0)
     last_error: Mapped[str | None]
+
+
+# Modul modellari: metadata to'liq bo'lishi uchun shu yerda yuklanadi.
+from platform_core.models import crm as crm  # noqa: E402

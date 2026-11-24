@@ -44,7 +44,8 @@ def on(event_type: str) -> Callable[[Handler], Handler]:
 
 
 def handlers_for(event_type: str) -> list[Handler]:
-    return list(_handlers.get(event_type, ()))
+    """Aniq tur obunachilari, keyin "*" (barcha hodisalar: avtomatlashtirish qoidalari)."""
+    return [*_handlers.get(event_type, ()), *_handlers.get("*", ())]
 
 
 async def emit(
