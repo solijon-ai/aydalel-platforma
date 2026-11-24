@@ -7,6 +7,7 @@ from decimal import Decimal
 from typing import Any
 from uuid import UUID
 
+from sqlalchemy import BigInteger
 from sqlalchemy.orm import Mapped, mapped_column
 
 from platform_core.db.base import Base, BusinessMixin
@@ -66,8 +67,8 @@ class AdSpendDaily(BusinessMixin, Base):
 
     campaign_id: Mapped[UUID]
     day: Mapped[date]
-    impressions: Mapped[int] = mapped_column(default=0)
-    clicks: Mapped[int] = mapped_column(default=0)
+    impressions: Mapped[int] = mapped_column(BigInteger, default=0)
+    clicks: Mapped[int] = mapped_column(BigInteger, default=0)
     spend: Mapped[Decimal]
     currency: Mapped[str]
     platform_leads: Mapped[int] = mapped_column(default=0)
@@ -81,13 +82,13 @@ class SocialStatsDaily(BusinessMixin, Base):
     platform: Mapped[str]
     account_ref: Mapped[str]
     day: Mapped[date]
-    followers: Mapped[int] = mapped_column(default=0)
-    reach: Mapped[int] = mapped_column(default=0)
-    impressions: Mapped[int] = mapped_column(default=0)
-    engagement: Mapped[int] = mapped_column(default=0)
-    profile_visits: Mapped[int] = mapped_column(default=0)
-    messages: Mapped[int] = mapped_column(default=0)
-    website_clicks: Mapped[int] = mapped_column(default=0)
+    followers: Mapped[int] = mapped_column(BigInteger, default=0)
+    reach: Mapped[int] = mapped_column(BigInteger, default=0)
+    impressions: Mapped[int] = mapped_column(BigInteger, default=0)
+    engagement: Mapped[int] = mapped_column(BigInteger, default=0)
+    profile_visits: Mapped[int] = mapped_column(BigInteger, default=0)
+    messages: Mapped[int] = mapped_column(BigInteger, default=0)
+    website_clicks: Mapped[int] = mapped_column(BigInteger, default=0)
 
 
 class SiteContent(BusinessMixin, Base):

@@ -37,6 +37,11 @@ app.conf.update(
         "inbox-sla": {"task": "platform.inbox_sla", "schedule": 60.0},
         "integrations-health": {"task": "platform.integrations_health", "schedule": 3600.0},
         "sync-ads": {"task": "platform.sync_ads", "schedule": 3 * 3600.0},
+        "sync-fx": {"task": "platform.sync_fx", "schedule": 4 * 3600.0},
+        "payment-reminders": {"task": "platform.payment_reminders", "schedule": 6 * 3600.0},
+        "refresh-aggregates": {"task": "platform.refresh_aggregates", "schedule": 3600.0},
+        "daily-report": {"task": "platform.daily_report", "schedule": 3600.0},
+        "expire-reservations": {"task": "platform.expire_reservations", "schedule": 3600.0},
     },
 )
 

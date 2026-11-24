@@ -33,6 +33,10 @@ PUBLIC = {
     ("GET", "/api/v1/public/{slug}/catalog/{sku}"),
     ("POST", "/api/v1/public/{slug}/leads"),
     ("POST", "/api/v1/public/{slug}/visits"),
+    ("POST", "/api/v1/public/{slug}/calculate"),
+    # To'lov tizimlari: Payme — Basic auth, Click — md5 imzo (test_finance.py).
+    ("POST", "/api/v1/webhooks/payme/{tenant_id}"),
+    ("POST", "/api/v1/webhooks/click/{tenant_id}/{action}"),
 }
 # Kirgan har qanday foydalanuvchiga ochiq (faqat o'ziga tegishli ma'lumot).
 AUTHENTICATED = {

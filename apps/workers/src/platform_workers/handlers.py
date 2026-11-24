@@ -16,14 +16,14 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 import platform_core.domain  # noqa: F401 - domen obunachilari
-from platform_connectors import google_ads, meta, telegram, whatsapp
+from platform_connectors import cbu, google_ads, meta, telegram, whatsapp
 from platform_connectors.http import ConnectorError
 from platform_core.config import get_settings
 from platform_core.models import OutboxEvent
 from platform_core.models.ads import AdAccount, ConversionEvent
 from platform_core.models.crm import Contact, Deal, Notification
 from platform_core.models.inbox import Channel, Conversation, Integration, Message
-from platform_core.services import ads, attribution, integrations, outbox, staff_bot
+from platform_core.services import ads, attribution, fx, integrations, outbox, staff_bot
 
 logger = logging.getLogger(__name__)
 
@@ -242,3 +242,17 @@ async def send_meta_conversion(session: AsyncSession, event: OutboxEvent) -> Non
         return
     conversion.status, conversion.sent_at = "sent", datetime.now(UTC)
     await integrations.record_success(session, integration)
+
+
+# --- Valyuta kursi (CBU, har kuni) ---
+
+FX_CURRENCIES = {"USD", "EUR", "RUB", "CNY", "TRY", "KZT", "GBP"}
+
+
+async def sync_fx(session: AsyncSession, tenant_id: UUID) -> int:
+    try:
+        rates = await cbu.fetch_rates(FX_CURRENCIES)
+    except ConnectorError:
+        logger.warning("CBU kursi olinmadi", extra={"tenant_id": str(tenant_id)})
+        return 0
+    return await fx.store_rates(session, tenant_id, rates, "cbu")

@@ -9,7 +9,15 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 
 from platform_core.config import get_settings
 from platform_core.db.session import create_engine
-from platform_core.services import inbox, integrations, jobs, outbox
+from platform_core.services import (
+    dashboard,
+    finance,
+    inbox,
+    integrations,
+    jobs,
+    outbox,
+    warehouse,
+)
 from platform_workers import handlers
 from platform_workers.celery_app import app
 
@@ -58,3 +66,30 @@ def integrations_health() -> int:
 def sync_ads() -> int:
     """Meta va Google Ads xarajati (har 3 soatda, oxirgi 3 kun qayta tortiladi)."""
     return _tenant_job(handlers.sync_ads, "sync_ads")
+
+
+@app.task(name="platform.sync_fx")
+def sync_fx() -> int:
+    """CBU kurslari (har kuni, bir necha marta — kurs kech e'lon qilinsa ham tushadi)."""
+    return _tenant_job(handlers.sync_fx, "sync_fx")
+
+
+@app.task(name="platform.payment_reminders")
+def payment_reminders() -> int:
+    return _tenant_job(finance.schedule_reminders, "payment_reminders")
+
+
+@app.task(name="platform.refresh_aggregates")
+def refresh_aggregates() -> int:
+    return _tenant_job(dashboard.refresh_aggregates, "refresh_aggregates")
+
+
+@app.task(name="platform.daily_report")
+def daily_report() -> int:
+    """Egaga kunlik hisobot: har soat tekshiriladi, tenant sozlamasidagi soatda yuboriladi."""
+    return _tenant_job(dashboard.daily_report, "daily_report")
+
+
+@app.task(name="platform.expire_reservations")
+def expire_reservations() -> int:
+    return _tenant_job(warehouse.expire_reservations, "expire_reservations")

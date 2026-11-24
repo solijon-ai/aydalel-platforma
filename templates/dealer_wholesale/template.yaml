@@ -334,3 +334,16 @@ seed:
           to: manager_of_owner
           title_key: notify.deal_lost
           text: "{title}"
+
+  expense_categories:
+    - { code: ads, name: { uz: Reklama, ru: Реклама, en: Advertising }, kind: ads }
+    - { code: field_sales, name: { uz: Dala savdosi, ru: Полевые продажи, en: Field sales }, kind: acquisition }
+    - { code: exhibitions, name: { uz: Ko'rgazmalar, ru: Выставки, en: Exhibitions }, kind: acquisition }
+    - { code: cashback, name: { uz: Hamkor keshbeki, ru: Кешбэк партнёрам, en: Partner cashback }, kind: acquisition }
+    - { code: salary, name: { uz: Oylik, ru: Зарплата, en: Salaries }, kind: salary }
+    - { code: rent, name: { uz: Ijara, ru: Аренда, en: Rent }, kind: rent }
+    - { code: transport, name: { uz: Transport, ru: Транспорт, en: Transport }, kind: transport }
+    - { code: raw_material, name: { uz: Xomashyo, ru: Сырьё, en: Raw material }, kind: cogs }
+    - { code: tax, name: { uz: Soliq, ru: Налоги, en: Taxes }, kind: tax }
+    - { code: office, name: { uz: Ofis, ru: Офис, en: Office }, kind: office }
+    - { code: other, name: { uz: Boshqa, ru: Прочее, en: Other }, kind: other }

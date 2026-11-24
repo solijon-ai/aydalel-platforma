@@ -152,3 +152,10 @@ seed:
           priority: high
           assignee: owner
           due_in_minutes: 10
+
+  expense_categories:
+    - { code: ads, name: { uz: Reklama, ru: Реклама, en: Advertising }, kind: ads }
+    - { code: salary, name: { uz: Oylik, ru: Зарплата, en: Salaries }, kind: salary }
+    - { code: rent, name: { uz: Ijara, ru: Аренда, en: Rent }, kind: rent }
+    - { code: materials, name: { uz: O'quv materiallari, ru: Учебные материалы, en: Materials }, kind: cogs }
+    - { code: other, name: { uz: Boshqa, ru: Прочее, en: Other }, kind: other }
