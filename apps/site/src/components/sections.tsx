@@ -1,5 +1,7 @@
 /** Bosh sahifa bo'limlari (server komponentlar; formalar — kichik client komponentlar). */
 
+import type { CSSProperties } from "react";
+
 import {
   telLink,
   whatsappLink,
@@ -34,15 +36,21 @@ export function SectionHeading({
 }) {
   const dark = tone === "dark";
   return (
-    <div data-reveal className="mb-10 sm:mb-14">
+    <div className="mb-10 sm:mb-14">
       {eyebrow ? (
-        <p className={`eyebrow ${dark ? "text-accent-light" : "text-accent-dark"}`}>{eyebrow}</p>
+        <p data-reveal className={`eyebrow ${dark ? "text-accent-light" : "text-accent-dark"}`}>
+          {eyebrow}
+        </p>
       ) : null}
-      <h2 id={id} className="section-title">
+      <h2 id={id} data-lines className="section-title">
         {title}
       </h2>
       {subtitle ? (
-        <p className={`section-subtitle ${dark ? "text-white/75" : "text-stone-mid"}`}>
+        <p
+          data-reveal
+          style={{ "--d": 2 } as CSSProperties}
+          className={`section-subtitle ${dark ? "text-white/75" : "text-stone-mid"}`}
+        >
           {subtitle}
         </p>
       ) : null}
@@ -105,17 +113,23 @@ export function HeroCopy({
   return (
     <section id="hero" aria-labelledby="hero-title" className="relative text-white">
       <div className="mx-auto flex min-h-[calc(100svh-4rem)] max-w-6xl flex-col justify-end px-4 pb-12 pt-24 sm:px-6 sm:pb-16">
-        <p className="eyebrow relative z-30 text-accent-light">{eyebrow}</p>
+        <p data-hero-item className="eyebrow relative z-30 text-accent-light">
+          {eyebrow}
+        </p>
         <h1
           id="hero-title"
+          data-hero-title
           className="display relative z-10 max-w-4xl text-[clamp(3.25rem,11vw,8.5rem)] text-white"
         >
           {hero.title}
         </h1>
-        <p className="relative z-30 mt-6 max-w-xl text-lg leading-relaxed text-white/80 [text-shadow:0_2px_18px_rgb(0_0_0/0.55)] sm:text-xl">
+        <p
+          data-hero-item
+          className="relative z-30 mt-6 max-w-xl text-lg leading-relaxed text-white/80 [text-shadow:0_2px_18px_rgb(0_0_0/0.55)] sm:text-xl"
+        >
           {hero.subtitle}
         </p>
-        <div className="relative z-30 mt-9 flex flex-wrap gap-3">
+        <div data-hero-item className="relative z-30 mt-9 flex flex-wrap gap-3">
           <a href={priceHref} className="btn-primary">
             {hero.ctaPrice}
           </a>
@@ -125,7 +139,10 @@ export function HeroCopy({
             </a>
           ) : null}
         </div>
-        <div className="relative z-30 mt-12 flex flex-wrap items-end justify-between gap-8 border-t border-white/15 pt-6">
+        <div
+          data-hero-item
+          className="relative z-30 mt-12 flex flex-wrap items-end justify-between gap-8 border-t border-white/15 pt-6"
+        >
           {settings.trust.length ? (
             <dl className="grid max-w-3xl grow grid-cols-2 gap-6 sm:grid-cols-4">
               {settings.trust.map((item) => (
@@ -153,6 +170,38 @@ export function HeroCopy({
         </div>
       </div>
     </section>
+  );
+}
+
+/**
+ * Kinetik lenta: katta so'zlar ikki qatorda, scroll bilan qarama-qarshi tomonga suriladi
+ * (yuqorisi — to'liq, pastkisi — kontur). Film va mahsulotlar orasidagi "ko'prik".
+ */
+export function KineticBand({ rows }: { rows: [string[], string[]] }) {
+  const line = (words: string[]) => [...words, ...words, ...words];
+  return (
+    <div
+      data-band
+      aria-hidden
+      className="overflow-hidden bg-cream py-10 font-serif uppercase leading-none sm:py-16"
+    >
+      {rows.map((words, r) => (
+        <div
+          key={r}
+          data-band-row={r === 0 ? "left" : "right"}
+          className={`flex w-max gap-[0.5em] whitespace-nowrap text-[clamp(3rem,9vw,8.5rem)] font-medium tracking-[0.01em] ${
+            r === 0 ? "text-stone-ink/90" : "band-outline mt-2 text-transparent"
+          }`}
+        >
+          {line(words).map((word, i) => (
+            <span key={`${word}-${i}`} className="flex items-center gap-[0.5em]">
+              {word}
+              <span className="inline-block size-[0.14em] rounded-full bg-accent/70" />
+            </span>
+          ))}
+        </div>
+      ))}
+    </div>
   );
 }
 

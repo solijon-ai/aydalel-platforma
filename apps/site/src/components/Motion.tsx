@@ -1,0 +1,190 @@
+"use client";
+
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SplitText } from "gsap/SplitText";
+import Lenis from "lenis";
+import { usePathname } from "next/navigation";
+import { useEffect } from "react";
+
+/**
+ * Saytning harakat qatlami (yumshoq, "qo'pol" emas):
+ *  - Lenis — silliq, inersiyali scroll (g'ildirakda; telefonda — tabiiy barmoq scroll'i);
+ *  - `[data-lines]` — sarlavha qatorlari niqob ostidan ko'tarilib chiqadi;
+ *  - `[data-hero-title]` / `[data-hero-item]` — sahifa ochilganda hero harfma-harf paydo bo'ladi;
+ *  - `[data-band-row]` — kinetik lenta: qatorlar scroll bilan qarama-qarshi suriladi;
+ *  - `[data-parallax="N"]` — rasm o'z ramkasi ichida ±N% suzadi;
+ *  - `[data-wordmark]` — footer'dagi katta nom harfma-harf ko'tariladi.
+ * Hammasi faqat JS ishlaganda qo'llanadi (JS'siz sahifa to'liq o'qiladi), `prefers-reduced-motion`
+ * da umuman o'chadi. Sahifa almashganda effektlar qaytariladi va qayta quriladi.
+ */
+
+gsap.registerPlugin(ScrollTrigger, SplitText);
+
+const EASE = "expo.out";
+
+function reducedMotion(): boolean {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+export function Motion() {
+  const pathname = usePathname();
+
+  // Silliq scroll — bir marta (sahifalar almashganda ham saqlanadi)
+  useEffect(() => {
+    if (reducedMotion()) return;
+    const lenis = new Lenis({
+      lerp: 0.09,
+      wheelMultiplier: 0.95,
+      smoothWheel: true,
+      // Ichki havolalar (#calculator) ham silliq; sarlavha balandligi hisobga olinadi
+      anchors: { offset: -72 },
+    });
+    lenis.on("scroll", ScrollTrigger.update);
+    const tick = (time: number) => lenis.raf(time * 1000);
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
+    document.documentElement.classList.add("smooth-scroll");
+
+    // Modal oyna (dialog) ochiq bo'lsa sahifa scroll'i to'xtaydi
+    const sync = () => {
+      if (document.querySelector("dialog[open]")) lenis.stop();
+      else lenis.start();
+    };
+    const observer = new MutationObserver(sync);
+    observer.observe(document.body, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["open"],
+    });
+
+    return () => {
+      observer.disconnect();
+      gsap.ticker.remove(tick);
+      lenis.destroy();
+      document.documentElement.classList.remove("smooth-scroll");
+    };
+  }, []);
+
+  // Sahifa effektlari
+  useEffect(() => {
+    if (reducedMotion()) return;
+    const ctx = gsap.context(() => {
+      // Hero: sarlavha harflari niqob ostidan, so'ng qolgan matn va tugmalar
+      const heroTitle = document.querySelector<HTMLElement>("[data-hero-title]");
+      const heroItems = gsap.utils.toArray<HTMLElement>("[data-hero-item]");
+      const intro = gsap.timeline({ delay: 0.15 });
+      if (heroTitle) {
+        SplitText.create(heroTitle, {
+          type: "lines,chars",
+          mask: "lines",
+          autoSplit: true,
+          onSplit: (self) =>
+            intro.from(self.chars, {
+              yPercent: 115,
+              duration: 1.25,
+              ease: EASE,
+              stagger: 0.028,
+            }),
+        });
+      }
+      if (heroItems.length) {
+        intro.from(
+          heroItems,
+          { y: 22, opacity: 0, duration: 1.1, ease: "power3.out", stagger: 0.09 },
+          heroTitle ? "-=0.85" : 0,
+        );
+      }
+
+      // Sarlavhalar: qatorma-qator, ekranga kirganda bir marta
+      gsap.utils.toArray<HTMLElement>("[data-lines]").forEach((el) => {
+        SplitText.create(el, {
+          type: "lines",
+          mask: "lines",
+          autoSplit: true,
+          onSplit: (self) =>
+            gsap.from(self.lines, {
+              yPercent: 110,
+              duration: 1.15,
+              ease: EASE,
+              stagger: 0.09,
+              scrollTrigger: { trigger: el, start: "top 88%", once: true },
+            }),
+        });
+      });
+
+      // Kinetik lenta: qatorlar qarama-qarshi tomonga, scroll bilan
+      gsap.utils.toArray<HTMLElement>("[data-band-row]").forEach((row) => {
+        const dir = row.dataset.bandRow === "right" ? 1 : -1;
+        gsap.fromTo(
+          row,
+          { xPercent: dir > 0 ? -18 : 0 },
+          {
+            xPercent: dir > 0 ? 0 : -18,
+            ease: "none",
+            scrollTrigger: {
+              trigger: row.closest("[data-band]") ?? row,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 0.8,
+            },
+          },
+        );
+      });
+
+      // Parallaks: rasm o'z ramkasi ichida sekin suzadi
+      gsap.utils.toArray<HTMLElement>("[data-parallax]").forEach((el) => {
+        const amount = Number(el.dataset.parallax) || 8;
+        gsap.fromTo(
+          el,
+          { yPercent: -amount },
+          {
+            yPercent: amount,
+            ease: "none",
+            scrollTrigger: {
+              trigger: el.parentElement ?? el,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: true,
+            },
+          },
+        );
+      });
+
+      // Footer'dagi katta nom
+      gsap.utils.toArray<HTMLElement>("[data-wordmark]").forEach((el) => {
+        SplitText.create(el, {
+          type: "lines,chars",
+          mask: "lines",
+          autoSplit: true,
+          onSplit: (self) =>
+            gsap.from(self.chars, {
+              yPercent: 105,
+              duration: 1.3,
+              ease: EASE,
+              stagger: 0.04,
+              scrollTrigger: { trigger: el, start: "top 95%", once: true },
+            }),
+        });
+      });
+    });
+
+    // Rasmlar/shriftlar yuklanib sahifa balandligi o'zgarsa — triggerlar qayta hisoblanadi
+    let raf = 0;
+    const refresh = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => ScrollTrigger.refresh());
+    };
+    const resize = new ResizeObserver(refresh);
+    resize.observe(document.body);
+    void document.fonts?.ready.then(refresh);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      resize.disconnect();
+      ctx.revert();
+    };
+  }, [pathname]);
+
+  return null;
+}

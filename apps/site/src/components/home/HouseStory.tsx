@@ -171,7 +171,7 @@ export function HouseStory(props: HouseStoryProps) {
       <div className="relative z-30">
         <header className="mx-auto max-w-6xl px-4 pb-[16svh] pt-24 sm:px-6 sm:pt-32">
           <p className="eyebrow text-accent-dark">{props.eyebrow}</p>
-          <h2 id="houses-title" className="section-title max-w-3xl">
+          <h2 id="houses-title" data-lines className="section-title max-w-3xl">
             {props.title}
           </h2>
           <p className="section-subtitle text-stone-mid">{props.subtitle}</p>

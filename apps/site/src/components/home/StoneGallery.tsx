@@ -80,16 +80,19 @@ function Arch({
     >
       <div className="arch-niche relative aspect-[3/4] overflow-hidden rounded-b-2xl rounded-t-[999px]">
         {pedestal ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={pedestal.src}
-            alt={format(dict.products.sampleAlt, { name: product.name })}
-            width={pedestal.width}
-            height={pedestal.height}
-            loading="lazy"
-            decoding="async"
-            className="absolute inset-0 size-full object-cover object-[50%_62%] transition duration-[1400ms] ease-out group-hover:scale-[1.04]"
-          />
+          // Parallaks — o'ram ustida (rasmning o'z "hover" kattalashishi bilan to'qnashmaydi)
+          <div data-parallax="5" className="absolute inset-x-0 -inset-y-[6%]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={pedestal.src}
+              alt={format(dict.products.sampleAlt, { name: product.name })}
+              width={pedestal.width}
+              height={pedestal.height}
+              loading="lazy"
+              decoding="async"
+              className="absolute inset-0 size-full object-cover object-[50%_62%] transition duration-[1400ms] ease-out group-hover:scale-[1.04]"
+            />
+          </div>
         ) : (
           <>
             {/* Postament (travertin) */}
@@ -212,16 +215,18 @@ function Featured({
       className="group relative mb-14 grid overflow-hidden rounded-[2rem] bg-[#e9dfd0] ring-1 ring-black/5 sm:mb-20 lg:grid-cols-[1.05fr_1fr]"
     >
       <div className="relative aspect-[4/5] overflow-hidden sm:aspect-[4/3] lg:aspect-[4/5]">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={PEDESTAL.ks.src}
-          alt={format(dict.products.featuredAlt, { name: variant.name })}
-          width={PEDESTAL.ks.width}
-          height={PEDESTAL.ks.height}
-          loading="lazy"
-          decoding="async"
-          className="absolute inset-0 size-full object-cover object-[50%_58%] transition duration-[1600ms] ease-out group-hover:scale-[1.03]"
-        />
+        <div data-parallax="6" className="absolute inset-x-0 -inset-y-[7%]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={PEDESTAL.ks.src}
+            alt={format(dict.products.featuredAlt, { name: variant.name })}
+            width={PEDESTAL.ks.width}
+            height={PEDESTAL.ks.height}
+            loading="lazy"
+            decoding="async"
+            className="absolute inset-0 size-full object-cover object-[50%_58%] transition duration-[1600ms] ease-out group-hover:scale-[1.03]"
+          />
+        </div>
       </div>
       <div className="flex flex-col justify-center gap-5 p-7 sm:p-10 lg:p-14">
         <p className="eyebrow mb-0 text-accent-dark">{dict.products.featured}</p>

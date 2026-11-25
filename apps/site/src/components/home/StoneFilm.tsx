@@ -59,6 +59,7 @@ export function StoneFilm({ hero, eyebrow, title, subtitle, stages, stageLabel }
           <p className="eyebrow text-accent-light">{eyebrow}</p>
           <h2
             id="story-title"
+            data-lines
             className="section-title max-w-3xl [text-shadow:0_2px_30px_rgb(0_0_0/0.55)]"
           >
             {title}
@@ -80,7 +81,9 @@ export function StoneFilm({ hero, eyebrow, title, subtitle, stages, stageLabel }
                 <p className="text-xs font-semibold uppercase tracking-[0.24em] text-accent-light">
                   {stageLabel} {String(i + 1).padStart(2, "0")} / {count}
                 </p>
-                <h3 className="display mt-3 text-5xl text-white sm:text-6xl">{stage.title}</h3>
+                <h3 data-lines className="display mt-3 text-5xl text-white sm:text-6xl">
+                  {stage.title}
+                </h3>
                 <p className="mt-4 text-base leading-relaxed text-white/85 sm:text-lg">
                   {stage.text}
                 </p>

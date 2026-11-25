@@ -113,7 +113,8 @@ export function ScrollFilm({
       raf = 0;
       // Inersiya: kadr scroll'ga yumshoq yetib oladi (g'ildirak "zinapoyasi" sezilmaydi)
       const diff = target - current;
-      current = reduced || Math.abs(diff) > total * 0.25 ? target : current + diff * 0.2;
+      // Sahifa scroll'i allaqachon silliq (Lenis) — bu yerda faqat yengil qo'shimcha inersiya
+      current = reduced || Math.abs(diff) > total * 0.25 ? target : current + diff * 0.35;
       if (Math.abs(target - current) < 0.01) current = target;
       const a = nearestLoaded(loaded, current);
       if (a < 0) return;

@@ -32,6 +32,7 @@ const en: Dictionary = {
     eyebrow: "From quarry to project",
     title: "The story of one stone",
     subtitle: "One granite block — from our quarry to your project. Every step in our own hands.",
+    band: ["Granite tiles", "Paving stones", "Curbs", "Strips", "Steps", "Facades"],
     stage: "Stage",
     finish: "Finish",
     alts: [

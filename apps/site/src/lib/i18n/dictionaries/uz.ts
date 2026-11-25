@@ -31,6 +31,7 @@ const uz = {
     eyebrow: "Kondan obyektgacha",
     title: "Bitta tosh hikoyasi",
     subtitle: "Bitta granit bloki — konimizdan obyektingizgacha. Har bir bosqich o'z qo'limizda.",
+    band: ["Granit plitka", "Bruschatka", "Bordyur", "Polosa", "Zinapoya", "Fasad"],
     stage: "Bosqich",
     finish: "Ishlov",
     alts: [

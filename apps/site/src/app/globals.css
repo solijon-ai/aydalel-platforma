@@ -398,3 +398,30 @@ h3 {
     animation: none;
   }
 }
+
+/* Silliq scroll (Lenis): brauzerning o'z "smooth" scroll'i bilan to'qnashmasin */
+html.smooth-scroll {
+  scroll-behavior: auto;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+/* SplitText qator niqoblari: pastga tushuvchi harflar (g, y, q) kesilmasin */
+[data-lines] > div,
+[data-hero-title] > div,
+[data-wordmark] > div {
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+
+/* Kinetik lentaning pastki qatori — kontur harflar */
+.band-outline {
+  -webkit-text-stroke: 1px rgb(29 33 38 / 0.45);
+}

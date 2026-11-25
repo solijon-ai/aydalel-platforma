@@ -32,6 +32,7 @@ const tr: Dictionary = {
     eyebrow: "Ocaktan projeye",
     title: "Bir taşın hikâyesi",
     subtitle: "Tek bir granit blok — ocağımızdan projenize. Her aşama kendi elimizde.",
+    band: ["Granit karo", "Parke taşı", "Bordür", "Şerit", "Basamak", "Cephe"],
     stage: "Aşama",
     finish: "Yüzey",
     alts: [

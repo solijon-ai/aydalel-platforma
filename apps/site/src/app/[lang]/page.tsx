@@ -11,6 +11,7 @@ import {
   Export,
   Faq,
   HeroCopy,
+  KineticBand,
   Houses,
   Partners,
   ProjectsMap,
@@ -94,6 +95,14 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         // Film bo'laklari: zavodda kesish → hovliga yotqizish → tayyor obyekt
         stages={[1, 3, 4].flatMap((i) => (story.stages[i] ? [story.stages[i]] : []))}
         stageLabel={dict.story.stage}
+      />
+
+      {/* Film va mahsulotlar orasidagi "ko'prik": mahsulot turlari va tosh navlari */}
+      <KineticBand
+        rows={[
+          dict.story.band,
+          viewer.variants.length ? viewer.variants.map((v) => v.name) : dict.story.band,
+        ]}
       />
 
       <section id="products" className="bg-cream">
