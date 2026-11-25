@@ -59,6 +59,13 @@ export const PEDESTAL = {
 export type PedestalKey = keyof typeof PEDESTAL;
 
 /**
+ * Postament kliplari (AI video, `public/media/pedestal/<kalit>.mp4`): plita suratning o'zidan
+ * boshlanib sekin aylanib suzadi va yana suratga qaytadi. Promptlar va yaratish tartibi —
+ * `marketing/reels/mahsulot-kliplari.md`. Klip yo'q bo'lsa — surat.
+ */
+export const PEDESTAL_CLIPS: Partial<Record<PedestalKey, string>> = {};
+
+/**
  * Mahsulotga mos postament surati: bruschatka, bordyur va polosalar (tosh turi ma'lum, metr
  * bilan) — bruschatka surati; granit plita — rangiga qarab ko'k yoki qora. Mos kelmasa
  * (masalan, tosh turi yo'q blok) — `null`, galereyada haqiqiy teksturali CSS plita chiziladi.

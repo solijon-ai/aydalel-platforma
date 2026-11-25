@@ -6,11 +6,13 @@ import { mediaUrl } from "@/lib/config";
 import { formatNumber, photoUrl, pickPrice, type ViewerVariant } from "@/lib/content";
 import { format, type Dictionary } from "@/lib/i18n";
 import { INTL_LOCALE, type Locale } from "@/lib/i18n/locales";
-import { PEDESTAL, pedestalFor } from "@/lib/media";
+import { PEDESTAL, PEDESTAL_CLIPS, pedestalFor } from "@/lib/media";
 import { graniteLook, matchVariant, stoneSurface } from "@/lib/stone";
 
 import { attributeValue, priceFromText } from "../ProductCard";
 import { SmartImage } from "../SmartImage";
+
+import { PedestalMedia } from "./PedestalMedia";
 import { SLAB_EDGE, TextureSlab } from "../TextureSlab";
 
 /** Ko'rsatiladigan teglar: avval shu kalitlar (bo'lmasa — birinchi atributlar). */
@@ -82,15 +84,12 @@ function Arch({
         {pedestal ? (
           // Parallaks — o'ram ustida (rasmning o'z "hover" kattalashishi bilan to'qnashmaydi)
           <div data-parallax="5" className="absolute inset-x-0 -inset-y-[6%]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <PedestalMedia
               src={pedestal.src}
+              clip={pedestalKey ? PEDESTAL_CLIPS[pedestalKey] : undefined}
               alt={format(dict.products.sampleAlt, { name: product.name })}
               width={pedestal.width}
               height={pedestal.height}
-              loading="lazy"
-              decoding="async"
-              className="absolute inset-0 size-full object-cover object-[50%_62%] transition duration-[1400ms] ease-out group-hover:scale-[1.04]"
             />
           </div>
         ) : (
