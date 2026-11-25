@@ -166,6 +166,35 @@ const tr: Dictionary = {
     from: "Fiyat",
     installment: "Taksit",
     formTitle: "Modüler ev hakkında danışın",
+    build: {
+      eyebrow: "Bloktan eve",
+      stages: [
+        {
+          title: "Temel",
+          text: "Arsa düzeltilir, donatı hasırı bağlanır ve üzerine sağlam bir beton plak dökülür.",
+        },
+        {
+          title: "Bloklar",
+          text: 'Fabrikamızda dökülen beton "Lego" bloklar kilit gibi birbirine geçer — duvar sıra sıra yükselir.',
+        },
+        {
+          title: "Donatı",
+          text: "Blokların iç boşluklarına çelik donatı indirilir — duvarlar tek bir karkasa dönüşür.",
+        },
+        {
+          title: "Beton dökümü",
+          text: "Duvarların üstüne beton hatıl dökülür: donatı betona gömülür, ev tek parça bir monolite dönüşür.",
+        },
+        {
+          title: "Çatı",
+          text: "Hazır çatı plağı yerleştirilir ve koruyucu katmanla kapatılır — ev yağmur ve kardan korunur.",
+        },
+        {
+          title: "Hazır ev",
+          text: "Sıva, granit subasman, pencereler ve granit yol — akşam pencerelerde ışıklar yanar. Taksitle ödeme mümkün.",
+        },
+      ],
+    },
     defaultItems: [
       { name: "Küçük ev", text: "Yazlık veya misafir evi için." },
       { name: "Aile evi", text: "Sürekli yaşam için, 2–3 oda." },

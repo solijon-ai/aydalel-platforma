@@ -53,10 +53,10 @@ export function bell(t: number, center: number, hold: number, fade: number): num
   return d <= hold ? 1 : clamp(1 - (d - hold) / Math.max(fade, 1e-6));
 }
 
-/** Faol bosqich raqami (1…CHAPTERS) yoki hero uchun 0. */
-export function chapterAt(t: number): number {
+/** Faol bosqich raqami (1…count) yoki kirish qismi uchun 0. */
+export function chapterAt(t: number, count = CHAPTERS): number {
   if (t < 0.5) return 0;
-  return Math.min(CHAPTERS, Math.max(1, Math.round(t)));
+  return Math.min(count, Math.max(1, Math.round(t)));
 }
 
 /** Ikki rang orasida (hex, `#rrggbb`) — fonning qorong'idan kremga o'tishi uchun. */

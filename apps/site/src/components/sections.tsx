@@ -18,6 +18,7 @@ import type { Locale } from "@/lib/i18n/locales";
 import { HERO_SIZES, photoSrc, photoSrcSet, photoWidth, type StoryPhoto } from "@/lib/media";
 
 import { HeroVideo } from "./HeroVideo";
+import { HouseStory } from "./home/HouseStory";
 import { LeadForm } from "./LeadForm";
 import { SmartImage } from "./SmartImage";
 
@@ -284,15 +285,17 @@ export function Houses({
   items: HouseItem[];
 }) {
   return (
-    <section id="houses" className="bg-cream">
-      <div className="section">
-        <SectionHeading title={title} subtitle={subtitle} eyebrow={dict.eyebrows.houses} />
-        <SectionPhoto
-          name="house"
-          alt={dict.houses.imageAlt}
-          sizes="(min-width: 1152px) 1104px, calc(100vw - 2rem)"
-          className="mb-10 aspect-[16/9] rounded-3xl bg-stone-soft ring-1 ring-black/5 sm:mb-14 lg:aspect-[21/9]"
-        />
+    <section id="houses" aria-labelledby="houses-title" className="bg-cream">
+      {/* Uy ko'z oldida quriladi: poydevor → bloklar → armatura → beton → tom → tayyor uy */}
+      <HouseStory
+        eyebrow={dict.houses.build.eyebrow}
+        title={title}
+        subtitle={subtitle}
+        stages={dict.houses.build.stages}
+        stageLabel={dict.story.stage}
+        photoAlt={dict.houses.imageAlt}
+      />
+      <div className="section pt-0 sm:pt-0">
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((house) => (
             <article

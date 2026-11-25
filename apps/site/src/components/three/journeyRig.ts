@@ -47,6 +47,7 @@ import {
 import { bell, JOURNEY_END, phase, staggered } from "@/lib/journey";
 import { clamp, finishPreset, lerp, mixParams, smoothstep, type FinishParams } from "@/lib/stone";
 
+import { ParticleCloud, softDot } from "./particles";
 import { applyFinish, scaleBoxUvs } from "./pbr";
 
 /** Plita: eni, bo'yi, qalinligi; blok — 5 ta plita qalinligida. */
@@ -95,6 +96,8 @@ const tmpV2 = new Vector3();
 const tmpQ = new Quaternion();
 const tmpQ2 = new Quaternion();
 const lookTarget = new Vector3();
+/** Har tushgan plita atrofidagi chang zarralari soni. */
+const PUFF = 10;
 const curbMatrix = new Matrix4();
 const CURB_SCALE = new Vector3(1, 1, 1);
 
@@ -268,7 +271,16 @@ export class JourneyRig {
   private readonly hemi = new HemisphereLight("#fff4e6", "#3a3f46", 0.15);
   private readonly key = new DirectionalLight("#fff1df", 1.4);
   private readonly rim = new DirectionalLight("#9fb3c8", 0.9);
-  private readonly streak = { uSweep: { value: -1 }, uAmp: { value: 0 } };
+  private readonly streak = {
+    uSweep: { value: -1 },
+    uAmp: { value: 0 },
+    uTime: { value: 0 },
+    uWater: { value: 0 },
+  };
+  /** Kesishdagi sovutish suvi, sayqal plitadan tomchilar, plita yerga tushgandagi chang. */
+  private readonly spray: ParticleCloud;
+  private readonly drips: ParticleCloud;
+  private readonly puffs: ParticleCloud;
   private readonly curves: Record<
     "wide" | "narrow",
     { pos: CatmullRomCurve3; target: CatmullRomCurve3 }
@@ -398,6 +410,28 @@ export class JourneyRig {
     this.dust = new Points(dustGeo, this.dustMat);
     this.dust.frustumCulled = false;
     this.root.add(this.dust);
+    // Zarrachalar dumaloq (kvadrat emas)
+    this.sparkMat.map = softDot();
+    this.sparkMat.size = 0.075;
+    this.dustMat.map = softDot();
+    this.dustMat.size = 0.05;
+
+    this.spray = new ParticleCloud(lowPower ? 60 : 160, {
+      color: "#d6ebff",
+      size: 0.06,
+      opacity: 0.55,
+    });
+    this.drips = new ParticleCloud(lowPower ? 16 : 32, { color: "#e4f2ff", size: 0.05 });
+    this.puffs = new ParticleCloud((COUNT + EXTRA) * PUFF, {
+      color: "#d9d3c8",
+      size: 0.32,
+      opacity: 0.55,
+      vertexColors: true,
+    });
+    for (const cloud of [this.spray, this.drips, this.puffs]) {
+      this.root.add(cloud.points);
+      this.disposables.push(cloud);
+    }
 
     this.disposables.push(
       floorAlpha,
@@ -432,14 +466,25 @@ export class JourneyRig {
     mat.onBeforeCompile = (shader) => {
       shader.uniforms.uSweep = uniforms.uSweep;
       shader.uniforms.uAmp = uniforms.uAmp;
+      shader.uniforms.uTime = uniforms.uTime;
+      shader.uniforms.uWater = uniforms.uWater;
       shader.fragmentShader =
-        "uniform float uSweep;\nuniform float uAmp;\n" +
+        "uniform float uSweep;\nuniform float uAmp;\nuniform float uTime;\nuniform float uWater;\n" +
         shader.fragmentShader.replace(
           "#include <opaque_fragment>",
           `#ifdef USE_MAP
           float d = (vMapUv.x * 0.75 + vMapUv.y * 0.66) - uSweep;
           float band = exp(-d * d * 240.0) + 0.28 * exp(-d * d * 20.0);
           outgoingLight += vec3(1.0, 0.97, 0.92) * band * uAmp;
+          // Yuza bo'ylab oqayotgan yupqa suv: tasodifiy siljuvchi mayda jilvalar (chiziq emas)
+          vec2 wuv = vMapUv;
+          float wa = sin(wuv.y * 26.0 + uTime * 2.6 + sin(wuv.x * 7.3 + uTime * 0.6) * 1.6);
+          float wb = sin(wuv.y * 47.0 + uTime * 3.9 + sin(wuv.x * 15.0 + uTime * 1.3) * 1.1);
+          float glint = pow(max(wa, 0.0), 48.0) + 0.6 * pow(max(wb, 0.0), 70.0);
+          float wpatch = sin(wuv.x * 9.1 + wuv.y * 4.3 + uTime * 0.8) * sin(wuv.x * 5.7 - wuv.y * 11.0 - uTime * 1.6 + 1.3);
+          float mask = smoothstep(0.3, 0.85, wpatch);
+          float sheen = 0.5 + 0.5 * sin(wuv.x * 5.0 + wuv.y * 2.0 - uTime * 0.5);
+          outgoingLight += vec3(0.86, 0.94, 1.0) * (glint * mask * 0.55 + sheen * 0.035) * uWater;
           #endif
           #include <opaque_fragment>`,
         );
@@ -503,12 +548,20 @@ export class JourneyRig {
     this.updateStone(T, time);
     this.updateSaws(T, time);
     this.updateCurbs(T);
+    this.updatePuffs(T);
     this.updateGround(T, cream);
 
     // Yorug'lik: kon/zavod — qorong'i studiya; obyekt — kun yorug'i
     const day = phase(T, 4.0, 5.2);
     this.hemi.intensity = lerp(0.05, 0.6, day);
     this.key.intensity = lerp(1.9, 2.1, day);
+    // Heroda kalit chiroq blok atrofida sekin aylanadi — yuzalarda yaltirash "yuradi"
+    const orbit = 1 - phase(T, 0.6, 1.3);
+    this.key.position.set(
+      -5 + 3 * Math.sin(time * 0.35) * orbit,
+      8,
+      6 + 2.5 * Math.cos(time * 0.35) * orbit,
+    );
     this.key.color.setRGB(1, lerp(0.95, 0.88, day), lerp(0.88, 0.74, day), SRGBColorSpace);
     this.rim.intensity = lerp(1.2, 0.35, day);
     scene.environmentIntensity = lerp(0.22, 0.5, day);
@@ -649,6 +702,11 @@ export class JourneyRig {
     const polish = smoothstep(2.6, 2.95, T) * (1 - converge);
     this.streak.uSweep.value = ((time * 0.32) % 1.7) - 0.35;
     this.streak.uAmp.value = 0.85 * polish;
+    // Sayqallashda yuzadan suv oqadi, pastki chetidan tomchilaydi
+    const water = smoothstep(2.62, 2.92, T) * (1 - phase(T, 3.12, 3.3));
+    this.streak.uTime.value = time;
+    this.streak.uWater.value = water;
+    this.updateDrips(time, water);
 
     // Qo'shimcha plitalar osmondan tushib, yo'lakni davom ettiradi
     applyFinish(this.extraMat, WALK, this.tint);
@@ -744,6 +802,82 @@ export class JourneyRig {
     }
     attr.needsUpdate = true;
     this.sparkMat.opacity = active ? 1 : 0;
+
+    // Sovutish suvi: arradan keng yelpig'ich bo'lib sachraydi, tumandek tez so'nadi
+    const spray = this.spray;
+    const wet = 0.9;
+    for (let i = 0; i < spray.count; i += 1) {
+      const front = fronts.length ? fronts[i % fronts.length] : undefined;
+      if (!front) {
+        spray.hide(i);
+        continue;
+      }
+      const age = (time * 0.8 + spray.seed(i, 3) * wet) % wet;
+      tmpV
+        .set(
+          0.5 + 1.1 * spray.seed(i, 0),
+          -0.3 + 1.2 * spray.seed(i, 1),
+          (spray.seed(i, 2) - 0.5) * 2.6,
+        )
+        .applyQuaternion(stackQ);
+      spray.set(
+        i,
+        front.x + tmpV.x * age,
+        front.y + tmpV.y * age - 2.2 * age * age,
+        front.z + tmpV.z * age,
+      );
+    }
+    spray.commit();
+    spray.material.opacity = active ? 0.55 : 0;
+  }
+
+  /** Sayqallangan plitaning pastki chetidan suv tomchilaydi. */
+  private updateDrips(time: number, water: number): void {
+    const drips = this.drips;
+    drips.material.opacity = water;
+    const slab = this.slabPoses[2] as Pose;
+    const life = 0.75;
+    for (let i = 0; i < drips.count; i += 1) {
+      if (water < 0.01) {
+        drips.hide(i);
+        continue;
+      }
+      const age = (time + drips.seed(i, 3) * life) % life;
+      tmpV
+        .set((drips.seed(i, 0) - 0.5) * W * 0.9, -H / 2 - 4.5 * age * age, D / 2 + 0.02)
+        .applyQuaternion(slab.quat)
+        .add(slab.pos);
+      drips.set(i, tmpV.x, Math.max(tmpV.y, GROUND + 0.02), tmpV.z);
+    }
+    drips.commit();
+  }
+
+  /** Plita yo'lakka "tushganda" — atrofga chang ko'tariladi (scroll bo'yicha, orqaga ham). */
+  private updatePuffs(T: number): void {
+    const puffs = this.puffs;
+    for (let j = 0; j < COUNT + EXTRA; j += 1) {
+      const land = j < COUNT ? 3.55 + 0.09 * j : 3.78 + 0.07 * (j - COUNT);
+      const u = (T - land) / 0.28;
+      const p = this.laidPoses[j] as Pose;
+      for (let k = 0; k < PUFF; k += 1) {
+        const i = j * PUFF + k;
+        if (u <= 0 || u >= 1) {
+          puffs.hide(i);
+          continue;
+        }
+        const angle = (k / PUFF) * Math.PI * 2 + puffs.seed(i, 0) * 0.8;
+        const grow = 1 - (1 - u) * (1 - u);
+        const r = 0.9 + (0.6 + 0.8 * puffs.seed(i, 1)) * grow;
+        puffs.set(
+          i,
+          p.pos.x + Math.cos(angle) * r * 1.1,
+          GROUND + 0.12 + 0.5 * grow * puffs.seed(i, 2),
+          p.pos.z + Math.sin(angle) * r * 1.5,
+          (1 - u) * 0.75,
+        );
+      }
+    }
+    puffs.commit();
   }
 
   private updateGround(T: number, cream: number): void {

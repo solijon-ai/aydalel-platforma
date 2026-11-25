@@ -12,10 +12,12 @@ import {
 } from "react";
 
 import type { Step } from "@/lib/content";
-import { bell, chapterAt, CHAPTERS, mixHex, phase, timelineAt } from "@/lib/journey";
+import { bell, CHAPTERS, mixHex, phase } from "@/lib/journey";
 import { photoSrc, photoSrcSet, photoWidth, type StoryPhoto } from "@/lib/media";
 import { canRender3d, isLowPower, noopSubscribe, prefersReducedMotion } from "@/lib/motion";
 import { clamp } from "@/lib/stone";
+
+import { useScrollTimeline } from "./useScrollTimeline";
 
 /**
  * "Bitta tosh sayohati": hero va "Kondan obyektgacha" — BITTA uzluksiz sahna. Orqada yopishqoq
@@ -91,8 +93,6 @@ export function StoneJourney(props: StoneJourneyProps) {
   const reduced = useSyncExternalStore(noopSubscribe, prefersReducedMotion, () => false);
   const [glFailed, setGlFailed] = useState(false);
   const [ready, setReady] = useState(false);
-  const [active, setActive] = useState(true);
-  const [chapter, setChapter] = useState(0);
   const gl = capable && !glFailed;
 
   const rootRef = useRef<HTMLDivElement>(null);
@@ -104,99 +104,61 @@ export function StoneJourney(props: StoneJourneyProps) {
   const photoRefs = useRef<(HTMLDivElement | null)[]>([]);
   const chapterRefs = useRef<(HTMLLIElement | null)[]>([]);
   const labelRefs = useRef<(HTMLElement | null)[]>([]);
-  const timeRef = useRef(0);
 
   const onReady = useCallback(() => setReady(true), []);
   const onFail = useCallback(() => setGlFailed(true), []);
 
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!root) return;
-    let anchors: number[] = [];
-    let raf = 0;
-    let last = -1;
+  // Har scroll kadrida: fon rangi, atmosfera suratlari, 3D qatlamning oxirgi erishi
+  const onFrame = (T: number) => {
+    const cream = phase(T, 4.3, 5.6);
+    // Oxirida 3D qatlam kremga erib ketadi — keyingi bo'lim xuddi shu fonda boshlanadi
+    if (glRef.current) {
+      glRef.current.style.opacity = (1 - phase(T, 5.4, 6)).toFixed(3);
+      // Pastki chet kremga yumshoq erib ketadi (qatlam bo'lim bilan birga chiqayotganda)
+      const edge = phase(T, 5.2, 5.7);
+      const mask =
+        edge > 0
+          ? `linear-gradient(to bottom, #000 ${(100 - 45 * edge).toFixed(1)}%, transparent)`
+          : "";
+      glRef.current.style.maskImage = mask;
+      glRef.current.style.webkitMaskImage = mask;
+    }
+    if (bgRef.current) bgRef.current.style.backgroundColor = mixHex(INK, CREAM, cream);
+    if (shadeRef.current) shadeRef.current.style.opacity = (1 - cream).toFixed(3);
+    if (skyRef.current) skyRef.current.style.opacity = bell(T, 5, 0.35, 0.8).toFixed(3);
+    // Hero foni: 3D'da tayyor bo'lgach so'nadi (CSS o'tishi), suratli rejimda — vaqt bo'yicha
+    if (heroBgRef.current) {
+      heroBgRef.current.style.opacity = gl ? "" : bell(T, 0, 0.3, 0.7).toFixed(3);
+    }
+    PHOTOS.forEach((p, i) => {
+      const el = photoRefs.current[i];
+      if (!el) return;
+      const w = gl ? p.glOpacity * bell(T, p.at, 0.25, 0.65) : bell(T, p.at, 0.3, 0.7);
+      el.style.opacity = w.toFixed(3);
+      el.style.visibility = w > 0.002 ? "visible" : "hidden";
+      // Kamera sekin oldinga "suzadi" — kadr hech qachon qotib turmaydi
+      const push = reduced ? 1 : 1.13 - 0.11 * clamp((T - p.at + 1) / 2);
+      const img = el.firstElementChild as HTMLElement | null;
+      if (img) img.style.transform = `scale(${push.toFixed(4)})`;
+    });
+  };
 
-    const measure = () => {
-      const vh = window.innerHeight;
-      const header = 64;
-      const y = (el: Element) => el.getBoundingClientRect().top + window.scrollY;
-      const top = y(root);
-      const list = [top - header];
-      chapterRefs.current.forEach((el) => {
-        if (el) list.push(y(el) - header - 0.16 * (vh - header));
-      });
-      // Oxiri: keyingi bo'lim ekranning pastki yarmini egallaganda — 3D shu paytgacha eriydi
-      list.push(top + root.offsetHeight - 0.45 * vh);
-      for (let i = 1; i < list.length; i += 1) list[i] = Math.max(list[i] ?? 0, list[i - 1] ?? 0);
-      anchors = list;
-      paint();
-    };
+  const {
+    time: timeRef,
+    chapter,
+    active,
+    repaint,
+  } = useScrollTimeline({
+    root: rootRef,
+    chapters: chapterRefs,
+    count: CHAPTERS,
+    // Oxiri: keyingi bo'lim ekranning pastki yarmini egallaganda — 3D shu paytgacha eriydi
+    endAt: 0.45,
+    onFrame,
+  });
 
-    const paint = () => {
-      raf = 0;
-      const T = timelineAt(window.scrollY, anchors);
-      timeRef.current = T;
-      const cream = phase(T, 4.3, 5.6);
-      // Oxirida 3D qatlam kremga erib ketadi — keyingi bo'lim xuddi shu fonda boshlanadi
-      if (glRef.current) {
-        glRef.current.style.opacity = (1 - phase(T, 5.4, 6)).toFixed(3);
-        // Pastki chet kremga yumshoq erib ketadi (qatlam bo'lim bilan birga chiqayotganda)
-        const edge = phase(T, 5.2, 5.7);
-        const mask =
-          edge > 0
-            ? `linear-gradient(to bottom, #000 ${(100 - 45 * edge).toFixed(1)}%, transparent)`
-            : "";
-        glRef.current.style.maskImage = mask;
-        glRef.current.style.webkitMaskImage = mask;
-      }
-      if (bgRef.current) bgRef.current.style.backgroundColor = mixHex(INK, CREAM, cream);
-      if (shadeRef.current) shadeRef.current.style.opacity = (1 - cream).toFixed(3);
-      if (skyRef.current) skyRef.current.style.opacity = bell(T, 5, 0.35, 0.8).toFixed(3);
-      const still = prefersReducedMotion();
-      const threeD = gl;
-      // Hero foni: 3D'da tayyor bo'lgach so'nadi (CSS o'tishi), suratli rejimda — vaqt bo'yicha
-      if (heroBgRef.current) {
-        heroBgRef.current.style.opacity = threeD ? "" : bell(T, 0, 0.3, 0.7).toFixed(3);
-      }
-      PHOTOS.forEach((p, i) => {
-        const el = photoRefs.current[i];
-        if (!el) return;
-        const w = threeD ? p.glOpacity * bell(T, p.at, 0.25, 0.65) : bell(T, p.at, 0.3, 0.7);
-        el.style.opacity = w.toFixed(3);
-        el.style.visibility = w > 0.002 ? "visible" : "hidden";
-        // Kamera sekin oldinga "suzadi" — kadr hech qachon qotib turmaydi
-        const push = still ? 1 : 1.13 - 0.11 * clamp((T - p.at + 1) / 2);
-        const img = el.firstElementChild as HTMLElement | null;
-        if (img) img.style.transform = `scale(${push.toFixed(4)})`;
-      });
-      const c = chapterAt(T);
-      if (c !== last) {
-        last = c;
-        setChapter(c);
-      }
-    };
-
-    const schedule = () => {
-      if (!raf) raf = requestAnimationFrame(paint);
-    };
-    const observer = new IntersectionObserver(
-      (entries) => setActive(entries.some((e) => e.isIntersecting)),
-      { rootMargin: "25% 0px" },
-    );
-    observer.observe(root);
-    const resize = new ResizeObserver(measure);
-    resize.observe(root);
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", measure);
-    measure();
-    return () => {
-      cancelAnimationFrame(raf);
-      observer.disconnect();
-      resize.disconnect();
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", measure);
-    };
-  }, [gl]);
+  // 3D yoqilganda/tayyor bo'lganda joriy kadr qayta qo'llanadi
+  useEffect(() => repaint(), [gl, ready, repaint]);
 
   const count = String(CHAPTERS).padStart(2, "0");
   const creamNow = chapter >= CHAPTERS;
@@ -258,7 +220,7 @@ export function StoneJourney(props: StoneJourneyProps) {
 
       {/* 3D qatlam: tosh, ishlov yorliqlari, bosqich ko'rsatkichi */}
       <div className={`${rail} z-20`}>
-        <div ref={glRef} className={layer}>
+        <div ref={glRef} className={`${layer} overflow-hidden`}>
           {gl ? (
             <SceneBoundary onError={onFail}>
               <JourneyScene
@@ -273,6 +235,7 @@ export function StoneJourney(props: StoneJourneyProps) {
               />
             </SceneBoundary>
           ) : null}
+          <div aria-hidden className="film-grain absolute -inset-[4%]" />
           {gl
             ? props.finishNames.map((name, i) => (
                 <span

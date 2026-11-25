@@ -169,6 +169,35 @@ const en: Dictionary = {
     from: "Price",
     installment: "Installments",
     formTitle: "Get advice on a modular house",
+    build: {
+      eyebrow: "From block to home",
+      stages: [
+        {
+          title: "Foundation",
+          text: "The plot is levelled, a rebar mesh is tied and a solid concrete slab is poured over it.",
+        },
+        {
+          title: "Blocks",
+          text: 'Concrete "Lego" blocks from our factory lock into each other — the wall rises course by course.',
+        },
+        {
+          title: "Rebar",
+          text: "Steel rebar is lowered into the block cores — the walls become one continuous frame.",
+        },
+        {
+          title: "Concrete pour",
+          text: "A concrete bond beam is poured along the wall tops: the rebar is sealed in and the house becomes a monolith.",
+        },
+        {
+          title: "Roof",
+          text: "A ready roof slab is set in place and sealed with a membrane — the house is protected from rain and snow.",
+        },
+        {
+          title: "Finished home",
+          text: "Render, a granite plinth, windows and a granite path — in the evening the windows light up. Instalments available.",
+        },
+      ],
+    },
     defaultItems: [
       { name: "Small house", text: "For a country or guest house." },
       { name: "Family house", text: "For permanent living, 2–3 rooms." },

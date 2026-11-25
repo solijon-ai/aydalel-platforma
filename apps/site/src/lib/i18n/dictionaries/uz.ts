@@ -173,6 +173,35 @@ const uz = {
     from: "Narxi",
     installment: "Bo'lib to'lash",
     formTitle: "Modulli uy bo'yicha maslahat oling",
+    build: {
+      eyebrow: "Blokdan uygacha",
+      stages: [
+        {
+          title: "Poydevor",
+          text: "Uchastka tekislanadi, armatura to'ri bog'lanadi va ustidan mustahkam beton plita quyiladi.",
+        },
+        {
+          title: "Bloklar",
+          text: 'Zavodimizda quyilgan beton "Lego" bloklar qulfdek bir-biriga kiradi — devor qator-qator ko\'tariladi.',
+        },
+        {
+          title: "Armatura",
+          text: "Bloklarning ichki bo'shliqlariga po'lat armatura tushiriladi — devorlar yagona karkasga aylanadi.",
+        },
+        {
+          title: "Beton quyish",
+          text: "Devor ustidan beton belbog' quyiladi: armatura ko'milib, uy bir butun monolitga aylanadi.",
+        },
+        {
+          title: "Tom",
+          text: "Tayyor tom plitasi o'rnatiladi va himoya qatlami bilan yopiladi — uy yomg'ir va qordan himoyalangan.",
+        },
+        {
+          title: "Tayyor uy",
+          text: "Suvoq, granit sokol, derazalar va granit yo'lak — kechqurun derazalarda chiroq yonadi. Bo'lib to'lash mumkin.",
+        },
+      ],
+    },
     defaultItems: [
       { name: "Kichik uy", text: "Dala hovli va mehmon uyi uchun." },
       { name: "Oilaviy uy", text: "Doimiy yashash uchun, 2–3 xona." },
