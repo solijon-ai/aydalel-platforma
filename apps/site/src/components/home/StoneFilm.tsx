@@ -22,7 +22,7 @@ const STORY_SVH = 600;
  * Har bosqich kartasi filmning qaysi nuqtasida ekran markazida turadi (kadrlarni ko'rib
  * belgilangan): kesish — olmos arra, yotqizish — taxlangan plitali zavod hovlisi, obyekt — uy.
  */
-const CHAPTER_AT = [0.46, 0.72, 0.9];
+const CHAPTER_AT = [0.3, 0.63, 0.86];
 
 export interface StoneFilmProps {
   hero: ReactNode;
@@ -41,6 +41,7 @@ export function StoneFilm({ hero, eyebrow, title, subtitle, stages, stageLabel }
       clips={STONE_FILM.clips}
       widths={STONE_FILM.widths}
       poster={STONE_FILM.poster}
+      loop={STONE_FILM.loop}
       focusX={0.55}
       // Keyingi bo'lim (mahsulotlar) krem fonda — film oxiri unga eriydi
       fadeTo="#efe8dd"

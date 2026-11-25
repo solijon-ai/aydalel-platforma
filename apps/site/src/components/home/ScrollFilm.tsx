@@ -10,7 +10,9 @@ import { coverRect, filmFrameSrc, frameAt, loadOrder, nearestLoaded } from "@/li
  * ulanadi (har klip oldingisining oxirgi kadridan boshlangan — chok sezilmaydi).
  *
  * Kadrlar yuklanishi: avval har 8-kadr ("eskiz", film darhol scroll'ga javob beradi), keyin
- * zichlashadi. Qo'shni ikki kadr aralashtirib chiziladi — 12 kadr/s manba ham silliq ko'rinadi.
+ * zichlashadi. Har doim bitta aniq kadr chiziladi (aralashtirish xiralik beradi).
+ * Sahifa ochilganda (scroll'gacha) film "qotib" turmaydi: `loop` — filmning boshidan olingan
+ * jonli takroriy video; scroll boshlanishi bilan kanvasdagi filmga eriydi.
  * Yopishqoq kanvas — orqa qatlam; `children` (sarlavha, bosqich matnlari) uning ustidan oqadi.
  */
 
@@ -32,6 +34,8 @@ export interface ScrollFilmProps {
   onProgress?: (progress: number) => void;
   /** Film oxirida pastki chet shu rangga eriydi (keyingi bo'lim foni) — chegara sezilmaydi. */
   fadeTo?: string;
+  /** Scroll'gacha o'ynaydigan jonli halqa (filmning birinchi soniyalari, chokisiz). */
+  loop?: string;
   children: ReactNode;
 }
 
@@ -46,11 +50,13 @@ export function ScrollFilm({
   className = "",
   onProgress,
   fadeTo,
+  loop,
   children,
 }: ScrollFilmProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fadeRef = useRef<HTMLDivElement>(null);
+  const loopRef = useRef<HTMLVideoElement>(null);
   const progressRef = useRef(onProgress);
 
   useEffect(() => {
@@ -87,7 +93,10 @@ export function ScrollFilm({
       schedule();
     };
 
-    const drawFrame = (index: number, alpha: number) => {
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+
+    const drawFrame = (index: number) => {
       const img = images[index];
       if (!img) return;
       const r = coverRect(
@@ -97,9 +106,7 @@ export function ScrollFilm({
         canvas.height,
         canvas.width < canvas.height ? focusX : 0.5,
       );
-      ctx.globalAlpha = alpha;
       ctx.drawImage(img, r.sx, r.sy, r.sw, r.sh, 0, 0, canvas.width, canvas.height);
-      ctx.globalAlpha = 1;
     };
 
     const draw = () => {
@@ -108,16 +115,11 @@ export function ScrollFilm({
       const diff = target - current;
       current = reduced || Math.abs(diff) > total * 0.25 ? target : current + diff * 0.2;
       if (Math.abs(target - current) < 0.01) current = target;
-      const base = Math.floor(current);
-      const frac = current - base;
-      const a = nearestLoaded(loaded, base);
+      const a = nearestLoaded(loaded, current);
       if (a < 0) return;
-      const b = base + 1 < total && loaded[base + 1] && a === base ? base + 1 : -1;
-      const key = b >= 0 ? a + frac : a;
-      if (key !== shown) {
-        drawFrame(a, 1);
-        if (b >= 0 && frac > 0.02) drawFrame(b, frac);
-        shown = key;
+      if (a !== shown) {
+        drawFrame(a);
+        shown = a;
       }
       if (current !== target) schedule();
     };
@@ -134,6 +136,14 @@ export function ScrollFilm({
       if (fadeRef.current) {
         const t = Math.min(Math.max((progress - 0.9) / 0.1, 0), 1);
         fadeRef.current.style.opacity = (t * t * (3 - 2 * t)).toFixed(3);
+      }
+      // Jonli halqa: sahifa tepasida o'ynaydi, scroll boshlanishi bilan filmga eriydi
+      const video = loopRef.current;
+      if (video) {
+        const show = 1 - Math.min(Math.max((progress - 0.004) / 0.03, 0), 1);
+        video.style.opacity = show.toFixed(3);
+        if (show <= 0 && !video.paused) video.pause();
+        else if (show > 0 && video.paused && !reduced) void video.play().catch(() => undefined);
       }
       target = frameAt(progress, total);
       schedule();
@@ -209,8 +219,22 @@ export function ScrollFilm({
             style={{ objectPosition: `${focusX * 100}% 50%` }}
           />
           <canvas ref={canvasRef} className="absolute inset-0 size-full" />
-          <div className="absolute inset-0 bg-[linear-gradient(90deg,rgb(11_12_14/0.72)_0%,rgb(11_12_14/0.25)_45%,transparent_70%),linear-gradient(0deg,rgb(11_12_14/0.7)_0%,transparent_40%)]" />
-          <div className="film-grain absolute -inset-[4%]" />
+          {loop ? (
+            <video
+              ref={loopRef}
+              src={loop}
+              poster={poster}
+              muted
+              loop
+              playsInline
+              autoPlay
+              preload="auto"
+              className="absolute inset-0 size-full object-cover"
+              style={{ objectPosition: `${focusX * 100}% 50%` }}
+            />
+          ) : null}
+          {/* Matn o'qilishi uchun yengil qorayish: faqat chap va pastki chetda */}
+          <div className="absolute inset-0 bg-[linear-gradient(90deg,rgb(11_12_14/0.55)_0%,rgb(11_12_14/0.12)_40%,transparent_60%),linear-gradient(0deg,rgb(11_12_14/0.45)_0%,transparent_30%)]" />
           {fadeTo ? (
             <div
               ref={fadeRef}
