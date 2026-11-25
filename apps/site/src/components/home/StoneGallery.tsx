@@ -2,14 +2,15 @@ import Link from "next/link";
 
 import type { Product } from "@/lib/api";
 import { mediaUrl } from "@/lib/config";
-import { formatNumber, photoUrl, type ViewerVariant } from "@/lib/content";
-import type { Dictionary } from "@/lib/i18n";
+import { formatNumber, photoUrl, pickPrice, type ViewerVariant } from "@/lib/content";
+import { format, type Dictionary } from "@/lib/i18n";
 import { INTL_LOCALE, type Locale } from "@/lib/i18n/locales";
-import { stoneLook } from "@/lib/stone";
+import { PEDESTAL, pedestalFor } from "@/lib/media";
+import { graniteLook, matchVariant, stoneSurface } from "@/lib/stone";
 
 import { attributeValue, priceFromText } from "../ProductCard";
 import { SmartImage } from "../SmartImage";
-import { GraniteSurface } from "./GraniteSurface";
+import { SLAB_EDGE, TextureSlab } from "../TextureSlab";
 
 /** Ko'rsatiladigan teglar: avval shu kalitlar (bo'lmasa — birinchi atributlar). */
 const TAG_KEYS = ["thickness_cm", "finish", "grade"];
@@ -32,11 +33,11 @@ function productTags(product: Product, lang: Locale, dict: Dictionary): string[]
     .slice(0, 3);
 }
 
-/** Namuna shakli birlikdan: m² — tik turgan plita, m — uzun brus, dona — blok. */
-function sampleShape(unit: string | null): { w: string; h: string; edge: number } {
-  if (unit === "m") return { w: "78%", h: "24%", edge: 16 };
-  if (unit === "pcs") return { w: "56%", h: "34%", edge: 26 };
-  return { w: "54%", h: "62%", edge: 10 };
+/** Namuna shakli birlikdan: m² — tik turgan plita, m — uzun brus, dona/bruschatka — blok. */
+function sampleShape(unit: string | null, paving: boolean): { w: string; h: string; edge: number } {
+  if (unit === "m") return { w: "78%", h: "22%", edge: 16 };
+  if (unit === "pcs" || paving) return { w: "52%", h: "36%", edge: 24 };
+  return { w: "52%", h: "60%", edge: 9 };
 }
 
 const TAG_POS = [
@@ -59,54 +60,72 @@ function Arch({
   variants: ViewerVariant[];
 }) {
   const photo = product.photos.map((p) => photoUrl(p, mediaUrl)).find(Boolean);
-  const look = stoneLook(product, variants);
+  const surface = stoneSurface(product, variants);
+  // Mahsulot surati bo'lmasa — mos postament surati (haqiqiy plita); u ham bo'lmasa — CSS plita
+  const pedestalKey = photo ? null : pedestalFor(product, variants);
+  const pedestal = pedestalKey ? PEDESTAL[pedestalKey] : null;
   const tags = productTags(product, lang, dict);
   const price = priceFromText(product, currency, lang, dict);
-  const shape = sampleShape(product.unit);
+  const shape = sampleShape(product.unit, surface.kind === "paving");
   const href = `/${lang}/products/${encodeURIComponent(product.sku)}`;
   return (
     <article className="group relative flex w-[78%] shrink-0 snap-center flex-col sm:w-auto">
-      <div className="arch-niche relative aspect-[3/4] overflow-hidden rounded-t-[999px] rounded-b-2xl">
-        {/* Postament */}
-        <div aria-hidden className="absolute inset-x-[14%] bottom-0 h-[20%]">
-          <div className="pedestal-top absolute inset-x-0 top-0 h-[22%] rounded-t-sm" />
-          <div className="pedestal-front absolute inset-x-0 bottom-0 top-[22%] shadow-[0_-1px_0_rgb(0_0_0/0.06)_inset]" />
-        </div>
-        {/* Namuna */}
-        <div
-          className="absolute bottom-[19%] left-1/2 -translate-x-1/2 transition duration-700 ease-out group-hover:-translate-y-2"
-          style={{ width: shape.w, height: shape.h, perspective: "700px" }}
-        >
-          <div
-            className="relative size-full rounded-[3px]"
-            style={{
-              transform: "rotateY(-16deg) rotateX(3deg)",
-              // Qalinlik qirrasi + yumshoq soya
-              boxShadow: `${shape.edge}px ${Math.round(shape.edge / 2)}px 0 -1px ${look.speckle}, 22px 30px 34px -14px rgb(40 30 18 / 0.5)`,
-            }}
-          >
-            {photo ? (
-              <div className="absolute inset-0 overflow-hidden rounded-[3px]">
-                <SmartImage
-                  src={photo}
-                  alt={product.name}
-                  sizes="(min-width: 1024px) 18vw, (min-width: 640px) 30vw, 60vw"
-                />
-              </div>
-            ) : (
-              <GraniteSurface
-                color={look.color}
-                speckle={look.speckle}
-                seed={look.seed}
-                className="absolute inset-0 rounded-[3px]"
-              />
-            )}
+      <div className="arch-niche relative aspect-[3/4] overflow-hidden rounded-b-2xl rounded-t-[999px]">
+        {pedestal ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={pedestal.src}
+            alt={format(dict.products.sampleAlt, { name: product.name })}
+            width={pedestal.width}
+            height={pedestal.height}
+            loading="lazy"
+            decoding="async"
+            className="absolute inset-0 size-full object-cover object-[50%_62%] transition duration-[1400ms] ease-out group-hover:scale-[1.04]"
+          />
+        ) : (
+          <>
+            {/* Postament (travertin) */}
+            <div aria-hidden className="absolute inset-x-[14%] bottom-0 h-[20%]">
+              <div className="pedestal-top absolute inset-x-0 top-0 h-[22%] rounded-t-sm" />
+              <div className="pedestal-front absolute inset-x-0 bottom-0 top-[22%]" />
+            </div>
+            {/* Postamentdagi yumshoq kontakt soya */}
             <span
               aria-hidden
-              className="absolute inset-0 rounded-[3px] bg-[linear-gradient(120deg,rgb(255_255_255/0.28),transparent_40%,rgb(0_0_0/0.12))]"
+              className="absolute bottom-[17.5%] left-1/2 h-[5%] w-[64%] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgb(46_32_18/0.5),rgb(46_32_18/0.18)_60%,transparent)] transition duration-700 group-hover:w-[58%] group-hover:opacity-80"
             />
-          </div>
-        </div>
+            {/* Namuna */}
+            <div
+              className="absolute bottom-[19%] left-1/2 -translate-x-1/2 transition duration-700 ease-out group-hover:-translate-y-2"
+              style={{ width: shape.w, height: shape.h, perspective: "700px" }}
+            >
+              <div
+                className="relative size-full rounded-[3px]"
+                style={{
+                  transform: "rotateY(-16deg) rotateX(3deg)",
+                  // Qalinlik qirrasi + yumshoq soya
+                  boxShadow: `${shape.edge}px ${Math.round(shape.edge / 2)}px 0 -1px ${SLAB_EDGE[surface.kind]}, 20px 26px 30px -14px rgb(40 30 18 / 0.55)`,
+                }}
+              >
+                {photo ? (
+                  <div className="absolute inset-0 overflow-hidden rounded-[3px]">
+                    <SmartImage
+                      src={photo}
+                      alt={product.name}
+                      sizes="(min-width: 1024px) 18vw, (min-width: 640px) 30vw, 60vw"
+                    />
+                  </div>
+                ) : (
+                  <TextureSlab surface={surface} className="absolute inset-0 rounded-[3px]" />
+                )}
+                <span
+                  aria-hidden
+                  className="absolute inset-0 rounded-[3px] shadow-[inset_1px_1px_0_rgb(255_255_255/0.28),inset_-1px_-1px_0_rgb(0_0_0/0.25)]"
+                />
+              </div>
+            </div>
+          </>
+        )}
         {/* Suzib yuruvchi teglar */}
         {tags.length ? (
           <ul className="absolute inset-0" aria-label={product.name}>
@@ -121,7 +140,7 @@ function Arch({
           </ul>
         ) : null}
         {product.availability === "in_stock" ? (
-          <span className="absolute left-1/2 top-[7%] -translate-x-1/2 whitespace-nowrap text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-kok-deep">
+          <span className="absolute left-1/2 top-[6%] -translate-x-1/2 whitespace-nowrap rounded-full bg-white/85 px-3 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-kok-deep shadow-sm backdrop-blur-sm">
             {dict.products.inStock}
           </span>
         ) : null}
@@ -135,7 +154,7 @@ function Arch({
         <h3 className="mt-2 font-serif text-2xl font-medium leading-tight">
           <Link
             href={href}
-            className="after:absolute after:inset-0 after:rounded-t-[999px] after:rounded-b-2xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-accent"
+            className="after:absolute after:inset-0 after:rounded-b-2xl after:rounded-t-[999px] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-accent"
           >
             {product.name}
           </Link>
@@ -152,7 +171,73 @@ function Arch({
   );
 }
 
-/** Mahsulotlar galereyasi: arkalar ichida postamentdagi namunalar (kategoriya bo'yicha tartiblangan). */
+/**
+ * "Tanlov" kartasi: arkadagi postamentdagi haqiqiy plita surati (ko'k-kulrang granit) va shu
+ * tosh turidagi eng arzon plita (m²). Mos mahsulot bo'lmasa — chiqmaydi.
+ */
+function Featured({
+  products,
+  lang,
+  dict,
+  currency,
+  variants,
+}: {
+  products: Product[];
+  lang: Locale;
+  dict: Dictionary;
+  currency: string;
+  variants: ViewerVariant[];
+}) {
+  const variant = variants.find((v) => graniteLook(v.color).texture === "ks");
+  if (!variant) return null;
+  const matching = products.filter(
+    (p) => p.unit === "m2" && stoneSurface(p, variants).kind === "ks" && matchVariant(p, [variant]),
+  );
+  const amount = (p: Product) => Number(pickPrice(p.price_from, currency)?.amount ?? Infinity);
+  const product = [...matching].sort((a, b) => amount(a) - amount(b))[0];
+  if (!product) return null;
+  const price = priceFromText(product, currency, lang, dict);
+  const href = `/${lang}/products/${encodeURIComponent(product.sku)}`;
+  return (
+    <article className="group relative mb-14 grid overflow-hidden rounded-[2rem] bg-[#e9dfd0] ring-1 ring-black/5 sm:mb-20 lg:grid-cols-[1.05fr_1fr]">
+      <div className="relative aspect-[4/5] overflow-hidden sm:aspect-[4/3] lg:aspect-[4/5]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={PEDESTAL.ks.src}
+          alt={format(dict.products.featuredAlt, { name: variant.name })}
+          width={PEDESTAL.ks.width}
+          height={PEDESTAL.ks.height}
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-0 size-full object-cover object-[50%_58%] transition duration-[1600ms] ease-out group-hover:scale-[1.03]"
+        />
+      </div>
+      <div className="flex flex-col justify-center gap-5 p-7 sm:p-10 lg:p-14">
+        <p className="eyebrow mb-0 text-accent-dark">{dict.products.featured}</p>
+        <h3 className="display text-5xl text-stone-ink sm:text-6xl lg:text-7xl">
+          <Link
+            href={href}
+            className="after:absolute after:inset-0 after:rounded-[2rem] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-accent"
+          >
+            {variant.name}
+          </Link>
+        </h3>
+        <p className="max-w-md text-lg leading-relaxed text-stone-mid">
+          {dict.products.featuredText}
+        </p>
+        {price ? <p className="font-serif text-3xl font-medium text-accent-dark">{price}</p> : null}
+        <span
+          aria-hidden
+          className="text-sm font-medium text-stone-ink underline decoration-accent/50 underline-offset-4 group-hover:decoration-accent"
+        >
+          {dict.products.details} →
+        </span>
+      </div>
+    </article>
+  );
+}
+
+/** Mahsulotlar galereyasi: "tanlov" kartasi + arkalar ichida postamentdagi namunalar. */
 export function StoneGallery({
   products,
   lang,
@@ -181,17 +266,26 @@ export function StoneGallery({
     )
     .map(({ p }) => p);
   return (
-    <div className="-mx-4 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-4 [scrollbar-width:thin] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-x-6 sm:gap-y-14 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
-      {sorted.map((product) => (
-        <Arch
-          key={product.sku}
-          product={product}
-          lang={lang}
-          dict={dict}
-          currency={currency}
-          variants={variants}
-        />
-      ))}
-    </div>
+    <>
+      <Featured
+        products={products}
+        lang={lang}
+        dict={dict}
+        currency={currency}
+        variants={variants}
+      />
+      <div className="-mx-4 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-4 [scrollbar-width:thin] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-x-6 sm:gap-y-14 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
+        {sorted.map((product) => (
+          <Arch
+            key={product.sku}
+            product={product}
+            lang={lang}
+            dict={dict}
+            currency={currency}
+            variants={variants}
+          />
+        ))}
+      </div>
+    </>
   );
 }

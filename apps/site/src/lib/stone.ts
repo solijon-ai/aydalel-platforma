@@ -1,7 +1,7 @@
 /**
- * Protsedurali tosh vizuallari uchun sof funksiyalar (server/brauzerda bir xil, testlanadi):
- * barqaror (seed) tasodif, granit donalari, mahsulot → tosh rangi, "Bitta tosh hikoyasi"
- * bosqichlari va yotqizish (plitka) sxemasi. Chizish — `graniteTexture.ts` (faqat brauzer).
+ * Tosh vizuallari uchun sof funksiyalar (server/brauzerda bir xil, testlanadi): matematika,
+ * mahsulot → haqiqiy tekstura (PBR) tanlash, "Kondan obyektgacha" kino sahnasining aylantirish
+ * (scroll) xaritasi va ishlov (silliqlangan → termo → matlangan) material parametrlari.
  */
 
 // ---------------------------------------------------------------- matematika
@@ -19,40 +19,17 @@ export function smoothstep(edge0: number, edge1: number, value: number): number 
   return t * t * (3 - 2 * t);
 }
 
-/** `s` qiymati `[a, b]` oralig'ida 0 → 1 (silliq). */
-export function segment(s: number, a: number, b: number): number {
-  return smoothstep(a, b, s);
-}
-
-// ---------------------------------------------------------------- barqaror tasodif
-
-/** mulberry32: bir xil `seed` → bir xil ketma-ketlik (Math.random ishlatilmaydi). */
-export function createRng(seed: number): () => number {
-  let state = seed >>> 0 || 1;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-/** FNV-1a: satr → 32 bitli son (masalan, artikul bo'yicha naqsh). */
-export function hashString(value: string): number {
-  let hash = 0x811c9dc5;
-  for (let i = 0; i < value.length; i += 1) {
-    hash ^= value.charCodeAt(i);
-    hash = Math.imul(hash, 0x01000193);
-  }
-  return hash >>> 0;
+/** Kino uslubidagi silliq tezlanish/sekinlanish (easeInOutCubic). */
+export function easeInOut(t: number): number {
+  const k = clamp(t);
+  return k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
 }
 
 // ---------------------------------------------------------------- ranglar
 
 const HEX_RE = /^#[0-9a-fA-F]{6}$/;
 
-function hexToRgb(hex: string): [number, number, number] {
+export function hexToRgb(hex: string): [number, number, number] {
   const safe = HEX_RE.test(hex) ? hex : "#808080";
   return [
     Number.parseInt(safe.slice(1, 3), 16),
@@ -61,157 +38,66 @@ function hexToRgb(hex: string): [number, number, number] {
   ];
 }
 
-/** Ikki rangni aralashtirish: `t = 0` → `a`, `t = 1` → `b`. */
-export function mixHex(a: string, b: string, t: number): string {
-  const ca = hexToRgb(a);
-  const cb = hexToRgb(b);
-  const k = clamp(t);
-  return `#${ca
-    .map((c, i) =>
-      Math.round(lerp(c, cb[i] ?? c, k))
-        .toString(16)
-        .padStart(2, "0"),
-    )
-    .join("")}`;
+/** Nisbiy yorqinlik (sRGB, 0…1) — taxminiy, faqat "och/qorong'i" tanlash uchun. */
+export function luminance(hex: string): number {
+  const [r, g, b] = hexToRgb(hex);
+  return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
 }
 
-export interface StonePalette {
-  /** Asosiy (dala feldshpati) rangi. */
-  base: string;
-  /** Qora slyuda donalari. */
-  dark: string;
-  /** Oq / och kristallar. */
-  light: string;
-  /** Oraliq (kvars) donalari. */
-  mid: string;
-}
+// ---------------------------------------------------------------- teksturalar
 
-export function paletteFrom(color: string, speckle: string): StonePalette {
-  return {
-    base: color,
-    dark: mixHex(speckle, "#000000", 0.35),
-    light: mixHex(color, "#f4f1ec", 0.72),
-    mid: mixHex(color, speckle, 0.35),
-  };
-}
+/**
+ * Haqiqiy granit teksturalari (CC0, `public/media/tex`): `ks` — ko'k-kulrang, `bd` — qora.
+ * O'rtacha rangi tekstura faylidan o'lchangan (tusni moslash uchun).
+ */
+export const GRANITE_TEXTURES = {
+  ks: {
+    map: "/media/tex/granite-ks.webp",
+    thumb: "/media/tex/granite-ks-sm.webp",
+    mean: "#85929e",
+  },
+  bd: {
+    map: "/media/tex/granite-bd.webp",
+    thumb: "/media/tex/granite-bd-sm.webp",
+    mean: "#313539",
+  },
+} as const;
 
-// ---------------------------------------------------------------- granit donalari
+export const GRANITE_NORMAL = "/media/tex/granite-nor.webp";
+export const GRANITE_ROUGHNESS = "/media/tex/granite-rough.webp";
 
-export interface Grain {
-  /** Ko'pburchak uchlari: [x0, y0, x1, y1, ...] (teksturaning piksellarida). */
-  points: number[];
-  color: string;
-  alpha: number;
-}
+export const PAVING_TEXTURES = {
+  map: "/media/tex/paving.webp",
+  thumb: "/media/tex/paving-sm.webp",
+  normal: "/media/tex/paving-nor.webp",
+  roughness: "/media/tex/paving-rough.webp",
+} as const;
 
-export interface Cloud {
-  x: number;
-  y: number;
-  r: number;
-  color: string;
-  alpha: number;
-}
+export type GraniteKey = keyof typeof GRANITE_TEXTURES;
 
-export interface GraniteSpec {
-  seed: number;
-  /** Teksturaning tomoni (px). */
-  size: number;
-  /** O'rtacha dona radiusi (px). */
-  grain: number;
-  palette: StonePalette;
-}
-
-export interface GranitePlan {
-  clouds: Cloud[];
-  grains: Grain[];
-}
-
-function crystal(rng: () => number, x: number, y: number, r: number): number[] {
-  const sides = 4 + Math.floor(rng() * 4);
-  const turn = rng() * Math.PI * 2;
-  const stretch = 0.6 + rng() * 0.8;
-  const points: number[] = [];
-  for (let i = 0; i < sides; i += 1) {
-    const angle = turn + (i / sides) * Math.PI * 2 + (rng() - 0.5) * 0.6;
-    const radius = r * (0.65 + rng() * 0.5);
-    points.push(x + Math.cos(angle) * radius * stretch, y + Math.sin(angle) * radius);
-  }
-  return points;
+export interface GraniteLook {
+  texture: GraniteKey;
+  /** Teksturaga ko'paytiriladigan sRGB koeffitsiyentlar (1 — o'zgarishsiz). */
+  tint: [number, number, number];
 }
 
 /**
- * Granit "rejasi": yumshoq dog'lar (bulutlar) + kristall donalar. Natija faqat `seed`ga bog'liq —
- * server va brauzerda bir xil, testda tekshiriladi. Koordinatalar `[0, size)` ichida; chizuvchi
- * chetdagi donalarni qarama-qarshi tomonga ham chizadi (tekstura uzluksiz takrorlanadi).
+ * Sozlamadagi rang (variant) → eng yaqin haqiqiy tekstura + tus. Qorong'i rang — qora granit,
+ * qolgani — ko'k-kulrang; farq yumshoq (ildiz) koeffitsiyent bilan beriladi, shuning uchun
+ * "B nav" kabi och variant ham haqiqiy donali tosh bo'lib qoladi.
  */
-export function granitePlan({ seed, size, grain, palette }: GraniteSpec): GranitePlan {
-  const rng = createRng(seed);
-  const r = Math.max(grain, 0.5);
-  const area = size * size;
-  const clouds: Cloud[] = [];
-  const cloudCount = 14 + Math.floor(rng() * 8);
-  for (let i = 0; i < cloudCount; i += 1) {
-    clouds.push({
-      x: rng() * size,
-      y: rng() * size,
-      r: size * (0.12 + rng() * 0.28),
-      color: rng() < 0.5 ? palette.light : palette.dark,
-      alpha: 0.05 + rng() * 0.09,
-    });
-  }
-
-  const grains: Grain[] = [];
-  const unit = Math.PI * r * r;
-  // Oraliq (kvars) donalari — fonni "kristall" qiladi
-  const midCount = Math.round((area * 1.15) / unit);
-  for (let i = 0; i < midCount; i += 1) {
-    grains.push({
-      points: crystal(rng, rng() * size, rng() * size, r * (0.7 + rng() * 0.9)),
-      color: rng() < 0.5 ? palette.mid : mixHex(palette.base, palette.light, 0.25),
-      alpha: 0.25 + rng() * 0.35,
-    });
-  }
-  // Oq kristallar
-  const lightCount = Math.round((area * 0.22) / unit);
-  for (let i = 0; i < lightCount; i += 1) {
-    grains.push({
-      points: crystal(rng, rng() * size, rng() * size, r * (0.45 + rng() * 0.7)),
-      color: palette.light,
-      alpha: 0.3 + rng() * 0.4,
-    });
-  }
-  // Qora slyuda: to'dalar bo'lib joylashadi
-  const clusters = Math.round((area * 0.09) / (unit * 5));
-  for (let i = 0; i < clusters; i += 1) {
-    const cx = rng() * size;
-    const cy = rng() * size;
-    const pieces = 2 + Math.floor(rng() * 6);
-    for (let j = 0; j < pieces; j += 1) {
-      grains.push({
-        points: crystal(
-          rng,
-          cx + (rng() - 0.5) * r * 3,
-          cy + (rng() - 0.5) * r * 3,
-          r * (0.3 + rng() * 0.55),
-        ),
-        color: palette.dark,
-        alpha: 0.7 + rng() * 0.28,
-      });
-    }
-  }
-  // Mayda chang
-  const dust = Math.round(area / (r * r * 6));
-  for (let i = 0; i < dust; i += 1) {
-    grains.push({
-      points: crystal(rng, rng() * size, rng() * size, r * 0.18 + 0.4),
-      color: rng() < 0.6 ? palette.dark : palette.light,
-      alpha: 0.35 + rng() * 0.4,
-    });
-  }
-  return { clouds, grains };
+export function graniteLook(color: string): GraniteLook {
+  const texture: GraniteKey = luminance(color) < 0.22 ? "bd" : "ks";
+  const target = hexToRgb(color);
+  const mean = hexToRgb(GRANITE_TEXTURES[texture].mean);
+  const tint = target.map((c, i) => {
+    const ratio = Math.sqrt(Math.max(c, 1) / Math.max(mean[i] ?? 128, 1));
+    return Math.round(clamp(ratio, 0.6, 1.6) * 1000) / 1000;
+  }) as [number, number, number];
+  return { texture, tint };
 }
 
-// ---------------------------------------------------------------- mahsulot → tosh ko'rinishi
+// ---------------------------------------------------------------- mahsulot → yuza
 
 export interface StoneVariant {
   name: string;
@@ -228,10 +114,23 @@ interface StoneAttribute {
 
 export interface StoneSource {
   sku: string;
+  category?: string | null;
+  unit?: string | null;
   attributes: StoneAttribute[];
 }
 
-const NEUTRAL: StoneVariant = { name: "", color: "#9a978f", speckle: "#4f4d48" };
+export type SurfaceKind = "ks" | "bd" | "paving" | "plain";
+
+export interface StoneSurface {
+  /** Qaysi haqiqiy tekstura: granit (ko'k/qora), bruschatka yoki neytral (bordyur, blok). */
+  kind: SurfaceKind;
+  /** Yaltiroq (silliqlangan) yoki xira (termo, matlangan, arralangan). */
+  gloss: boolean;
+  /** CSS `filter` (B nav — ochroq, neytral — rangsizroq); bo'sh — o'zgarishsiz. */
+  filter: string;
+  /** Tosh turi sozlamadagi variantlardan biriga mos keldimi. */
+  matched: boolean;
+}
 
 function normalize(value: unknown): string {
   return typeof value === "string" || typeof value === "number"
@@ -241,98 +140,227 @@ function normalize(value: unknown): string {
     : "";
 }
 
-/**
- * Mahsulot atributlaridan (`stone_type`) tosh rangi: sozlamadagi variantlar (kod yoki nom bo'yicha).
- * Topilmasa — neytral (beton/kulrang). `grade = b` bo'lsa biroz ochroq (rang farqi ko'proq).
- */
-export function stoneLook(
+/** Mahsulot `stone_type` atributiga mos variant (kod yoki nom bo'yicha). */
+export function matchVariant<T extends StoneVariant>(
   product: StoneSource,
-  variants: StoneVariant[],
-): { color: string; speckle: string; seed: number } {
-  const attr = (key: string) => product.attributes.find((a) => a.key === key);
-  const stone = attr("stone_type");
+  variants: T[],
+): T | undefined {
+  const stone = product.attributes.find((a) => a.key === "stone_type");
   const keys = stone ? [normalize(stone.raw), normalize(stone.value)].filter(Boolean) : [];
-  const variant =
-    variants.find((v) => keys.includes(normalize(v.code)) || keys.includes(normalize(v.name))) ??
-    NEUTRAL;
-  const grade = normalize(attr("grade")?.raw);
-  const color = grade === "b" ? mixHex(variant.color, "#d8d2c8", 0.3) : variant.color;
-  return { color, speckle: variant.speckle, seed: hashString(product.sku) };
+  if (!keys.length) return undefined;
+  return variants.find((v) => keys.includes(normalize(v.code)) || keys.includes(normalize(v.name)));
 }
 
-// ---------------------------------------------------------------- hikoya bosqichlari
+/**
+ * Galereyadagi namuna yuzasi: bruschatka kategoriyasi — tosh yo'lak teksturasi; metr bilan
+ * sotiladigan (bordyur, polosa) va tosh turi noma'lum mahsulotlar — neytral granit; qolgani —
+ * variant rangiga eng yaqin granit. Ishlov `finish` atributidan.
+ */
+export function stoneSurface(product: StoneSource, variants: StoneVariant[]): StoneSurface {
+  const attr = (key: string) => product.attributes.find((a) => a.key === key);
+  const finish = normalize(attr("finish")?.raw);
+  const gloss = finish === "polished";
+  const lighter = normalize(attr("grade")?.raw) === "b";
+  const variant = matchVariant(product, variants);
+  let kind: SurfaceKind;
+  if (normalize(product.category) === "paving") kind = "paving";
+  else if (!variant || product.unit === "m") kind = "plain";
+  else kind = graniteLook(variant.color).texture;
+  const filters: string[] = [];
+  if (kind === "plain") filters.push("saturate(0.35)", "brightness(1.06)");
+  if (lighter) filters.push("brightness(1.16)", "saturate(0.7)");
+  // Termo / bujarda: yuza oqaradi va rangi so'nadi (3D'dagi ishlov bilan bir xil yo'nalishda)
+  if (finish === "flamed" || finish === "bushhammered") {
+    filters.push("brightness(1.1)", "saturate(0.8)");
+  }
+  return { kind, gloss, filter: filters.join(" "), matched: Boolean(variant) };
+}
 
-export interface StoryFrame {
-  /** Uzluksiz holat: 0 → birinchi bosqich, `stages - 1` → oxirgisi. */
-  x: number;
-  /** Sahna holati: bosqich o'rtasida to'xtab turadi (o'qish uchun), o'tishlarda harakatlanadi. */
-  s: number;
-  /** Faol bosqich (matn). */
+// ---------------------------------------------------------------- kino sahnasi (scroll)
+
+export interface CinemaFrame {
+  /** Hozirgi (asosiy) bosqich: to'liq ko'rinib turgan yoki chiqib ketayotgan. */
+  stage: number;
+  /** Bosqich ichidagi "turish" qismining ulushi (0…1): 3D ishlov/kamera shu bilan yuradi. */
+  dwell: number;
+  /** Keyingi bosqichga o'tish (parda) ulushi (0…1), silliqlangan. 0 — o'tish yo'q. */
+  wipe: number;
+  /** Matn va navigatsiya uchun faol bosqich (o'tish yarmidan keyin — keyingisi). */
   index: number;
 }
 
 /**
- * Aylantirish (scroll) → sahna holati. `progress` — bosqichlar ro'yxatining "o'qish chizig'i"dan
- * o'tgan ulushi (0…1). Har bosqich ro'yxatning teng qismini egallaydi; uning markazida `x` butun son.
- * `reduced` (prefers-reduced-motion): faqat butun bosqichlar (statik kadrlar), oraliq harakatsiz.
+ * Aylantirish ulushi (0…1) → kino kadri. Har bosqich `weights[i]` uzunlikdagi "turish" va
+ * (oxirgisidan tashqari) `transition` uzunlikdagi o'tishdan iborat. `reduced` — faqat butun
+ * bosqichlar (statik kadrlar, oraliq harakat yo'q).
  */
-export function storyFrame(progress: number, stages: number, reduced = false): StoryFrame {
-  const last = Math.max(stages - 1, 0);
-  const x = clamp(progress * stages - 0.5, 0, last);
-  const index = clamp(Math.round(x), 0, last);
-  if (reduced) return { x: index, s: index, index };
-  const base = Math.floor(x);
-  const s = Math.min(base + smoothstep(0.22, 0.78, x - base), last);
-  return { x, s, index };
+export function cinemaFrame(
+  progress: number,
+  weights: number[],
+  transition = 0.6,
+  reduced = false,
+): CinemaFrame {
+  const count = weights.length;
+  if (!count) return { stage: 0, dwell: 0, wipe: 0, index: 0 };
+  const dwells = weights.map((w) => Math.max(w, 0.01));
+  const total = dwells.reduce((sum, w) => sum + w, 0) + transition * (count - 1);
+  let u = clamp(progress) * total;
+  for (let i = 0; i < count; i += 1) {
+    const dwell = dwells[i] ?? 1;
+    const last = i === count - 1;
+    if (u <= dwell || last) {
+      const d = clamp(u / dwell);
+      return reduced
+        ? { stage: i, dwell: 0, wipe: 0, index: i }
+        : { stage: i, dwell: d, wipe: 0, index: i };
+    }
+    u -= dwell;
+    if (u < transition) {
+      const raw = u / transition;
+      if (reduced) {
+        const next = raw < 0.5 ? i : i + 1;
+        return { stage: next, dwell: 0, wipe: 0, index: next };
+      }
+      return { stage: i, dwell: 1, wipe: easeInOut(raw), index: raw < 0.5 ? i : i + 1 };
+    }
+    u -= transition;
+  }
+  return { stage: count - 1, dwell: 1, wipe: 0, index: count - 1 };
 }
 
-// ---------------------------------------------------------------- yotqizish sxemasi
-
-export interface PavingTile {
-  /** Markazga nisbatan (maydon markazi = 0, 0). */
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  /** Markazdan uzoqlik bo'yicha tartib: 0 (markaz) … 1 (chet). */
-  order: number;
-  /** Ichki maydon (birinchi yotqiziladigan) plitkami. */
-  inner: boolean;
+export interface LayerState {
+  visible: boolean;
+  /** Parda: 1 — to'liq ochiq, 0…1 — kirayotgan kadrning pastki qismi ko'rinadi. */
+  reveal: number;
+  /** Kadr ichidagi masshtab ("kamera itarilishi"). */
+  scale: number;
+  /** Chiqib ketayotgan kadrning qorayishi (0…1). */
+  dim: number;
 }
 
 /**
- * "Yugurik" (running bond) yotqizish: toq qatorlar yarim plitkaga suriladi, chetlari yarim plitka.
- * `innerCols × innerRows` — markazdagi birinchi bosqich maydoni (plitka o'lchamida).
+ * Bitta qatlam (`first…last` bosqichlarni ko'rsatadi) uchun kadr holati: oldingi bosqichdan
+ * o'tishda pastdan "parda" bilan ochiladi (o'zi biroz kattaroqdan 1 ga keladi), o'z bosqichida
+ * sekin yaqinlashadi (`push`), keyingisiga o'tishda kattalashib qorayadi.
  */
-export function pavingLayout(
-  cols: number,
-  rows: number,
-  tileW: number,
-  tileH: number,
-  innerCols = cols,
-  innerRows = rows,
-): PavingTile[] {
-  const width = cols * tileW;
-  const height = rows * tileH;
-  const tiles: PavingTile[] = [];
-  for (let row = 0; row < rows; row += 1) {
-    const offset = row % 2 === 1 ? tileW / 2 : 0;
-    let left = 0;
-    while (left < width - 0.001) {
-      const w = left === 0 && offset ? offset : Math.min(tileW, width - left);
-      const cx = left + w / 2 - width / 2;
-      const cy = row * tileH + tileH / 2 - height / 2;
-      tiles.push({ x: cx, y: cy, w, h: tileH, order: 0, inner: false });
-      left += w;
-    }
+export function layerState(f: CinemaFrame, first: number, last = first, push = true): LayerState {
+  if (f.stage === first - 1 && f.wipe > 0) {
+    return { visible: true, reveal: f.wipe, scale: 1.14 - 0.14 * f.wipe, dim: 0 };
   }
-  // Plitka markazi ichki maydonda bo'lsa — ichki
-  const halfW = (innerCols * tileW) / 2;
-  const halfH = (innerRows * tileH) / 2;
-  const maxDist = Math.hypot(width / 2, height / 2) || 1;
-  for (const tile of tiles) {
-    tile.inner = Math.abs(tile.x) < halfW && Math.abs(tile.y) < halfH;
-    tile.order = clamp(Math.hypot(tile.x, tile.y) / maxDist);
+  if (f.stage >= first && f.stage < last) return { visible: true, reveal: 1, scale: 1, dim: 0 };
+  if (f.stage === last) {
+    const drift = push ? 0.035 * f.dwell : 0;
+    return { visible: true, reveal: 1, scale: 1 + drift + 0.08 * f.wipe, dim: 0.7 * f.wipe };
   }
-  return tiles;
+  return { visible: false, reveal: 0, scale: 1, dim: 0 };
+}
+
+// ---------------------------------------------------------------- ishlov (PBR)
+
+export type FinishCode = "polished" | "flamed" | "honed";
+
+export const STORY_FINISHES: FinishCode[] = ["polished", "flamed", "honed"];
+
+export interface FinishParams {
+  roughness: number;
+  clearcoat: number;
+  clearcoatRoughness: number;
+  normalScale: number;
+  envIntensity: number;
+  /** Rang koeffitsiyenti (termo — ochroq va rangsizroq). */
+  tint: [number, number, number];
+  sheen: number;
+}
+
+const POLISHED: FinishParams = {
+  roughness: 0.06,
+  clearcoat: 1,
+  clearcoatRoughness: 0.03,
+  normalScale: 0.12,
+  envIntensity: 1.25,
+  // Sayqallangan tosh to'qroq va rangliroq ko'rinadi ("ho'l" effekt)
+  tint: [0.8, 0.85, 0.92],
+  sheen: 0,
+};
+const HONED: FinishParams = {
+  roughness: 0.45,
+  clearcoat: 0.12,
+  clearcoatRoughness: 0.45,
+  normalScale: 0.45,
+  envIntensity: 0.85,
+  tint: [1.06, 1.06, 1.05],
+  sheen: 0.35,
+};
+const SAWN: FinishParams = {
+  roughness: 0.62,
+  clearcoat: 0,
+  clearcoatRoughness: 0.6,
+  normalScale: 0.8,
+  envIntensity: 0.7,
+  tint: [1.08, 1.07, 1.05],
+  sheen: 0.15,
+};
+const FLAMED: FinishParams = {
+  roughness: 0.85,
+  clearcoat: 0,
+  clearcoatRoughness: 0.8,
+  normalScale: 1.25,
+  envIntensity: 0.6,
+  tint: [1.14, 1.12, 1.08],
+  sheen: 0,
+};
+const BUSH_HAMMERED: FinishParams = {
+  roughness: 0.95,
+  clearcoat: 0,
+  clearcoatRoughness: 0.9,
+  normalScale: 1.6,
+  envIntensity: 0.55,
+  tint: [1.3, 1.26, 1.2],
+  sheen: 0,
+};
+
+export const FINISH_PRESETS: Record<string, FinishParams> = {
+  polished: POLISHED,
+  honed: HONED,
+  sawn: SAWN,
+  flamed: FLAMED,
+  bush_hammered: BUSH_HAMMERED,
+};
+
+export function finishPreset(code: string): FinishParams {
+  return FINISH_PRESETS[code] ?? SAWN;
+}
+
+function mixParams(a: FinishParams, b: FinishParams, t: number): FinishParams {
+  return {
+    roughness: lerp(a.roughness, b.roughness, t),
+    clearcoat: lerp(a.clearcoat, b.clearcoat, t),
+    clearcoatRoughness: lerp(a.clearcoatRoughness, b.clearcoatRoughness, t),
+    normalScale: lerp(a.normalScale, b.normalScale, t),
+    envIntensity: lerp(a.envIntensity, b.envIntensity, t),
+    tint: a.tint.map((c, i) => lerp(c, b.tint[i] ?? c, t)) as [number, number, number],
+    sheen: lerp(a.sheen, b.sheen, t),
+  };
+}
+
+export interface FinishState {
+  params: FinishParams;
+  /** Yorliq uchun: eng og'ir ishlov (0 — silliqlangan, 1 — termo, 2 — matlangan). */
+  index: number;
+  /** Uchala ishlovning og'irligi (yorliqlarni almashtirish uchun). */
+  weights: [number, number, number];
+}
+
+/**
+ * 3-bosqich ichidagi ulush (0…1) → bitta plitaning ishlovi: silliqlangan → termo → matlangan.
+ * Har ishlov o'z qismida to'xtab turadi, oralarida qisqa silliq o'tish.
+ */
+export function finishAt(t: number): FinishState {
+  const k = clamp(t);
+  const a = smoothstep(0.26, 0.4, k);
+  const b = smoothstep(0.6, 0.74, k);
+  const params = b > 0 ? mixParams(FLAMED, HONED, b) : mixParams(POLISHED, FLAMED, a);
+  const weights: [number, number, number] = [1 - a, a - b, b];
+  const index = weights.indexOf(Math.max(...weights));
+  return { params, index, weights };
 }

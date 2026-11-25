@@ -33,6 +33,13 @@ const uz = {
     subtitle: "Bitta granit bloki — konimizdan obyektingizgacha. Har bir bosqich o'z qo'limizda.",
     stage: "Bosqich",
     finish: "Ishlov",
+    alts: [
+      "Granit koni: kran kondan katta granit blokni ko'tarmoqda",
+      "Zavodda granit blok suv ostida olmos arralar bilan plitalarga kesilmoqda",
+      "Bir xil granitning uch xil ishlovi: sayqallangan, termo va matlangan",
+      "Usta granit plitkani rezina bolg'acha bilan qum to'shamaga yotqizmoqda",
+      "Granit plitka va bruschatka yotqizilgan zamonaviy hovli, zaytun daraxtlari",
+    ],
     stages: [
       {
         title: "Kon",
@@ -88,6 +95,11 @@ const uz = {
     catalogText: "To'liq katalog va narx ro'yxatini yuboramiz.",
     catalogCta: "Katalogni olish",
     catalogLink: "Katalogni ochish",
+    featured: "Tanlov",
+    featuredText:
+      "Bizning asosiy toshimiz — o'z konimizdan, zavodimizda kesilgan va ishlov berilgan. Ichki makon, hovli va fasad uchun.",
+    featuredAlt: "{name} granit plitasi travertin postamentda",
+    sampleAlt: "{name} — postamentdagi namuna",
   },
   units: {
     m2: "m²",
@@ -154,6 +166,7 @@ const uz = {
     empty: "Obyektlar xaritasi tez orada.",
   },
   houses: {
+    imageAlt: "Granit bloklardan qurilgan zamonaviy modulli uy, kechki yoritish",
     title: "Lego modulli uylar",
     subtitle: "Tez yig'iladigan modulli uylar — bo'lib to'lash imkoniyati bilan.",
     area: "Maydoni",
@@ -166,6 +179,7 @@ const uz = {
     ],
   },
   partners: {
+    imageAlt: "Usta qo'lqopda granit plitkani bolg'acha bilan yotqizmoqda",
     title: "Ustalar va dizaynerlar uchun",
     text: "Mijozlaringizni bizga yo'llang — har bir sotuvdan keshbek va ball oling.",
     perks: [
@@ -177,6 +191,7 @@ const uz = {
     formTitle: "Hamkorlik arizasi",
   },
   export: {
+    imageAlt: "Portda granit paddonlari konteynerga yuklanmoqda",
     title: "Eksport",
     text: "Turkiya, Yevropa va Xitoyga yetkazib beramiz. Namunalar va hujjatlar (proforma, packing list, sertifikatlar) tayyor.",
     minOrder: "Minimal buyurtma",

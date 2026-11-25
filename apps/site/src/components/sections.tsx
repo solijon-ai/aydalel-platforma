@@ -1,5 +1,7 @@
 /** Bosh sahifa bo'limlari (server komponentlar; formalar — kichik client komponentlar). */
 
+import { preload } from "react-dom";
+
 import {
   telLink,
   whatsappLink,
@@ -13,8 +15,8 @@ import {
 } from "@/lib/content";
 import { format, type Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
+import { HERO_SIZES, photoSrc, photoSrcSet, photoWidth, type StoryPhoto } from "@/lib/media";
 
-import { HeroStone } from "./home/HeroStone";
 import { HeroVideo } from "./HeroVideo";
 import { LeadForm } from "./LeadForm";
 import { SmartImage } from "./SmartImage";
@@ -50,9 +52,43 @@ export function SectionHeading({
   );
 }
 
+/** Bo'lim surati (16:9): ekranga mos o'lcham, kechiktirib yuklanadi, joyi oldindan band (CLS yo'q). */
+export function SectionPhoto({
+  name,
+  alt,
+  sizes,
+  className = "",
+  imgClassName = "",
+}: {
+  name: StoryPhoto;
+  alt: string;
+  sizes: string;
+  className?: string;
+  imgClassName?: string;
+}) {
+  const width = photoWidth(name);
+  return (
+    <figure className={`relative overflow-hidden ${className}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        srcSet={photoSrcSet(name)}
+        sizes={sizes}
+        src={photoSrc(name)}
+        alt={alt}
+        width={width}
+        height={Math.round((width * 9) / 16)}
+        loading="lazy"
+        decoding="async"
+        className={`absolute inset-0 size-full object-cover ${imgClassName}`}
+      />
+    </figure>
+  );
+}
+
 /**
- * Qorong'i "kino" hero. Sarlavha serverda (LCP), fon: video (sozlangan bo'lsa) → poster →
- * protsedurali sayqallangan granit (gidratsiyadan keyin). Ostida doim CSS gradient.
+ * Qorong'i "kino" hero. Sarlavha serverda (LCP). Fon: sayqallangan granit makro surati (oldindan
+ * yuklanadi, telefonda 1200 px; juda sekin Ken Burns + suv pardasi kabi yaltirash) yoki
+ * sozlamadagi poster; video sozlangan bo'lsa — surat ustida, sahifa yuklangach o'ynaydi.
  */
 export function Hero({
   hero,
@@ -60,15 +96,22 @@ export function Hero({
   eyebrow,
   scrollLabel,
   priceHref,
-  stone,
 }: {
   hero: HeroBlock;
   settings: SiteSettings;
   eyebrow: string;
   scrollLabel: string;
   priceHref: string;
-  stone: { color: string; speckle: string };
 }) {
+  const ownPhoto = !hero.posterUrl;
+  if (ownPhoto) {
+    preload(photoSrc("hero-granite", 1200), {
+      as: "image",
+      imageSrcSet: photoSrcSet("hero-granite"),
+      imageSizes: HERO_SIZES,
+      fetchPriority: "high",
+    });
+  }
   const wa = whatsappLink(settings.whatsapp);
   return (
     <section
@@ -76,15 +119,24 @@ export function Hero({
       aria-labelledby="hero-title"
       className="relative isolate overflow-hidden bg-ink text-white"
     >
-      <div aria-hidden className="absolute inset-0 -z-10">
-        <div className="hero-stone-fallback absolute inset-0" />
-        {hero.videoUrl ? (
-          <HeroVideo src={hero.videoUrl} poster={hero.posterUrl} />
-        ) : hero.posterUrl ? (
-          <SmartImage src={hero.posterUrl} alt="" sizes="100vw" priority />
+      <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden bg-ink">
+        {ownPhoto ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={photoSrc("hero-granite", 1200)}
+            srcSet={photoSrcSet("hero-granite")}
+            sizes={HERO_SIZES}
+            alt=""
+            width={2400}
+            height={1350}
+            fetchPriority="high"
+            className="hero-photo absolute inset-0 size-full object-cover object-[86%_100%] md:object-[70%_50%]"
+          />
         ) : (
-          <HeroStone color={stone.color} speckle={stone.speckle} />
+          <SmartImage src={hero.posterUrl ?? ""} alt="" sizes="100vw" priority />
         )}
+        {hero.videoUrl ? <HeroVideo src={hero.videoUrl} poster={hero.posterUrl} /> : null}
+        <div className="hero-sheen absolute inset-0" />
         <div className="hero-shade absolute inset-0" />
       </div>
       <div className="mx-auto flex min-h-[calc(100svh-4rem)] max-w-6xl flex-col justify-end px-4 pb-12 pt-24 sm:px-6 sm:pb-16">
@@ -229,6 +281,12 @@ export function Houses({
     <section id="houses" className="bg-cream">
       <div className="section">
         <SectionHeading title={title} subtitle={subtitle} eyebrow={dict.eyebrows.houses} />
+        <SectionPhoto
+          name="house"
+          alt={dict.houses.imageAlt}
+          sizes="(min-width: 1152px) 1104px, calc(100vw - 2rem)"
+          className="mb-10 aspect-[16/9] rounded-3xl bg-stone-soft ring-1 ring-black/5 sm:mb-14 lg:aspect-[21/9]"
+        />
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((house) => (
             <article
@@ -320,6 +378,12 @@ export function Partners({
               </li>
             ))}
           </ul>
+          <SectionPhoto
+            name="craftsman"
+            alt={dict.partners.imageAlt}
+            sizes="(min-width: 1024px) 540px, calc(100vw - 2rem)"
+            className="mt-10 aspect-[16/9] rounded-3xl bg-stone-soft ring-1 ring-black/5"
+          />
         </div>
         <div className="h-fit rounded-3xl bg-white p-6 shadow-sm ring-1 ring-black/5 sm:p-8">
           <h3 className="mb-4 font-serif text-2xl font-medium">{dict.partners.formTitle}</h3>
@@ -376,6 +440,12 @@ export function Export({
               ))}
             </ul>
           ) : null}
+          <SectionPhoto
+            name="export"
+            alt={dict.export.imageAlt}
+            sizes="(min-width: 1024px) 540px, calc(100vw - 2rem)"
+            className="mt-8 aspect-[16/9] rounded-3xl bg-graphite ring-1 ring-white/10"
+          />
         </div>
         <div className="rounded-3xl bg-white/5 p-6 ring-1 ring-white/10 sm:p-8">
           <h3 className="mb-4 font-serif text-2xl font-medium">{dict.export.formTitle}</h3>

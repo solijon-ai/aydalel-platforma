@@ -32,6 +32,13 @@ const zh: Dictionary = {
     subtitle: "一块花岗岩荒料 — 从我们的矿山到您的工地。每个环节都由我们亲手完成。",
     stage: "阶段",
     finish: "表面处理",
+    alts: [
+      "花岗岩矿场：起重机正在吊起一块大型花岗岩荒料",
+      "工厂里，花岗岩荒料在水下被金刚石锯切割成板材",
+      "同一种花岗岩的三种表面处理：抛光、火烧和哑光",
+      "工匠用橡胶锤将花岗岩铺路石铺设在砂垫层上",
+      "以花岗岩板和小方石铺砌的现代庭院，种有橄榄树",
+    ],
     stages: [
       {
         title: "矿山",
@@ -87,6 +94,10 @@ const zh: Dictionary = {
     catalogText: "我们将发送完整目录和价格表。",
     catalogCta: "获取目录",
     catalogLink: "打开目录",
+    featured: "精选石材",
+    featuredText: "我们的主打石材——来自自有矿山，在自有工厂切割和加工。适用于室内、庭院和外立面。",
+    featuredAlt: "洞石底座上的{name}花岗岩板",
+    sampleAlt: "{name}——底座上的样品",
   },
   units: { cm: "厘米", m2: "平方米", m: "米", pcs: "件", house: "栋", t: "吨", kg: "公斤" },
   calculator: {
@@ -145,6 +156,7 @@ const zh: Dictionary = {
     empty: "项目地图即将上线。",
   },
   houses: {
+    imageAlt: "黄昏时分由花岗岩砌块建成的现代模块化房屋",
     title: "乐高模块化房屋",
     subtitle: "快速组装的模块化房屋 — 支持分期付款。",
     area: "面积",
@@ -157,6 +169,7 @@ const zh: Dictionary = {
     ],
   },
   partners: {
+    imageAlt: "戴手套的工匠用橡胶锤铺设花岗岩地砖",
     title: "面向工匠和设计师",
     text: "向我们推荐客户 — 每笔销售均可获得返现和积分。",
     perks: ["每笔销售返现", "专属代码和链接 — 销售归属于您", "在 Telegram 机器人中查看余额和排名"],
@@ -164,6 +177,7 @@ const zh: Dictionary = {
     formTitle: "合作申请",
   },
   export: {
+    imageAlt: "港口里花岗岩托盘正被装入集装箱",
     title: "出口",
     text: "我们向土耳其、欧洲和中国发货。样品和文件（形式发票、装箱单、证书）均已备好。",
     minOrder: "最小订单",

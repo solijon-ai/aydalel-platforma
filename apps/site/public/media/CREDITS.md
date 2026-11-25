@@ -1,0 +1,39 @@
+# Media manbalari
+
+## story/ — saytning doimiy vizuallari (AI bilan yaratilgan)
+
+Saytning o'z vizual uslubi: fotorealistik AI kadrlar va real-vaqt 3D. Almashtirish rejalashtirilmagan —
+kompaniyaning haqiqiy foto/videolari Instagram va Telegram uchun. Bu kadrlar Aydalel'ning aniq koni
+yoki obyektini hujjat sifatida ko'rsatmaydi, shuning uchun ularga "bizning obyekt" kabi tasdiq yozilmaydi.
+
+Canva AI (Magic Media) bilan yaratilgan, kompaniya Canva hisobida:
+
+- hero-granite — sayqallangan granit makro
+- quarry — granit koni (dron)
+- cutting — blokni arra bilan kesish
+- courtyard — granit plitka yotqizilgan hovli
+- pedestal — arkadagi postamentda granit plita
+
+## story/ — Google Gemini (Nano Banana) bilan yaratilgan
+
+- pedestal-bd — arkada Black Diamond plita
+- pedestal-paving — arkada bruschatka va bordyur
+- pedestal-flamed, pedestal-b — termo ishlovli va B navli plita
+- pedestal-strip, pedestal-curb, pedestal-block — polosa, bordyur, shlakoblok
+- finishes — bir granitning uch ishlovi (sayqallangan, termo, matlangan)
+- house — granit bloklardan modulli uy ("Lego uylar" bo'limi)
+- export — portda granit paddonlari konteynerga yuklanmoqda
+- craftsman — usta granit plitka yotqizmoqda (hamkorlar bo'limi)
+
+## tex/ — PBR teksturalar (CC0, Poly Haven, https://polyhaven.com)
+
+CC0: mualliflik talab qilinmaydi, tijoriy foydalanish erkin.
+
+- granite-ks, granite-bd, granite-nor, granite-rough — "Granite Tile 03" dan qirqilgan va
+  ranglangan (Ko'k saroy / Black Diamond tusi)
+- paving, paving-nor, paving-rough — "Floor Pattern 02" (bruschatka)
+
+## tex/\*-sm — galereya va kichik bezaklar uchun kichraytirilgan nusxalar
+
+`granite-ks-sm`, `granite-bd-sm` (360 px), `paving-sm` (512 px) — yuqoridagi teksturalardan
+`sharp` bilan olingan (WebP).

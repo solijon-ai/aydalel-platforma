@@ -34,6 +34,13 @@ const en: Dictionary = {
     subtitle: "One granite block — from our quarry to your project. Every step in our own hands.",
     stage: "Stage",
     finish: "Finish",
+    alts: [
+      "Granite quarry: a crane lifts a large granite block",
+      "At the factory a granite block is cut into slabs by diamond saws under water",
+      "Three finishes of the same granite: polished, flamed and honed",
+      "A craftsman setting a granite paver into a sand bed with a rubber mallet",
+      "A modern courtyard paved with granite tiles and setts, olive trees",
+    ],
     stages: [
       {
         title: "Quarry",
@@ -89,6 +96,11 @@ const en: Dictionary = {
     catalogText: "We will send you the full catalog and price list.",
     catalogCta: "Get the catalog",
     catalogLink: "Open the catalog",
+    featured: "Signature stone",
+    featuredText:
+      "Our signature stone — from our own quarry, cut and finished in our own factory. For interiors, courtyards and facades.",
+    featuredAlt: "{name} granite slab on a travertine plinth",
+    sampleAlt: "{name} — sample on a plinth",
   },
   units: { cm: "cm", m2: "m²", m: "m", pcs: "pcs", house: "house", t: "t", kg: "kg" },
   calculator: {
@@ -150,6 +162,7 @@ const en: Dictionary = {
     empty: "Project map coming soon.",
   },
   houses: {
+    imageAlt: "A modern modular house built of granite blocks at dusk",
     title: "Lego modular houses",
     subtitle: "Quick-to-assemble modular houses — with installment plans.",
     area: "Area",
@@ -162,6 +175,7 @@ const en: Dictionary = {
     ],
   },
   partners: {
+    imageAlt: "Gloved hands laying a granite tile with a mallet",
     title: "For craftsmen and designers",
     text: "Refer your clients to us — earn cashback and points on every sale.",
     perks: [
@@ -173,6 +187,7 @@ const en: Dictionary = {
     formTitle: "Partnership application",
   },
   export: {
+    imageAlt: "Granite pallets being loaded into a container at a port",
     title: "Export",
     text: "We ship to Türkiye, Europe and China. Samples and documents (proforma, packing list, certificates) are ready.",
     minOrder: "Minimum order",

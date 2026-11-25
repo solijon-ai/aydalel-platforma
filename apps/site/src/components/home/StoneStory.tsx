@@ -1,302 +1,406 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import {
+  Component,
+  useCallback,
   useEffect,
-  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
-  type CSSProperties,
+  type ReactNode,
 } from "react";
 
 import type { Step } from "@/lib/content";
-import { graniteDataUrl, isLowPower, prefersReducedMotion, whenIdle } from "@/lib/graniteTexture";
-import {
-  clamp,
-  paletteFrom,
-  pavingLayout,
-  segment,
-  smoothstep,
-  storyFrame,
-  type PavingTile,
-} from "@/lib/stone";
+import { photoSrc, photoSrcSet, photoWidth, type StoryPhoto } from "@/lib/media";
+import { canRender3d, isLowPower, noopSubscribe, prefersReducedMotion } from "@/lib/motion";
+import { cinemaFrame, clamp, finishAt, layerState, type CinemaFrame } from "@/lib/stone";
 
 /**
- * "Bitta tosh hikoyasi": yopishqoq (sticky) sahna + aylantirish bilan o'zgaradigan bitta tosh
- * (CSS 3D, WebGL'siz). Kon bloki → plitalarga kesish → yuza ishlovi (silliqlangan → termo →
- * matlangan) → plitkalar yotqiziladi → tayyor maydon. Matn serverda chiqadi (SEO, JS'siz ham o'qiladi);
- * sahna faqat brauzerda harakatlanadi. `prefers-reduced-motion` — har bosqichda statik kadr.
+ * "Kondan obyektgacha": bitta baland bo'lim ichida yopishqoq (sticky) 100vh "kino" sahnasi.
+ * Har bosqich — to'liq ekranli kadr + pastki chapda matn. Aylantirish bilan keyingi kadr pastdan
+ * "parda" bo'lib ochiladi, chiqib ketayotgani biroz kattalashib qorayadi (faqat `transform` va
+ * `opacity` — kompozitorda, qayta chizishsiz). 3–4-bosqichlar — haqiqiy vaqtli 3D (bitta WebGL
+ * konteksti, faqat yaqinlashganda yuklanadi). WebGL yo'q yoki `prefers-reduced-motion` —
+ * suratlar va statik kadrlar. Matn serverda chiqadi (SEO, JS'siz ham o'qiladi).
  */
 
-const SLABS = 5;
-const W = 230;
-const H = 150;
-const T = 24;
-const FLOOR_Y = H / 2;
-const TILE_W = 60;
-const TILE_H = 30;
-const SCENE_W = 520;
-const SCENE_H = 460;
+const StoryScene = dynamic(() => import("./StoryScene"), { ssr: false });
 
-const noopSubscribe = () => () => undefined;
+/** Bosqichlarning "turish" uzunligi (3D bosqichlarda ko'proq — ishlov va kamera harakati uchun). */
+const WEIGHTS = [1, 1, 1.9, 1.5, 1.1];
+const TRANSITION = 0.75;
+/** Vaqt chizig'ining bir birligi ≈ shuncha svh aylantirish. */
+const UNIT_SVH = 48;
+const SLAB_STAGE = 2;
+/** Har kadrda maqsadga yaqinlashish ulushi (60 fps'da ~0,3 s). */
+const SMOOTHING = 0.14;
+const PHOTO_SIZES = "(max-aspect-ratio: 16/9) 178vh, 100vw";
 
-interface FaceSpec {
+type LayerKind = "photo" | "gl";
+
+interface Layer {
   key: string;
-  w: number;
-  h: number;
-  transform: string;
-  shade: string;
+  first: number;
+  last: number;
+  kind: LayerKind;
+  photo?: StoryPhoto;
+  /** Telefonda qaysi qismi ko'rinadi (object-position). */
+  focus?: string;
+  push: boolean;
 }
 
-function faces(w: number, h: number, d: number): FaceSpec[] {
-  return [
-    { key: "front", w, h, transform: `translateZ(${d / 2}px)`, shade: "transparent" },
-    {
-      key: "back",
-      w,
-      h,
-      transform: `rotateY(180deg) translateZ(${d / 2}px)`,
-      shade: "rgb(0 0 0 / 0.32)",
-    },
-    {
-      key: "right",
-      w: d,
-      h,
-      transform: `rotateY(90deg) translateZ(${w / 2}px)`,
-      shade: "rgb(0 0 0 / 0.3)",
-    },
-    {
-      key: "left",
-      w: d,
-      h,
-      transform: `rotateY(-90deg) translateZ(${w / 2}px)`,
-      shade: "rgb(0 0 0 / 0.38)",
-    },
-    {
-      key: "top",
-      w,
-      h: d,
-      transform: `rotateX(90deg) translateZ(${h / 2}px)`,
-      shade: "rgb(255 255 255 / 0.14)",
-    },
-    {
-      key: "bottom",
-      w,
-      h: d,
-      transform: `rotateX(-90deg) translateZ(${h / 2}px)`,
-      shade: "rgb(0 0 0 / 0.5)",
-    },
-  ];
+const QUARRY: Layer = {
+  key: "quarry",
+  first: 0,
+  last: 0,
+  kind: "photo",
+  photo: "quarry",
+  focus: "52% 62%",
+  push: true,
+};
+const CUTTING: Layer = {
+  key: "cutting",
+  first: 1,
+  last: 1,
+  kind: "photo",
+  photo: "cutting",
+  focus: "46% 55%",
+  push: true,
+};
+const COURTYARD: Layer = {
+  key: "courtyard",
+  first: 4,
+  last: 4,
+  kind: "photo",
+  photo: "courtyard",
+  focus: "55% 62%",
+  push: true,
+};
+
+// Yotqizish: usta qo'lida plitka — jonli kadr (3D maydon o'rniga)
+const LAYING: Layer = {
+  key: "laying",
+  first: SLAB_STAGE + 1,
+  last: SLAB_STAGE + 1,
+  kind: "photo",
+  photo: "craftsman",
+  focus: "42% 58%",
+  push: true,
+};
+
+const GL_LAYERS: Layer[] = [
+  QUARRY,
+  CUTTING,
+  { key: "gl", first: SLAB_STAGE, last: SLAB_STAGE, kind: "gl", push: true },
+  LAYING,
+  COURTYARD,
+];
+const PHOTO_LAYERS: Layer[] = [
+  QUARRY,
+  CUTTING,
+  {
+    key: "finishes",
+    first: SLAB_STAGE,
+    last: SLAB_STAGE,
+    kind: "photo",
+    photo: "finishes",
+    focus: "50% 55%",
+    push: true,
+  },
+  LAYING,
+  COURTYARD,
+];
+
+const START = cinemaFrame(0, WEIGHTS, TRANSITION);
+
+function curtain(layer: Layer, frame: CinemaFrame) {
+  const st = layerState(frame, layer.first, layer.last, layer.push);
+  const offset = (1 - st.reveal) * 100;
+  return {
+    visible: st.visible,
+    outer: offset > 0 ? `translate3d(0, ${offset.toFixed(3)}%, 0)` : "none",
+    inner: `translate3d(0, ${(-offset).toFixed(3)}%, 0) scale(${st.scale.toFixed(4)})`,
+    dim: st.dim,
+    edge: st.reveal > 0 && st.reveal < 1 ? 1 : 0,
+  };
 }
 
-const SLAB_FACES = faces(W, H, T);
+function textStyle(i: number, frame: CinemaFrame): { opacity: number; transform: string } {
+  const d = frame.stage + frame.wipe - i;
+  return {
+    opacity: clamp(1 - Math.abs(d) * 2.4),
+    transform: `translate3d(0, ${(d * -36).toFixed(2)}px, 0)`,
+  };
+}
+
+/** 3D sahna xatosi (WebGL konteksti ochilmadi va h.k.) → suratlarga qaytish. */
+class SceneBoundary extends Component<
+  { onError: () => void; children: ReactNode },
+  { failed: boolean }
+> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch() {
+    this.props.onError();
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
+/** Bitta surat qatlami (16:9, ekranga mos o'lcham, kechiktirib yuklanadi). */
+function Photo({
+  name,
+  alt,
+  focus,
+  className = "",
+}: {
+  name: StoryPhoto;
+  alt: string;
+  focus?: string;
+  className?: string;
+}) {
+  const width = photoWidth(name);
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      srcSet={photoSrcSet(name)}
+      sizes={PHOTO_SIZES}
+      src={photoSrc(name)}
+      alt={alt}
+      width={width}
+      height={Math.round((width * 9) / 16)}
+      loading="eager"
+      decoding="async"
+      className={`absolute inset-0 size-full object-cover ${className}`}
+      style={focus ? { objectPosition: focus } : undefined}
+    />
+  );
+}
 
 export interface StoneStoryProps {
   eyebrow: string;
   title: string;
   subtitle: string;
   stages: Step[];
+  /** Har bosqich kadrining tavsifi (alt). */
+  alts: string[];
   stageLabel: string;
   finishLabel: string;
   /** Silliqlangan, termo, matlangan — lug'atdagi ishlov nomlari. */
   finishNames: [string, string, string];
-  color: string;
-  speckle: string;
+  /** 3D plita uchun tosh rangi (sozlamadagi birinchi variant). */
+  variantColor: string;
 }
 
 export function StoneStory(props: StoneStoryProps) {
-  const { stages } = props;
+  const { stages, alts } = props;
+  const capable = useSyncExternalStore(noopSubscribe, canRender3d, () => false);
   const lowPower = useSyncExternalStore(noopSubscribe, isLowPower, () => false);
-  const [index, setIndex] = useState(0);
+  const [glFailed, setGlFailed] = useState(false);
+  const [glOn, setGlOn] = useState(false);
+  const [glReady, setGlReady] = useState(false);
+  const [view, setView] = useState({ stage: 0, index: 0, reached: 0 });
+  const gl = capable && !glFailed;
+  const layers = gl ? GL_LAYERS : PHOTO_LAYERS;
 
-  const rootRef = useRef<HTMLDivElement>(null);
-  const stepsRef = useRef<HTMLOListElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
-  const viewportRef = useRef<HTMLDivElement>(null);
-  const sceneRef = useRef<HTMLDivElement>(null);
-  const slabRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const finishFaceRef = useRef<HTMLDivElement>(null);
-  const tileRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const railRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const groundRef = useRef<HTMLDivElement>(null);
-  const dayRef = useRef<HTMLDivElement>(null);
-  const finishLabelRefs = useRef<(HTMLSpanElement | null)[]>([]);
-  const finishChipRef = useRef<HTMLParagraphElement>(null);
+  const runwayRef = useRef<HTMLDivElement>(null);
+  const stickyRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<CinemaFrame>(START);
+  const layerRefs = useRef(new Map<string, HTMLElement | null>());
+  const textRefs = useRef<(HTMLLIElement | null)[]>([]);
+  const chipRef = useRef<HTMLParagraphElement>(null);
+  const finishRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const invalidateRef = useRef<(() => void) | null>(null);
+  const nearRef = useRef(false);
+  const paintRef = useRef<() => void>(() => undefined);
 
-  const tiles: PavingTile[] = useMemo(
-    () =>
-      lowPower
-        ? pavingLayout(4, 8, TILE_W, TILE_H, 2, 4)
-        : pavingLayout(6, 10, TILE_W, TILE_H, 4, 6),
-    [lowPower],
-  );
-  const floorW = (lowPower ? 4 : 6) * TILE_W;
-  const floorH = (lowPower ? 8 : 10) * TILE_H;
-  const rails = useMemo(
-    () => [
-      { w: floorW + 28, h: 14, x: 0, y: -floorH / 2 - 7 },
-      { w: floorW + 28, h: 14, x: 0, y: floorH / 2 + 7 },
-      { w: 14, h: floorH, x: -floorW / 2 - 7, y: 0 },
-      { w: 14, h: floorH, x: floorW / 2 + 7, y: 0 },
-    ],
-    [floorW, floorH],
-  );
+  const onInvalidate = useCallback((fn: (() => void) | null) => {
+    invalidateRef.current = fn;
+    fn?.();
+  }, []);
+  const onReady = useCallback(() => setGlReady(true), []);
+  const onFail = useCallback(() => {
+    setGlFailed(true);
+    setGlOn(false);
+  }, []);
 
   useEffect(() => {
-    const root = rootRef.current;
-    const steps = stepsRef.current;
-    const panel = panelRef.current;
-    if (!root || !steps || !panel) return;
+    const runway = runwayRef.current;
+    const sticky = stickyRef.current;
+    if (!runway || !sticky) return;
     const reduced = prefersReducedMotion();
-    const desktop = window.matchMedia("(min-width: 1024px)");
-    let fit = 1;
-    let lastX = -1;
-    let lastIndex = -1;
     let frame = 0;
+    let lastKey = "";
+    let top = 64;
+    let smooth = -2;
 
-    const apply = (x: number, s: number) => {
-      const e1 = segment(s, 0, 1);
-      const e2 = segment(s, 1, 2);
-      const e3 = segment(s, 2, 3);
-      const e4 = segment(s, 3, 4);
-
-      const rx = -20 + 4 * e2 - 40 * e3 + 8 * e4;
-      const ry = -34 - 6 * e1 + 30 * e2 - 14 * e3 - 12 * e4;
-      const scale = (1 - 0.05 * e1 + 0.12 * e2 - 0.1 * e3 - 0.3 * e4) * fit;
-      const ty = (-30 * e3 + 40 * e4) * fit;
-      if (sceneRef.current) {
-        sceneRef.current.style.transform = `translate3d(0, ${ty}px, 0) scale(${scale}) rotateX(${rx}deg) rotateY(${ry}deg)`;
-        sceneRef.current.style.setProperty("--rough", String(clamp(1 - 0.7 * e1 - 0.3 * e2)));
+    const paint = () => {
+      const f = frameRef.current;
+      for (const layer of layers) {
+        const el = layerRefs.current.get(layer.key);
+        if (!el) continue;
+        const c = curtain(layer, f);
+        el.style.visibility = c.visible ? "visible" : "hidden";
+        el.style.transform = c.outer;
+        const inner = el.firstElementChild as HTMLElement | null;
+        if (inner) inner.style.transform = c.inner;
+        const dim = el.querySelector<HTMLElement>("[data-dim]");
+        if (dim) dim.style.opacity = c.dim.toFixed(3);
+        const edge = el.querySelector<HTMLElement>("[data-edge]");
+        if (edge) edge.style.opacity = String(c.edge);
       }
-
-      slabRefs.current.forEach((el, k) => {
-        if (!el) return;
-        const d = k - (SLABS - 1) / 2;
-        if (d === 0) {
-          const lift = 50 * e2 * (1 - e3);
-          const y = (FLOOR_Y - T / 2) * e3;
-          const sc = 1 + 0.18 * e2 - 0.18 * e3;
-          el.style.transform = `translate3d(0, ${y}px, ${lift}px) rotateX(${90 * e3}deg) scale(${sc})`;
-          el.style.opacity = String(1 - smoothstep(2.55, 2.95, s));
-        } else {
-          const z = d * (T + 36 * e1 + 90 * e2);
-          const xOff = d * 28 * e2;
-          const ay = d * 5 * e1 * (1 - e2);
-          el.style.transform = `translate3d(${xOff}px, 0, ${z}px) rotateY(${ay}deg)`;
-          el.style.opacity = String(1 - e2);
-        }
+      textRefs.current.forEach((li, i) => {
+        if (!li) return;
+        const s = textStyle(i, f);
+        li.style.opacity = s.opacity.toFixed(3);
+        li.style.transform = s.transform;
+        li.style.visibility = s.opacity > 0.001 ? "visible" : "hidden";
       });
-
-      // Ishlov: faqat 3-bosqich atrofida; silliqlangan → termo → matlangan
-      const gate = smoothstep(1.3, 1.7, x) * (1 - smoothstep(2.5, 2.8, x));
-      const f = clamp((x - 1.55) / 0.9);
-      const wp = (1 - smoothstep(0.28, 0.4, f)) * gate;
-      const wf = (smoothstep(0.28, 0.4, f) - smoothstep(0.62, 0.74, f)) * gate;
-      const wh = smoothstep(0.62, 0.74, f) * gate;
-      const face = finishFaceRef.current;
-      if (face) {
-        face.style.setProperty("--polished", wp.toFixed(3));
-        face.style.setProperty("--flamed", wf.toFixed(3));
-        face.style.setProperty("--honed", wh.toFixed(3));
-        face.style.setProperty("--sheen-x", `${(110 - f * 320).toFixed(1)}%`);
+      // Ishlov yorlig'i: faqat 3D plita bosqichida
+      const chip = chipRef.current;
+      if (chip) {
+        const on =
+          f.stage === SLAB_STAGE
+            ? clamp(1 - f.wipe * 2)
+            : f.stage === SLAB_STAGE - 1
+              ? clamp(f.wipe * 2 - 1)
+              : 0;
+        chip.style.opacity = on.toFixed(3);
+        const local = f.stage === SLAB_STAGE ? f.dwell : f.stage < SLAB_STAGE ? 0 : 1;
+        const weights = finishAt(local).weights;
+        finishRefs.current.forEach((label, i) => {
+          if (label) label.style.opacity = (weights[i] ?? 0).toFixed(3);
+        });
       }
-      if (finishChipRef.current) finishChipRef.current.style.opacity = gate.toFixed(3);
-      [wp, wf, wh].forEach((weight, i) => {
-        const label = finishLabelRefs.current[i];
-        if (label) label.style.opacity = weight.toFixed(3);
-      });
-
-      tiles.forEach((tile, i) => {
-        const el = tileRefs.current[i];
-        if (!el) return;
-        const start = tile.inner ? 2.3 : 3.3;
-        const tp = clamp((s - start - tile.order * 0.4) / 0.3);
-        el.style.opacity = tp.toFixed(3);
-        el.style.transform = `translate3d(${tile.x - tile.w / 2}px, ${tile.y - tile.h / 2}px, ${((1 - tp) * 140).toFixed(1)}px)`;
-      });
-      railRefs.current.forEach((el, i) => {
-        const rail = rails[i];
-        if (!el || !rail) return;
-        const rp = clamp((s - 3.45 - i * 0.08) / 0.3);
-        el.style.opacity = rp.toFixed(3);
-        el.style.transform = `translate3d(${rail.x - rail.w / 2}px, ${rail.y - rail.h / 2}px, ${(4 + (1 - rp) * 90).toFixed(1)}px)`;
-      });
-      if (groundRef.current) groundRef.current.style.opacity = String(0.55 + 0.35 * e3);
-      if (dayRef.current) dayRef.current.style.opacity = e4.toFixed(3);
+      if (f.stage >= SLAB_STAGE - 1 && f.stage <= SLAB_STAGE + 1) invalidateRef.current?.();
     };
+    paintRef.current = paint;
 
     const update = () => {
       frame = 0;
-      const rect = steps.getBoundingClientRect();
-      const line = window.innerHeight * (desktop.matches ? 0.5 : 0.74);
-      const progress = rect.height ? (line - rect.top) / rect.height : 0;
-      const next = storyFrame(progress, stages.length, reduced);
-      if (Math.abs(next.x - lastX) > 0.0005) {
-        lastX = next.x;
-        apply(next.x, next.s);
+      const rect = runway.getBoundingClientRect();
+      const range = rect.height - sticky.offsetHeight;
+      const target = clamp(range > 0 ? (top - rect.top) / range : 0, -0.05, 1.05);
+      // Inersiya: kamera aylantirishga yumshoq "yetib oladi" (g'ildirak zinapoyasi sezilmaydi).
+      // Katta sakrash (havola, klaviatura) yoki reduced motion — darhol.
+      if (smooth < -1 || reduced || Math.abs(target - smooth) > 0.2) smooth = target;
+      else smooth += (target - smooth) * SMOOTHING;
+      if (Math.abs(target - smooth) > 2e-4) schedule();
+      else smooth = target;
+      const f = cinemaFrame(smooth, WEIGHTS, TRANSITION, reduced);
+      const prev = frameRef.current;
+      if (
+        Math.abs(f.dwell - prev.dwell) < 1e-4 &&
+        Math.abs(f.wipe - prev.wipe) < 1e-4 &&
+        f.stage === prev.stage &&
+        lastKey
+      ) {
+        return;
       }
-      if (next.index !== lastIndex) {
-        lastIndex = next.index;
-        setIndex(next.index);
+      frameRef.current = f;
+      paint();
+      const key = `${f.stage}:${f.index}`;
+      if (key !== lastKey) {
+        lastKey = key;
+        setView((v) =>
+          v.stage === f.stage && v.index === f.index
+            ? v
+            : { stage: f.stage, index: f.index, reached: Math.max(v.reached, f.stage) },
+        );
+        if (f.stage >= 1 && nearRef.current) setGlOn(true);
       }
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
-
     const measure = () => {
-      const { width, height } = panel.getBoundingClientRect();
-      fit = Math.min(width / SCENE_W, height / SCENE_H, 1.25);
-      viewportRef.current?.style.setProperty("--persp", `${Math.round(1100 * fit)}px`);
-      lastX = -1;
+      top = Number.parseFloat(getComputedStyle(sticky).top) || 0;
+      lastKey = "";
       schedule();
     };
-    const resizeObserver = new ResizeObserver(measure);
-    resizeObserver.observe(panel);
 
     let listening = false;
-    const intersection = new IntersectionObserver(
+    const observer = new IntersectionObserver(
       (entries) => {
         const near = entries.some((e) => e.isIntersecting);
+        nearRef.current = near;
         if (near && !listening) {
           window.addEventListener("scroll", schedule, { passive: true });
           listening = true;
+          lastKey = "";
           schedule();
         } else if (!near && listening) {
           window.removeEventListener("scroll", schedule);
           listening = false;
+          // Uzoqda — WebGL konteksti va teksturalar bo'shatiladi
+          setGlOn(false);
+          setGlReady(false);
         }
       },
-      { rootMargin: "200px 0px" },
+      { rootMargin: "50% 0px" },
     );
-    intersection.observe(root);
-    schedule();
-
-    // Bitta tosh teksturasi (barqaror seed) — barcha yuzalar va plitkalar uchun
-    const cancelIdle = whenIdle(() => {
-      const url = graniteDataUrl({
-        seed: 4242,
-        size: 512,
-        grain: 3,
-        palette: paletteFrom(props.color, props.speckle),
-      });
-      if (url) root.style.setProperty("--tex", `url(${url})`);
-    });
+    observer.observe(runway);
+    window.addEventListener("resize", measure);
+    measure();
 
     return () => {
       cancelAnimationFrame(frame);
-      resizeObserver.disconnect();
-      intersection.disconnect();
+      observer.disconnect();
       window.removeEventListener("scroll", schedule);
-      cancelIdle();
+      window.removeEventListener("resize", measure);
     };
-  }, [stages.length, tiles, rails, props.color, props.speckle]);
+  }, [layers]);
 
-  const stoneStyle = { "--stone": props.color } as CSSProperties;
+  // Qatlamlar almashganda (3D ↔ surat) yoki 3D tayyor bo'lganda joriy kadrni qayta qo'llash
+  useEffect(() => {
+    paintRef.current();
+  }, [layers, glReady, glOn]);
+
+  const total = WEIGHTS.reduce((s, w) => s + w, 0) + TRANSITION * (WEIGHTS.length - 1);
+  const runwayStyle = { height: `calc(${Math.round(total * UNIT_SVH)}svh + 100svh - 4rem)` };
+  const count = String(stages.length).padStart(2, "0");
+
+  const media = (layer: Layer, armed: boolean): ReactNode => {
+    if (!armed) return null;
+    if (layer.kind === "photo" && layer.photo) {
+      return <Photo name={layer.photo} alt={alts[layer.first] ?? ""} focus={layer.focus} />;
+    }
+    return (
+      <div
+        role="img"
+        aria-label={alts[SLAB_STAGE] ?? ""}
+        className="absolute inset-0 bg-[radial-gradient(110%_90%_at_62%_38%,#2d333b_0%,#15181c_55%,#0b0c0e_100%)]"
+      >
+        <div
+          aria-hidden
+          className={`absolute inset-0 transition-opacity duration-700 ${glReady ? "opacity-0" : "opacity-100"}`}
+        >
+          <Photo name="finishes" alt="" focus="50% 55%" />
+        </div>
+        {glOn ? (
+          <SceneBoundary onError={onFail}>
+            <StoryScene
+              frame={frameRef}
+              slabStage={SLAB_STAGE}
+              variantColor={props.variantColor}
+              lowPower={lowPower}
+              onInvalidate={onInvalidate}
+              onReady={onReady}
+              onError={onFail}
+            />
+          </SceneBoundary>
+        ) : null}
+      </div>
+    );
+  };
 
   return (
-    <div ref={rootRef} style={stoneStyle}>
-      <div className="mx-auto max-w-6xl px-4 pt-20 sm:px-6 sm:pt-28">
+    <div>
+      <div className="mx-auto max-w-6xl px-4 pb-14 pt-20 sm:px-6 sm:pb-20 sm:pt-28">
         <p className="eyebrow text-accent-light">{props.eyebrow}</p>
         <h2 id="story-title" className="section-title max-w-3xl">
           {props.title}
@@ -304,167 +408,111 @@ export function StoneStory(props: StoneStoryProps) {
         <p className="mt-4 max-w-xl text-lg leading-relaxed text-white/75">{props.subtitle}</p>
       </div>
 
-      <div className="relative mx-auto max-w-6xl px-4 pb-16 sm:px-6 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12 lg:pb-0">
-        {/* Mobil: sahna yuqorida yopishadi; desktop: o'ng ustunda */}
-        <div className="contents lg:col-start-2 lg:row-start-1 lg:block">
-          <div className="sticky top-16 z-0 h-[50svh] pt-4 lg:h-[calc(100svh-4rem)] lg:py-8">
-            <div
-              ref={panelRef}
-              className="relative size-full overflow-hidden rounded-3xl bg-[radial-gradient(120%_90%_at_50%_10%,#2a3038_0%,#16191d_55%,#0e1012_100%)] ring-1 ring-white/10"
-            >
+      <div ref={runwayRef} className="relative" style={runwayStyle}>
+        <div ref={stickyRef} className="sticky top-16 h-[calc(100svh-4rem)] overflow-hidden bg-ink">
+          {layers.map((layer) => {
+            const c = curtain(layer, START);
+            const armed = layer.first <= view.reached + 1;
+            return (
               <div
-                ref={dayRef}
-                aria-hidden
-                className="absolute inset-0 bg-[radial-gradient(90%_80%_at_60%_20%,#efe3cf_0%,#c9b9a1_45%,#6d6253_100%)] opacity-0"
-              />
-              <span
-                aria-hidden
-                className="pointer-events-none absolute -bottom-6 right-4 hidden select-none font-serif text-[9rem] md:block leading-none text-transparent [-webkit-text-stroke:1px_rgb(217_160_106/0.35)] sm:text-[13rem]"
+                key={layer.key}
+                ref={(el) => {
+                  layerRefs.current.set(layer.key, el);
+                }}
+                className="absolute inset-0 overflow-hidden"
+                style={{ visibility: c.visible ? "visible" : "hidden", transform: c.outer }}
               >
-                {String(index + 1).padStart(2, "0")}
-              </span>
-              <div ref={viewportRef} aria-hidden className="story-viewport absolute inset-0">
-                <div className="absolute left-1/2 top-[46%] size-0">
-                  <div ref={sceneRef} className="story-3d absolute size-0">
-                    <div
-                      ref={groundRef}
-                      className="absolute"
-                      style={{
-                        width: 620,
-                        height: 520,
-                        left: -310,
-                        top: -260,
-                        transform: `translateY(${FLOOR_Y + 1}px) rotateX(90deg)`,
-                        background:
-                          "radial-gradient(closest-side, rgb(0 0 0 / 0.55), rgb(0 0 0 / 0.2) 60%, transparent)",
-                        opacity: 0.55,
-                      }}
-                    />
-                    {Array.from({ length: SLABS }, (_, k) => {
-                      const center = k === (SLABS - 1) / 2;
-                      return (
-                        <div
-                          key={k}
-                          ref={(el) => {
-                            slabRefs.current[k] = el;
-                          }}
-                          className="absolute size-0"
-                          style={{ transform: `translateZ(${(k - (SLABS - 1) / 2) * T}px)` }}
-                        >
-                          {SLAB_FACES.map((face) => (
-                            <div
-                              key={face.key}
-                              ref={center && face.key === "front" ? finishFaceRef : undefined}
-                              className="story-face"
-                              style={{
-                                width: face.w,
-                                height: face.h,
-                                marginLeft: -face.w / 2,
-                                marginTop: -face.h / 2,
-                                transform: face.transform,
-                                backgroundPosition: `${-k * 37}px ${-k * 53}px`,
-                              }}
-                            >
-                              <i style={{ background: face.shade }} />
-                              <i className="story-rough" />
-                              {center && face.key === "front" ? (
-                                <>
-                                  <i className="story-polished" />
-                                  <i className="story-flamed" />
-                                  <i className="story-honed" />
-                                </>
-                              ) : null}
-                            </div>
-                          ))}
-                        </div>
-                      );
-                    })}
-                    <div
-                      className="absolute size-0"
-                      style={{ transform: `translateY(${FLOOR_Y}px) rotateX(90deg)` }}
-                    >
-                      {tiles.map((tile, i) => (
-                        <div
-                          key={`${tile.x}:${tile.y}`}
-                          ref={(el) => {
-                            tileRefs.current[i] = el;
-                          }}
-                          className="story-tile"
-                          style={{
-                            width: tile.w - 2,
-                            height: tile.h - 2,
-                            backgroundPosition: `${-(tile.x + floorW / 2)}px ${-(tile.y + floorH / 2)}px`,
-                            opacity: 0,
-                          }}
-                        />
-                      ))}
-                      {rails.map((rail, i) => (
-                        <div
-                          key={i}
-                          ref={(el) => {
-                            railRefs.current[i] = el;
-                          }}
-                          className="story-tile"
-                          style={{
-                            width: rail.w,
-                            height: rail.h,
-                            backgroundColor: "#3a424b",
-                            backgroundBlendMode: "multiply",
-                            opacity: 0,
-                          }}
-                        />
-                      ))}
-                    </div>
-                  </div>
+                <div className="absolute inset-0 origin-[50%_60%]" style={{ transform: c.inner }}>
+                  {media(layer, armed)}
                 </div>
+                <div data-dim aria-hidden className="absolute inset-0 bg-ink opacity-0" />
+                <i
+                  data-edge
+                  aria-hidden
+                  className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent-light/80 to-transparent opacity-0 shadow-[0_0_24px_4px_rgb(217_160_106/0.35)]"
+                />
               </div>
-              <p
-                ref={finishChipRef}
-                style={{ opacity: 0 }}
-                className="absolute left-4 top-4 flex items-center gap-2 rounded-full bg-ink/70 px-3 py-1.5 text-xs font-medium text-white/90 ring-1 ring-white/10 backdrop-blur sm:left-6 sm:top-6"
-              >
-                <span className="text-white/70">{props.finishLabel}:</span>
-                <span className="relative inline-grid">
-                  {props.finishNames.map((name, i) => (
-                    <span
-                      key={name}
-                      ref={(el) => {
-                        finishLabelRefs.current[i] = el;
-                      }}
-                      className="col-start-1 row-start-1 whitespace-nowrap"
-                      style={{ opacity: 0 }}
-                    >
-                      {name}
-                    </span>
-                  ))}
-                </span>
-              </p>
-            </div>
-          </div>
-        </div>
+            );
+          })}
 
-        <ol ref={stepsRef} className="relative z-10 lg:col-start-1 lg:row-start-1">
-          {stages.map((stage, i) => (
-            <li
-              key={stage.title}
-              aria-current={i === index ? "step" : undefined}
-              className="flex min-h-[78svh] items-end pb-[14svh] lg:min-h-[92svh] lg:items-center lg:pb-0"
-            >
-              <div
-                className={`w-full rounded-3xl bg-ink/85 p-5 ring-1 backdrop-blur transition-[opacity,box-shadow] duration-500 sm:p-6 lg:bg-transparent lg:p-0 lg:ring-0 lg:backdrop-blur-none ${i === index ? "opacity-100 ring-accent/40" : "opacity-35 ring-white/10 lg:opacity-40"}`}
-              >
-                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent-light">
-                  {props.stageLabel} {String(i + 1).padStart(2, "0")} /{" "}
-                  {String(stages.length).padStart(2, "0")}
-                </p>
-                <h3 className="display mt-3 text-4xl sm:text-5xl lg:text-6xl">{stage.title}</h3>
-                <p className="mt-3 max-w-md text-base leading-relaxed text-white/80 sm:text-lg">
-                  {stage.text}
-                </p>
-              </div>
-            </li>
-          ))}
-        </ol>
+          {/* Matn o'qilishi uchun: pastdan va chapdan qorayish */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 bg-[linear-gradient(0deg,rgb(18_20_23/0.9)_0%,rgb(18_20_23/0.55)_28%,transparent_58%),linear-gradient(90deg,rgb(18_20_23/0.55)_0%,transparent_45%)]"
+          />
+
+          <p
+            ref={chipRef}
+            style={{ opacity: 0 }}
+            aria-hidden={!(gl && glReady)}
+            className={`absolute left-4 top-5 flex items-center gap-2 rounded-full bg-ink/60 px-3.5 py-1.5 text-xs font-medium text-white/90 ring-1 ring-white/15 backdrop-blur sm:left-8 sm:top-8 ${gl && glReady ? "" : "hidden"}`}
+          >
+            <span className="text-white/65">{props.finishLabel}:</span>
+            <span className="relative inline-grid">
+              {props.finishNames.map((name, i) => (
+                <span
+                  key={name}
+                  ref={(el) => {
+                    finishRefs.current[i] = el;
+                  }}
+                  className="col-start-1 row-start-1 whitespace-nowrap"
+                  style={{ opacity: i === 0 ? 1 : 0 }}
+                >
+                  {name}
+                </span>
+              ))}
+            </span>
+          </p>
+
+          <ol
+            aria-hidden
+            className="absolute right-4 top-1/2 hidden -translate-y-1/2 flex-col gap-3 sm:flex"
+          >
+            {stages.map((stage, i) => (
+              <li key={stage.title} className="flex items-center justify-end gap-3">
+                <span
+                  className={`font-serif text-sm tabular-nums transition-colors duration-500 ${i === view.index ? "text-accent-light" : "text-white/35"}`}
+                >
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span
+                  className={`block h-px transition-all duration-500 ${i === view.index ? "w-10 bg-accent-light" : "w-5 bg-white/30"}`}
+                />
+              </li>
+            ))}
+          </ol>
+
+          <ol className="absolute inset-x-0 bottom-0 mx-auto grid max-w-6xl px-4 pb-10 sm:px-6 sm:pb-14">
+            {stages.map((stage, i) => {
+              const s = textStyle(i, START);
+              return (
+                <li
+                  key={stage.title}
+                  ref={(el) => {
+                    textRefs.current[i] = el;
+                  }}
+                  aria-current={i === view.index ? "step" : undefined}
+                  className="col-start-1 row-start-1 max-w-xl self-end pr-10 sm:pr-24"
+                  style={{
+                    opacity: s.opacity,
+                    transform: s.transform,
+                    visibility: s.opacity > 0.001 ? "visible" : "hidden",
+                  }}
+                >
+                  <p className="text-xs font-semibold uppercase tracking-[0.24em] text-accent-light">
+                    {props.stageLabel} {String(i + 1).padStart(2, "0")} / {count}
+                  </p>
+                  <h3 className="display mt-3 text-5xl text-white sm:text-6xl lg:text-7xl">
+                    {stage.title}
+                  </h3>
+                  <p className="mt-4 max-w-md text-base leading-relaxed text-white/85 sm:text-lg">
+                    {stage.text}
+                  </p>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
       </div>
     </div>
   );

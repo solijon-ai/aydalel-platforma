@@ -34,6 +34,13 @@ const tr: Dictionary = {
     subtitle: "Tek bir granit blok — ocağımızdan projenize. Her aşama kendi elimizde.",
     stage: "Aşama",
     finish: "Yüzey",
+    alts: [
+      "Granit ocağı: vinç büyük bir granit bloğu kaldırıyor",
+      "Fabrikada granit blok su altında elmas testerelerle plakalara kesiliyor",
+      "Aynı granitin üç yüzeyi: cilalı, yakma ve honlu",
+      "Usta, granit döşeme taşını lastik tokmakla kum yatağa yerleştiriyor",
+      "Granit plaka ve küp taşla döşenmiş modern avlu, zeytin ağaçları",
+    ],
     stages: [
       {
         title: "Ocak",
@@ -89,6 +96,11 @@ const tr: Dictionary = {
     catalogText: "Tam kataloğu ve fiyat listesini göndereceğiz.",
     catalogCta: "Kataloğu al",
     catalogLink: "Kataloğu aç",
+    featured: "Öne çıkan taş",
+    featuredText:
+      "Ana taşımız — kendi ocağımızdan, kendi fabrikamızda kesilip işlenir. İç mekân, avlu ve cephe için.",
+    featuredAlt: "Traverten kaide üzerinde {name} granit plaka",
+    sampleAlt: "{name} — kaide üzerinde numune",
   },
   units: { cm: "cm", m2: "m²", m: "m", pcs: "adet", house: "ev", t: "t", kg: "kg" },
   calculator: {
@@ -147,6 +159,7 @@ const tr: Dictionary = {
     empty: "Proje haritası yakında.",
   },
   houses: {
+    imageAlt: "Akşam ışığında granit bloklardan yapılmış modern modüler ev",
     title: "Lego modüler evler",
     subtitle: "Hızlı kurulan modüler evler — taksit imkânıyla.",
     area: "Alan",
@@ -159,6 +172,7 @@ const tr: Dictionary = {
     ],
   },
   partners: {
+    imageAlt: "Eldivenli eller tokmakla granit karo döşüyor",
     title: "Ustalar ve tasarımcılar için",
     text: "Müşterilerinizi bize yönlendirin — her satıştan nakit iade ve puan kazanın.",
     perks: [
@@ -170,6 +184,7 @@ const tr: Dictionary = {
     formTitle: "İş ortaklığı başvurusu",
   },
   export: {
+    imageAlt: "Limanda granit paletleri konteynere yükleniyor",
     title: "İhracat",
     text: "Türkiye, Avrupa ve Çin'e gönderiyoruz. Numuneler ve belgeler (proforma, çeki listesi, sertifikalar) hazır.",
     minOrder: "Minimum sipariş",

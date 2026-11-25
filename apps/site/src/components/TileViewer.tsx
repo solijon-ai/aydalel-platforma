@@ -5,31 +5,19 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { formatNumber, type Option, type ViewerVariant } from "@/lib/content";
 import type { Dictionary } from "@/lib/i18n";
+import { canRender3d, isLowPower, noopSubscribe } from "@/lib/motion";
+import { graniteLook } from "@/lib/stone";
+
+import { SLAB_EDGE, TextureSlab } from "./TextureSlab";
 
 // Three.js faqat kerak bo'lganda yuklanadi (alohida chunk, SSR'siz)
 const TileScene = dynamic(() => import("./TileScene"), { ssr: false });
 
-/** Kuchsiz qurilma, harakatni kamaytirish yoki WebGL yo'q → statik rasm. */
-function canRender3d(): boolean {
-  if (typeof window === "undefined") return false;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
-  if ((navigator.hardwareConcurrency ?? 0) <= 4) return false;
-  try {
-    const canvas = document.createElement("canvas");
-    return Boolean(canvas.getContext("webgl2") ?? canvas.getContext("webgl"));
-  } catch {
-    return false;
-  }
-}
-
-const noopSubscribe = () => () => undefined;
-
-const ROUGHNESS: Record<string, number> = {
-  polished: 0.12,
-  honed: 0.45,
-  sawn: 0.6,
-  flamed: 0.85,
-  bush_hammered: 0.95,
+const FILTER_BY_FINISH: Record<string, string> = {
+  flamed: "brightness(1.12) saturate(0.78)",
+  bush_hammered: "brightness(1.16) saturate(0.72)",
+  sawn: "brightness(1.05) saturate(0.9)",
+  honed: "brightness(1.03) saturate(0.92)",
 };
 
 export function TileViewer({
@@ -46,7 +34,9 @@ export function TileViewer({
   intlLocale: string;
 }) {
   const capable = useSyncExternalStore(noopSubscribe, canRender3d, () => false);
+  const lowPower = useSyncExternalStore(noopSubscribe, isLowPower, () => false);
   const [visible, setVisible] = useState(false);
+  const [onScreen, setOnScreen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const [variantIndex, setVariantIndex] = useState(0);
   const [finish, setFinish] = useState(finishes[0]?.code ?? "polished");
@@ -55,12 +45,12 @@ export function TileViewer({
 
   useEffect(() => {
     if (!capable || !ref.current) return;
+    // Yaqinlashganda yuklanadi; ekrandan chiqsa — chizish to'xtaydi
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          setVisible(true);
-          observer.disconnect();
-        }
+        const near = entries.some((e) => e.isIntersecting);
+        setOnScreen(near);
+        if (near) setVisible(true);
       },
       { rootMargin: "200px" },
     );
@@ -69,35 +59,45 @@ export function TileViewer({
   }, [capable]);
 
   if (!variant) return null;
-  const roughness = ROUGHNESS[finish] ?? 0.6;
+  const look = graniteLook(variant.color);
+  const surface = {
+    kind: look.texture,
+    gloss: finish === "polished",
+    filter: FILTER_BY_FINISH[finish] ?? "",
+    matched: true,
+  };
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_18rem]">
       <div
         ref={ref}
-        className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-gradient-to-b from-stone-soft to-white"
+        className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-[radial-gradient(120%_90%_at_50%_20%,#ffffff_0%,#efe8dd_55%,#e2d7c6_100%)]"
       >
         {capable && visible ? (
           <TileScene
             color={variant.color}
-            speckle={variant.speckle}
-            roughness={roughness}
+            finish={finish}
             thicknessCm={thickness}
+            active={onScreen}
+            lowPower={lowPower}
           />
         ) : (
           <div className="absolute inset-0 grid place-items-center p-8">
-            <div
-              role="img"
-              aria-label={variant.name}
-              className="aspect-[3/2] w-3/4 rounded-md shadow-2xl"
-              style={{
-                backgroundColor: variant.color,
-                backgroundImage: `radial-gradient(circle at 30% 40%, ${variant.speckle} 0 1px, transparent 2px), radial-gradient(circle at 70% 70%, rgb(255 255 255 / ${0.35 - roughness * 0.25}) 0 1px, transparent 2px), linear-gradient(135deg, rgb(255 255 255 / ${0.3 - roughness * 0.28}), transparent 55%)`,
-                backgroundSize: "6px 6px, 9px 9px, 100% 100%",
-                transform: "perspective(900px) rotateX(38deg) rotateZ(-8deg)",
-                boxShadow: `0 ${thickness * 2}px 0 ${variant.speckle}, 0 30px 40px rgb(0 0 0 / 0.25)`,
-              }}
-            />
+            <div className="aspect-[2/3] w-[38%] [perspective:900px]">
+              <div
+                className="relative size-full rounded-[3px]"
+                style={{
+                  transform: "rotateX(52deg) rotateZ(-24deg)",
+                  boxShadow: `0 ${Math.round(thickness * 2.2)}px 0 ${SLAB_EDGE[look.texture]}, 0 36px 40px -10px rgb(40 30 18 / 0.35)`,
+                }}
+              >
+                <TextureSlab
+                  surface={surface}
+                  alt={variant.name}
+                  className="absolute inset-0 rounded-[3px]"
+                />
+              </div>
+            </div>
             {!capable ? (
               <p className="absolute inset-x-4 bottom-3 text-center text-xs text-stone-mid">
                 {labels.fallback}

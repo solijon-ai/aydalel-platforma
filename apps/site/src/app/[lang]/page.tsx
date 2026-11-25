@@ -74,8 +74,8 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
   const faq = faqBlock(content, lang, dict);
   const stoneTools = hasModule(profile, "stone_tools");
   const calcProducts = calculatorProducts(catalog);
-  // Hikoya va hero — birinchi tosh turi (sozlamada birinchi variant)
-  const heroStone = viewer.variants[0] ?? { color: "#6e7f8d", speckle: "#2a323b" };
+  // Hikoyadagi 3D plita — birinchi tosh turi (sozlamada birinchi variant)
+  const storyColor = viewer.variants[0]?.color ?? "#7d8a96";
   const finishName = (code: string, fallback: string) => dict.finishes[code] ?? fallback;
 
   return (
@@ -86,15 +86,20 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         eyebrow={dict.hero.eyebrow}
         scrollLabel={dict.hero.scroll}
         priceHref={stoneTools ? "#calculator" : "#price-form"}
-        stone={heroStone}
       />
 
-      <section id="story" aria-labelledby="story-title" className="bg-ink text-white">
+      <section
+        id="story"
+        aria-labelledby="story-title"
+        className="bg-ink text-white"
+        data-configurator-hide
+      >
         <StoneStory
           eyebrow={story.eyebrow}
           title={story.title}
           subtitle={story.subtitle}
           stages={story.stages}
+          alts={dict.story.alts}
           stageLabel={dict.story.stage}
           finishLabel={dict.story.finish}
           finishNames={[
@@ -102,8 +107,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
             finishName("flamed", "flamed"),
             finishName("honed", "honed"),
           ]}
-          color={heroStone.color}
-          speckle={heroStone.speckle}
+          variantColor={storyColor}
         />
       </section>
 

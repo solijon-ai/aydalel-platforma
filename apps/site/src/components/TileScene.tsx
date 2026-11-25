@@ -1,86 +1,111 @@
 "use client";
 
 import { ContactShadows, OrbitControls } from "@react-three/drei";
-import { Canvas } from "@react-three/fiber";
-import { useEffect, useMemo } from "react";
-import { CanvasTexture, RepeatWrapping, SRGBColorSpace } from "three";
+import { Canvas, useThree } from "@react-three/fiber";
+import { useEffect, useMemo, useRef } from "react";
+import { BoxGeometry, type MeshPhysicalMaterial } from "three";
 
-/** Protsedurali granit teksturasi (rasm yuklanmaydi): asosiy rang + dog'lar. */
-function createGraniteTexture(color: string, speckle: string): CanvasTexture {
-  const size = 512;
-  const canvas = document.createElement("canvas");
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext("2d");
-  if (ctx) {
-    ctx.fillStyle = color;
-    ctx.fillRect(0, 0, size, size);
-    // Barqaror (deterministik) tasodif: har safar bir xil naqsh
-    let seed = 7;
-    const random = () => {
-      seed = (seed * 16807) % 2147483647;
-      return seed / 2147483647;
-    };
-    for (let i = 0; i < 9000; i += 1) {
-      const r = random();
-      ctx.globalAlpha = 0.25 + random() * 0.6;
-      ctx.fillStyle = r < 0.55 ? speckle : r < 0.8 ? "#ffffff" : "#000000";
-      const s = 0.6 + random() * 2.4;
-      ctx.fillRect(random() * size, random() * size, s, s);
-    }
-    ctx.globalAlpha = 1;
-  }
-  const texture = new CanvasTexture(canvas);
-  texture.colorSpace = SRGBColorSpace;
-  texture.wrapS = RepeatWrapping;
-  texture.wrapT = RepeatWrapping;
-  texture.anisotropy = 4;
-  return texture;
-}
+import {
+  finishPreset,
+  graniteLook,
+  GRANITE_NORMAL,
+  GRANITE_ROUGHNESS,
+  GRANITE_TEXTURES,
+} from "@/lib/stone";
 
-function useGraniteTexture(color: string, speckle: string): CanvasTexture {
-  const texture = useMemo(() => createGraniteTexture(color, speckle), [color, speckle]);
-  useEffect(() => () => texture.dispose(), [texture]);
-  return texture;
-}
+import { applyFinish, scaleBoxUvs, usePbrTextures, useRoomEnvironment } from "./three/pbr";
 
-export default function TileScene({
+/** Ikkala granit teksturasi birga yuklanadi — variant almashganda kutish yo'q. */
+const SPECS = {
+  ks: { url: GRANITE_TEXTURES.ks.map, color: true },
+  bd: { url: GRANITE_TEXTURES.bd.map, color: true },
+  normal: { url: GRANITE_NORMAL },
+  rough: { url: GRANITE_ROUGHNESS },
+};
+
+/** Plitka 40 × 60 sm (1 birlik = 10 sm); tekstura yuqori yuzani to'liq qoplaydi. */
+const TILE_W = 4;
+const TILE_D = 6;
+
+function Tile({
   color,
-  speckle,
-  roughness,
+  finish,
   thicknessCm,
 }: {
   color: string;
-  speckle: string;
-  roughness: number;
+  finish: string;
   thicknessCm: number;
 }) {
-  const map = useGraniteTexture(color, speckle);
-  // Plitka 60 × 40 sm; 1 birlik = 10 sm
+  const textures = usePbrTextures(SPECS);
+  const scene = useThree((state) => state.scene);
+  useRoomEnvironment([scene]);
+  const material = useRef<MeshPhysicalMaterial>(null);
   const height = Math.max(thicknessCm, 1) / 10;
+  const look = useMemo(() => graniteLook(color), [color]);
+  const geometry = useMemo(
+    () =>
+      scaleBoxUvs(
+        new BoxGeometry(TILE_W, height, TILE_D),
+        [TILE_W, height, TILE_D],
+        [TILE_W, TILE_D],
+      ),
+    [height],
+  );
+  useEffect(() => () => geometry.dispose(), [geometry]);
+
+  useEffect(() => {
+    if (material.current) applyFinish(material.current, finishPreset(finish), look.tint);
+  }, [finish, look, textures]);
 
   return (
+    <mesh position={[0, height / 2, 0]} geometry={geometry} visible={Boolean(textures)}>
+      <meshPhysicalMaterial
+        ref={material}
+        map={textures ? textures[look.texture] : null}
+        normalMap={textures?.normal ?? null}
+        roughnessMap={textures?.rough ?? null}
+        clearcoat={1}
+        sheenRoughness={0.8}
+        sheenColor="#d7dde3"
+        metalness={0}
+      />
+    </mesh>
+  );
+}
+
+/** Interaktiv "o'zingiz sinab ko'ring" plitkasi: haqiqiy granit (PBR), studiya yorug'ligi. */
+export default function TileScene({
+  color,
+  finish,
+  thicknessCm,
+  active,
+  lowPower,
+}: {
+  color: string;
+  finish: string;
+  thicknessCm: number;
+  /** Ekranda ko'rinmasa — chizish to'xtaydi. */
+  active: boolean;
+  lowPower: boolean;
+}) {
+  return (
     <Canvas
-      dpr={[1, 1.5]}
-      camera={{ position: [5.5, 4.2, 6.5], fov: 35 }}
-      gl={{ antialias: true, powerPreference: "low-power" }}
+      frameloop={active ? "always" : "never"}
+      dpr={lowPower ? 1 : [1, 1.5]}
+      camera={{ position: [6.2, 5.2, 7.4], fov: 33 }}
+      gl={{ antialias: !lowPower, alpha: true, powerPreference: "low-power" }}
       className="absolute inset-0"
     >
-      <ambientLight intensity={0.55} />
-      <directionalLight position={[6, 10, 4]} intensity={2.2} />
-      <directionalLight position={[-6, 3, -4]} intensity={0.5} />
-      <mesh position={[0, height / 2, 0]}>
-        <boxGeometry args={[6, height, 4]} />
-        <meshStandardMaterial map={map} roughness={roughness} metalness={0.05} />
-      </mesh>
-      <ContactShadows position={[0, 0, 0]} opacity={0.45} scale={14} blur={2.4} far={4} />
+      <directionalLight position={[-5, 8, 4]} intensity={1.6} color="#fff1df" />
+      <Tile color={color} finish={finish} thicknessCm={thicknessCm} />
+      <ContactShadows position={[0, 0, 0]} opacity={0.5} scale={16} blur={2.6} far={4} />
       <OrbitControls
         enablePan={false}
         enableZoom={false}
         autoRotate
-        autoRotateSpeed={0.8}
+        autoRotateSpeed={0.7}
         minPolarAngle={0.3}
-        maxPolarAngle={1.35}
+        maxPolarAngle={1.3}
       />
     </Canvas>
   );
