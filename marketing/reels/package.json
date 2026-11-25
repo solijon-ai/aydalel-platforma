@@ -1,0 +1,13 @@
+{
+  "name": "aydalel-reels",
+  "private": true,
+  "description": "Ijtimoiy tarmoqlar uchun motion videolar: HTML + GSAP kompozitsiya, Chrome'da kadrma-kadr, ffmpeg bilan MP4.",
+  "type": "module",
+  "scripts": {
+    "render": "node render.mjs"
+  },
+  "dependencies": {
+    "gsap": "3.15.1",
+    "puppeteer-core": "25.17.0"
+  }
+}

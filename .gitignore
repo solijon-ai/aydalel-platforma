@@ -34,3 +34,6 @@ Thumbs.db
 
 # Lokal fayl ombori (dev)
 storage/
+
+# Marketing videolar (render natijasi — repoga emas)
+marketing/reels/out/

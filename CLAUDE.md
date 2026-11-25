@@ -63,6 +63,7 @@ Jamoa boshqa stekni tanlasa, shu faylni yangilang. Stekni vazifa o'rtasida o'zga
   /ui             Umumiy React komponentlar
   /shared-types   API sxemalaridan generatsiya qilingan TS turlar
 /templates        Soha shablonlari (YAML): rollar, modullar, bosqichlar, maydonlar. Kod emas, ma'lumot
+/marketing/reels  Ijtimoiy tarmoqlar uchun motion videolar: HTML + GSAP → Chrome → ffmpeg → MP4 (bepul)
 /tests            Backend testlari (haqiqiy PostgreSQL'da)
 /infra            docker, compose, postgres init, backup skriptlari
 /docs             Qo'shimcha hujjatlar, ADR (arxitektura qarorlari)

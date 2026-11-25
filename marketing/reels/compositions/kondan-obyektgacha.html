@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <title>Aydalel — Kondan obyektgacha (Reels, 9:16)</title>
+    <!--
+      Instagram/Telegram uchun 15 soniyalik motion video (1080×1920). GSAP vaqt chizig'i to'xtatilgan
+      holda quriladi, `window.__seek(t)` har kadrni aniq vaqtga o'tkazadi (render.mjs). Fon — saytdagi
+      AI film kadrlari (orqada xira, oldinda tiniq 16:9 karta), tosh namunalari — sayt suratlari.
+      Ovoz yo'q: musiqa Instagram'da qo'shiladi.
+    -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=block"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #121417;
+        --cream: #efe8dd;
+        --stone-ink: #1d2126;
+        --bronze: #b0763a;
+        --bronze-light: #d9a06a;
+        --bronze-dark: #8a5826;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--ink);
+      }
+      #stage {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--ink);
+        font-family: Inter, system-ui, sans-serif;
+        color: #fff;
+      }
+      .layer {
+        position: absolute;
+        inset: 0;
+      }
+      .serif {
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-weight: 500;
+        text-transform: uppercase;
+        line-height: 0.92;
+        letter-spacing: 0.01em;
+        font-variant-numeric: lining-nums;
+      }
+      .eyebrow {
+        font-size: 32px;
+        font-weight: 600;
+        letter-spacing: 0.26em;
+        text-transform: uppercase;
+        color: var(--bronze-light);
+        display: flex;
+        align-items: center;
+        gap: 22px;
+      }
+      .eyebrow::before {
+        content: "";
+        width: 64px;
+        height: 2px;
+        background: currentColor;
+      }
+      /* SplitText niqoblari: pastga tushuvchi harflar kesilmasin */
+      .split > div {
+        padding-bottom: 0.08em;
+        margin-bottom: -0.08em;
+      }
+
+      /* Film: orqada xira (kayfiyat), oldinda tiniq 16:9 karta */
+      #bg {
+        position: absolute;
+        inset: -60px;
+        width: 1200px;
+        height: 2040px;
+        filter: blur(38px) brightness(0.5) saturate(1.1);
+      }
+      #shade {
+        background:
+          linear-gradient(180deg, rgb(18 20 23 / 0.55) 0%, transparent 28%),
+          linear-gradient(0deg, rgb(18 20 23 / 0.75) 0%, transparent 45%);
+      }
+      #card {
+        position: absolute;
+        left: 48px;
+        top: 700px;
+        width: 984px;
+        height: 554px;
+        border-radius: 38px;
+        overflow: hidden;
+        box-shadow:
+          0 60px 120px -40px rgb(0 0 0 / 0.8),
+          0 0 0 1px rgb(255 255 255 / 0.08);
+        transform-origin: 50% 50%;
+      }
+      #card canvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+
+      /* 1-sahna: sarlavha */
+      #intro {
+        position: absolute;
+        left: 72px;
+        right: 72px;
+        top: 250px;
+      }
+      #intro h1 {
+        margin-top: 34px;
+        font-size: 168px;
+      }
+
+      /* 2-sahna: bosqichlar */
+      #steps {
+        position: absolute;
+        left: 72px;
+        right: 72px;
+        top: 1330px;
+      }
+      .step {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+      }
+      .step .num {
+        font-size: 34px;
+        letter-spacing: 0.2em;
+        color: var(--bronze-light);
+        font-weight: 600;
+      }
+      .step h2 {
+        margin-top: 18px;
+        font-size: 128px;
+      }
+      .step p {
+        margin-top: 26px;
+        font-size: 42px;
+        line-height: 1.4;
+        color: rgb(255 255 255 / 0.85);
+        max-width: 860px;
+      }
+      #progress {
+        position: absolute;
+        left: 72px;
+        right: 72px;
+        top: 1250px;
+        height: 3px;
+        background: rgb(255 255 255 / 0.18);
+        border-radius: 3px;
+        overflow: hidden;
+      }
+      #progress i {
+        position: absolute;
+        inset: 0;
+        background: var(--bronze-light);
+        transform-origin: 0 50%;
+        transform: scaleX(0);
+      }
+
+      /* 3-sahna: kolleksiya (krem) */
+      #cream {
+        background: var(--cream);
+        clip-path: circle(0% at 50% 50%);
+      }
+      #collection {
+        color: var(--stone-ink);
+      }
+      #collection .eyebrow {
+        position: absolute;
+        left: 72px;
+        top: 250px;
+        color: var(--bronze-dark);
+      }
+      #collection h2 {
+        position: absolute;
+        left: 72px;
+        right: 72px;
+        top: 320px;
+        font-size: 150px;
+      }
+      .sample {
+        position: absolute;
+        left: 50%;
+        top: 760px;
+        width: 400px;
+        height: 533px;
+        margin-left: -200px;
+        border-radius: 200px 200px 28px 28px;
+        overflow: hidden;
+        background: #e2d7c6;
+        box-shadow: 0 50px 90px -40px rgb(60 44 26 / 0.55);
+      }
+      .sample img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 50% 60%;
+        display: block;
+      }
+      .label {
+        position: absolute;
+        top: 1330px;
+        width: 360px;
+        margin-left: -180px;
+        text-align: center;
+        font-size: 40px;
+        font-weight: 600;
+        color: var(--stone-ink);
+      }
+      #chips {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 1470px;
+        display: flex;
+        justify-content: center;
+        gap: 22px;
+      }
+      .chip {
+        padding: 22px 36px;
+        border-radius: 999px;
+        background: #fff;
+        box-shadow: 0 20px 40px -24px rgb(60 44 26 / 0.45);
+        font-size: 36px;
+        font-weight: 500;
+        color: var(--stone-ink);
+      }
+
+      /* 4-sahna: yakun */
+      #outro {
+        position: absolute;
+        left: 72px;
+        right: 72px;
+        top: 250px;
+      }
+      #outro h2 {
+        margin-top: 34px;
+        font-size: 176px;
+      }
+      #cta {
+        position: absolute;
+        left: 72px;
+        top: 1380px;
+        display: flex;
+        align-items: center;
+        gap: 26px;
+        padding: 30px 46px;
+        border-radius: 999px;
+        background: var(--bronze-dark);
+        font-size: 42px;
+        font-weight: 600;
+        box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.7);
+      }
+      #cta svg {
+        width: 40px;
+        height: 40px;
+      }
+      #brand {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 120px;
+        text-align: center;
+        font-size: 64px;
+        letter-spacing: 0.32em;
+        color: rgb(255 255 255 / 0.85);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage">
+      <!-- Film qatlami -->
+      <div id="filmLayer" class="layer">
+        <canvas id="bg" width="540" height="960"></canvas>
+        <div id="shade" class="layer"></div>
+        <div id="card"><canvas id="film" width="1280" height="720"></canvas></div>
+      </div>
+
+      <!-- 1: ochilish -->
+      <div id="intro">
+        <p class="eyebrow" id="introEyebrow">O'z konimiz · O'z zavodimiz</p>
+        <h1 class="serif split" id="introTitle">Tosh —<br />abadiy.</h1>
+      </div>
+
+      <!-- 2: kondan obyektgacha -->
+      <div id="progress"><i></i></div>
+      <div id="steps">
+        <div class="step" id="step1">
+          <p class="num">01 / 03</p>
+          <h2 class="serif split">Kesish</h2>
+          <p>Zavodimizda olmos arralarda — 1,8 sm dan 8 sm gacha.</p>
+        </div>
+        <div class="step" id="step2">
+          <p class="num">02 / 03</p>
+          <h2 class="serif split">Yotqizish</h2>
+          <p>O'lchamga kesilib, paddonlarda yetkaziladi.</p>
+        </div>
+        <div class="step" id="step3">
+          <p class="num">03 / 03</p>
+          <h2 class="serif split">Obyekt</h2>
+          <p>Hovli, maydon yoki fasad — tosh o'n yillar xizmat qiladi.</p>
+        </div>
+      </div>
+
+      <!-- 3: kolleksiya -->
+      <div id="cream" class="layer">
+        <div id="collection" class="layer">
+          <p class="eyebrow">Kolleksiya</p>
+          <h2 class="serif split" id="collTitle">Tosh navlari</h2>
+          <div class="sample" id="s1"><img src="../../../apps/site/public/media/story/pedestal-bd-896.webp" alt="" /></div>
+          <div class="sample" id="s3"><img src="../../../apps/site/public/media/story/pedestal-b-896.webp" alt="" /></div>
+          <div class="sample" id="s2"><img src="../../../apps/site/public/media/story/pedestal-1200.webp" alt="" /></div>
+          <p class="label" id="l1" style="left: calc(50% - 300px)">Black Diamond</p>
+          <p class="label" id="l2" style="left: 50%">Ko'k saroy</p>
+          <p class="label" id="l3" style="left: calc(50% + 300px)">B nav</p>
+          <div id="chips">
+            <span class="chip">1,8 – 8 sm</span>
+            <span class="chip">Silliqlangan · Termo · Matlangan</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4: yakun -->
+      <div id="outro">
+        <p class="eyebrow" id="outroEyebrow">To'g'ridan-to'g'ri zavoddan</p>
+        <h2 class="serif split" id="outroTitle">Zavod<br />narxida.</h2>
+      </div>
+      <div id="cta">
+        Narxni bilish — profildagi havola
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" id="arrow"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
+      </div>
+      <p class="serif" id="brand">Aydalel</p>
+    </div>
+
+    <script src="../node_modules/gsap/dist/gsap.min.js"></script>
+    <script src="../node_modules/gsap/dist/SplitText.min.js"></script>
+    <script>
+      gsap.registerPlugin(SplitText);
+      const FILM = "../../../apps/site/public/media/film/stone/1280/";
+      const FRAMES = 298;
+      const DURATION = 15;
+      window.__duration = DURATION;
+
+      // Film kadri vaqt bo'yicha: ochilish (suv), bosqichlar (zavod → hovli), yakun (oqshomdagi uy)
+      const SEGMENTS = [
+        [0, 3.2, 0, 45],
+        [3.2, 7.45, 45, 235],
+        [7.45, 11.4, 235, 250],
+        [11.4, 15, 252, 297],
+      ];
+      function frameAt(t) {
+        for (const [t0, t1, f0, f1] of SEGMENTS) {
+          if (t <= t1) {
+            const k = Math.min(Math.max((t - t0) / (t1 - t0), 0), 1);
+            return Math.round(f0 + (f1 - f0) * k);
+          }
+        }
+        return FRAMES - 1;
+      }
+
+      const images = [];
+      function load(src) {
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => resolve(null);
+          img.src = src;
+        });
+      }
+
+      const film = document.getElementById("film").getContext("2d");
+      const bg = document.getElementById("bg").getContext("2d");
+      function drawFilm(index) {
+        const img = images[index] ?? images.find(Boolean);
+        if (!img) return;
+        film.drawImage(img, 0, 0, 1280, 720);
+        // Orqa fon: kadrning markaziy bo'lagi, tik (9:16) — xira kayfiyat
+        const sw = (720 * 9) / 16;
+        bg.drawImage(img, (1280 - sw) / 2, 0, sw, 720, 0, 0, 540, 960);
+      }
+
+      function rise(el, at, tl, opts = {}) {
+        const split = SplitText.create(el, { type: "lines,chars", mask: "lines" });
+        tl.from(split.chars, { yPercent: 118, duration: 1.05, ease: "expo.out", stagger: 0.035, ...opts }, at);
+        return split;
+      }
+      function sink(split, at, tl) {
+        tl.to(split.lines, { yPercent: -120, duration: 0.6, ease: "power3.in", stagger: 0.05 }, at);
+      }
+
+      async function build() {
+        await document.fonts.ready;
+        const loaded = await Promise.all(
+          Array.from({ length: FRAMES }, (_, i) => load(`${FILM}${String(i + 1).padStart(3, "0")}.webp`)),
+        );
+        images.push(...loaded);
+        await Promise.all([...document.images].map((img) => img.decode().catch(() => undefined)));
+
+        const tl = gsap.timeline({ paused: true });
+
+        // 1) Ochilish: karta yaqinlashadi, sarlavha harfma-harf
+        tl.fromTo("#card", { scale: 0.9, y: 60, opacity: 0 }, { scale: 1, y: 0, opacity: 1, duration: 1.4, ease: "expo.out" }, 0);
+        tl.fromTo("#filmLayer #bg", { opacity: 0 }, { opacity: 1, duration: 1.2, ease: "power2.out" }, 0);
+        tl.from("#introEyebrow", { y: 24, opacity: 0, duration: 0.9, ease: "power3.out" }, 0.25);
+        const intro = rise(document.getElementById("introTitle"), 0.4, tl);
+        tl.to("#introEyebrow", { opacity: 0, duration: 0.4 }, 2.85);
+        sink(intro, 2.8, tl);
+
+        // 2) Bosqichlar: karta biroz kattalashadi, ostida matnlar almashadi
+        tl.to("#card", { top: 640, scale: 1.02, duration: 1.2, ease: "power3.inOut" }, 2.9);
+        tl.fromTo("#progress i", { scaleX: 0 }, { scaleX: 1, duration: 4.1, ease: "none" }, 3.3);
+        tl.from("#progress", { opacity: 0, duration: 0.5 }, 3.2);
+        const steps = ["#step1", "#step2", "#step3"].map((id) => document.querySelector(id));
+        const starts = [3.35, 4.75, 6.15];
+        steps.forEach((step, i) => {
+          const at = starts[i];
+          const split = rise(step.querySelector("h2"), at, tl);
+          tl.from(step.querySelector(".num"), { y: 20, opacity: 0, duration: 0.6, ease: "power3.out" }, at - 0.05);
+          tl.from(step.querySelector("p:last-child"), { y: 24, opacity: 0, duration: 0.7, ease: "power3.out" }, at + 0.25);
+          if (i < steps.length - 1) {
+            const out = starts[i + 1] - 0.75;
+            sink(split, out, tl);
+            tl.to([step.querySelector(".num"), step.querySelector("p:last-child")], { opacity: 0, y: -16, duration: 0.35 }, out);
+          } else {
+            tl.to(step, { opacity: 0, y: -30, duration: 0.5, ease: "power2.in" }, 7.3);
+          }
+        });
+        tl.to("#progress", { opacity: 0, duration: 0.4 }, 7.3);
+
+        // 3) Kolleksiya: krem doira ochiladi, namunalar uchib kelib yelpig'ichdek turadi
+        tl.to("#cream", { clipPath: "circle(150% at 50% 50%)", duration: 1.0, ease: "power3.inOut" }, 7.45);
+        tl.to("#card", { scale: 0.8, opacity: 0, duration: 0.8, ease: "power2.in" }, 7.45);
+        tl.from("#collection .eyebrow", { y: 20, opacity: 0, duration: 0.7, ease: "power3.out" }, 8.0);
+        const coll = rise(document.getElementById("collTitle"), 8.05, tl);
+        const fan = [
+          ["#s1", -300, 40, -8],
+          ["#s2", 0, 0, 0],
+          ["#s3", 300, 40, 8],
+        ];
+        fan.forEach(([id, x, y, r], i) => {
+          tl.fromTo(
+            id,
+            { x: x * 0.4, y: 1100, rotation: r * 3, scale: 0.9 },
+            { x, y, rotation: r, scale: id === "#s2" ? 1.04 : 0.94, duration: 1.3, ease: "expo.out" },
+            8.35 + i * 0.14,
+          );
+        });
+        tl.from(["#l1", "#l2", "#l3"], { y: 20, opacity: 0, duration: 0.7, ease: "power3.out", stagger: 0.1 }, 9.55);
+        tl.from("#chips .chip", { y: 24, opacity: 0, duration: 0.7, ease: "power3.out", stagger: 0.12 }, 10.1);
+
+        // 4) Yakun: qorong'i doira qaytadi, oqshomdagi uy, "Zavod narxida", chaqiriq
+        tl.to("#cream", { clipPath: "circle(0% at 50% 100%)", duration: 1.0, ease: "power3.inOut" }, 11.2);
+        tl.to(".sample", { y: "-=160", opacity: 0, duration: 0.8, ease: "power2.in", stagger: 0.05 }, 11.1);
+        tl.set("#card", { top: 760 }, 11.3);
+        tl.fromTo("#card", { scale: 1.08, opacity: 0 }, { scale: 1, opacity: 1, duration: 1.2, ease: "expo.out" }, 11.45);
+        tl.from("#outroEyebrow", { y: 24, opacity: 0, duration: 0.8, ease: "power3.out" }, 11.75);
+        rise(document.getElementById("outroTitle"), 11.85, tl);
+        tl.from("#cta", { y: 60, opacity: 0, duration: 0.9, ease: "expo.out" }, 12.9);
+        tl.to("#arrow", { y: -10, duration: 0.45, ease: "sine.inOut", yoyo: true, repeat: 3 }, 13.4);
+        tl.from("#brand", { y: 30, opacity: 0, letterSpacing: "0.6em", duration: 1.2, ease: "expo.out" }, 13.3);
+
+        window.__seek = (t) => {
+          tl.seek(Math.min(Math.max(t, 0), DURATION), false);
+          drawFilm(frameAt(t));
+        };
+        window.__seek(0);
+        window.__ready = true;
+      }
+      build();
+    </script>
+  </body>
+</html>
