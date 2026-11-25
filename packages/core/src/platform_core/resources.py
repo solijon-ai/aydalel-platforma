@@ -49,6 +49,7 @@ SENSITIVE_FIELDS = frozenset(
         "profit_base",
         "min_price",
         "lifetime_profit_base",
+        "profit_estimate",
     }
 )
 _BASE_OUT = ("id", "created_at", "updated_at", "created_by")
@@ -92,10 +93,21 @@ def can_view_margin(principal: Principal) -> bool:
     return principal.can(MARGIN_PERMISSION)
 
 
+def _strip(value: Any) -> Any:
+    # JSONB ichidagi maydonlar ham (masalan, tender smetasi `estimate.profit_estimate`).
+    if isinstance(value, dict):
+        return {k: _strip(v) for k, v in value.items() if k not in SENSITIVE_FIELDS}
+    if isinstance(value, list):
+        return [_strip(v) for v in value]
+    return value
+
+
 def strip_sensitive(principal: Principal, data: dict[str, Any]) -> dict[str, Any]:
+    """Tannarx/marja/foyda maydonlarini kesadi (ichma-ich JSON ham) — `finance.view_margin` siz."""
     if can_view_margin(principal):
         return data
-    return {k: v for k, v in data.items() if k not in SENSITIVE_FIELDS}
+    stripped: dict[str, Any] = _strip(data)
+    return stripped
 
 
 def assert_sensitive_write(principal: Principal, data: Mapping[str, Any]) -> None:

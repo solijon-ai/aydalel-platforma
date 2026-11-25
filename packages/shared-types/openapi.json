@@ -40885,6 +40885,14 @@
       },
       "type": "object",
       "title": "Plan"
+     },
+     "forecast": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Forecast",
+      "default": {}
      }
     },
     "type": "object",

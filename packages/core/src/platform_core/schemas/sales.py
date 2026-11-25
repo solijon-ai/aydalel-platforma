@@ -168,6 +168,7 @@ class KpiTeamRowOut(BaseModel):
     name: str
     fact: dict[str, Decimal]
     plan: dict[str, Decimal]
+    forecast: dict[str, Decimal] = {}
 
 
 class RouteStopOut(BaseModel):

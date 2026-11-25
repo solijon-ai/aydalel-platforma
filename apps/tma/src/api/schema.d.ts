@@ -8456,6 +8456,13 @@ export interface components {
             plan: {
                 [key: string]: string;
             };
+            /**
+             * Forecast
+             * @default {}
+             */
+            forecast?: {
+                [key: string]: string;
+            };
         };
         /**
          * LeadIn

@@ -341,3 +341,35 @@ def test_localized_fallback_prefers_english_for_foreign_languages() -> None:
     assert localized({"uz": "Nav"}, "zh") == "Nav"
     assert localized({"en": "Grade"}, "ru") == "Grade"
     assert localized({}, "uz") == ""
+
+
+def test_strip_sensitive_cleans_nested_json() -> None:
+    """Tender smetasi kabi JSONB ichidagi foyda ham marja ruxsatisiz kesiladi (4.2)."""
+    from uuid import uuid4
+
+    from platform_core.rbac import Principal
+    from platform_core.resources import strip_sensitive
+
+    principal = Principal(
+        account_id=uuid4(),
+        tenant_id=uuid4(),
+        membership_id=uuid4(),
+        session_id=None,
+        display_name="M",
+        locale="uz",
+        roles=frozenset({"manager"}),
+        grants={"radar.read": "all"},
+        enabled_modules=frozenset({"radar"}),
+    )
+    data = {
+        "title": "Lot",
+        "profit": "10",
+        "estimate": {"total": "100", "profit_estimate": "30", "items": [{"cost_price": "5"}]},
+        "summary": {"profit_estimate": "30", "need": "plitka"},
+    }
+    out = strip_sensitive(principal, data)
+    assert out == {
+        "title": "Lot",
+        "estimate": {"total": "100", "items": [{}]},
+        "summary": {"need": "plitka"},
+    }

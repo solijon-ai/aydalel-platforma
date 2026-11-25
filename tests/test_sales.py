@@ -247,6 +247,9 @@ async def test_kpi_me_plan_fact_forecast_and_bonus(client_factory: Any) -> None:
         assert any(b["amount"] == "50.00" for b in bonuses)
         team = (await client.get(f"{API}/kpi/team", headers=owner)).json()
         assert team[0]["membership_id"] == str(manager.id)
+        # Prognoz (joriy sur'at bo'yicha) faktdan kam bo'lmaydi; marja ruxsati bilan foyda ham bor.
+        assert set(team[0]["forecast"]) == set(team[0]["fact"])
+        assert Decimal(team[0]["forecast"]["revenue"]) >= Decimal(team[0]["fact"]["revenue"])
 
 
 def _sign(secret: str, body: bytes) -> str:

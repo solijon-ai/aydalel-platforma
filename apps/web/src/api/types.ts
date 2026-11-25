@@ -128,6 +128,102 @@ export interface ResourceTypes {
   };
   reservations: { out: S["_ReservationFieldsOut"] } & RO;
   deliveries: { out: S["DeliveryOut"]; create: S["DeliveryIn"]; patch: S["DeliveryInPatch"] };
+  // --- Sotuv metodikasi, KPI, telefoniya, dala savdosi (6-qadam) ---
+  playbooks: { out: S["PlaybookOut"]; create: S["PlaybookIn"]; patch: S["PlaybookInPatch"] };
+  objections: { out: S["ObjectionOut"]; create: S["ObjectionIn"]; patch: S["ObjectionInPatch"] };
+  offers: { out: S["OfferOut"]; create: S["OfferIn"]; patch: S["OfferInPatch"] };
+  appointments: {
+    out: S["AppointmentOut"];
+    create: S["AppointmentIn"];
+    patch: S["AppointmentInPatch"];
+  };
+  "kpi-plans": { out: S["KpiPlanOut"]; create: S["KpiPlanIn"]; patch: S["KpiPlanInPatch"] };
+  compensations: {
+    out: S["CompensationOut"];
+    create: S["CompensationIn"];
+    patch: S["CompensationInPatch"];
+  };
+  /** Faqat holat o'zgartiriladi (hisoblash — `POST /bonuses/calculate`) */
+  bonuses: { out: S["_BonusFieldsOut"]; create: never; patch: S["_BonusFieldsPatch"] };
+  calls: { out: S["_CallFieldsOut"] } & RO;
+  "call-scores": {
+    out: S["CallScoreOut"];
+    create: S["CallScoreIn"];
+    patch: S["CallScoreInPatch"];
+  };
+  "site-objects": {
+    out: S["SiteObjectOut"];
+    create: S["SiteObjectIn"];
+    patch: S["SiteObjectInPatch"];
+  };
+  /** Yaratish — tma'dan (`POST /visits`, oflayn navbat) */
+  visits: { out: S["VisitOut"]; create: never; patch: S["VisitInPatch"] };
+  // --- Marketing, hamkorlar (7-qadam) ---
+  "content-items": {
+    out: S["ContentItemOut"];
+    create: S["ContentItemIn"];
+    patch: S["ContentItemInPatch"];
+  };
+  "content-scripts": {
+    out: S["ContentScriptOut"];
+    create: S["ContentScriptIn"];
+    patch: S["ContentScriptInPatch"];
+  };
+  "shooting-days": {
+    out: S["ShootingDayOut"];
+    create: S["ShootingDayIn"];
+    patch: S["ShootingDayInPatch"];
+  };
+  "keyword-autoreplies": {
+    out: S["AutoreplyOut"];
+    create: S["AutoreplyIn"];
+    patch: S["AutoreplyInPatch"];
+  };
+  partners: { out: S["PartnerOut"]; create: S["PartnerIn"]; patch: S["PartnerInPatch"] };
+  "partner-referrals": {
+    out: S["ReferralOut"];
+    create: S["ReferralIn"];
+    patch: S["ReferralInPatch"];
+  };
+  "cashback-ledger": { out: S["platform_core__resources___LedgerFieldsOut__1"] } & RO;
+  "loyalty-points": { out: S["platform_core__resources___LedgerFieldsOut__2"] } & RO;
+  // --- Imkoniyatlar radari va eksport (8-qadam) ---
+  tenders: { out: S["TenderOut"]; create: S["TenderIn"]; patch: S["TenderInPatch"] };
+  "tender-filters": {
+    out: S["TenderFilterOut"];
+    create: S["TenderFilterIn"];
+    patch: S["TenderFilterInPatch"];
+  };
+  "tender-sources": {
+    out: S["TenderSourceOut"];
+    create: S["TenderSourceIn"];
+    patch: S["TenderSourceInPatch"];
+  };
+  "tender-awards": { out: S["AwardFieldsOut"] } & RO;
+  opportunities: {
+    out: S["OpportunityOut"];
+    create: S["OpportunityIn"];
+    patch: S["OpportunityInPatch"];
+  };
+  events: { out: S["EventOut"]; create: S["EventIn"]; patch: S["EventInPatch"] };
+  "competitor-prices": {
+    out: S["CompetitorPriceOut"];
+    create: S["CompetitorPriceIn"];
+    patch: S["CompetitorPriceInPatch"];
+  };
+  "export-shipments": {
+    out: S["ShipmentOut"];
+    create: S["ShipmentIn"];
+    patch: S["ShipmentInPatch"];
+  };
+  samples: { out: S["SampleOut"]; create: S["SampleIn"]; patch: S["SampleInPatch"] };
+  /** Yaratish — `POST /export-shipments/{id}/documents` */
+  "export-documents": { out: S["_DocFieldsOut"] } & RO;
+  "email-sequences": {
+    out: S["EmailSequenceOut"];
+    create: S["EmailSequenceIn"];
+    patch: S["EmailSequenceInPatch"];
+  };
 }
 
 export type ResourceKey = keyof ResourceTypes;
@@ -213,3 +309,20 @@ export interface TrendPoint {
   cash: string;
   profit?: string;
 }
+
+// --- 6–9-qadam maxsus ekranlari (sxemadagi turlar) ---
+export type Tender = S["TenderOut"];
+export type Shipment = S["ShipmentOut"];
+export type ExportDocument = S["_DocFieldsOut"];
+export type Call = S["_CallFieldsOut"];
+export type Funnel = S["FunnelOut"];
+export type KpiTeamRow = S["KpiTeamRowOut"];
+export type ContentReport = S["ContentReportOut"];
+export type LeaderboardRow = S["LeaderboardRowOut"];
+export type RetentionMetrics = S["RetentionMetricsOut"];
+export type Competitors = S["CompetitorsOut"];
+export type ExportPrice = S["ExportPriceOut"];
+export type Insight = S["InsightOut"];
+export type Billing = S["BillingOut"];
+export type Plan = S["PlanOut"];
+export type Onboarding = S["OnboardingOut"];

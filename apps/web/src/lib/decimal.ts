@@ -107,3 +107,26 @@ export function multiplyStrings(
   if (!x || !y) return null;
   return toFixed(mul(x, y), 2);
 }
+
+/**
+ * Ulush a / b (masalan, fakt / reja) — `scale` xonali satr, yarmidan yuqoriga yaxlitlanadi.
+ * Faqat ko'rsatish uchun; b nol yoki qiymat yo'q bo'lsa null.
+ */
+export function divideStrings(
+  a: string | null | undefined,
+  b: string | null | undefined,
+  scale = 4,
+): string | null {
+  const x = parseDec(a);
+  const y = parseDec(b);
+  if (!x || !y || isZero(y)) return null;
+  // x/y = (xu / 10^xs) / (yu / 10^ys); natija `scale + 1` xona bilan hisoblanib yaxlitlanadi.
+  const extra = scale + 1;
+  let num = x.units * pow10(y.scale + extra);
+  let den = y.units * pow10(x.scale);
+  if (den < 0n) {
+    num = -num;
+    den = -den;
+  }
+  return toFixed(rescale({ units: num / den, scale: extra }, scale), scale);
+}

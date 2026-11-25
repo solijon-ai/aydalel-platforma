@@ -17,11 +17,12 @@ import {
 import { InlineError } from "@/components/ui/states";
 import { useToast } from "@/components/ui/toast";
 import { useI18n } from "@/i18n/I18nProvider";
+import { formatDateTime } from "@/lib/format";
 
 const MIN_PASSWORD = 10;
 
 export default function ProfilePage() {
-  const { t, te } = useI18n();
+  const { t, te, lang } = useI18n();
   const { me } = useAuth();
   const toast = useToast();
   const [current, setCurrent] = React.useState("");
@@ -30,6 +31,13 @@ export default function ProfilePage() {
   const [local, setLocal] = React.useState<string | null>(null);
   const [error, setError] = React.useState<unknown>(null);
   const [busy, setBusy] = React.useState(false);
+  const [link, setLink] = React.useState<{
+    url: string | null;
+    start_parameter: string;
+    expires_at: string;
+  } | null>(null);
+  const [linking, setLinking] = React.useState(false);
+  const [linkError, setLinkError] = React.useState<unknown>(null);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -56,6 +64,20 @@ export default function ProfilePage() {
     }
   }
 
+  async function linkTelegram() {
+    setLinkError(null);
+    setLinking(true);
+    try {
+      const out = await unwrap(api.POST("/api/v1/me/telegram-link", {}));
+      setLink(out);
+      if (out.url) window.open(out.url, "_blank", "noopener,noreferrer");
+    } catch (err) {
+      setLinkError(err);
+    } finally {
+      setLinking(false);
+    }
+  }
+
   if (!me) return null;
   return (
     <div className="flex max-w-3xl flex-col gap-4">
@@ -71,6 +93,46 @@ export default function ProfilePage() {
               { label: t("settings.baseCurrency"), value: me.tenant.base_currency },
             ]}
           />
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("profile.telegram")}</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-3 text-sm">
+          <p>{me.telegram_linked ? t("profile.telegramLinked") : t("profile.telegramHint")}</p>
+          {link ? (
+            <div className="rounded-md border bg-muted/40 p-3">
+              {link.url ? (
+                <a
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-primary hover:underline"
+                >
+                  {t("profile.telegramOpenBot")}
+                </a>
+              ) : (
+                <p>
+                  {t("profile.telegramSendCommand")}{" "}
+                  <code className="break-all">/start {link.start_parameter}</code>
+                </p>
+              )}
+              <p className="mt-1 text-xs text-muted-foreground">
+                {t("profile.telegramExpires", { time: formatDateTime(link.expires_at, lang) })}
+              </p>
+            </div>
+          ) : null}
+          <InlineError error={linkError} />
+          <Button
+            type="button"
+            variant={me.telegram_linked ? "outline" : "default"}
+            loading={linking}
+            onClick={() => void linkTelegram()}
+            className="justify-self-start self-start"
+          >
+            {me.telegram_linked ? t("profile.telegramRelink") : t("profile.telegramLink")}
+          </Button>
         </CardContent>
       </Card>
       <Card>

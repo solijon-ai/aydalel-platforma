@@ -5,10 +5,11 @@ import { AlertTriangle, ArrowDownRight, ArrowUpRight, Lightbulb, Minus } from "l
 import Link from "next/link";
 import * as React from "react";
 import {
+  Bar,
   CartesianGrid,
+  ComposedChart,
   Legend,
   Line,
-  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -123,7 +124,7 @@ function TrendChart({ days }: { days: number }) {
   return (
     <div className="h-64 w-full" role="img" aria-label={t("dashboard.trend")}>
       <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+        <ComposedChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
           <XAxis
             dataKey="day"
@@ -152,27 +153,24 @@ function TrendChart({ days }: { days: number }) {
             labelFormatter={(d) => formatDate(String(d), lang)}
           />
           <Legend wrapperStyle={{ fontSize: 12 }} />
-          <Line
+          {/* Kunlik summalar — ustun (kunlar orasida "silliq" oraliq qiymat yo'q). */}
+          <Bar
             yAxisId="money"
-            type="monotone"
             dataKey="revenue"
             name={t("dashboard.revenue")}
-            stroke="var(--color-primary)"
-            strokeWidth={2}
-            dot={false}
+            fill="var(--color-primary)"
+            maxBarSize={14}
           />
-          <Line
+          <Bar
             yAxisId="money"
-            type="monotone"
             dataKey="cash"
             name={t("dashboard.cashIn")}
-            stroke="var(--color-success)"
-            strokeWidth={2}
-            dot={false}
+            fill="var(--color-success)"
+            maxBarSize={14}
           />
           <Line
             yAxisId="count"
-            type="monotone"
+            type="linear"
             dataKey="leads"
             name={t("dashboard.leads")}
             stroke="var(--color-warning)"
@@ -180,13 +178,13 @@ function TrendChart({ days }: { days: number }) {
           />
           <Line
             yAxisId="count"
-            type="monotone"
+            type="linear"
             dataKey="won"
             name={t("dashboard.won")}
             stroke="var(--color-destructive)"
             dot={false}
           />
-        </LineChart>
+        </ComposedChart>
       </ResponsiveContainer>
     </div>
   );
@@ -275,7 +273,9 @@ export default function DashboardPage() {
       <PageHeader
         title={t("nav.dashboard")}
         description={
-          d ? `${formatDate(d.period.start, lang)} — ${formatDate(d.period.end, lang)}` : undefined
+          d
+            ? `${formatDate(d.period.start, lang)} — ${formatDate(lastDay(d.period.end), lang)}`
+            : undefined
         }
         actions={<Tabs value={period} onChange={setPeriod} items={periods} />}
       />
@@ -511,14 +511,29 @@ export default function DashboardPage() {
                           {row.name}
                         </Link>
                         <span className="whitespace-nowrap text-right">
-                          <Money
-                            value={row.overdue}
-                            currency={cur}
-                            className="font-medium text-destructive"
-                          />
-                          <span className="block text-xs text-muted-foreground">
-                            {t("dashboard.daysOverdue", { n: row.days })}
-                          </span>
+                          {row.days > 0 ? (
+                            <>
+                              <Money
+                                value={row.overdue}
+                                currency={cur}
+                                className="font-medium text-destructive"
+                              />
+                              <span className="block text-xs text-muted-foreground">
+                                {t("dashboard.daysOverdue", { n: row.days })}
+                              </span>
+                            </>
+                          ) : (
+                            <>
+                              <Money
+                                value={row.outstanding}
+                                currency={cur}
+                                className="font-medium"
+                              />
+                              <span className="block text-xs text-muted-foreground">
+                                {t("dashboard.notDueYet")}
+                              </span>
+                            </>
+                          )}
                         </span>
                       </li>
                     ))}
@@ -531,4 +546,9 @@ export default function DashboardPage() {
       ) : null}
     </div>
   );
+}
+
+/** API davr oxirini ochiq chegara sifatida beradi (keyingi kun 00:00) — oxirgi kun ko'rsatiladi. */
+function lastDay(endIso: string): string {
+  return new Date(new Date(endIso).getTime() - 1).toISOString();
 }

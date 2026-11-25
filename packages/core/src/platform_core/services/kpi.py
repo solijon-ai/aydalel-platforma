@@ -292,7 +292,10 @@ async def team(
     tenant = await session.get(Tenant, principal.tenant_id)
     if tenant is None:
         raise NotFound()
-    period = (period or date.today()).replace(day=1)
+    today = datetime.now(ZoneInfo(tenant.timezone)).date()
+    period = (period or today).replace(day=1)
+    _, _, days = month_bounds(period, tenant.timezone)
+    elapsed = days if (period.year, period.month) < (today.year, today.month) else today.day
     members: list[UUID] | None = None
     if scope is Scope.OWN:
         members = [principal.membership_id]
@@ -320,6 +323,8 @@ async def team(
                 "name": names.get(member_id, "—"),
                 "fact": {m: str(values[m]) for m in show},
                 "plan": {m: str(plan[m]) for m in show if m in plan},
+                # Oy oxiri prognozi joriy sur'at bo'yicha (8-bo'lim: reja bajarilishi).
+                "forecast": {m: str(_forecast(values[m], elapsed, days)) for m in show},
             }
         )
     return sorted(result, key=lambda r: -Decimal(r["fact"]["revenue"]))

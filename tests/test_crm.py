@@ -766,3 +766,41 @@ async def test_new_lead_task_settles_on_first_contact_and_close(
             )
         ).all()
     assert late == []
+
+
+async def test_won_deal_updates_contact_purchase_stats_immediately(
+    client_factory: Any, worker_engine: AsyncEngine
+) -> None:
+    """Yutilgan bitimdan keyin mijoz xaridlari darhol (kunlik ishni kutmasdan) yangilanadi."""
+    from platform_core.models.crm import Contact
+
+    company, owner_headers, _, _ = await _setup(client_factory)
+    async with client_factory() as client:
+        contact = (
+            await client.post(
+                f"{API}/contacts",
+                headers=owner_headers,
+                json={"full_name": "Xaridor", "phone": "+998901112233"},
+            )
+        ).json()
+        deal = (
+            await client.post(
+                f"{API}/deals",
+                headers=owner_headers,
+                json={"title": "Xarid", "contact_id": contact["id"]},
+            )
+        ).json()
+        stages = await _items(client, "pipeline-stages?limit=200", owner_headers)
+        won = next(
+            s for s in stages if s["pipeline_id"] == deal["pipeline_id"] and s["kind"] == "won"
+        )
+        moved = await client.post(
+            f"{API}/deals/{deal['id']}/stage", headers=owner_headers, json={"stage_id": won["id"]}
+        )
+        assert moved.status_code == 200, moved.text
+    await outbox.relay_all(worker_engine)
+    async with db_context(tenant_id=company.tenant_id) as session:
+        stored = await session.get(Contact, UUID(contact["id"]))
+        assert stored is not None
+        assert stored.purchase_count == 1
+        assert stored.first_purchase_at is not None

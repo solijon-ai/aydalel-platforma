@@ -65,6 +65,40 @@ describe("permission-based navigation", () => {
     expect(item && isItemVisible(item, manager)).toBe(false);
   });
 
+  it("gates step 6–9 sections by their modules", () => {
+    const access: AccessInfo = {
+      permissions: {
+        "radar.read": "all",
+        "export.read": "all",
+        "partners.read": "all",
+        "retention.read": "all",
+        "sales_method.read": "all",
+        "calls.read": "all",
+        "visits.read": "all",
+        "kpi.read": "all",
+      },
+      enabledModules: [],
+    };
+    // KPI — asosiy modul (doim yoqilgan); qolganlari modul yoqilmaguncha yashirin.
+    expect(keys(access)).toEqual(["kpi-team", "kpi-plans"]);
+    const enabled = keys({ ...access, enabledModules: ["radar", "export", "telephony"] });
+    expect(enabled).toContain("tenders");
+    expect(enabled).toContain("export-calculator");
+    expect(enabled).toContain("calls");
+    expect(enabled).not.toContain("partners");
+    expect(enabled).not.toContain("funnel");
+    expect(enabled).not.toContain("visits");
+  });
+
+  it("guards detail routes of new sections", () => {
+    expect(findNavItem(NAV, "/tenders/abc")?.key).toBe("tenders");
+    expect(findNavItem(NAV, "/export/shipments/abc")?.key).toBe("export-shipments");
+    expect(findNavItem(NAV, "/calls/abc")?.key).toBe("calls");
+    expect(findNavItem(NAV, "/insights/abc")?.key).toBe("insights");
+    expect(findNavItem(NAV, "/partners/leaderboard")?.key).toBe("partners-leaderboard");
+    expect(findNavItem(NAV, "/kpi/plans")?.key).toBe("kpi-plans");
+  });
+
   it("respects scope ranking", () => {
     const access: AccessInfo = { permissions: { "audit.read": "team" }, enabledModules: [] };
     expect(can(access, "audit.read")).toBe(true);

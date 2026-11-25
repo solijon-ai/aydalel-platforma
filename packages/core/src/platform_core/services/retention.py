@@ -15,6 +15,7 @@ from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from typing import Any
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -114,6 +115,29 @@ async def recompute_contact(
         status = "active"
     contact.retention_status = status
     return status if status != previous else None
+
+
+@outbox.on("deal.stage_changed")
+async def on_deal_stage_changed(session: AsyncSession, event: Any) -> None:
+    """Yutilgan (yoki yutilgandan qaytarilgan) bitim — mijoz statistikasi darhol yangilanadi.
+
+    Xaridlar soni, birinchi xarid sanasi va LTV yadro ko'rsatkichlariga (yangi mijozlar, CAC)
+    kerak, shuning uchun retention moduli o'chiq bo'lsa ham hisoblanadi. Holat o'zgarishiga
+    bog'liq ishlar (vazifa, taklif) kunlik `run` da qoladi.
+    """
+    payload = event.payload
+    if "won" not in (payload.get("from_kind"), payload.get("to_kind")):
+        return
+    contact_id = payload.get("contact_id")
+    if not contact_id:
+        return
+    tenant = await session.get(Tenant, event.tenant_id)
+    contact = await session.get(Contact, UUID(contact_id))
+    if tenant is None or contact is None or contact.tenant_id != tenant.id:
+        return
+    config = await settings.get_settings_for(session, tenant.id)
+    today = datetime.now(ZoneInfo(tenant.timezone)).date()
+    await recompute_contact(session, tenant, contact, config=config, today=today)
 
 
 async def run(session: AsyncSession, tenant_id: UUID, *, today: date | None = None) -> int:

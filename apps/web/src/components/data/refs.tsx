@@ -58,7 +58,43 @@ export const REFS: Partial<Record<ResourceKey, RefSpec>> = {
     label: (r) => [str(r.batch_code), str(r.grade), str(r.location)].filter(Boolean).join(" · "),
     searchable: true,
   },
+  playbooks: { label: (r, l) => localized(r.name, l, str(r.code)), searchable: false },
+  objections: { label: (r, l) => localized(r.title, l, str(r.code)), searchable: false },
+  offers: { label: (r, l) => localized(r.title, l, str(r.code)), searchable: false },
+  "site-objects": { label: (r) => str(r.name), searchable: true },
+  calls: {
+    label: (r) => [str(r.from_phone), str(r.to_phone)].filter(Boolean).join(" → "),
+    searchable: false,
+    href: (id) => `/calls/${id}`,
+  },
+  "content-items": {
+    label: (r) =>
+      truncate(str(r.hook_text) || str(r.external_id) || str(r.account_ref) || str(r.id), 60),
+    searchable: true,
+  },
+  "content-scripts": { label: (r) => str(r.title), searchable: true },
+  partners: {
+    label: (r) => [str(r.code), str(r.business)].filter(Boolean).join(" · "),
+    searchable: true,
+  },
+  tenders: { label: (r) => str(r.title), searchable: true, href: (id) => `/tenders/${id}` },
+  "tender-filters": { label: (r) => str(r.name), searchable: false },
+  "tender-sources": { label: (r) => str(r.name) || str(r.code), searchable: false },
+  events: { label: (r) => str(r.name), searchable: true },
+  "email-sequences": { label: (r) => str(r.name), searchable: false },
+  "export-shipments": {
+    label: (r) =>
+      [str(r.destination_country), str(r.destination_port), str(r.incoterm)]
+        .filter(Boolean)
+        .join(" · ") || str(r.id).slice(0, 8),
+    searchable: false,
+    href: (id) => `/export/shipments/${id}`,
+  },
 };
+
+function truncate(text: string, max: number): string {
+  return text.length > max ? `${text.slice(0, max - 1)}…` : text;
+}
 
 export function refLabel(resource: ResourceKey, row: unknown, lang: UiLang): string {
   const spec = REFS[resource];
