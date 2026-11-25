@@ -37,3 +37,11 @@ CC0: mualliflik talab qilinmaydi, tijoriy foydalanish erkin.
 
 `granite-ks-sm`, `granite-bd-sm` (360 px), `paving-sm` (512 px) — yuqoridagi teksturalardan
 `sharp` bilan olingan (WebP).
+
+## Bosh sahifa filmi (`film/stone/`)
+
+Scroll bilan boshqariladigan film — 4 ta AI video klip, Google Flow (Veo 3.1 Lite) da yaratilgan
+(2026-11-25). Har klip oldingisining oxirgi kadridan boshlangan, ffmpeg bilan bitta uzluksiz
+kadrga ulanib, 10 kadr/s WebP ketma-ketlikka ajratilgan (960 va 1280 px kenglikda):
+sayqallangan granit ustida suv → tosh zavodi va olmos arra → granit hovli → oqshomdagi uy.
+Kadrlar sun'iy intellekt bilan yaratilgan; ular kompaniyaning haqiqiy zavodi yoki obyekti emas.

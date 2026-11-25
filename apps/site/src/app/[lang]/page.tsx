@@ -4,13 +4,12 @@ import { notFound } from "next/navigation";
 import { Calculator, type CalculatorProduct } from "@/components/Calculator";
 import { ConfiguratorBar } from "@/components/home/ConfiguratorBar";
 import { StoneGallery } from "@/components/home/StoneGallery";
-import { StoneJourney } from "@/components/home/StoneJourney";
+import { StoneFilm } from "@/components/home/StoneFilm";
 import { LeadForm } from "@/components/LeadForm";
 import {
   Contacts,
   Export,
   Faq,
-  HeroBackdrop,
   HeroCopy,
   Houses,
   Partners,
@@ -76,14 +75,10 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
   const faq = faqBlock(content, lang, dict);
   const stoneTools = hasModule(profile, "stone_tools");
   const calcProducts = calculatorProducts(catalog);
-  // Hikoyadagi 3D plita — birinchi tosh turi (sozlamada birinchi variant)
-  const storyColor = viewer.variants[0]?.color ?? "#7d8a96";
-  const finishName = (code: string, fallback: string) => dict.finishes[code] ?? fallback;
 
   return (
     <>
-      <StoneJourney
-        backdrop={<HeroBackdrop hero={hero} />}
+      <StoneFilm
         hero={
           <HeroCopy
             hero={hero}
@@ -96,14 +91,9 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         eyebrow={story.eyebrow}
         title={story.title}
         subtitle={story.subtitle}
-        stages={story.stages}
+        // Film bo'laklari: zavodda kesish → hovliga yotqizish → tayyor obyekt
+        stages={[1, 3, 4].flatMap((i) => (story.stages[i] ? [story.stages[i]] : []))}
         stageLabel={dict.story.stage}
-        finishNames={[
-          finishName("polished", "polished"),
-          finishName("flamed", "flamed"),
-          finishName("honed", "honed"),
-        ]}
-        variantColor={storyColor}
       />
 
       <section id="products" className="bg-cream">

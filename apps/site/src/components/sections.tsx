@@ -1,7 +1,5 @@
 /** Bosh sahifa bo'limlari (server komponentlar; formalar — kichik client komponentlar). */
 
-import { preload } from "react-dom";
-
 import {
   telLink,
   whatsappLink,
@@ -15,9 +13,8 @@ import {
 } from "@/lib/content";
 import { format, type Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
-import { HERO_SIZES, photoSrc, photoSrcSet, photoWidth, type StoryPhoto } from "@/lib/media";
+import { photoSrc, photoSrcSet, photoWidth, type StoryPhoto } from "@/lib/media";
 
-import { HeroVideo } from "./HeroVideo";
 import { HouseStory } from "./home/HouseStory";
 import { LeadForm } from "./LeadForm";
 import { SmartImage } from "./SmartImage";
@@ -83,45 +80,6 @@ export function SectionPhoto({
         className={`absolute inset-0 size-full object-cover ${imgClassName}`}
       />
     </figure>
-  );
-}
-
-/**
- * Hero foni (sayohatning orqa qatlamiga qo'yiladi): sayqallangan granit makro surati (oldindan
- * yuklanadi, telefonda 1200 px) yoki sozlamadagi poster; video sozlangan bo'lsa — ustida.
- * 3D sahna tayyor bo'lgach bu fon so'nadi; WebGL bo'lmasa — hero foni bo'lib qoladi.
- */
-export function HeroBackdrop({ hero }: { hero: HeroBlock }) {
-  const ownPhoto = !hero.posterUrl;
-  if (ownPhoto) {
-    preload(photoSrc("hero-granite", 1200), {
-      as: "image",
-      imageSrcSet: photoSrcSet("hero-granite"),
-      imageSizes: HERO_SIZES,
-      fetchPriority: "high",
-    });
-  }
-  return (
-    <>
-      {ownPhoto ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={photoSrc("hero-granite", 1200)}
-          srcSet={photoSrcSet("hero-granite")}
-          sizes={HERO_SIZES}
-          alt=""
-          width={2400}
-          height={1350}
-          fetchPriority="high"
-          className="hero-photo absolute inset-0 size-full object-cover object-[86%_100%] md:object-[70%_50%]"
-        />
-      ) : (
-        <SmartImage src={hero.posterUrl ?? ""} alt="" sizes="100vw" priority />
-      )}
-      {hero.videoUrl ? <HeroVideo src={hero.videoUrl} poster={hero.posterUrl} /> : null}
-      <div className="hero-sheen absolute inset-0" />
-      <div className="hero-shade absolute inset-0" />
-    </>
   );
 }
 
