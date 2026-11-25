@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 
-import { coverRect, filmFrameSrc, frameAt, loadOrder, nearestLoaded, pickWidth } from "@/lib/film";
+import {
+  coverRect,
+  filmFrameSrc,
+  frameAt,
+  loadOrder,
+  nearestLoaded,
+  pickWidth,
+  remap,
+  stageRect,
+} from "@/lib/film";
 
 describe("scroll film", () => {
   it("kadr manzili: 1 dan, uch xonali", () => {
@@ -45,5 +54,48 @@ describe("scroll film", () => {
     expect(phone.sw).toBeCloseTo((375 / 812) * 720);
     expect(phone.sx).toBeCloseTo((1280 - phone.sw) / 2);
     expect(coverRect(1280, 720, 375, 812, 0).sx).toBe(0);
+  });
+});
+
+describe("scroll → film xaritasi (remap)", () => {
+  const tl = [
+    [0, 0],
+    [0.5, 0.2],
+    [1, 1],
+  ] as const;
+  it("nuqtalar orasida chiziqli, chegaradan tashqarida qisiladi", () => {
+    expect(remap(0.25, tl)).toBeCloseTo(0.1);
+    expect(remap(0.75, tl)).toBeCloseTo(0.6);
+    expect(remap(-1, tl)).toBe(0);
+    expect(remap(2, tl)).toBe(1);
+  });
+  it("xaritasiz — o'zgarmaydi", () => {
+    expect(remap(0.3)).toBe(0.3);
+  });
+});
+
+describe("sahna rejimi (stageRect)", () => {
+  it("keng ekranda to'ldiradi va o'ngga suradi", () => {
+    const r = stageRect(1920, 1080, 1920, 1080, 0.1);
+    expect(r.dw).toBe(1920);
+    expect(r.dh).toBe(1080);
+    expect(r.dx).toBeCloseTo(192);
+    expect(r.dy).toBe(0);
+  });
+
+  it("keng ekranda kichraytirish: markaz saqlanadi, kadr ekrandan kichik", () => {
+    const r = stageRect(1920, 1080, 1920, 1080, 0, 0.12, 0.64, 0.8);
+    expect(r.dw).toBeCloseTo(1536);
+    expect(r.dx + r.dw / 2).toBeCloseTo(960);
+    expect(r.dy + r.dh / 2).toBeCloseTo(540);
+  });
+
+  it("telefonda markaziy qism eniga sig'adi va kadr yuqoriga ko'tariladi", () => {
+    const r = stageRect(1920, 1080, 390, 800, 0.1, 0.1, 0.64);
+    expect(r.dw).toBeCloseTo(390 / 0.64);
+    expect(r.dx).toBeCloseTo((390 - 390 / 0.64) / 2);
+    expect(r.dy).toBeCloseTo((800 - r.dh) / 2 - 80);
+    // Juda tor-baland ekranda ham kadr balandligi ekranning 60% idan oshmaydi
+    expect(stageRect(1920, 1080, 390, 500).dh).toBeLessThanOrEqual(300.0001);
   });
 });

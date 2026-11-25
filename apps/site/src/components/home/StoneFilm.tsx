@@ -1,35 +1,30 @@
 /**
- * Bosh sahifaning "kino" qismi: hero va "Kondan obyektgacha" — bitta uzluksiz AI film
- * (sayqallangan plita ustida suv → zavodda olmos arra → zavod hovlisi → granit hovli →
- * oqshomdagi uy), scroll bilan oldinga-orqaga boshqariladi. Matn (server render) film ustidan
- * oqib o'tadi.
+ * Bosh sahifaning "kino" qismi: hero va "Kondan obyektgacha" — bitta uzluksiz AI film, sahifa
+ * fonida (manzara emas, bitta obyekt): kon bloki → plitalarga kesiladi → sayqallangan plita
+ * ustidan suv oqadi → plitkalar havoda naqsh bo'lib teriladi → suzuvchi hovli va uy.
+ * Video foni sahifa rangi bilan aynan bir xil — obyekt sahifada "suzadi", video chegarasi yo'q.
+ * Scroll filmni oldinga-orqaga suradi; matn (server render) obyekt yonidan oqib o'tadi.
  */
 
 import type { CSSProperties, ReactNode } from "react";
 
 import type { Step } from "@/lib/content";
-import { STONE_FILM } from "@/lib/film";
+import { FLOAT_FILM } from "@/lib/film";
 
 import { ScrollFilm } from "./ScrollFilm";
 
 /**
- * Hikoya qismining balandligi (hero'dan keyin). Hero bir ekran (`100svh − 4rem`) bo'lgani uchun
- * scroll oralig'i aynan shu balandlikka teng — film ulushi `p` sahifadagi joyga to'g'ri o'giriladi.
+ * Hikoya qismining balandligi (hero'dan keyin) — film shu masofada o'ynaydi. Matnlar joyi
+ * (`.film-chapter`) ScrollFilm o'lchagan haqiqiy scroll oralig'idan hisoblanadi.
  */
 const STORY_SVH = 600;
-
-/**
- * Har bosqich kartasi filmning qaysi nuqtasida ekran markazida turadi (kadrlarni ko'rib
- * belgilangan): kesish — olmos arra, yotqizish — taxlangan plitali zavod hovlisi, obyekt — uy.
- */
-const CHAPTER_AT = [0.3, 0.63, 0.86];
 
 export interface StoneFilmProps {
   hero: ReactNode;
   eyebrow: string;
   title: string;
   subtitle: string;
-  /** Film bo'laklariga mos bosqichlar (tartib bilan). */
+  /** Film bo'laklariga mos bosqichlar (tartib bilan): kon, kesish, ishlov, yotqizish, obyekt. */
   stages: Step[];
   stageLabel: string;
 }
@@ -38,14 +33,13 @@ export function StoneFilm({ hero, eyebrow, title, subtitle, stages, stageLabel }
   const count = String(stages.length).padStart(2, "0");
   return (
     <ScrollFilm
-      clips={STONE_FILM.clips}
-      widths={STONE_FILM.widths}
-      poster={STONE_FILM.poster}
-      loop={STONE_FILM.loop}
-      focusX={0.55}
+      clips={FLOAT_FILM.clips}
+      widths={FLOAT_FILM.widths}
+      poster={FLOAT_FILM.poster}
+      timeline={FLOAT_FILM.timeline}
+      stage={{ background: FLOAT_FILM.background, shiftX: 0.2, scale: 0.84 }}
       // Keyingi bo'lim (mahsulotlar) krem fonda — film oxiri unga eriydi
       fadeTo="#efe8dd"
-      className="bg-ink"
     >
       {hero}
       <section
@@ -53,38 +47,41 @@ export function StoneFilm({ hero, eyebrow, title, subtitle, stages, stageLabel }
         aria-labelledby="story-title"
         className="relative z-30 text-white"
         style={{ height: `${STORY_SVH}svh` }}
+        data-film-track
         data-configurator-hide
       >
-        <header className="mx-auto max-w-6xl px-4 pt-[24svh] sm:px-6">
+        <header
+          style={{ "--p": FLOAT_FILM.intro } as CSSProperties}
+          className="film-chapter inset-x-0 mx-auto max-w-6xl px-4 sm:px-6"
+        >
           <p className="eyebrow text-accent-light">{eyebrow}</p>
-          <h2
-            id="story-title"
-            data-lines
-            className="section-title max-w-3xl [text-shadow:0_2px_30px_rgb(0_0_0/0.55)]"
-          >
+          <h2 id="story-title" data-lines className="section-title max-w-md lg:max-w-lg">
             {title}
           </h2>
-          <p className="mt-4 max-w-xl text-lg leading-relaxed text-white/85 [text-shadow:0_2px_18px_rgb(0_0_0/0.6)]">
-            {subtitle}
-          </p>
+          <p className="mt-4 max-w-md text-lg leading-relaxed text-white/75">{subtitle}</p>
         </header>
         <ol>
           {stages.map((stage, i) => (
             <li
               key={stage.title}
-              // Karta markazi film ulushi `--p` da ekranda turadi: telefonda pastroqda (tepada —
-              // film), kompyuterda — ekran o'rtasida
-              style={{ "--p": CHAPTER_AT[i] ?? (i + 1) / (stages.length + 1) } as CSSProperties}
-              className="absolute inset-x-0 top-[calc(var(--p)*600svh-20svh)] mx-auto max-w-6xl -translate-y-1/2 px-4 sm:top-[calc(var(--p)*600svh-50svh+2rem)] sm:px-6"
+              // Matn film ulushi `--p` da ekranda turadi (`.film-chapter`)
+              style={
+                { "--p": FLOAT_FILM.chapters[i] ?? (i + 1) / (stages.length + 1) } as CSSProperties
+              }
+              className="film-chapter inset-x-0 mx-auto max-w-6xl px-4 sm:px-6"
             >
-              <div className="max-w-md rounded-3xl bg-ink/45 p-6 ring-1 ring-white/10 backdrop-blur-md sm:p-8">
-                <p className="text-xs font-semibold uppercase tracking-[0.24em] text-accent-light">
+              <div className="max-w-md">
+                <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.24em] text-accent-light">
+                  <span className="font-serif text-2xl tracking-normal text-white/90">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <span className="h-px w-10 bg-accent-light/60" />
                   {stageLabel} {String(i + 1).padStart(2, "0")} / {count}
                 </p>
-                <h3 data-lines className="display mt-3 text-5xl text-white sm:text-6xl">
+                <h3 data-lines className="display mt-4 text-5xl text-white sm:text-7xl">
                   {stage.title}
                 </h3>
-                <p className="mt-4 text-base leading-relaxed text-white/85 sm:text-lg">
+                <p className="mt-5 text-base leading-relaxed text-white/75 sm:text-lg">
                   {stage.text}
                 </p>
               </div>

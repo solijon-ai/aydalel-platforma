@@ -92,8 +92,8 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         eyebrow={story.eyebrow}
         title={story.title}
         subtitle={story.subtitle}
-        // Film bo'laklari: zavodda kesish → hovliga yotqizish → tayyor obyekt
-        stages={[1, 3, 4].flatMap((i) => (story.stages[i] ? [story.stages[i]] : []))}
+        // Filmdagi besh bosqich: kon, kesish, ishlov, yotqizish, obyekt
+        stages={story.stages}
         stageLabel={dict.story.stage}
       />
 

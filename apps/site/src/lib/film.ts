@@ -5,17 +5,34 @@
  */
 
 /**
- * Bosh sahifa filmi: 4 ta AI klip (Google Flow, Veo 3.1) — har biri oldingisining oxirgi kadridan
- * boshlangan, bitta uzluksiz kadr bo'lib ulangan: sayqallangan plita ustida suv → zavodda olmos
- * arra → zavod hovlisi → granit hovli → oqshomdagi uy. Kadrlar harakat bo'yicha teng tanlangan
- * (kamera sekinlashgan joyda scroll "qotib" qolmaydi), 298 kadr.
+ * Bosh sahifa "sahna" filmi (Kling 4.0, 5 ta kalit kadr, 15 s, 1080p): sof fonda bitta granit
+ * obyekt o'zgaradi — kon bloki → kesilgan plitalar → sayqallangan plita va suv → plitkalar
+ * naqsh bo'lib teriladi → suzuvchi hovli va uy. Fon `background` ga keltirilgan (sahifa rangi).
  */
-export const STONE_FILM = {
-  clips: [{ name: "stone", frames: 298 }],
+export const FLOAT_FILM = {
+  clips: [{ name: "float", frames: 301 }],
   widths: [960, 1280] as [number, number],
-  poster: "/media/film/stone/hero.webp",
-  /** Scroll'gacha jonli halqa: filmning birinchi soniyalari, oxiri boshiga eriydi (2,5 s). */
-  loop: "/media/film/stone/hero.mp4",
+  poster: "/media/film/float/poster.webp",
+  background: "#121417",
+  /**
+   * Scroll → film. Film sahnalari (ulushda): blok 0–0.14, plitalar 0.16–0.32, sayqallangan plita
+   * 0.36–0.56, plitkalar terilishi 0.6–0.84, hovli va uy 0.88–1. Blok hero + sarlavha + "Kon"
+   * matni davomida ushlab turiladi, keyin har bir sahna o'z matni ekran o'rtasida turganda.
+   */
+  timeline: [
+    [0, 0],
+    [0.24, 0.13],
+    [0.38, 0.28],
+    [0.45, 0.37],
+    [0.6, 0.54],
+    [0.7, 0.66],
+    [0.82, 0.84],
+    [0.92, 0.96],
+    [1, 1],
+  ] as [number, number][],
+  /** Hikoya sarlavhasi va bosqich matnlari ekranda turadigan scroll ulushlari (tartib bilan). */
+  intro: 0.14,
+  chapters: [0.21, 0.33, 0.52, 0.76, 0.95],
 };
 
 export function filmFrameSrc(name: string, width: number, index: number): string {
@@ -27,6 +44,23 @@ export function pickWidth(widths: readonly number[], viewport: number, dpr: numb
   const need = viewport * Math.min(dpr, 2);
   const sorted = [...widths].sort((a, b) => a - b);
   return sorted.find((w) => w >= need * 0.85) ?? sorted[sorted.length - 1] ?? 1280;
+}
+
+/**
+ * Scroll ulushi → film ulushi, bo'lakli-chiziqli (`[scroll, film]` nuqtalari, ikkalasi ham o'suvchi).
+ * Matn o'qilayotgan joyda film sekinlashadi ("ushlab turadi"), sahnalar orasida tezlashadi.
+ */
+export function remap(progress: number, timeline?: readonly (readonly [number, number])[]): number {
+  const p = Math.min(Math.max(progress, 0), 1);
+  if (!timeline || timeline.length < 2) return p;
+  const first = timeline[0]!;
+  if (p <= first[0]) return first[1];
+  for (let i = 1; i < timeline.length; i++) {
+    const [s1, f1] = timeline[i]!;
+    const [s0, f0] = timeline[i - 1]!;
+    if (p <= s1) return s1 > s0 ? f0 + ((p - s0) / (s1 - s0)) * (f1 - f0) : f1;
+  }
+  return timeline[timeline.length - 1]![1];
 }
 
 /** Scroll ulushi (0…1) → kadr o'rni (kasr: ikki qo'shni kadr aralashadi). */
@@ -84,4 +118,32 @@ export function coverRect(
     sw,
     sh,
   };
+}
+
+/**
+ * "Sahna" rejimi (obyekt sof rangli fonda): kanvasga rasm qayerga chiziladi. Keng ekranda —
+ * to'ldirib (cover) va obyekt matnga joy qoldirish uchun `shiftX` ulushga o'ngga suriladi; tor
+ * (tik) ekranda — kadrning markaziy `focusW` qismi (obyekt turgan joy) ekran eniga sig'adi,
+ * chetdagi bo'sh fon kesiladi; balandlik ekranning 60% idan oshmaydi, kadr yuqoriroqqa (`liftY`)
+ * ko'tariladi. Bo'sh joy fon rangi bilan to'ladi — video foni bilan bir xil, chegara ko'rinmaydi.
+ */
+export function stageRect(
+  imageW: number,
+  imageH: number,
+  boxW: number,
+  boxH: number,
+  shiftX = 0.12,
+  liftY = 0.12,
+  focusW = 0.64,
+  wideScale = 1,
+): { dx: number; dy: number; dw: number; dh: number } {
+  const wide = boxW / boxH >= 1.2;
+  const scale = wide
+    ? Math.max(boxW / imageW, boxH / imageH) * wideScale
+    : Math.min(boxW / (imageW * focusW), (boxH * 0.6) / imageH);
+  const dw = imageW * scale;
+  const dh = imageH * scale;
+  const dx = (boxW - dw) / 2 + (wide ? boxW * shiftX : 0);
+  const dy = (boxH - dh) / 2 - (wide ? 0 : boxH * liftY);
+  return { dx, dy, dw, dh };
 }

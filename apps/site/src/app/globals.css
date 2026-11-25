@@ -425,3 +425,65 @@ html.lenis body {
 .band-outline {
   -webkit-text-stroke: 1px rgb(29 33 38 / 0.45);
 }
+
+/* Sahna rejimidagi birinchi kadr (ScrollFilm stage) — kanvas bilan bir xil joylashuv:
+   keng ekranda to'ldirib o'ngga suriladi, tor ekranda markaziy 64% eniga sig'adi va
+   yuqoriga ko'tariladi (pastda — hero matni) */
+.stage-poster {
+  width: 156.25%;
+  height: auto;
+  left: -28.125%;
+  top: calc(30% - 43.945vw);
+  /* Kanvasdagi kabi: ekran ichidagi kadr chetlari fonga eriydi */
+  mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
+}
+
+@media (min-aspect-ratio: 6/5) {
+  .stage-poster {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: translateX(var(--shift, 12%)) scale(var(--scale, 1));
+    mask-image: linear-gradient(to right, transparent, #000 12%);
+  }
+}
+
+/* Film matni: scroll ulushi `--p` da ekranning `--a` nuqtasida turadi (telefonda pastroqda —
+   obyekt tepada, kompyuterda o'rtada — obyekt o'ngda). O'lchamlarni ScrollFilm o'rnatadi */
+.film-chapter {
+  --a: 0.7;
+  position: absolute;
+  top: calc(
+    var(--p) * var(--film-range, 600svh) + var(--a) * var(--film-box, calc(100svh - 4rem)) -
+      var(--film-lead, calc(100svh - 4rem))
+  );
+  translate: 0 -50%;
+}
+
+@media (min-aspect-ratio: 6/5) {
+  .film-chapter {
+    --a: 0.5;
+  }
+}
+
+/* Scroll'gacha: obyekt havoda sekin suzadi (qotgan kadr taassurotini bermaydi) */
+@keyframes levitate {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -1.4%, 0);
+  }
+}
+
+.levitate {
+  animation: levitate 4.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .levitate {
+    animation: none;
+  }
+}

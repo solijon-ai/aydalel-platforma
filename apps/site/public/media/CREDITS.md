@@ -38,7 +38,20 @@ CC0: mualliflik talab qilinmaydi, tijoriy foydalanish erkin.
 `granite-ks-sm`, `granite-bd-sm` (360 px), `paving-sm` (512 px) — yuqoridagi teksturalardan
 `sharp` bilan olingan (WebP).
 
-## Bosh sahifa filmi (`film/stone/`)
+## Bosh sahifa filmi (`film/float/`)
+
+"Bitta tosh hikoyasi" — sof fonda bitta granit obyekt o'zgaradigan 15 soniyalik AI video:
+kon bloki → kesilgan plitalar → sayqallangan plita va suv → plitkalar naqsh bo'lib teriladi →
+hovli va uy. 5 ta kalit kadr Gemini'da (sof qora fonda), video Kling 4.0 (1080p, kalit kadrlar
+orqali) bilan yaratilgan (2026-11-25), kompaniyaning Kling hisobida. Kalit kadrlar —
+`marketing/reels/keyframes/`. `marketing/reels/film-frames.ps1` bilan fon sahifa rangiga
+(#121417) keltirilib, 20 kadr/s WebP ketma-ketlikka ajratilgan (960 va 1280 px).
+Kadrlar sun'iy intellekt bilan yaratilgan; ular kompaniyaning haqiqiy mahsuloti, zavodi yoki
+obyekti emas.
+
+## Oldingi film (`film/stone/`) — hozir faqat reel kompozitsiyasida
+
+`marketing/reels/compositions/kondan-obyektgacha.html` shu kadrlardan foydalanadi.
 
 Scroll bilan boshqariladigan film — 4 ta AI video klip, Google Flow (Veo 3.1 Lite) da yaratilgan
 (2026-11-25). Har klip oldingisining oxirgi kadridan boshlangan, ffmpeg bilan bitta uzluksiz

@@ -112,7 +112,7 @@ export function HeroCopy({
   const wa = whatsappLink(settings.whatsapp);
   return (
     <section id="hero" aria-labelledby="hero-title" className="relative text-white">
-      <div className="mx-auto flex min-h-[calc(100svh-4rem)] max-w-6xl flex-col justify-end px-4 pb-12 pt-24 sm:px-6 sm:pb-16">
+      <div className="mx-auto flex min-h-[calc(100svh-4rem)] max-w-6xl flex-col justify-end px-4 pb-12 pt-[50svh] sm:px-6 sm:pb-16 [@media(min-aspect-ratio:6/5)]:pt-24">
         <p data-hero-item className="eyebrow relative z-30 text-accent-light">
           {eyebrow}
         </p>

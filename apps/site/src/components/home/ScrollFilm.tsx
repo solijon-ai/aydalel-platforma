@@ -1,8 +1,16 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 
-import { coverRect, filmFrameSrc, frameAt, loadOrder, nearestLoaded } from "@/lib/film";
+import {
+  coverRect,
+  filmFrameSrc,
+  frameAt,
+  loadOrder,
+  nearestLoaded,
+  remap,
+  stageRect,
+} from "@/lib/film";
 
 /**
  * Scroll bilan boshqariladigan film: AI video (bitta uzluksiz kadr) WebP kadrlarga ajratilgan,
@@ -32,10 +40,18 @@ export interface ScrollFilmProps {
   className?: string;
   /** Har scroll kadrida ulush (0…1) — matn/rang effektlari uchun. */
   onProgress?: (progress: number) => void;
+  /** Scroll → film xaritasi (`remap`): sahnalar matn bilan bir vaqtda turishi uchun. */
+  timeline?: readonly (readonly [number, number])[];
   /** Film oxirida pastki chet shu rangga eriydi (keyingi bo'lim foni) — chegara sezilmaydi. */
   fadeTo?: string;
   /** Scroll'gacha o'ynaydigan jonli halqa (filmning birinchi soniyalari, chokisiz). */
   loop?: string;
+  /**
+   * "Sahna" rejimi: video — sof rangli fonda bitta obyekt (fon rangi `background` bilan bir xil).
+   * Ustida qatlam yo'q, kadr kesilmaydi (telefonda obyekt eniga sig'adi), kompyuterda obyekt
+   * matnga joy qoldirib o'ngga suriladi; scroll'gacha obyekt havoda sekin suzadi.
+   */
+  stage?: { background: string; shiftX?: number; scale?: number };
   children: ReactNode;
 }
 
@@ -49,18 +65,26 @@ export function ScrollFilm({
   focusX = 0.5,
   className = "",
   onProgress,
+  timeline,
   fadeTo,
   loop,
+  stage,
   children,
 }: ScrollFilmProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fadeRef = useRef<HTMLDivElement>(null);
   const loopRef = useRef<HTMLVideoElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const stageBg = stage?.background;
+  const shiftX = stage?.shiftX ?? 0.12;
+  const wideScale = stage?.scale ?? 1;
   const progressRef = useRef(onProgress);
+  const timelineRef = useRef(timeline);
 
   useEffect(() => {
     progressRef.current = onProgress;
+    timelineRef.current = timeline;
   });
 
   useEffect(() => {
@@ -85,7 +109,21 @@ export function ScrollFilm({
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+    // Film o'lchamlari CSS o'zgaruvchilarida: matnlar (`.film-chapter`) aynan film ulushi `--p` da
+    // ekranda turadi — hero balandligi, ekran o'lchami va manzil satri qanday bo'lmasin
+    const measure = () => {
+      const box = window.innerHeight - HEADER;
+      root.style.setProperty("--film-range", `${Math.max(root.offsetHeight - box, 0)}px`);
+      root.style.setProperty("--film-box", `${box}px`);
+      const track = root.querySelector<HTMLElement>("[data-film-track]");
+      if (track) {
+        const lead = track.getBoundingClientRect().top - root.getBoundingClientRect().top;
+        root.style.setProperty("--film-lead", `${lead}px`);
+      }
+    };
+
     const resize = () => {
+      measure();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.round(canvas.clientWidth * dpr);
       canvas.height = Math.round(canvas.clientHeight * dpr);
@@ -99,6 +137,40 @@ export function ScrollFilm({
     const drawFrame = (index: number) => {
       const img = images[index];
       if (!img) return;
+      if (stageBg) {
+        ctx.fillStyle = stageBg;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        const s = stageRect(
+          img.naturalWidth,
+          img.naturalHeight,
+          canvas.width,
+          canvas.height,
+          shiftX,
+          0.2,
+          0.64,
+          wideScale,
+        );
+        ctx.drawImage(img, s.dx, s.dy, s.dw, s.dh);
+        // Kadr cheti ekran ichida qolsa — fon rangiga yumshoq eritiladi: obyekt kadr chegarasidan
+        // o'tganda keskin "kesilgan" chiziq ko'rinmaydi
+        const W = canvas.width;
+        const H = canvas.height;
+        const fade = (x0: number, y0: number, x1: number, y1: number) => {
+          const g = ctx.createLinearGradient(x0, y0, x1, y1);
+          g.addColorStop(0, stageBg);
+          g.addColorStop(1, `${stageBg}00`);
+          ctx.fillStyle = g;
+          if (y0 === y1) ctx.fillRect(Math.min(x0, x1), 0, Math.abs(x1 - x0), H);
+          else ctx.fillRect(0, Math.min(y0, y1), W, Math.abs(y1 - y0));
+        };
+        const fy = s.dh * 0.22;
+        const fx = s.dw * 0.12;
+        if (s.dy > 0.5) fade(0, s.dy, 0, s.dy + fy);
+        if (s.dy + s.dh < H - 0.5) fade(0, s.dy + s.dh, 0, s.dy + s.dh - fy);
+        if (s.dx > 0.5) fade(s.dx, 0, s.dx + fx, 0);
+        if (s.dx + s.dw < W - 0.5) fade(s.dx + s.dw, 0, s.dx + s.dw - fx, 0);
+        return;
+      }
       const r = coverRect(
         img.naturalWidth,
         img.naturalHeight,
@@ -146,7 +218,9 @@ export function ScrollFilm({
         if (show <= 0 && !video.paused) video.pause();
         else if (show > 0 && video.paused && !reduced) void video.play().catch(() => undefined);
       }
-      target = frameAt(progress, total);
+      // Sahna: sahifa tepasida obyekt havoda sekin suzadi; scroll boshlanishi bilan to'xtaydi
+      stageRef.current?.classList.toggle("levitate", progress < 0.008 && !reduced);
+      target = frameAt(remap(progress, timelineRef.current), total);
       schedule();
     };
 
@@ -192,7 +266,10 @@ export function ScrollFilm({
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", resize);
-    const ro = new ResizeObserver(() => onScroll());
+    const ro = new ResizeObserver(() => {
+      measure();
+      onScroll();
+    });
     ro.observe(document.body);
 
     return () => {
@@ -203,9 +280,46 @@ export function ScrollFilm({
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", resize);
     };
-  }, [clips, widths, focusX]);
+  }, [clips, widths, focusX, stageBg, shiftX, wideScale]);
 
   const layer = "sticky top-16 h-[calc(100svh-4rem)]";
+  if (stage) {
+    return (
+      <div
+        ref={rootRef}
+        className={`relative isolate ${className}`}
+        style={{ backgroundColor: stage.background }}
+      >
+        <div aria-hidden className="pointer-events-none absolute inset-0 z-0">
+          <div className={`${layer} overflow-hidden`} style={{ backgroundColor: stage.background }}>
+            <div ref={stageRef} className="absolute inset-0">
+              {/* Birinchi kadr — kanvas bilan bir xil joylashuv (JS'siz ham ko'rinadi) */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={poster}
+                alt=""
+                fetchPriority="high"
+                className="stage-poster absolute max-w-none"
+                style={{ "--shift": `${shiftX * 100}%`, "--scale": wideScale } as CSSProperties}
+              />
+              <canvas ref={canvasRef} className="absolute inset-0 size-full" />
+            </div>
+            {fadeTo ? (
+              <div
+                ref={fadeRef}
+                className="absolute inset-0"
+                style={{
+                  opacity: 0,
+                  backgroundImage: `linear-gradient(to bottom, transparent 35%, ${fadeTo} 100%)`,
+                }}
+              />
+            ) : null}
+          </div>
+        </div>
+        <div className="relative z-10">{children}</div>
+      </div>
+    );
+  }
   return (
     <div ref={rootRef} className={`relative isolate ${className}`}>
       <div aria-hidden className="pointer-events-none absolute inset-0 z-0">
