@@ -176,90 +176,7 @@ export function stoneSurface(product: StoneSource, variants: StoneVariant[]): St
   return { kind, gloss, filter: filters.join(" "), matched: Boolean(variant) };
 }
 
-// ---------------------------------------------------------------- kino sahnasi (scroll)
-
-export interface CinemaFrame {
-  /** Hozirgi (asosiy) bosqich: to'liq ko'rinib turgan yoki chiqib ketayotgan. */
-  stage: number;
-  /** Bosqich ichidagi "turish" qismining ulushi (0…1): 3D ishlov/kamera shu bilan yuradi. */
-  dwell: number;
-  /** Keyingi bosqichga o'tish (parda) ulushi (0…1), silliqlangan. 0 — o'tish yo'q. */
-  wipe: number;
-  /** Matn va navigatsiya uchun faol bosqich (o'tish yarmidan keyin — keyingisi). */
-  index: number;
-}
-
-/**
- * Aylantirish ulushi (0…1) → kino kadri. Har bosqich `weights[i]` uzunlikdagi "turish" va
- * (oxirgisidan tashqari) `transition` uzunlikdagi o'tishdan iborat. `reduced` — faqat butun
- * bosqichlar (statik kadrlar, oraliq harakat yo'q).
- */
-export function cinemaFrame(
-  progress: number,
-  weights: number[],
-  transition = 0.6,
-  reduced = false,
-): CinemaFrame {
-  const count = weights.length;
-  if (!count) return { stage: 0, dwell: 0, wipe: 0, index: 0 };
-  const dwells = weights.map((w) => Math.max(w, 0.01));
-  const total = dwells.reduce((sum, w) => sum + w, 0) + transition * (count - 1);
-  let u = clamp(progress) * total;
-  for (let i = 0; i < count; i += 1) {
-    const dwell = dwells[i] ?? 1;
-    const last = i === count - 1;
-    if (u <= dwell || last) {
-      const d = clamp(u / dwell);
-      return reduced
-        ? { stage: i, dwell: 0, wipe: 0, index: i }
-        : { stage: i, dwell: d, wipe: 0, index: i };
-    }
-    u -= dwell;
-    if (u < transition) {
-      const raw = u / transition;
-      if (reduced) {
-        const next = raw < 0.5 ? i : i + 1;
-        return { stage: next, dwell: 0, wipe: 0, index: next };
-      }
-      return { stage: i, dwell: 1, wipe: easeInOut(raw), index: raw < 0.5 ? i : i + 1 };
-    }
-    u -= transition;
-  }
-  return { stage: count - 1, dwell: 1, wipe: 0, index: count - 1 };
-}
-
-export interface LayerState {
-  visible: boolean;
-  /** Parda: 1 — to'liq ochiq, 0…1 — kirayotgan kadrning pastki qismi ko'rinadi. */
-  reveal: number;
-  /** Kadr ichidagi masshtab ("kamera itarilishi"). */
-  scale: number;
-  /** Chiqib ketayotgan kadrning qorayishi (0…1). */
-  dim: number;
-}
-
-/**
- * Bitta qatlam (`first…last` bosqichlarni ko'rsatadi) uchun kadr holati: oldingi bosqichdan
- * o'tishda pastdan "parda" bilan ochiladi (o'zi biroz kattaroqdan 1 ga keladi), o'z bosqichida
- * sekin yaqinlashadi (`push`), keyingisiga o'tishda kattalashib qorayadi.
- */
-export function layerState(f: CinemaFrame, first: number, last = first, push = true): LayerState {
-  if (f.stage === first - 1 && f.wipe > 0) {
-    return { visible: true, reveal: f.wipe, scale: 1.14 - 0.14 * f.wipe, dim: 0 };
-  }
-  if (f.stage >= first && f.stage < last) return { visible: true, reveal: 1, scale: 1, dim: 0 };
-  if (f.stage === last) {
-    const drift = push ? 0.035 * f.dwell : 0;
-    return { visible: true, reveal: 1, scale: 1 + drift + 0.08 * f.wipe, dim: 0.7 * f.wipe };
-  }
-  return { visible: false, reveal: 0, scale: 1, dim: 0 };
-}
-
 // ---------------------------------------------------------------- ishlov (PBR)
-
-export type FinishCode = "polished" | "flamed" | "honed";
-
-export const STORY_FINISHES: FinishCode[] = ["polished", "flamed", "honed"];
 
 export interface FinishParams {
   roughness: number;
@@ -331,7 +248,8 @@ export function finishPreset(code: string): FinishParams {
   return FINISH_PRESETS[code] ?? SAWN;
 }
 
-function mixParams(a: FinishParams, b: FinishParams, t: number): FinishParams {
+/** Ikki ishlov orasidagi silliq o'tish (sahnada yuza asta o'zgaradi). */
+export function mixParams(a: FinishParams, b: FinishParams, t: number): FinishParams {
   return {
     roughness: lerp(a.roughness, b.roughness, t),
     clearcoat: lerp(a.clearcoat, b.clearcoat, t),
@@ -341,26 +259,4 @@ function mixParams(a: FinishParams, b: FinishParams, t: number): FinishParams {
     tint: a.tint.map((c, i) => lerp(c, b.tint[i] ?? c, t)) as [number, number, number],
     sheen: lerp(a.sheen, b.sheen, t),
   };
-}
-
-export interface FinishState {
-  params: FinishParams;
-  /** Yorliq uchun: eng og'ir ishlov (0 — silliqlangan, 1 — termo, 2 — matlangan). */
-  index: number;
-  /** Uchala ishlovning og'irligi (yorliqlarni almashtirish uchun). */
-  weights: [number, number, number];
-}
-
-/**
- * 3-bosqich ichidagi ulush (0…1) → bitta plitaning ishlovi: silliqlangan → termo → matlangan.
- * Har ishlov o'z qismida to'xtab turadi, oralarida qisqa silliq o'tish.
- */
-export function finishAt(t: number): FinishState {
-  const k = clamp(t);
-  const a = smoothstep(0.26, 0.4, k);
-  const b = smoothstep(0.6, 0.74, k);
-  const params = b > 0 ? mixParams(FLAMED, HONED, b) : mixParams(POLISHED, FLAMED, a);
-  const weights: [number, number, number] = [1 - a, a - b, b];
-  const index = weights.indexOf(Math.max(...weights));
-  return { params, index, weights };
 }

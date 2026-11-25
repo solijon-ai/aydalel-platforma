@@ -8,6 +8,7 @@ import "../globals.css";
 import { Analytics } from "@/components/Analytics";
 import { AttributionCapture } from "@/components/AttributionCapture";
 import { ConsentBanner } from "@/components/ConsentBanner";
+import { ScrollReveal } from "@/components/ScrollReveal";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { JsonLd } from "@/components/JsonLd";
@@ -90,6 +91,7 @@ export default async function LangLayout({
         <ConsentBanner lang={lang} labels={dict.consent} />
         <Analytics pixelId={metaPixelId} gtagId={gtagId} />
         <AttributionCapture />
+        <ScrollReveal />
         <JsonLd data={organizationJsonLd(name, settings, lang)} />
       </body>
     </html>

@@ -6,14 +6,12 @@ import { getDictionary } from "@/lib/i18n";
 import { LOCALES } from "@/lib/i18n/locales";
 import { HERO_SIZES, pedestalFor, photoSrc, photoSrcSet, photoWidth } from "@/lib/media";
 import {
-  cinemaFrame,
   clamp,
   easeInOut,
-  finishAt,
   finishPreset,
   graniteLook,
-  layerState,
   luminance,
+  mixParams,
   smoothstep,
   stoneSurface,
 } from "@/lib/stone";
@@ -136,85 +134,16 @@ describe("suratlar", () => {
   });
 });
 
-describe("kino sahnasi (scroll → kadr)", () => {
-  const weights = [1, 1, 2, 1.5, 1];
-
-  it("chegaralar", () => {
-    expect(cinemaFrame(-1, weights)).toEqual({ stage: 0, dwell: 0, wipe: 0, index: 0 });
-    const end = cinemaFrame(2, weights);
-    expect(end.stage).toBe(4);
-    expect(end.dwell).toBe(1);
-    expect(end.wipe).toBe(0);
-    expect(cinemaFrame(0.5, [])).toEqual({ stage: 0, dwell: 0, wipe: 0, index: 0 });
-  });
-
-  it("bosqich + parda uzluksiz va monoton", () => {
-    let previous = 0;
-    for (let p = 0; p <= 1.0001; p += 0.002) {
-      const f = cinemaFrame(p, weights, 0.6);
-      const position = f.stage + (f.wipe > 0 ? f.wipe : 0);
-      expect(position).toBeGreaterThanOrEqual(previous - 1e-9);
-      expect(position - previous).toBeLessThan(0.2);
-      previous = position;
-      expect(f.index === f.stage || f.index === f.stage + 1).toBe(true);
-    }
-  });
-
-  it("o'tish paytida turish tugagan, matn yarmidan keyin almashadi", () => {
-    // jami = 6.5 + 4 × 0.6 = 8.9; 1-o'tishning o'rtasi: 1 + 0.3
-    const f = cinemaFrame(1.3 / 8.9, weights, 0.6);
-    expect(f.stage).toBe(0);
-    expect(f.dwell).toBe(1);
-    expect(f.wipe).toBeCloseTo(0.5, 5);
-    const later = cinemaFrame(1.45 / 8.9, weights, 0.6);
-    expect(later.index).toBe(1);
-  });
-
-  it("reduced motion — faqat butun bosqichlar", () => {
-    for (let p = 0; p <= 1; p += 0.05) {
-      const f = cinemaFrame(p, weights, 0.6, true);
-      expect(f.wipe).toBe(0);
-      expect(f.dwell).toBe(0);
-      expect(f.index).toBe(f.stage);
-    }
-  });
-
-  it("qatlam holati: kirish pardasi, itarilish, qorayish", () => {
-    const entering = layerState({ stage: 1, dwell: 1, wipe: 0.25, index: 1 }, 2, 3);
-    expect(entering).toMatchObject({ visible: true, reveal: 0.25 });
-    expect(entering.scale).toBeGreaterThan(1);
-    expect(layerState({ stage: 0, dwell: 1, wipe: 0, index: 0 }, 2, 3).visible).toBe(false);
-    expect(layerState({ stage: 2, dwell: 0.5, wipe: 0, index: 2 }, 2, 3)).toMatchObject({
-      reveal: 1,
-      scale: 1,
-      dim: 0,
-    });
-    const leaving = layerState({ stage: 3, dwell: 1, wipe: 0.5, index: 4 }, 2, 3, false);
-    expect(leaving.dim).toBeCloseTo(0.35);
-    expect(leaving.scale).toBeCloseTo(1.04);
-    expect(layerState({ stage: 4, dwell: 0, wipe: 0, index: 4 }, 2, 3).visible).toBe(false);
-  });
-});
-
 describe("ishlov (PBR)", () => {
-  it("silliqlangan → termo → matlangan", () => {
-    const start = finishAt(0);
-    expect(start.index).toBe(0);
-    expect(start.params.roughness).toBeCloseTo(0.06);
-    expect(start.params.clearcoat).toBe(1);
-    const middle = finishAt(0.5);
-    expect(middle.index).toBe(1);
-    expect(middle.params.roughness).toBeCloseTo(0.85);
-    expect(middle.params.clearcoat).toBe(0);
-    const end = finishAt(1);
-    expect(end.index).toBe(2);
-    expect(end.params.roughness).toBeCloseTo(0.45);
-    let previous = 0;
-    for (let t = 0; t <= 0.5; t += 0.01) {
-      const r = finishAt(t).params.roughness;
-      expect(r).toBeGreaterThanOrEqual(previous - 1e-9);
-      previous = r;
-    }
+  it("ishlovlar orasida silliq o'tish", () => {
+    const polished = finishPreset("polished");
+    const flamed = finishPreset("flamed");
+    expect(mixParams(polished, flamed, 0)).toEqual(polished);
+    const end = mixParams(polished, flamed, 1);
+    expect(end.roughness).toBeCloseTo(flamed.roughness);
+    expect(end.clearcoat).toBeCloseTo(flamed.clearcoat);
+    const half = mixParams(polished, flamed, 0.5);
+    expect(half.roughness).toBeCloseTo((polished.roughness + flamed.roughness) / 2);
   });
 
   it("noma'lum ishlov — arralangan", () => {

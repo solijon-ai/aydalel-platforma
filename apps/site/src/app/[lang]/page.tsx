@@ -4,13 +4,14 @@ import { notFound } from "next/navigation";
 import { Calculator, type CalculatorProduct } from "@/components/Calculator";
 import { ConfiguratorBar } from "@/components/home/ConfiguratorBar";
 import { StoneGallery } from "@/components/home/StoneGallery";
-import { StoneStory } from "@/components/home/StoneStory";
+import { StoneJourney } from "@/components/home/StoneJourney";
 import { LeadForm } from "@/components/LeadForm";
 import {
   Contacts,
   Export,
   Faq,
-  Hero,
+  HeroBackdrop,
+  HeroCopy,
   Houses,
   Partners,
   ProjectsMap,
@@ -70,6 +71,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
   const calculator = calculatorBlock(content, lang, dict);
   const viewer = viewerBlock(content, lang, dict);
   const story = storyBlock(content, lang, dict);
+  const hero = heroBlock(content, lang, dict);
   const projects = projectsBlock(content, lang, dict, settings.projects);
   const faq = faqBlock(content, lang, dict);
   const stoneTools = hasModule(profile, "stone_tools");
@@ -80,36 +82,29 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
 
   return (
     <>
-      <Hero
-        hero={heroBlock(content, lang, dict)}
-        settings={settings}
-        eyebrow={dict.hero.eyebrow}
-        scrollLabel={dict.hero.scroll}
-        priceHref={stoneTools ? "#calculator" : "#price-form"}
+      <StoneJourney
+        backdrop={<HeroBackdrop hero={hero} />}
+        hero={
+          <HeroCopy
+            hero={hero}
+            settings={settings}
+            eyebrow={dict.hero.eyebrow}
+            scrollLabel={dict.hero.scroll}
+            priceHref={stoneTools ? "#calculator" : "#price-form"}
+          />
+        }
+        eyebrow={story.eyebrow}
+        title={story.title}
+        subtitle={story.subtitle}
+        stages={story.stages}
+        stageLabel={dict.story.stage}
+        finishNames={[
+          finishName("polished", "polished"),
+          finishName("flamed", "flamed"),
+          finishName("honed", "honed"),
+        ]}
+        variantColor={storyColor}
       />
-
-      <section
-        id="story"
-        aria-labelledby="story-title"
-        className="bg-ink text-white"
-        data-configurator-hide
-      >
-        <StoneStory
-          eyebrow={story.eyebrow}
-          title={story.title}
-          subtitle={story.subtitle}
-          stages={story.stages}
-          alts={dict.story.alts}
-          stageLabel={dict.story.stage}
-          finishLabel={dict.story.finish}
-          finishNames={[
-            finishName("polished", "polished"),
-            finishName("flamed", "flamed"),
-            finishName("honed", "honed"),
-          ]}
-          variantColor={storyColor}
-        />
-      </section>
 
       <section id="products" className="bg-cream">
         <div className="section">

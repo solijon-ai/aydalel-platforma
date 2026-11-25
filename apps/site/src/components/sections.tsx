@@ -36,7 +36,7 @@ export function SectionHeading({
 }) {
   const dark = tone === "dark";
   return (
-    <div className="mb-10 sm:mb-14">
+    <div data-reveal className="mb-10 sm:mb-14">
       {eyebrow ? (
         <p className={`eyebrow ${dark ? "text-accent-light" : "text-accent-dark"}`}>{eyebrow}</p>
       ) : null}
@@ -86,11 +86,50 @@ export function SectionPhoto({
 }
 
 /**
- * Qorong'i "kino" hero. Sarlavha serverda (LCP). Fon: sayqallangan granit makro surati (oldindan
- * yuklanadi, telefonda 1200 px; juda sekin Ken Burns + suv pardasi kabi yaltirash) yoki
- * sozlamadagi poster; video sozlangan bo'lsa — surat ustida, sahifa yuklangach o'ynaydi.
+ * Hero foni (sayohatning orqa qatlamiga qo'yiladi): sayqallangan granit makro surati (oldindan
+ * yuklanadi, telefonda 1200 px) yoki sozlamadagi poster; video sozlangan bo'lsa — ustida.
+ * 3D sahna tayyor bo'lgach bu fon so'nadi; WebGL bo'lmasa — hero foni bo'lib qoladi.
  */
-export function Hero({
+export function HeroBackdrop({ hero }: { hero: HeroBlock }) {
+  const ownPhoto = !hero.posterUrl;
+  if (ownPhoto) {
+    preload(photoSrc("hero-granite", 1200), {
+      as: "image",
+      imageSrcSet: photoSrcSet("hero-granite"),
+      imageSizes: HERO_SIZES,
+      fetchPriority: "high",
+    });
+  }
+  return (
+    <>
+      {ownPhoto ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={photoSrc("hero-granite", 1200)}
+          srcSet={photoSrcSet("hero-granite")}
+          sizes={HERO_SIZES}
+          alt=""
+          width={2400}
+          height={1350}
+          fetchPriority="high"
+          className="hero-photo absolute inset-0 size-full object-cover object-[86%_100%] md:object-[70%_50%]"
+        />
+      ) : (
+        <SmartImage src={hero.posterUrl ?? ""} alt="" sizes="100vw" priority />
+      )}
+      {hero.videoUrl ? <HeroVideo src={hero.videoUrl} poster={hero.posterUrl} /> : null}
+      <div className="hero-sheen absolute inset-0" />
+      <div className="hero-shade absolute inset-0" />
+    </>
+  );
+}
+
+/**
+ * Hero matni (sarlavha serverda — LCP). Fon yo'q: u sayohat sahnasining ustida turadi.
+ * Sarlavha (`z-10`) 3D tosh qatlami (`z-20`) ORTIDA qoladi — tosh harflarni to'sib, chuqurlik
+ * beradi; qolgan matn va tugmalar (`z-30`) tosh ustida.
+ */
+export function HeroCopy({
   hero,
   settings,
   eyebrow,
@@ -103,54 +142,21 @@ export function Hero({
   scrollLabel: string;
   priceHref: string;
 }) {
-  const ownPhoto = !hero.posterUrl;
-  if (ownPhoto) {
-    preload(photoSrc("hero-granite", 1200), {
-      as: "image",
-      imageSrcSet: photoSrcSet("hero-granite"),
-      imageSizes: HERO_SIZES,
-      fetchPriority: "high",
-    });
-  }
   const wa = whatsappLink(settings.whatsapp);
   return (
-    <section
-      id="hero"
-      aria-labelledby="hero-title"
-      className="relative isolate overflow-hidden bg-ink text-white"
-    >
-      <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden bg-ink">
-        {ownPhoto ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={photoSrc("hero-granite", 1200)}
-            srcSet={photoSrcSet("hero-granite")}
-            sizes={HERO_SIZES}
-            alt=""
-            width={2400}
-            height={1350}
-            fetchPriority="high"
-            className="hero-photo absolute inset-0 size-full object-cover object-[86%_100%] md:object-[70%_50%]"
-          />
-        ) : (
-          <SmartImage src={hero.posterUrl ?? ""} alt="" sizes="100vw" priority />
-        )}
-        {hero.videoUrl ? <HeroVideo src={hero.videoUrl} poster={hero.posterUrl} /> : null}
-        <div className="hero-sheen absolute inset-0" />
-        <div className="hero-shade absolute inset-0" />
-      </div>
+    <section id="hero" aria-labelledby="hero-title" className="relative text-white">
       <div className="mx-auto flex min-h-[calc(100svh-4rem)] max-w-6xl flex-col justify-end px-4 pb-12 pt-24 sm:px-6 sm:pb-16">
-        <p className="eyebrow text-accent-light">{eyebrow}</p>
+        <p className="eyebrow relative z-30 text-accent-light">{eyebrow}</p>
         <h1
           id="hero-title"
-          className="display max-w-4xl text-[clamp(3.25rem,11vw,8.5rem)] text-white"
+          className="display relative z-10 max-w-4xl text-[clamp(3.25rem,11vw,8.5rem)] text-white"
         >
           {hero.title}
         </h1>
-        <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/80 sm:text-xl">
+        <p className="relative z-30 mt-6 max-w-xl text-lg leading-relaxed text-white/80 [text-shadow:0_2px_18px_rgb(0_0_0/0.55)] sm:text-xl">
           {hero.subtitle}
         </p>
-        <div className="mt-9 flex flex-wrap gap-3">
+        <div className="relative z-30 mt-9 flex flex-wrap gap-3">
           <a href={priceHref} className="btn-primary">
             {hero.ctaPrice}
           </a>
@@ -160,7 +166,7 @@ export function Hero({
             </a>
           ) : null}
         </div>
-        <div className="mt-12 flex flex-wrap items-end justify-between gap-8 border-t border-white/15 pt-6">
+        <div className="relative z-30 mt-12 flex flex-wrap items-end justify-between gap-8 border-t border-white/15 pt-6">
           {settings.trust.length ? (
             <dl className="grid max-w-3xl grow grid-cols-2 gap-6 sm:grid-cols-4">
               {settings.trust.map((item) => (
@@ -182,7 +188,7 @@ export function Hero({
             {scrollLabel}
             <span
               aria-hidden
-              className="relative block h-10 w-px overflow-hidden bg-white/25 after:absolute after:inset-x-0 after:top-0 after:h-1/2 after:bg-accent-light"
+              className="scroll-cue relative block h-10 w-px overflow-hidden bg-white/25 after:absolute after:inset-x-0 after:top-0 after:h-1/2 after:bg-accent-light"
             />
           </a>
         </div>

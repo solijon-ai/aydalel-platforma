@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
 
 import type { Product } from "@/lib/api";
 import { mediaUrl } from "@/lib/config";
@@ -48,12 +49,15 @@ const TAG_POS = [
 
 function Arch({
   product,
+  order,
   lang,
   dict,
   currency,
   variants,
 }: {
   product: Product;
+  /** Tartib raqami — kartalar navbat bilan chiqadi. */
+  order: number;
   lang: Locale;
   dict: Dictionary;
   currency: string;
@@ -69,7 +73,11 @@ function Arch({
   const shape = sampleShape(product.unit, surface.kind === "paving");
   const href = `/${lang}/products/${encodeURIComponent(product.sku)}`;
   return (
-    <article className="group relative flex w-[78%] shrink-0 snap-center flex-col sm:w-auto">
+    <article
+      data-reveal
+      style={{ "--d": order % 4 } as CSSProperties}
+      className="group relative flex w-[78%] shrink-0 snap-center flex-col sm:w-auto"
+    >
       <div className="arch-niche relative aspect-[3/4] overflow-hidden rounded-b-2xl rounded-t-[999px]">
         {pedestal ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -199,7 +207,10 @@ function Featured({
   const price = priceFromText(product, currency, lang, dict);
   const href = `/${lang}/products/${encodeURIComponent(product.sku)}`;
   return (
-    <article className="group relative mb-14 grid overflow-hidden rounded-[2rem] bg-[#e9dfd0] ring-1 ring-black/5 sm:mb-20 lg:grid-cols-[1.05fr_1fr]">
+    <article
+      data-reveal
+      className="group relative mb-14 grid overflow-hidden rounded-[2rem] bg-[#e9dfd0] ring-1 ring-black/5 sm:mb-20 lg:grid-cols-[1.05fr_1fr]"
+    >
       <div className="relative aspect-[4/5] overflow-hidden sm:aspect-[4/3] lg:aspect-[4/5]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -275,9 +286,10 @@ export function StoneGallery({
         variants={variants}
       />
       <div className="-mx-4 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-4 [scrollbar-width:thin] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-x-6 sm:gap-y-14 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
-        {sorted.map((product) => (
+        {sorted.map((product, order) => (
           <Arch
             key={product.sku}
+            order={order}
             product={product}
             lang={lang}
             dict={dict}
