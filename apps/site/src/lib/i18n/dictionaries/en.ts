@@ -20,13 +20,62 @@ const en: Dictionary = {
     menu: "Menu",
   },
   hero: {
-    title: "10 years of experience. Our own quarry and factory. At factory prices.",
+    eyebrow: "Our own quarry · Our own factory · Factory price",
+    title: "Stone is forever.",
     subtitle:
-      "Granite tiles, paving stones, curbs and strips — from the quarry to your site. Guaranteed quality and on-time delivery.",
+      "10 years of experience. Granite tiles, paving stones and curbs — from our own quarry, made in our own factory, at factory prices.",
     ctaPrice: "Get a price",
     ctaWhatsapp: "Message on WhatsApp",
+    scroll: "The story of one stone",
+  },
+  story: {
+    eyebrow: "From quarry to project",
+    title: "The story of one stone",
+    subtitle: "One granite block — from our quarry to your project. Every step in our own hands.",
+    stage: "Stage",
+    finish: "Finish",
+    stages: [
+      {
+        title: "Quarry",
+        text: "The block is extracted from our own quarry. One seam means the same colour and pattern across the whole order.",
+      },
+      {
+        title: "Cutting",
+        text: "At our factory, diamond saws slice the block into slabs from 1.8 to 8 cm thick.",
+      },
+      {
+        title: "Finishing",
+        text: "A surface for every job: polished for interiors, flamed for non-slip walkways, honed for a soft matte look.",
+      },
+      {
+        title: "Laying",
+        text: "Slabs are cut to size and delivered on pallets. Our partner craftsmen lay them to the pattern.",
+      },
+      {
+        title: "Project",
+        text: "Courtyard, square or façade — the stone lasts for decades. No middlemen, at factory prices.",
+      },
+    ],
+  },
+  configurator: {
+    label: "Quick estimate",
+    product: "Stone",
+    cta: "Get a price",
+    title: "Price estimate",
+  },
+  eyebrows: {
+    products: "Collection",
+    calculator: "Estimate",
+    viewer: "3D sample",
+    projects: "Projects",
+    houses: "Modular houses",
+    partners: "Partnership",
+    export: "Global markets",
+    faq: "Questions",
+    contacts: "Contact",
   },
   products: {
+    eyebrow: "Collection",
     title: "Products",
     subtitle: "Factory prices — no middlemen.",
     from: "from {price}",
@@ -41,7 +90,7 @@ const en: Dictionary = {
     catalogCta: "Get the catalog",
     catalogLink: "Open the catalog",
   },
-  units: { m2: "m²", m: "m", pcs: "pcs", house: "house", t: "t", kg: "kg" },
+  units: { cm: "cm", m2: "m²", m: "m", pcs: "pcs", house: "house", t: "t", kg: "kg" },
   calculator: {
     title: "Price calculator",
     subtitle: "Enter area and thickness — we calculate weight, pallets and trucks.",

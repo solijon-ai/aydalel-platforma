@@ -2,23 +2,27 @@
 
 import { useId, useState, type FormEvent } from "react";
 
-import { publicApiUrl, publicTenantSlug } from "@/lib/config";
+import { requestCalculation, type CalcResult } from "@/lib/calculator";
 import { formatMoney, formatNumber, pickPrice, type Option } from "@/lib/content";
 import { format, type Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 
 import { LeadForm } from "./LeadForm";
 
-interface CalcResult {
-  area_m2: string;
-  thickness_cm: string;
-  kg_per_m2: string;
-  weight_kg: string;
-  pallets: number;
-  vehicle: string | null;
-  vehicles_needed: number;
-  containers: number;
-  price?: Record<string, string>;
+export interface CalculatorProduct {
+  sku: string;
+  name: string;
+  /** Mahsulotning o'z qalinligi (sm) va ishlov kodi — tanlanganda shakl shunga moslanadi. */
+  thickness?: number;
+  finish?: string;
+}
+
+export interface CalculatorValues {
+  area: string;
+  thickness: string;
+  sku: string;
+  finish: string;
+  export: boolean;
 }
 
 interface Props {
@@ -29,66 +33,69 @@ interface Props {
   formLabels: Dictionary["form"];
   thicknesses: number[];
   finishes: Option[];
-  products: { sku: string; name: string }[];
+  products: CalculatorProduct[];
   /** Og'irlik birligi (lug'atdan). */
   kgLabel: string;
+  /** Boshlang'ich qiymatlar (masalan, pastki konfigurator panelidan). */
+  initial?: Partial<CalculatorValues>;
+  /** Konfigurator allaqachon hisoblagan natija — darhol ko'rsatiladi. */
+  initialResult?: CalcResult;
+  /** `split` — bo'lim (ikki ustun), `stacked` — panel ichida (bir ustun). */
+  layout?: "split" | "stacked";
 }
+
+type State =
+  | { s: "idle" }
+  | { s: "loading" }
+  | { s: "error" }
+  | { s: "hidden" }
+  | { s: "done"; result: CalcResult; finish: string; sku: string };
 
 /** Narx kalkulyatori: `POST /calculate` → natija → forma (`kind: calculator`). */
 export function Calculator(props: Props) {
-  const { labels, lang } = props;
+  const { labels, lang, initial } = props;
   const id = useId();
-  const [state, setState] = useState<
-    | { s: "idle" }
-    | { s: "loading" }
-    | { s: "error" }
-    | { s: "hidden" }
-    | { s: "done"; result: CalcResult; finish: string; sku: string }
-  >({ s: "idle" });
+  const defaultThickness = String(props.thicknesses.includes(3) ? 3 : props.thicknesses[0]);
+  const finishLabel = (code: string) => props.finishes.find((f) => f.code === code)?.label ?? code;
+  const [state, setState] = useState<State>(() =>
+    props.initialResult
+      ? {
+          s: "done",
+          result: props.initialResult,
+          finish: finishLabel(initial?.finish ?? props.finishes[0]?.code ?? ""),
+          sku: initial?.sku ?? "",
+        }
+      : { s: "idle" },
+  );
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    const area = String(data.get("area") ?? "")
-      .replace(",", ".")
-      .trim();
-    const thickness = String(data.get("thickness") ?? "");
     const sku = String(data.get("sku") ?? "");
-    const finishCode = String(data.get("finish") ?? "");
-    const finish = props.finishes.find((f) => f.code === finishCode)?.label ?? finishCode;
-    if (!/^\d+(\.\d+)?$/.test(area) || Number(area) <= 0) {
-      setState({ s: "error" });
-      return;
-    }
+    const finish = finishLabel(String(data.get("finish") ?? ""));
     setState({ s: "loading" });
-    try {
-      const response = await fetch(
-        `${publicApiUrl}/api/v1/public/${encodeURIComponent(publicTenantSlug)}/calculate`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "omit",
-          // Summalar satr ko'rinishida (API Decimal'ga o'giradi)
-          body: JSON.stringify({
-            area_m2: area,
-            thickness_cm: thickness,
-            export: data.get("export") === "on",
-            ...(sku ? { sku } : {}),
-          }),
-        },
-      );
-      if (response.status === 404) {
-        setState({ s: "hidden" });
-        return;
-      }
-      if (!response.ok) {
-        setState({ s: "error" });
-        return;
-      }
-      const result = (await response.json()) as CalcResult;
-      setState({ s: "done", result, finish, sku });
-    } catch {
-      setState({ s: "error" });
+    const response = await requestCalculation({
+      area: String(data.get("area") ?? ""),
+      thickness: String(data.get("thickness") ?? ""),
+      export: data.get("export") === "on",
+      sku,
+    });
+    if (response.status === "ok") setState({ s: "done", result: response.result, finish, sku });
+    else setState({ s: response.status === "hidden" ? "hidden" : "error" });
+  }
+
+  /** Mahsulot tanlanganda uning qalinligi va ishlovi shaklga qo'yiladi (foydalanuvchi o'zgartira oladi). */
+  function onProductChange(sku: string, form: HTMLFormElement | null) {
+    const product = props.products.find((p) => p.sku === sku);
+    if (!product || !form) return;
+    const thickness = form.elements.namedItem("thickness");
+    if (thickness instanceof HTMLSelectElement && product.thickness !== undefined) {
+      const value = String(product.thickness);
+      if (props.thicknesses.map(String).includes(value)) thickness.value = value;
+    }
+    const finish = form.elements.namedItem("finish");
+    if (finish instanceof HTMLSelectElement && product.finish) {
+      if (props.finishes.some((f) => f.code === product.finish)) finish.value = product.finish;
     }
   }
 
@@ -98,12 +105,13 @@ export function Calculator(props: Props) {
   const price = done?.result.price ? pickPrice(done.result.price, props.currency) : null;
   const priceText = price ? formatMoney(price.amount, price.currency, props.intlLocale) : "—";
   const number = (value: string | number) => formatNumber(value, props.intlLocale);
+  const stacked = props.layout === "stacked";
 
   return (
-    <div className="grid gap-8 lg:grid-cols-2">
+    <div className={stacked ? "grid gap-6" : "grid gap-8 lg:grid-cols-2"}>
       <form
         onSubmit={onSubmit}
-        className="grid content-start gap-4 self-start rounded-2xl bg-white p-5 shadow-sm sm:p-6"
+        className="grid content-start gap-4 self-start rounded-3xl bg-white p-5 shadow-sm ring-1 ring-black/5 sm:p-6"
       >
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
@@ -114,7 +122,7 @@ export function Calculator(props: Props) {
               id={`${id}-area`}
               name="area"
               inputMode="decimal"
-              defaultValue="100"
+              defaultValue={initial?.area ?? "100"}
               required
               className="field"
             />
@@ -126,7 +134,7 @@ export function Calculator(props: Props) {
             <select
               id={`${id}-thickness`}
               name="thickness"
-              defaultValue={String(props.thicknesses.includes(3) ? 3 : props.thicknesses[0])}
+              defaultValue={initial?.thickness ?? defaultThickness}
               className="field"
             >
               {props.thicknesses.map((t) => (
@@ -140,7 +148,12 @@ export function Calculator(props: Props) {
             <label htmlFor={`${id}-finish`} className="mb-1 block text-sm font-medium">
               {labels.finish}
             </label>
-            <select id={`${id}-finish`} name="finish" className="field">
+            <select
+              id={`${id}-finish`}
+              name="finish"
+              className="field"
+              defaultValue={initial?.finish ?? props.finishes[0]?.code}
+            >
               {props.finishes.map((f) => (
                 <option key={f.code} value={f.code}>
                   {f.label}
@@ -153,7 +166,13 @@ export function Calculator(props: Props) {
               <label htmlFor={`${id}-sku`} className="mb-1 block text-sm font-medium">
                 {labels.product}
               </label>
-              <select id={`${id}-sku`} name="sku" className="field" defaultValue="">
+              <select
+                id={`${id}-sku`}
+                name="sku"
+                className="field"
+                defaultValue={initial?.sku ?? ""}
+                onChange={(event) => onProductChange(event.target.value, event.target.form)}
+              >
                 <option value="">{labels.anyProduct}</option>
                 {props.products.map((p) => (
                   <option key={p.sku} value={p.sku}>
@@ -165,14 +184,19 @@ export function Calculator(props: Props) {
           ) : null}
         </div>
         <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" name="export" className="size-4 accent-accent" />
+          <input
+            type="checkbox"
+            name="export"
+            defaultChecked={initial?.export ?? false}
+            className="size-4 accent-accent-dark"
+          />
           {labels.export}
         </label>
         <button type="submit" className="btn-primary" disabled={state.s === "loading"}>
           {state.s === "loading" ? labels.calculating : labels.calculate}
         </button>
         {state.s === "error" ? (
-          <p role="alert" className="text-sm text-red-600">
+          <p role="alert" className="text-sm text-red-700">
             {labels.error}
           </p>
         ) : null}
@@ -181,11 +205,11 @@ export function Calculator(props: Props) {
       <div aria-live="polite">
         {done ? (
           <div className="grid gap-5">
-            <dl className="grid grid-cols-2 gap-3 rounded-2xl bg-stone-ink p-5 text-white sm:p-6">
+            <dl className="grid grid-cols-2 gap-3 rounded-3xl bg-ink p-5 text-white sm:p-6">
               <div className="col-span-2">
-                <dt className="text-sm text-white/60">{labels.price}</dt>
-                <dd className="text-3xl font-bold text-accent">{priceText}</dd>
-                <dd className="text-xs text-white/60">{labels.priceNote}</dd>
+                <dt className="text-sm text-white/70">{labels.price}</dt>
+                <dd className="font-serif text-4xl font-semibold text-accent-light">{priceText}</dd>
+                <dd className="text-xs text-white/70">{labels.priceNote}</dd>
               </div>
               {(
                 [
@@ -198,12 +222,12 @@ export function Calculator(props: Props) {
                 ] as const
               ).map(([label, value]) => (
                 <div key={label}>
-                  <dt className="text-sm text-white/60">{label}</dt>
+                  <dt className="text-sm text-white/70">{label}</dt>
                   <dd className="text-lg font-semibold">{value}</dd>
                 </div>
               ))}
             </dl>
-            <div className="rounded-2xl bg-white p-5 shadow-sm sm:p-6">
+            <div className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-black/5 sm:p-6">
               <p className="mb-3 font-semibold">{labels.sendTitle}</p>
               <LeadForm
                 lang={lang}
@@ -225,9 +249,14 @@ export function Calculator(props: Props) {
               />
             </div>
           </div>
-        ) : (
-          <div className="granite flex h-full min-h-48 items-end rounded-2xl p-6 text-white">
-            <p className="max-w-sm text-lg font-semibold drop-shadow">{labels.subtitle}</p>
+        ) : stacked ? null : (
+          <div className="relative flex h-full min-h-48 items-end overflow-hidden rounded-3xl bg-ink p-6 text-white">
+            <span aria-hidden className="granite absolute inset-0 opacity-70" />
+            <span
+              aria-hidden
+              className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/30 to-transparent"
+            />
+            <p className="relative max-w-sm font-serif text-2xl leading-snug">{labels.subtitle}</p>
           </div>
         )}
       </div>

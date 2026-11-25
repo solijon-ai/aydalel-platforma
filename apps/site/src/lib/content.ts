@@ -250,6 +250,32 @@ export function stepsBlock(
   };
 }
 
+export interface StoryBlock {
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  /** Har doim lug'atdagi bosqichlar soni (sahna kadrlari shunga bog'langan); matni almashtiriladi. */
+  stages: Step[];
+}
+
+/** "Bitta tosh hikoyasi": `home.story` → `{ eyebrow, title, subtitle, items: [{ title, text }] }`. */
+export function storyBlock(content: unknown, lang: Locale, dict: Dictionary): StoryBlock {
+  const b = block(content, "home.story");
+  const items = list(b.items);
+  return {
+    eyebrow: text(b, "eyebrow", lang, dict.story.eyebrow),
+    title: text(b, "title", lang, dict.story.title),
+    subtitle: text(b, "subtitle", lang, dict.story.subtitle),
+    stages: dict.story.stages.map((stage, index) => {
+      const item = items[index] ?? {};
+      return {
+        title: localizedText(item.title, lang) ?? stage.title,
+        text: localizedText(item.text, lang) ?? stage.text,
+      };
+    }),
+  };
+}
+
 export interface FaqItem {
   q: string;
   a: string;
@@ -393,12 +419,14 @@ export interface ViewerVariant {
   color: string;
   /** Ikkinchi (dog') rang. */
   speckle: string;
+  /** Mahsulotning `stone_type` atributi kodi (galereyada rangni moslash uchun). */
+  code?: string;
 }
 
 const COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 const DEFAULT_VARIANTS: ViewerVariant[] = [
-  { name: "Ko'k saroy", color: "#7d8a96", speckle: "#2f3740" },
-  { name: "Black Diamond", color: "#22252a", speckle: "#8a8f96" },
+  { name: "Ko'k saroy", color: "#7d8a96", speckle: "#2f3740", code: "kok_saroy" },
+  { name: "Black Diamond", color: "#22252a", speckle: "#8a8f96", code: "black_diamond" },
   { name: "B nav", color: "#b8b2a8", speckle: "#5d5850" },
 ];
 
@@ -409,12 +437,19 @@ export function viewerBlock(
 ): SectionText & { variants: ViewerVariant[] } {
   const b = block(content, "home.viewer");
   const variants = list(b.variants)
-    .map((item) => ({
-      name: localizedText(item.name, lang) ?? "",
-      color: typeof item.color === "string" && COLOR_RE.test(item.color) ? item.color : "",
-      speckle:
-        typeof item.speckle === "string" && COLOR_RE.test(item.speckle) ? item.speckle : "#333333",
-    }))
+    .map((item) => {
+      const variant: ViewerVariant = {
+        name: localizedText(item.name, lang) ?? "",
+        color: typeof item.color === "string" && COLOR_RE.test(item.color) ? item.color : "",
+        speckle:
+          typeof item.speckle === "string" && COLOR_RE.test(item.speckle)
+            ? item.speckle
+            : "#333333",
+      };
+      if (typeof item.code === "string" && /^[\w-]{1,64}$/.test(item.code))
+        variant.code = item.code;
+      return variant;
+    })
     .filter((v) => v.name && v.color)
     .slice(0, 8);
   return {

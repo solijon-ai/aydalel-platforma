@@ -19,9 +19,8 @@ const uz = getDictionary("uz");
 
 describe("kontent bloklari", () => {
   it("blok yo'q bo'lsa standart matn", () => {
-    expect(heroBlock({}, "uz", uz).title).toBe(
-      "10 yillik tajriba. O'z konimiz va zavodimiz. Zavod narxida.",
-    );
+    expect(heroBlock({}, "uz", uz).title).toBe("Tosh — abadiy.");
+    expect(heroBlock({}, "uz", uz).subtitle).toContain("O'z konimiz".toLowerCase());
     expect(faqBlock(undefined, "uz", uz).items).toEqual(uz.faq.items);
   });
 

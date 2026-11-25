@@ -10,43 +10,96 @@ import {
   type MapPoint,
   type PartnersBlock,
   type SiteSettings,
-  type Step,
 } from "@/lib/content";
 import { format, type Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 
+import { HeroStone } from "./home/HeroStone";
 import { HeroVideo } from "./HeroVideo";
 import { LeadForm } from "./LeadForm";
 import { SmartImage } from "./SmartImage";
 
-export function SectionHeading({ title, subtitle }: { title: string; subtitle?: string }) {
+export function SectionHeading({
+  title,
+  subtitle,
+  eyebrow,
+  tone = "light",
+  id,
+}: {
+  title: string;
+  subtitle?: string;
+  eyebrow?: string;
+  tone?: "light" | "dark";
+  id?: string;
+}) {
+  const dark = tone === "dark";
   return (
-    <div className="mb-8">
-      <h2 className="section-title">{title}</h2>
-      {subtitle ? <p className="section-subtitle">{subtitle}</p> : null}
+    <div className="mb-10 sm:mb-14">
+      {eyebrow ? (
+        <p className={`eyebrow ${dark ? "text-accent-light" : "text-accent-dark"}`}>{eyebrow}</p>
+      ) : null}
+      <h2 id={id} className="section-title">
+        {title}
+      </h2>
+      {subtitle ? (
+        <p className={`section-subtitle ${dark ? "text-white/75" : "text-stone-mid"}`}>
+          {subtitle}
+        </p>
+      ) : null}
     </div>
   );
 }
 
-export function Hero({ hero, settings }: { hero: HeroBlock; settings: SiteSettings }) {
+/**
+ * Qorong'i "kino" hero. Sarlavha serverda (LCP), fon: video (sozlangan bo'lsa) → poster →
+ * protsedurali sayqallangan granit (gidratsiyadan keyin). Ostida doim CSS gradient.
+ */
+export function Hero({
+  hero,
+  settings,
+  eyebrow,
+  scrollLabel,
+  priceHref,
+  stone,
+}: {
+  hero: HeroBlock;
+  settings: SiteSettings;
+  eyebrow: string;
+  scrollLabel: string;
+  priceHref: string;
+  stone: { color: string; speckle: string };
+}) {
   const wa = whatsappLink(settings.whatsapp);
   return (
-    <section className="relative isolate overflow-hidden bg-stone-ink text-white">
+    <section
+      id="hero"
+      aria-labelledby="hero-title"
+      className="relative isolate overflow-hidden bg-ink text-white"
+    >
       <div aria-hidden className="absolute inset-0 -z-10">
-        <div className="granite absolute inset-0 opacity-60" />
-        {hero.posterUrl && !hero.videoUrl ? (
+        <div className="hero-stone-fallback absolute inset-0" />
+        {hero.videoUrl ? (
+          <HeroVideo src={hero.videoUrl} poster={hero.posterUrl} />
+        ) : hero.posterUrl ? (
           <SmartImage src={hero.posterUrl} alt="" sizes="100vw" priority />
-        ) : null}
-        {hero.videoUrl ? <HeroVideo src={hero.videoUrl} poster={hero.posterUrl} /> : null}
+        ) : (
+          <HeroStone color={stone.color} speckle={stone.speckle} />
+        )}
         <div className="hero-shade absolute inset-0" />
       </div>
-      <div className="mx-auto flex min-h-[78svh] max-w-6xl flex-col justify-end px-4 pb-14 pt-24 sm:px-6 sm:pb-20">
-        <h1 className="max-w-3xl text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
+      <div className="mx-auto flex min-h-[calc(100svh-4rem)] max-w-6xl flex-col justify-end px-4 pb-12 pt-24 sm:px-6 sm:pb-16">
+        <p className="eyebrow text-accent-light">{eyebrow}</p>
+        <h1
+          id="hero-title"
+          className="display max-w-4xl text-[clamp(3.25rem,11vw,8.5rem)] text-white"
+        >
           {hero.title}
         </h1>
-        <p className="mt-5 max-w-2xl text-lg text-white/80">{hero.subtitle}</p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <a href="#price-form" className="btn-primary">
+        <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/80 sm:text-xl">
+          {hero.subtitle}
+        </p>
+        <div className="mt-9 flex flex-wrap gap-3">
+          <a href={priceHref} className="btn-primary">
             {hero.ctaPrice}
           </a>
           {wa ? (
@@ -55,37 +108,32 @@ export function Hero({ hero, settings }: { hero: HeroBlock; settings: SiteSettin
             </a>
           ) : null}
         </div>
-        {settings.trust.length ? (
-          <dl className="mt-12 grid max-w-3xl grid-cols-2 gap-6 border-t border-white/15 pt-6 sm:grid-cols-4">
-            {settings.trust.map((item) => (
-              <div key={item.label} className="flex flex-col-reverse">
-                <dt className="text-sm text-white/70">{item.label}</dt>
-                <dd className="text-3xl font-bold text-accent">{item.value}</dd>
-              </div>
-            ))}
-          </dl>
-        ) : null}
-      </div>
-    </section>
-  );
-}
-
-export function Steps({ title, items }: { title: string; items: Step[] }) {
-  return (
-    <section id="steps" className="bg-white">
-      <div className="section">
-        <SectionHeading title={title} />
-        <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {items.map((step, index) => (
-            <li key={step.title} className="rounded-2xl bg-stone-paper p-5">
-              <span className="text-sm font-bold text-accent">
-                {String(index + 1).padStart(2, "0")}
-              </span>
-              <h3 className="mt-2 text-lg font-semibold">{step.title}</h3>
-              <p className="mt-1 text-sm text-stone-mid">{step.text}</p>
-            </li>
-          ))}
-        </ol>
+        <div className="mt-12 flex flex-wrap items-end justify-between gap-8 border-t border-white/15 pt-6">
+          {settings.trust.length ? (
+            <dl className="grid max-w-3xl grow grid-cols-2 gap-6 sm:grid-cols-4">
+              {settings.trust.map((item) => (
+                <div key={item.label} className="flex flex-col-reverse">
+                  <dt className="text-sm text-white/70">{item.label}</dt>
+                  <dd className="font-serif text-4xl font-semibold text-accent-light">
+                    {item.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          ) : (
+            <span />
+          )}
+          <a
+            href="#story"
+            className="group flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.22em] text-white/75 hover:text-white"
+          >
+            {scrollLabel}
+            <span
+              aria-hidden
+              className="relative block h-10 w-px overflow-hidden bg-white/25 after:absolute after:inset-x-0 after:top-0 after:h-1/2 after:bg-accent-light"
+            />
+          </a>
+        </div>
       </div>
     </section>
   );
@@ -95,10 +143,12 @@ export function Steps({ title, items }: { title: string; items: Step[] }) {
 export function ProjectsMap({
   title,
   subtitle,
+  eyebrow,
   items,
 }: {
   title: string;
   subtitle: string;
+  eyebrow: string;
   items: MapPoint[];
 }) {
   if (!items.length) return null;
@@ -122,10 +172,10 @@ export function ProjectsMap({
   const cities = Array.from(new Set(items.map((p) => p.city).filter(Boolean)));
 
   return (
-    <section id="projects" className="bg-stone-ink text-white">
+    <section id="projects" className="bg-ink text-white">
       <div className="section">
-        <SectionHeading title={title} subtitle={subtitle} />
-        <div className="overflow-hidden rounded-2xl bg-stone-dark ring-1 ring-white/10">
+        <SectionHeading title={title} subtitle={subtitle} eyebrow={eyebrow} tone="dark" />
+        <div className="overflow-hidden rounded-3xl bg-graphite ring-1 ring-white/10">
           <svg
             viewBox={`0 0 ${width} ${height}`}
             role="img"
@@ -141,7 +191,7 @@ export function ProjectsMap({
             {items.map((point, index) => (
               <g key={`${point.lat}-${point.lng}-${index}`}>
                 <circle cx={x(point.lng)} cy={y(point.lat)} r="14" fill="rgb(176 118 58 / 0.25)" />
-                <circle cx={x(point.lng)} cy={y(point.lat)} r="6" fill="#b0763a">
+                <circle cx={x(point.lng)} cy={y(point.lat)} r="6" fill="#d9a06a">
                   <title>{[point.name, point.city].filter(Boolean).join(" — ")}</title>
                 </circle>
               </g>
@@ -149,7 +199,7 @@ export function ProjectsMap({
           </svg>
         </div>
         {cities.length ? (
-          <ul className="mt-4 flex flex-wrap gap-2 text-sm text-white/70">
+          <ul className="mt-4 flex flex-wrap gap-2 text-sm text-white/75">
             {cities.map((city) => (
               <li key={city} className="rounded-full bg-white/10 px-3 py-1">
                 {city}
@@ -176,12 +226,15 @@ export function Houses({
   items: HouseItem[];
 }) {
   return (
-    <section id="houses" className="bg-white">
+    <section id="houses" className="bg-cream">
       <div className="section">
-        <SectionHeading title={title} subtitle={subtitle} />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <SectionHeading title={title} subtitle={subtitle} eyebrow={dict.eyebrows.houses} />
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((house) => (
-            <article key={house.name} className="overflow-hidden rounded-2xl bg-stone-paper">
+            <article
+              key={house.name}
+              className="overflow-hidden rounded-3xl bg-stone-paper ring-1 ring-black/5"
+            >
               <div className="relative aspect-[16/10]">
                 {house.imageUrl ? (
                   <SmartImage
@@ -190,11 +243,11 @@ export function Houses({
                     sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                   />
                 ) : (
-                  <span aria-hidden className="granite absolute inset-0 opacity-70" />
+                  <span aria-hidden className="granite absolute inset-0 opacity-80" />
                 )}
               </div>
-              <div className="p-5">
-                <h3 className="text-lg font-semibold">{house.name}</h3>
+              <div className="p-6">
+                <h3 className="font-serif text-2xl font-medium">{house.name}</h3>
                 {house.text ? <p className="mt-1 text-sm text-stone-mid">{house.text}</p> : null}
                 <dl className="mt-3 grid gap-1 text-sm">
                   {house.area ? (
@@ -222,8 +275,8 @@ export function Houses({
             </article>
           ))}
         </div>
-        <div className="mt-8 max-w-2xl rounded-2xl bg-stone-paper p-5 sm:p-6">
-          <h3 className="mb-4 text-lg font-semibold">{dict.houses.formTitle}</h3>
+        <div className="mt-10 max-w-2xl rounded-3xl bg-stone-paper p-6 ring-1 ring-black/5 sm:p-8">
+          <h3 className="mb-4 font-serif text-2xl font-medium">{dict.houses.formTitle}</h3>
           <LeadForm
             lang={lang}
             labels={dict.form}
@@ -247,20 +300,29 @@ export function Partners({
 }) {
   return (
     <section id="partners" className="bg-stone-paper">
-      <div className="section grid gap-8 lg:grid-cols-2">
+      <div className="section grid gap-10 lg:grid-cols-2">
         <div>
-          <SectionHeading title={block.title} subtitle={block.text} />
-          <ul className="grid gap-3">
-            {block.perks.map((perk) => (
-              <li key={perk} className="flex gap-3">
-                <span aria-hidden className="mt-1.5 size-2.5 shrink-0 rounded-full bg-accent" />
-                <span>{perk}</span>
+          <SectionHeading
+            title={block.title}
+            subtitle={block.text}
+            eyebrow={dict.eyebrows.partners}
+          />
+          <ul className="grid gap-4">
+            {block.perks.map((perk, index) => (
+              <li
+                key={perk}
+                className="flex items-baseline gap-4 border-t border-stone-mid/20 pt-4"
+              >
+                <span aria-hidden className="font-serif text-2xl text-accent-dark">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <span className="text-lg">{perk}</span>
               </li>
             ))}
           </ul>
         </div>
-        <div className="rounded-2xl bg-white p-5 shadow-sm sm:p-6">
-          <h3 className="mb-4 text-lg font-semibold">{dict.partners.formTitle}</h3>
+        <div className="h-fit rounded-3xl bg-white p-6 shadow-sm ring-1 ring-black/5 sm:p-8">
+          <h3 className="mb-4 font-serif text-2xl font-medium">{dict.partners.formTitle}</h3>
           <LeadForm
             lang={lang}
             labels={dict.form}
@@ -284,18 +346,23 @@ export function Export({
   block: ExportBlock;
 }) {
   return (
-    <section id="export" className="bg-stone-ink text-white">
-      <div className="section grid gap-8 lg:grid-cols-2">
+    <section id="export" className="bg-ink text-white">
+      <div className="section grid gap-10 lg:grid-cols-2">
         <div>
-          <SectionHeading title={block.title} subtitle={block.text} />
+          <SectionHeading
+            title={block.title}
+            subtitle={block.text}
+            eyebrow={dict.eyebrows.export}
+            tone="dark"
+          />
           <dl className="grid grid-cols-2 gap-4">
-            <div className="rounded-xl bg-white/5 p-4">
-              <dt className="text-sm text-white/60">{dict.export.minOrder}</dt>
-              <dd className="mt-1 text-xl font-semibold">{block.minOrder}</dd>
+            <div className="rounded-2xl bg-white/5 p-5 ring-1 ring-white/10">
+              <dt className="text-sm text-white/70">{dict.export.minOrder}</dt>
+              <dd className="mt-1 font-serif text-3xl font-medium">{block.minOrder}</dd>
             </div>
-            <div className="rounded-xl bg-white/5 p-4">
-              <dt className="text-sm text-white/60">{dict.export.container}</dt>
-              <dd className="mt-1 text-xl font-semibold">
+            <div className="rounded-2xl bg-white/5 p-5 ring-1 ring-white/10">
+              <dt className="text-sm text-white/70">{dict.export.container}</dt>
+              <dd className="mt-1 font-serif text-3xl font-medium">
                 {format(dict.export.containerValue, { m2: block.containerM2, t: block.containerT })}
               </dd>
             </div>
@@ -310,8 +377,8 @@ export function Export({
             </ul>
           ) : null}
         </div>
-        <div className="rounded-2xl bg-white/5 p-5 ring-1 ring-white/10 sm:p-6">
-          <h3 className="mb-4 text-lg font-semibold">{dict.export.formTitle}</h3>
+        <div className="rounded-3xl bg-white/5 p-6 ring-1 ring-white/10 sm:p-8">
+          <h3 className="mb-4 font-serif text-2xl font-medium">{dict.export.formTitle}</h3>
           <LeadForm
             lang={lang}
             labels={dict.form}
@@ -328,21 +395,32 @@ export function Export({
   );
 }
 
-export function Faq({ title, items }: { title: string; items: FaqItem[] }) {
+export function Faq({
+  title,
+  eyebrow,
+  items,
+}: {
+  title: string;
+  eyebrow: string;
+  items: FaqItem[];
+}) {
   return (
-    <section id="faq" className="bg-white">
-      <div className="section max-w-3xl">
-        <SectionHeading title={title} />
-        <div className="divide-y divide-stone-mid/15 rounded-2xl bg-stone-paper">
+    <section id="faq" className="bg-cream">
+      <div className="section grid gap-10 lg:grid-cols-[1fr_1.6fr]">
+        <SectionHeading title={title} eyebrow={eyebrow} />
+        <div className="divide-y divide-stone-mid/20 border-y border-stone-mid/20">
           {items.map((item) => (
-            <details key={item.q} className="group p-5">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold">
+            <details key={item.q} className="group py-5">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-serif text-xl font-medium sm:text-2xl">
                 {item.q}
-                <span aria-hidden className="text-accent transition group-open:rotate-45">
+                <span
+                  aria-hidden
+                  className="grid size-8 shrink-0 place-items-center rounded-full border border-accent/50 font-sans text-base text-accent-dark transition group-open:rotate-45"
+                >
                   +
                 </span>
               </summary>
-              <p className="mt-3 text-stone-mid">{item.a}</p>
+              <p className="mt-3 max-w-2xl text-stone-mid">{item.a}</p>
             </details>
           ))}
         </div>
@@ -374,17 +452,20 @@ export function Contacts({
     : null;
 
   return (
-    <section id="contacts" className="bg-stone-paper">
-      <div className="section grid gap-8 lg:grid-cols-2">
+    <section id="contacts" className="bg-stone-paper" data-configurator-hide>
+      <div className="section grid gap-10 lg:grid-cols-2">
         <div>
-          <SectionHeading title={dict.contacts.title} />
+          <SectionHeading title={dict.contacts.title} eyebrow={dict.eyebrows.contacts} />
           <dl className="grid gap-5">
             {settings.phones.length ? (
               <div>
                 <dt className="text-sm text-stone-mid">{dict.contacts.phones}</dt>
                 {settings.phones.map((phone) => (
                   <dd key={phone}>
-                    <a href={telLink(phone)} className="text-xl font-semibold hover:text-accent">
+                    <a
+                      href={telLink(phone)}
+                      className="font-serif text-3xl font-medium hover:text-accent-dark"
+                    >
                       {phone}
                     </a>
                   </dd>
@@ -401,7 +482,7 @@ export function Contacts({
               <div>
                 <dt className="text-sm text-stone-mid">{dict.contacts.email}</dt>
                 <dd>
-                  <a href={`mailto:${settings.email}`} className="hover:text-accent">
+                  <a href={`mailto:${settings.email}`} className="hover:text-accent-dark">
                     {settings.email}
                   </a>
                 </dd>
@@ -436,13 +517,16 @@ export function Contacts({
               src={mapSrc}
               loading="lazy"
               referrerPolicy="no-referrer"
-              className="mt-6 aspect-[4/3] w-full rounded-2xl border-0 bg-stone-soft"
+              className="mt-6 aspect-[4/3] w-full rounded-3xl border-0 bg-stone-soft"
             />
           ) : null}
         </div>
-        <div id="price-form" className="h-fit rounded-2xl bg-white p-5 shadow-sm sm:p-6">
-          <h3 className="text-xl font-semibold">{dict.contacts.formTitle}</h3>
-          <p className="mb-4 mt-1 text-sm text-stone-mid">{dict.contacts.formText}</p>
+        <div
+          id="price-form"
+          className="h-fit rounded-3xl bg-white p-6 shadow-sm ring-1 ring-black/5 sm:p-8"
+        >
+          <h3 className="font-serif text-3xl font-medium">{dict.contacts.formTitle}</h3>
+          <p className="mb-5 mt-1 text-sm text-stone-mid">{dict.contacts.formText}</p>
           <LeadForm
             lang={lang}
             labels={dict.form}

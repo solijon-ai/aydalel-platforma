@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Cormorant_Garamond, Inter } from "next/font/google";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
@@ -25,6 +25,14 @@ const inter = Inter({
   variable: "--font-inter",
 });
 
+// Sarlavhalar: lotin-kengaytirilgan (o', g') va kirill bor; xitoycha — tizim serif shrifti
+const serif = Cormorant_Garamond({
+  subsets: ["latin", "latin-ext", "cyrillic"],
+  weight: ["500", "600"],
+  display: "swap",
+  variable: "--font-serif-display",
+});
+
 export const dynamicParams = false;
 export const revalidate = 300;
 
@@ -35,7 +43,7 @@ export function generateStaticParams(): { lang: Locale }[] {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#1d2126",
+  themeColor: "#121417",
 };
 
 export async function generateMetadata({
@@ -74,7 +82,7 @@ export default async function LangLayout({
   const modules = profile?.modules ?? [];
 
   return (
-    <html lang={lang} className={inter.variable}>
+    <html lang={lang} className={`${inter.variable} ${serif.variable}`}>
       <body className="min-h-dvh font-sans">
         <Header lang={lang} dict={dict} name={name} logoUrl={settings.logoUrl} modules={modules} />
         <main>{children}</main>

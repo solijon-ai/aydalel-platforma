@@ -126,19 +126,19 @@ bo'lishi mumkin (joriy til → `uz` → `en` → `ru`).
 Har bir blok — JSON obyekt; berilmagan maydon lug'atdagi standart matn bilan to'ldiriladi.
 Blok tilga xos (har til uchun alohida yozuv), lekin maydon ichida tarjimalar obyekti ham ishlaydi.
 
-| Kalit             | Tuzilma                                                                                                                                                                |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `home.hero`       | `{ "title", "subtitle", "cta_price", "cta_whatsapp", "video_url", "poster_url" }` — video sahifa yuklangandan keyin, `prefers-reduced-motion`/Save-Data'da yuklanmaydi |
-| `home.products`   | `{ "title", "subtitle" }`                                                                                                                                              |
-| `home.calculator` | `{ "title", "subtitle", "thicknesses": [1.8, 2, 3], "finishes": [{ "code": "polished", "label": "Silliqlangan" }] }`                                                   |
-| `home.viewer`     | `{ "title", "subtitle", "variants": [{ "name": "Ko'k saroy", "color": "#7d8a96", "speckle": "#2f3740" }] }`                                                            |
-| `home.steps`      | `{ "title", "items": [{ "title", "text" }] }` (standart: 4 qadam)                                                                                                      |
-| `home.projects`   | `{ "title", "subtitle", "items": [{ "name", "city", "lat", "lng", "status" }] }` — bo'lmasa `site.projects`; ikkalasi ham bo'sh bo'lsa bo'lim yashiriladi              |
-| `home.houses`     | `{ "title", "subtitle", "items": [{ "name", "text", "area_m2", "price_from", "installment", "image_url" }] }`                                                          |
-| `home.partners`   | `{ "title", "text", "perks": ["..."], "cta" }`                                                                                                                         |
-| `home.export`     | `{ "title", "text", "min_order", "container_m2": 500, "container_t": 25, "markets": ["Türkiye", "EU", "China"] }`                                                      |
-| `home.faq`        | `{ "title", "items": [{ "q", "a" }] }`                                                                                                                                 |
-| `privacy`         | `{ "title", "sections": [{ "title", "text" }] }` — huquqshunos tasdiqlagan matn shu yerga                                                                              |
+| Kalit             | Tuzilma                                                                                                                                                                                                                                       |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `home.hero`       | `{ "title", "subtitle", "cta_price", "cta_whatsapp", "video_url", "poster_url" }` — video sahifa yuklangandan keyin, `prefers-reduced-motion`/Save-Data'da yuklanmaydi                                                                        |
+| `home.products`   | `{ "title", "subtitle" }`                                                                                                                                                                                                                     |
+| `home.calculator` | `{ "title", "subtitle", "thicknesses": [1.8, 2, 3], "finishes": [{ "code": "polished", "label": "Silliqlangan" }] }`                                                                                                                          |
+| `home.viewer`     | `{ "title", "subtitle", "variants": [{ "name": "Ko'k saroy", "code": "kok_saroy", "color": "#7d8a96", "speckle": "#2f3740" }] }` — `code` = mahsulotning `stone_type` kodi (galereya namunasi rangi); birinchi variant — hero va hikoya toshi |
+| `home.story`      | `{ "eyebrow", "title", "subtitle", "items": [{ "title", "text" }] }` — "Bitta tosh hikoyasi" (5 bosqich: kon, kesish, ishlov, yotqizish, obyekt; sahna kadrlari shu tartibga bog'langan, faqat matn almashtiriladi)                           |
+| `home.projects`   | `{ "title", "subtitle", "items": [{ "name", "city", "lat", "lng", "status" }] }` — bo'lmasa `site.projects`; ikkalasi ham bo'sh bo'lsa bo'lim yashiriladi                                                                                     |
+| `home.houses`     | `{ "title", "subtitle", "items": [{ "name", "text", "area_m2", "price_from", "installment", "image_url" }] }`                                                                                                                                 |
+| `home.partners`   | `{ "title", "text", "perks": ["..."], "cta" }`                                                                                                                                                                                                |
+| `home.export`     | `{ "title", "text", "min_order", "container_m2": 500, "container_t": 25, "markets": ["Türkiye", "EU", "China"] }`                                                                                                                             |
+| `home.faq`        | `{ "title", "items": [{ "q", "a" }] }`                                                                                                                                                                                                        |
+| `privacy`         | `{ "title", "sections": [{ "title", "text" }] }` — huquqshunos tasdiqlagan matn shu yerga                                                                                                                                                     |
 
 `finishes[].code` 3D ko'rgichda yuzaning g'adir-budurligini belgilaydi: `polished`, `honed`, `sawn`,
 `flamed`, `bush_hammered`.
@@ -150,5 +150,8 @@ Blok tilga xos (har til uchun alohida yozuv), lekin maydon ichida tarjimalar oby
 - Hero matni LCP elementi: rasm/video kutilmaydi, video lazy. Shriftlar `next/font` (Inter, latin,
   latin-ext, cyrillic; xitoycha — tizim shrifti).
 - Rasmlar: ruxsat etilgan hostlar `next/image` (AVIF/WebP) orqali, boshqalari lazy `<img>`.
+- Hero: protsedurali granit (WebGL sheyder, gidratsiyadan keyin, ekrandan chiqsa to'xtaydi); ostida CSS
+  gradient. `home.hero.video_url` berilsa — video. Hikoya sahnasi — CSS 3D (WebGL'siz), tekstura canvas'da
+  barqaror seed bilan. `prefers-reduced-motion` — statik kadrlar.
 - 3D (three.js) alohida chunk: faqat bo'lim ko'ringanda va qurilma kuchli bo'lsa yuklanadi
   (`hardwareConcurrency > 4`, WebGL bor, `prefers-reduced-motion` yo'q); aks holda statik ko'rinish.

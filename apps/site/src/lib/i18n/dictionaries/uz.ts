@@ -19,13 +19,62 @@ const uz = {
     menu: "Menyu",
   },
   hero: {
-    title: "10 yillik tajriba. O'z konimiz va zavodimiz. Zavod narxida.",
+    eyebrow: "O'z konimiz · O'z zavodimiz · Zavod narxi",
+    title: "Tosh — abadiy.",
     subtitle:
-      "Granit plitka, bruschatka, bordyur va polosa — kondan to obyektingizgacha. Kafolatlangan sifat va o'z vaqtida yetkazib berish.",
+      "10 yillik tajriba. Granit plitka, bruschatka va bordyur — o'z konimizdan, o'z zavodimizda, zavod narxida.",
     ctaPrice: "Narxni bilish",
     ctaWhatsapp: "WhatsApp'ga yozish",
+    scroll: "Bitta tosh hikoyasi",
+  },
+  story: {
+    eyebrow: "Kondan obyektgacha",
+    title: "Bitta tosh hikoyasi",
+    subtitle: "Bitta granit bloki — konimizdan obyektingizgacha. Har bir bosqich o'z qo'limizda.",
+    stage: "Bosqich",
+    finish: "Ishlov",
+    stages: [
+      {
+        title: "Kon",
+        text: "Blok o'z konimizdan qazib olinadi. Bitta qatlam — butun buyurtma bo'ylab bir xil rang va naqsh.",
+      },
+      {
+        title: "Kesish",
+        text: "Zavodimizda blok olmos arralarda plitalarga kesiladi — 1,8 sm dan 8 sm gacha qalinlikda.",
+      },
+      {
+        title: "Ishlov",
+        text: "Yuza vazifaga qarab: silliqlangan — ichki makon uchun, termo — sirpanmaydigan yo'laklar uchun, matlangan — yumshoq va xira.",
+      },
+      {
+        title: "Yotqizish",
+        text: "Plitalar o'lchamga kesilib, paddonlarda yetkaziladi. Hamkor ustalarimiz naqsh bo'yicha yotqizadi.",
+      },
+      {
+        title: "Obyekt",
+        text: "Hovli, maydon yoki fasad — tosh o'n yillar xizmat qiladi. Vositachisiz, zavod narxida.",
+      },
+    ],
+  },
+  configurator: {
+    label: "Tezkor hisob",
+    product: "Tosh",
+    cta: "Narxni bilish",
+    title: "Narx hisobi",
+  },
+  eyebrows: {
+    products: "Kolleksiya",
+    calculator: "Hisob-kitob",
+    viewer: "3D namuna",
+    projects: "Obyektlar",
+    houses: "Modulli uylar",
+    partners: "Hamkorlik",
+    export: "Jahon bozori",
+    faq: "Savollar",
+    contacts: "Aloqa",
   },
   products: {
+    eyebrow: "Kolleksiya",
     title: "Mahsulotlar",
     subtitle: "Narxlar zavoddan — oraliq vositachilarsiz.",
     from: "{price} dan boshlab",
@@ -42,6 +91,7 @@ const uz = {
   },
   units: {
     m2: "m²",
+    cm: "sm",
     m: "m",
     pcs: "dona",
     house: "uy",

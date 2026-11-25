@@ -1,16 +1,70 @@
 @import "tailwindcss";
 
+/*
+ * Ikki kayfiyat: qorong'i "kino" (hero, hikoya, eksport) va och "galereya" (krem / travertin).
+ * Sarlavhalar — serif (Cormorant Garamond: lotin, lotin-kengaytirilgan, kirill); xitoycha —
+ * tizim shrifti. Matn — Inter.
+ */
 @theme {
   --font-sans:
     var(--font-inter), ui-sans-serif, system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-serif:
+    var(--font-serif-display), "Cormorant Garamond", Georgia, "Times New Roman", "Noto Serif SC",
+    "Songti SC", "SimSun", serif;
+
+  /* Qorong'i kayfiyat */
+  --color-ink: #121417;
+  --color-graphite: #1b1e22;
   --color-stone-ink: #1d2126;
   --color-stone-dark: #2a2f36;
   --color-stone-mid: #5b636d;
-  --color-stone-soft: #e9e6e1;
-  --color-stone-paper: #f6f4f0;
+
+  /* Och kayfiyat */
+  --color-cream: #efe8dd;
+  --color-travertine: #e2d7c6;
+  --color-stone-soft: #e8e0d3;
+  --color-stone-paper: #f6f2eb;
+
+  /* "Ko'k saroy" — ikkinchi aksent (bezak va yirik matn); `-deep` — kichik matn uchun */
+  --color-kok: #6e7f8d;
+  --color-kok-deep: #4b5a67;
+
+  /* Bronza aksent: `accent` — bezak, `accent-dark` — tugma foni va och fondagi matn,
+     `accent-light` — qorong'i fondagi matn */
   --color-accent: #b0763a;
-  --color-accent-dark: #8f5d2b;
+  --color-accent-dark: #8a5826;
+  --color-accent-light: #d9a06a;
   --color-whatsapp: #1fa855;
+
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-drift: drift 40s ease-in-out infinite alternate;
+  --animate-sheen: sheen 9s ease-in-out infinite;
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+    50% {
+      transform: translate3d(0, -6px, 0);
+    }
+  }
+  @keyframes drift {
+    from {
+      transform: scale(1.08) translate3d(-1.5%, -1%, 0);
+    }
+    to {
+      transform: scale(1.14) translate3d(1.5%, 1%, 0);
+    }
+  }
+  @keyframes sheen {
+    0% {
+      transform: translate3d(-60%, 0, 0);
+    }
+    100% {
+      transform: translate3d(60%, 0, 0);
+    }
+  }
 }
 
 :root {
@@ -26,6 +80,13 @@ html {
   html {
     scroll-behavior: auto;
   }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 body {
@@ -34,28 +95,206 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
 /* Granit naqshi: rasm yuklanmasdan (LCP/CLS uchun) — CSS gradientlar. */
-.granite {
-  background-color: #6f7882;
+:root {
+  /* Tabiiy, takrorlanmaydigan "tosh donasi" (SVG shovqin) — nuqtali to'r o'rniga */
+  --grain-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 2.2 0 0 0 -1.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --grain-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2.4 0 0 -1.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --grain-fine: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.6' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1.6 0 0 0 -0.95'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.granite,
+.stone-fallback {
+  --stone: #6e7f8d;
+  --speck: #2a323b;
+  background-color: var(--stone);
   background-image:
-    radial-gradient(circle at 20% 30%, rgb(255 255 255 / 0.18) 0 1px, transparent 2px),
-    radial-gradient(circle at 70% 60%, rgb(0 0 0 / 0.35) 0 1.5px, transparent 2.5px),
-    radial-gradient(circle at 40% 80%, rgb(255 255 255 / 0.1) 0 1px, transparent 2px),
-    radial-gradient(circle at 85% 15%, rgb(0 0 0 / 0.25) 0 1px, transparent 2px);
+    radial-gradient(120% 90% at 30% 20%, rgb(255 255 255 / 0.12), transparent 60%),
+    var(--grain-light), var(--grain-dark);
   background-size:
-    7px 7px,
-    11px 11px,
-    5px 5px,
-    13px 13px;
+    100% 100%,
+    240px 240px,
+    240px 240px;
+}
+
+.stone-fallback {
+  display: block;
+}
+
+/* Hero: JS/WebGL'siz ham "sayqallangan tosh" (LCP matnga tayanadi, rasmga emas) */
+.hero-stone-fallback {
+  background-color: #1a1f25;
+  background-image:
+    radial-gradient(60% 70% at 72% 38%, rgb(130 148 164 / 0.42), transparent 70%),
+    radial-gradient(40% 50% at 88% 80%, rgb(176 118 58 / 0.16), transparent 70%),
+    var(--grain-light), var(--grain-dark),
+    linear-gradient(135deg, #2c3640 0%, #1a1f25 55%, #101215 100%);
+  background-size:
+    100% 100%,
+    100% 100%,
+    240px 240px,
+    240px 240px,
+    100% 100%;
+  background-blend-mode: normal, normal, soft-light, normal, normal;
 }
 
 .hero-shade {
-  background-image: linear-gradient(
-    180deg,
-    rgb(17 20 24 / 0.55) 0%,
-    rgb(17 20 24 / 0.7) 60%,
-    rgb(17 20 24 / 0.9) 100%
-  );
+  background-image:
+    linear-gradient(90deg, rgb(18 20 23 / 0.88) 0%, rgb(18 20 23 / 0.55) 45%, transparent 75%),
+    linear-gradient(180deg, rgb(18 20 23 / 0.35) 0%, transparent 30%, rgb(18 20 23 / 0.85) 100%);
+}
+
+/* Telefonda matn butun kenglikda — yaltirash zonasida ham o'qilishi uchun vertikal parda */
+@media (max-width: 767px) {
+  .hero-shade {
+    background-image: linear-gradient(
+      180deg,
+      rgb(18 20 23 / 0.1) 0%,
+      rgb(18 20 23 / 0.55) 42%,
+      rgb(18 20 23 / 0.8) 100%
+    );
+  }
+}
+
+/* Arka (galereya tokchasi) */
+.arch-niche {
+  background:
+    radial-gradient(90% 60% at 50% 0%, rgb(255 255 255 / 0.55), transparent 70%),
+    linear-gradient(180deg, #e4dacb 0%, #d8ccb9 100%);
+  box-shadow:
+    inset 0 18px 40px -18px rgb(60 44 26 / 0.35),
+    inset 0 -30px 50px -30px rgb(60 44 26 / 0.25);
+}
+
+.pedestal-top {
+  background: linear-gradient(180deg, #f8f4ee, #e9e1d4);
+}
+
+.pedestal-front {
+  background: linear-gradient(180deg, #ddd2c1, #c9bba6);
+}
+
+/* Konfigurator: pastdan chiqadigan oyna (mobil) / o'ng panel (desktop) */
+dialog.sheet {
+  position: fixed;
+  inset: auto 0 0 0;
+  margin: 0;
+  width: 100%;
+  max-width: 100%;
+  max-height: 92svh;
+  border: 0;
+  padding: 0;
+  border-radius: 1.5rem 1.5rem 0 0;
+  background: var(--color-stone-paper);
+  color: var(--color-stone-ink);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+dialog.sheet::backdrop {
+  background: rgb(18 20 23 / 0.55);
+  backdrop-filter: blur(2px);
+}
+
+@media (min-width: 768px) {
+  dialog.sheet {
+    inset: 0 0 0 auto;
+    width: min(40rem, 100%);
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 1.5rem 0 0 1.5rem;
+  }
+}
+
+/* "Bitta tosh hikoyasi" sahnasi (CSS 3D) */
+.story-viewport {
+  perspective: var(--persp, 1100px);
+  perspective-origin: 50% 38%;
+}
+
+.story-3d,
+.story-3d * {
+  transform-style: preserve-3d;
+}
+
+.story-face {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background-color: var(--stone, #6e7f8d);
+  background-image: var(--tex);
+  background-size: 256px 256px;
+  backface-visibility: hidden;
+}
+
+.story-face > i {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Kon bloki: g'adir-budur, xira */
+.story-rough {
+  opacity: var(--rough, 1);
+  background:
+    repeating-linear-gradient(
+      100deg,
+      rgb(0 0 0 / 0.16) 0 2px,
+      transparent 2px 9px,
+      rgb(255 255 255 / 0.06) 9px 10px,
+      transparent 10px 17px
+    ),
+    linear-gradient(rgb(70 60 50 / 0.42), rgb(40 36 32 / 0.5));
+}
+
+.story-polished {
+  opacity: var(--polished, 0);
+  background:
+    linear-gradient(
+      112deg,
+      transparent 30%,
+      rgb(255 255 255 / 0.5) 44%,
+      rgb(255 255 255 / 0.12) 50%,
+      transparent 62%
+    ),
+    linear-gradient(rgb(10 20 32 / 0.2), rgb(10 20 32 / 0.2));
+  background-size:
+    260% 100%,
+    100% 100%;
+  background-position:
+    var(--sheen-x, 0%) 0,
+    0 0;
+}
+
+.story-flamed {
+  opacity: var(--flamed, 0);
+  /* Termo: yuza oqarib, xira va mayda "gullagan" bo'ladi */
+  background: var(--grain-fine), linear-gradient(rgb(226 230 234 / 0.4), rgb(210 214 218 / 0.34));
+  background-size:
+    180px 180px,
+    100% 100%;
+}
+
+.story-honed {
+  opacity: var(--honed, 0);
+  background: linear-gradient(rgb(196 202 208 / 0.26), rgb(180 186 192 / 0.3));
+}
+
+.story-tile {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background-color: var(--stone, #6e7f8d);
+  background-image: var(--tex);
+  background-size: 256px 256px;
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.28),
+    inset 1px 1px 0 rgb(255 255 255 / 0.14);
 }
 
 @utility field {
@@ -63,11 +302,11 @@ body {
 }
 
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-3 text-base font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60;
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-base font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60;
 }
 
 @utility btn-primary {
-  @apply btn bg-accent text-white hover:bg-accent-dark;
+  @apply btn bg-accent-dark text-white hover:bg-[#744a20];
 }
 
 @utility btn-whatsapp {
@@ -79,15 +318,23 @@ body {
 }
 
 @utility section {
-  @apply mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-20;
+  @apply mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-24;
+}
+
+@utility display {
+  @apply font-serif font-medium uppercase leading-[0.92] tracking-[0.01em];
 }
 
 @utility section-title {
-  @apply text-2xl font-bold tracking-tight sm:text-3xl;
+  @apply display text-4xl sm:text-5xl lg:text-6xl;
 }
 
 @utility section-subtitle {
-  @apply mt-2 max-w-2xl text-stone-mid;
+  @apply mt-4 max-w-2xl text-base leading-relaxed text-stone-mid sm:text-lg;
+}
+
+@utility eyebrow {
+  @apply mb-4 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.22em] text-accent-dark before:h-px before:w-8 before:bg-current;
 }
 
 /* Bot tuzog'i: ekranda ko'rinmaydi, ekran o'quvchilardan ham yashirin. */
@@ -97,4 +344,13 @@ body {
   width: 1px;
   height: 1px;
   overflow: hidden;
+}
+
+/* Cormorant sukut bo'yicha "eski uslub" raqamlar (3, 9 pastga tushadi) — o'lcham va narx uchun
+   bir tekis raqamlar kerak: "3 sm", "100×30×15". */
+.font-serif,
+h1,
+h2,
+h3 {
+  font-variant-numeric: lining-nums;
 }

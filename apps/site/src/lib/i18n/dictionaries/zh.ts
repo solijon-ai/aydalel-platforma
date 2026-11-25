@@ -19,12 +19,61 @@ const zh: Dictionary = {
     menu: "菜单",
   },
   hero: {
-    title: "10 年经验。自有矿山和工厂。工厂价格。",
-    subtitle: "花岗岩板材、路面砖、路缘石和条石 — 从矿山直达您的工地。品质保证，准时交付。",
+    eyebrow: "自有矿山 · 自有工厂 · 工厂价格",
+    title: "石，永恒。",
+    subtitle: "10 年经验。花岗岩板材、路面砖和路缘石 — 出自自有矿山，产自自有工厂，工厂价格。",
     ctaPrice: "询价",
     ctaWhatsapp: "WhatsApp 联系",
+    scroll: "一块石头的故事",
+  },
+  story: {
+    eyebrow: "从矿山到工地",
+    title: "一块石头的故事",
+    subtitle: "一块花岗岩荒料 — 从我们的矿山到您的工地。每个环节都由我们亲手完成。",
+    stage: "阶段",
+    finish: "表面处理",
+    stages: [
+      {
+        title: "矿山",
+        text: "荒料开采自我们自己的矿山。同一矿层 — 整批订单颜色和纹理一致。",
+      },
+      {
+        title: "切割",
+        text: "在我们的工厂，金刚石锯将荒料切割成 1.8 至 8 厘米厚的板材。",
+      },
+      {
+        title: "表面处理",
+        text: "按用途选择表面：抛光面用于室内，火烧面用于防滑步道，哑光面柔和低调。",
+      },
+      {
+        title: "铺设",
+        text: "板材按尺寸切割，托盘运输。合作工匠按图案铺设。",
+      },
+      {
+        title: "成品",
+        text: "庭院、广场或外墙 — 石材经久耐用数十年。没有中间商，工厂价格。",
+      },
+    ],
+  },
+  configurator: {
+    label: "快速估价",
+    product: "石材",
+    cta: "询价",
+    title: "价格估算",
+  },
+  eyebrows: {
+    products: "产品系列",
+    calculator: "估算",
+    viewer: "3D 样品",
+    projects: "项目",
+    houses: "模块化房屋",
+    partners: "合作",
+    export: "全球市场",
+    faq: "问题",
+    contacts: "联系",
   },
   products: {
+    eyebrow: "产品系列",
     title: "产品",
     subtitle: "工厂直供价格 — 没有中间商。",
     from: "{price} 起",
@@ -39,7 +88,7 @@ const zh: Dictionary = {
     catalogCta: "获取目录",
     catalogLink: "打开目录",
   },
-  units: { m2: "平方米", m: "米", pcs: "件", house: "栋", t: "吨", kg: "公斤" },
+  units: { cm: "厘米", m2: "平方米", m: "米", pcs: "件", house: "栋", t: "吨", kg: "公斤" },
   calculator: {
     title: "价格计算器",
     subtitle: "输入面积和厚度 — 我们计算重量、托盘和车辆数量。",

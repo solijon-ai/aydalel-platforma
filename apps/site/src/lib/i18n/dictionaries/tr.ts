@@ -20,13 +20,62 @@ const tr: Dictionary = {
     menu: "Menü",
   },
   hero: {
-    title: "10 yıllık deneyim. Kendi ocağımız ve fabrikamız. Fabrika fiyatına.",
+    eyebrow: "Kendi ocağımız · Kendi fabrikamız · Fabrika fiyatı",
+    title: "Taş sonsuzdur.",
     subtitle:
-      "Granit plaka, parke taşı, bordür ve şerit — ocaktan projenize kadar. Garantili kalite ve zamanında teslimat.",
+      "10 yıllık deneyim. Granit plaka, parke taşı ve bordür — kendi ocağımızdan, kendi fabrikamızda, fabrika fiyatına.",
     ctaPrice: "Fiyat öğren",
     ctaWhatsapp: "WhatsApp'tan yaz",
+    scroll: "Bir taşın hikâyesi",
+  },
+  story: {
+    eyebrow: "Ocaktan projeye",
+    title: "Bir taşın hikâyesi",
+    subtitle: "Tek bir granit blok — ocağımızdan projenize. Her aşama kendi elimizde.",
+    stage: "Aşama",
+    finish: "Yüzey",
+    stages: [
+      {
+        title: "Ocak",
+        text: "Blok kendi ocağımızdan çıkarılır. Tek damar — tüm sipariş boyunca aynı renk ve desen.",
+      },
+      {
+        title: "Kesim",
+        text: "Fabrikamızda blok elmas testerelerle 1,8 ile 8 cm kalınlığında plakalara kesilir.",
+      },
+      {
+        title: "Yüzey işleme",
+        text: "Kullanıma göre yüzey: cilalı — iç mekân için, alevli — kaymaz yürüyüş yolları için, honlu — yumuşak ve mat.",
+      },
+      {
+        title: "Döşeme",
+        text: "Plakalar ölçüye göre kesilir ve paletlerle teslim edilir. Partner ustalarımız desene göre döşer.",
+      },
+      {
+        title: "Proje",
+        text: "Avlu, meydan ya da cephe — taş on yıllarca dayanır. Aracısız, fabrika fiyatına.",
+      },
+    ],
+  },
+  configurator: {
+    label: "Hızlı hesap",
+    product: "Taş",
+    cta: "Fiyat öğren",
+    title: "Fiyat hesabı",
+  },
+  eyebrows: {
+    products: "Koleksiyon",
+    calculator: "Hesaplama",
+    viewer: "3D numune",
+    projects: "Projeler",
+    houses: "Modüler evler",
+    partners: "İş birliği",
+    export: "Dünya pazarı",
+    faq: "Sorular",
+    contacts: "İletişim",
   },
   products: {
+    eyebrow: "Koleksiyon",
     title: "Ürünler",
     subtitle: "Fabrika fiyatları — aracı yok.",
     from: "{price} başlayan fiyatlarla",
@@ -41,7 +90,7 @@ const tr: Dictionary = {
     catalogCta: "Kataloğu al",
     catalogLink: "Kataloğu aç",
   },
-  units: { m2: "m²", m: "m", pcs: "adet", house: "ev", t: "t", kg: "kg" },
+  units: { cm: "cm", m2: "m²", m: "m", pcs: "adet", house: "ev", t: "t", kg: "kg" },
   calculator: {
     title: "Fiyat hesaplayıcı",
     subtitle: "Alanı ve kalınlığı girin — ağırlık, palet ve araç sayısını hesaplayalım.",

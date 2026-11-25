@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
-import type { Option, ViewerVariant } from "@/lib/content";
+import { formatNumber, type Option, type ViewerVariant } from "@/lib/content";
 import type { Dictionary } from "@/lib/i18n";
 
 // Three.js faqat kerak bo'lganda yuklanadi (alohida chunk, SSR'siz)
@@ -37,11 +37,13 @@ export function TileViewer({
   variants,
   finishes,
   thicknesses,
+  intlLocale,
 }: {
   labels: Dictionary["viewer"];
   variants: ViewerVariant[];
   finishes: Option[];
   thicknesses: number[];
+  intlLocale: string;
 }) {
   const capable = useSyncExternalStore(noopSubscribe, canRender3d, () => false);
   const [visible, setVisible] = useState(false);
@@ -144,7 +146,7 @@ export function TileViewer({
         </fieldset>
         <fieldset>
           <legend className="mb-2 text-sm font-medium">
-            {labels.thickness}: {thickness}
+            {labels.thickness}: {formatNumber(thickness, intlLocale)}
           </legend>
           <div className="flex flex-wrap gap-2">
             {thicknesses.map((t) => (
@@ -155,7 +157,7 @@ export function TileViewer({
                 onClick={() => setThickness(t)}
                 className="min-w-12 rounded-lg border border-stone-mid/30 px-3 py-2 text-sm aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-white"
               >
-                {t}
+                {formatNumber(t, intlLocale)}
               </button>
             ))}
           </div>
