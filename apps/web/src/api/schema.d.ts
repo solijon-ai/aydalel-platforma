@@ -1801,6 +1801,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/files-by-key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * File By Key
+         * @description Yozuvda saqlangan kalit (tashrif rasmi, qo'ng'iroq yozuvi) → vaqtli ko'rish havolasi.
+         */
+        get: operations["file_by_key_api_v1_files_by_key_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/files-download": {
         parameters: {
             query?: never;
@@ -1835,6 +1855,43 @@ export interface paths {
         get: operations["list_insights_api_v1_insights_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/insights/{insight_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Insight */
+        get: operations["get_insight_api_v1_insights__insight_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/billing/plan-request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Request Plan
+         * @description Tarifga o'tish so'rovi (to'lovli obuna qurilguncha administrator tasdiqlaydi).
+         */
+        post: operations["request_plan_api_v1_billing_plan_request_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5404,6 +5461,7 @@ export interface components {
             seat_limit: number | null;
             /** Modules */
             modules?: string[] | string | null;
+            requested_plan?: components["schemas"]["PlanRequestOut"] | null;
         };
         /** BillingPlanOut */
         BillingPlanOut: {
@@ -5555,6 +5613,8 @@ export interface components {
             name: string;
             /** Category */
             category: string | null;
+            /** Category Name */
+            category_name?: string | null;
             /** Unit */
             unit: string;
             /** Description */
@@ -9525,6 +9585,27 @@ export interface components {
             limits: {
                 [key: string]: unknown;
             };
+        };
+        /** PlanRequestIn */
+        PlanRequestIn: {
+            /** Plan Code */
+            plan_code: string;
+            /** Note */
+            note?: string | null;
+        };
+        /** PlanRequestOut */
+        PlanRequestOut: {
+            /** Plan Code */
+            plan_code: string;
+            /**
+             * Requested At
+             * Format: date-time
+             */
+            requested_at: string;
+            /** Requested By */
+            requested_by?: string | null;
+            /** Note */
+            note?: string | null;
         };
         /** PlaybookIn */
         PlaybookIn: {
@@ -16028,6 +16109,37 @@ export interface operations {
             };
         };
     };
+    file_by_key_api_v1_files_by_key_get: {
+        parameters: {
+            query: {
+                key: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     download_file_api_v1_files_download_get: {
         parameters: {
             query: {
@@ -16079,6 +16191,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InsightOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_insight_api_v1_insights__insight_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                insight_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InsightOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    request_plan_api_v1_billing_plan_request_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanRequestIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanRequestOut"];
                 };
             };
             /** @description Validation Error */

@@ -43,7 +43,11 @@ export default async function ProductsPage({ params }: Params) {
       {catalog.length ? (
         categories.map((category) => (
           <section key={category || "_"} className="mt-10">
-            {category ? <h2 className="mb-4 text-xl font-semibold">{category}</h2> : null}
+            {category ? (
+              <h2 className="mb-4 text-xl font-semibold">
+                {catalog.find((p) => p.category === category)?.categoryName ?? category}
+              </h2>
+            ) : null}
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {catalog
                 .filter((p) => (p.category ?? "") === category)

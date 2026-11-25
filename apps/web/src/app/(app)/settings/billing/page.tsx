@@ -1,7 +1,9 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import * as React from "react";
 import { api, unwrap } from "@/api/client";
+import { ApiError } from "@/api/http";
 import type { Plan } from "@/api/types";
 import { Money } from "@/components/data/display";
 import {
@@ -13,7 +15,9 @@ import {
   DescList,
   PageHeader,
 } from "@/components/ui/misc";
-import { EmptyState, ErrorState, Spinner } from "@/components/ui/states";
+import { Button } from "@/components/ui/button";
+import { EmptyState, ErrorState, InlineError, Spinner } from "@/components/ui/states";
+import { useToast } from "@/components/ui/toast";
 import { DateText } from "@/components/data/display";
 import { useI18n } from "@/i18n/I18nProvider";
 import { localized } from "@/lib/utils";
@@ -35,6 +39,30 @@ function sortPlans(plans: Plan[]): Plan[] {
   const key = (p: Plan) =>
     isZero(p.price_monthly) ? Number.POSITIVE_INFINITY : Number(p.price_monthly);
   return [...plans].sort((a, b) => key(a) - key(b));
+}
+
+/** `billing.plan_mismatch`: nima sig'mayotgani (xodimlar soni, tarifga kirmagan modullar). */
+function MismatchDetails({ error }: { error: unknown }) {
+  const { t, te } = useI18n();
+  if (!(error instanceof ApiError) || error.code !== "billing.plan_mismatch") return null;
+  const problems = Array.isArray(error.details.problems)
+    ? (error.details.problems as Record<string, unknown>[])
+    : [];
+  return (
+    <ul className="list-disc pl-5 text-xs text-destructive">
+      {problems.map((p, i) => (
+        <li key={i}>
+          {p.code === "billing.seat_limit"
+            ? t("billing.mismatchSeats", { used: String(p.used), limit: String(p.limit) })
+            : t("billing.mismatchModules", {
+                modules: (Array.isArray(p.modules) ? p.modules : [])
+                  .map((m) => te("module", String(m)))
+                  .join(", "),
+              })}
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 function LimitList({ limits }: { limits: Record<string, unknown> }) {
@@ -63,8 +91,31 @@ function LimitList({ limits }: { limits: Record<string, unknown> }) {
   );
 }
 
-function PlanCard({ plan, current }: { plan: Plan; current: boolean }) {
+function PlanCard({
+  plan,
+  current,
+  requested,
+  canRequest,
+}: {
+  plan: Plan;
+  current: boolean;
+  requested: boolean;
+  canRequest: boolean;
+}) {
   const { t, lang } = useI18n();
+  const toast = useToast();
+  const qc = useQueryClient();
+  const [error, setError] = React.useState<unknown>(null);
+  const request = useMutation({
+    mutationFn: () =>
+      unwrap(api.POST("/api/v1/billing/plan-request", { body: { plan_code: plan.code } })),
+    onSuccess: () => {
+      setError(null);
+      toast.success(t("billing.requestSent"));
+      void qc.invalidateQueries({ queryKey: ["billing"] });
+    },
+    onError: setError,
+  });
   return (
     <Card className={current ? "border-primary" : undefined}>
       <CardHeader>
@@ -86,6 +137,24 @@ function PlanCard({ plan, current }: { plan: Plan; current: boolean }) {
           )}
         </p>
         <LimitList limits={plan.limits} />
+        {requested ? (
+          <Badge tone="warning" className="self-start">
+            {t("billing.requested")}
+          </Badge>
+        ) : !current && canRequest ? (
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            className="self-start"
+            loading={request.isPending}
+            onClick={() => request.mutate()}
+          >
+            {t("billing.requestPlan")}
+          </Button>
+        ) : null}
+        <InlineError error={error} />
+        <MismatchDetails error={error} />
       </CardContent>
     </Card>
   );
@@ -172,7 +241,13 @@ export default function BillingPage() {
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {sortPlans(plans.data ?? []).map((p) => (
-            <PlanCard key={p.code} plan={p} current={b?.plan?.code === p.code} />
+            <PlanCard
+              key={p.code}
+              plan={p}
+              current={b?.plan?.code === p.code}
+              requested={b?.requested_plan?.plan_code === p.code}
+              canRequest={Boolean(b)}
+            />
           ))}
         </div>
       )}

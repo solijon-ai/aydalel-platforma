@@ -1,5 +1,6 @@
 "use client";
 
+import { AudioFile } from "@/features/files";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -77,6 +78,7 @@ export default function CallDetailPage() {
             <CardTitle>{tf("summary")}</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-4 text-sm">
+            <AudioFile fileKey={c.recording_key} />
             <p className="whitespace-pre-wrap">{c.summary || t("page.calls.noSummary")}</p>
             <div>
               <h3 className="mb-1 text-xs font-medium uppercase text-muted-foreground">

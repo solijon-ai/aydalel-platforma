@@ -20,6 +20,11 @@ from platform_core.models.ai import Plan, Subscription
 from platform_core.models.crm import Contact, Product
 from platform_core.models.inbox import Channel
 from platform_core.modules import CORE_MODULES
+from platform_core.rbac import Principal
+from platform_core.services import audit, outbox
+
+# Tenant sozlamalaridagi ichki kalit: egasining tarif almashtirish so'rovi (admin tasdiqlaydi).
+_REQUEST_KEY = "billing_request"
 
 
 async def current(session: AsyncSession, tenant_id: UUID) -> tuple[Subscription, Plan] | None:
@@ -106,17 +111,77 @@ async def subscribe(
         period_end=now + timedelta(days=trial_days if status == "trial" else 30),
     )
     session.add(subscription)
+    tenant = await session.get(Tenant, tenant_id)
+    if tenant is not None and (tenant.settings or {}).get(_REQUEST_KEY):
+        tenant.settings = {k: v for k, v in tenant.settings.items() if k != _REQUEST_KEY}
     await session.flush()
     return subscription
+
+
+async def request_plan(
+    session: AsyncSession, principal: Principal, plan_code: str, note: str | None = None
+) -> dict[str, Any]:
+    """Egasi tarifga o'tishni so'raydi. To'lovli obuna qurilguncha administrator tasdiqlaydi
+    (`cli subscribe`). Joriy foydalanish yangi tarifga sig'masa — aniq sabab bilan rad etiladi.
+    """
+    plan = await session.scalar(select(Plan).where(Plan.code == plan_code, Plan.active.is_(True)))
+    tenant = await session.get(Tenant, principal.tenant_id)
+    if plan is None or tenant is None:
+        raise NotFound()
+    problems: list[dict[str, Any]] = []
+    seats = await active_seats(session, tenant.id)
+    limit = plan.limits.get("seats")
+    if limit is not None and seats > int(limit):
+        problems.append({"code": "billing.seat_limit", "limit": int(limit), "used": seats})
+    allowed = plan.limits.get("modules")
+    if allowed != "*":
+        extra = sorted(set(tenant.enabled_modules) - CORE_MODULES - set(allowed or []))
+        if extra:
+            problems.append({"code": "billing.module_not_in_plan", "modules": extra})
+    if problems:
+        raise Conflict("billing.plan_mismatch", details={"problems": problems})
+    request = {
+        "plan_code": plan.code,
+        "requested_at": datetime.now(UTC).isoformat(),
+        "requested_by": str(principal.membership_id),
+        "note": (note or "")[:500] or None,
+    }
+    tenant.settings = {**(tenant.settings or {}), _REQUEST_KEY: request}
+    await session.flush()
+    await audit.record(
+        session,
+        tenant_id=tenant.id,
+        actor=principal,
+        action="billing.plan_requested",
+        object_type="tenant",
+        object_id=tenant.id,
+        new={"plan_code": plan.code},
+    )
+    await outbox.emit(
+        session,
+        tenant_id=tenant.id,
+        event_type="billing.plan_requested",
+        payload={"plan_code": plan.code, "tenant_slug": tenant.slug},
+    )
+    return request
 
 
 async def overview(session: AsyncSession, tenant_id: UUID) -> dict[str, Any]:
     found = await current(session, tenant_id)
     seats = await active_seats(session, tenant_id)
+    tenant = await session.get(Tenant, tenant_id)
+    requested = (tenant.settings or {}).get(_REQUEST_KEY) if tenant is not None else None
     if found is None:
-        return {"plan": None, "status": "unlimited", "seats_used": seats, "seat_limit": None}
+        return {
+            "plan": None,
+            "status": "unlimited",
+            "seats_used": seats,
+            "seat_limit": None,
+            "requested_plan": requested,
+        }
     subscription, plan = found
     return {
+        "requested_plan": requested,
         "plan": {
             "code": plan.code,
             "name": plan.name,

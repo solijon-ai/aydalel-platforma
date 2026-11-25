@@ -1,3 +1,4 @@
+import { setDisplayTimeZone } from "../lib/time";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   createContext,
@@ -89,6 +90,8 @@ function Ready({ children, switchCompany }: { children: ReactNode; switchCompany
   const value = useMemo<AuthValue | null>(() => {
     if (!me.data) return null;
     const data = me.data;
+    // Bolalar komponentlari chizilishidan oldin: vaqtlar kompaniya zonasida ko'rsatiladi.
+    setDisplayTimeZone(data.tenant.timezone);
     const modules = new Set(data.tenant.enabled_modules);
     return {
       me: data,

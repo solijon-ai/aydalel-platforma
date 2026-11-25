@@ -210,5 +210,6 @@
   "lead.kind.calculator": "Kalkulyator hisobi",
   "lead.kind.export_inquiry": "Eksport so'rovi",
   "lead.kind.house_request": "Uy bo'yicha so'rov",
-  "lead.kind.chat": "Saytdagi chat"
+  "lead.kind.chat": "Saytdagi chat",
+  "billing.plan_mismatch": "Joriy foydalanish bu tarifga sig'maydi."
 }

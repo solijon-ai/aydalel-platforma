@@ -18,6 +18,7 @@ import struct
 import time
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlencode
 from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -227,7 +228,8 @@ def signed_url(item: StoredFile, *, ttl_seconds: int = 600) -> str:
     """Vaqtli imzolangan havola (standart 10 daqiqa)."""
     expires = int(time.time()) + ttl_seconds
     base = get_settings().public_api_url.rstrip("/")
-    return f"{base}/api/v1/files-download?key={item.key}&expires={expires}&sig={_sign(item.key, expires)}"
+    query = urlencode({"key": item.key, "expires": expires, "sig": _sign(item.key, expires)})
+    return f"{base}/api/v1/files-download?{query}"
 
 
 def verify_signature(key: str, expires: int, signature: str) -> bool:

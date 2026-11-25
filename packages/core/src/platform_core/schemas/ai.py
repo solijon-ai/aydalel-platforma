@@ -207,6 +207,22 @@ class BillingOut(BaseModel):
     seats_used: int
     seat_limit: int | None
     modules: list[str] | str | None = None  # tarif `limits.modules`: ro'yxat yoki "*"
+    requested_plan: PlanRequestOut | None = None
+
+
+class PlanRequestOut(BaseModel):
+    plan_code: str
+    requested_at: datetime
+    requested_by: UUID | None = None
+    note: str | None = None
+
+
+BillingOut.model_rebuild()
+
+
+class PlanRequestIn(BaseModel):
+    plan_code: str = Field(min_length=1, max_length=40)
+    note: str | None = Field(default=None, max_length=500)
 
 
 class PlanOut(BillingPlanOut):

@@ -210,5 +210,6 @@
   "lead.kind.calculator": "Calculator estimate",
   "lead.kind.export_inquiry": "Export inquiry",
   "lead.kind.house_request": "House inquiry",
-  "lead.kind.chat": "Website chat"
+  "lead.kind.chat": "Website chat",
+  "billing.plan_mismatch": "Current usage does not fit this plan."
 }

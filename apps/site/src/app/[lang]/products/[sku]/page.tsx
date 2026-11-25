@@ -93,7 +93,7 @@ export default async function ProductPage({ params }: Params) {
         <div>
           {product.category ? (
             <p className="text-sm font-medium uppercase tracking-wide text-accent">
-              {product.category}
+              {product.categoryName ?? product.category}
             </p>
           ) : null}
           <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">{product.name}</h1>
@@ -143,7 +143,7 @@ export default async function ProductPage({ params }: Params) {
           sku: product.sku,
           name: product.name,
           description: product.description,
-          category: product.category,
+          category: product.categoryName ?? product.category,
           images: photos,
           price: pickPrice(product.price_from, currency),
           availability: product.availability,

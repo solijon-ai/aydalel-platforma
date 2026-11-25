@@ -130,6 +130,9 @@ async def catalog(
     if sku is not None:
         query = query.where(Product.sku == sku)
     products = (await session.scalars(query.order_by(Product.id))).all()
+    category_names: dict[str, Any] = (
+        await settings.get_value(session, tenant_id, "product_categories") or {}
+    )
     prices = dict(
         (
             (product_id, currency),
@@ -170,6 +173,8 @@ async def catalog(
                 "sku": product.sku,
                 "name": localized(product.name, lang),
                 "category": product.category,
+                "category_name": localized(category_names.get(product.category or ""), lang)
+                or None,
                 "unit": product.unit_code,
                 "description": (product.description or {}).get(lang)
                 or (product.description or {}).get("uz", ""),

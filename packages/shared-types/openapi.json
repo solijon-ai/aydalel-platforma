@@ -5719,6 +5719,56 @@
     "x-access": "authenticated"
    }
   },
+  "/api/v1/files-by-key": {
+   "get": {
+    "tags": [
+     "platform"
+    ],
+    "summary": "File By Key",
+    "description": "Yozuvda saqlangan kalit (tashrif rasmi, qo'ng'iroq yozuvi) → vaqtli ko'rish havolasi.",
+    "operationId": "file_by_key_api_v1_files_by_key_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "key",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "maxLength": 300,
+       "title": "Key"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FileOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "x-access": "authenticated"
+   }
+  },
   "/api/v1/files-download": {
    "get": {
     "tags": [
@@ -5838,6 +5888,101 @@
       }
      }
     }
+   }
+  },
+  "/api/v1/insights/{insight_id}": {
+   "get": {
+    "tags": [
+     "platform"
+    ],
+    "summary": "Get Insight",
+    "operationId": "get_insight_api_v1_insights__insight_id__get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "insight_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Insight Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InsightOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/billing/plan-request": {
+   "post": {
+    "tags": [
+     "platform"
+    ],
+    "summary": "Request Plan",
+    "description": "Tarifga o'tish so'rovi (to'lovli obuna qurilguncha administrator tasdiqlaydi).",
+    "operationId": "request_plan_api_v1_billing_plan_request_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PlanRequestIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PlanRequestOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
    }
   },
   "/api/v1/billing": {
@@ -28646,6 +28791,16 @@
        }
       ],
       "title": "Modules"
+     },
+     "requested_plan": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PlanRequestOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
      }
     },
     "type": "object",
@@ -29198,6 +29353,17 @@
        }
       ],
       "title": "Category"
+     },
+     "category_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Category Name"
      },
      "unit": {
       "type": "string",
@@ -44884,6 +45050,75 @@
      "limits"
     ],
     "title": "PlanOut"
+   },
+   "PlanRequestIn": {
+    "properties": {
+     "plan_code": {
+      "type": "string",
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Plan Code"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     }
+    },
+    "type": "object",
+    "required": [
+     "plan_code"
+    ],
+    "title": "PlanRequestIn"
+   },
+   "PlanRequestOut": {
+    "properties": {
+     "plan_code": {
+      "type": "string",
+      "title": "Plan Code"
+     },
+     "requested_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Requested At"
+     },
+     "requested_by": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Requested By"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     }
+    },
+    "type": "object",
+    "required": [
+     "plan_code",
+     "requested_at"
+    ],
+    "title": "PlanRequestOut"
    },
    "PlaybookIn": {
     "properties": {

@@ -19,6 +19,8 @@ export interface Product {
   sku: string;
   name: string;
   category: string | null;
+  /** Kategoriyaning tarjima qilingan nomi (tenant sozlamasidan); bo'lmasa kod ko'rsatiladi. */
+  categoryName: string | null;
   unit: string | null;
   description: string;
   photos: string[];
@@ -89,6 +91,8 @@ export function parseProduct(value: unknown): Product | null {
     sku: raw.sku,
     name: typeof raw.name === "string" && raw.name ? raw.name : raw.sku,
     category: typeof raw.category === "string" ? raw.category : null,
+    categoryName:
+      typeof raw.category_name === "string" && raw.category_name ? raw.category_name : null,
     unit: typeof raw.unit === "string" ? raw.unit : null,
     description: typeof raw.description === "string" ? raw.description : "",
     photos: asStrings(raw.photos),

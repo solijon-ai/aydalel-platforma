@@ -210,5 +210,6 @@
   "lead.kind.calculator": "Расчёт калькулятора",
   "lead.kind.export_inquiry": "Экспортный запрос",
   "lead.kind.house_request": "Запрос по дому",
-  "lead.kind.chat": "Чат на сайте"
+  "lead.kind.chat": "Чат на сайте",
+  "billing.plan_mismatch": "Текущее использование не помещается в этот тариф."
 }

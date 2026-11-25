@@ -36,7 +36,28 @@ def _parser() -> argparse.ArgumentParser:
     owner.add_argument("--owner-telegram-id", type=int)
     owner.add_argument("--owner-email")
     owner.add_argument("--owner-phone")
+
+    sub = commands.add_parser("subscribe", help="tenantga tarif biriktiradi (so'rovni tasdiqlash)")
+    sub.add_argument("--slug", required=True)
+    sub.add_argument("--plan", required=True)
+    sub.add_argument("--status", choices=("trial", "active"), default="active")
     return parser
+
+
+async def _subscribe(args: argparse.Namespace) -> str:
+    from sqlalchemy import select
+
+    from platform_core.db.session import db_context
+    from platform_core.models import Tenant
+    from platform_core.services import billing
+
+    async with db_context(login_lookup=f"slug:{args.slug}") as session:
+        tenant_id = await session.scalar(select(Tenant.id).where(Tenant.slug == args.slug))
+    if tenant_id is None:
+        return f"Tenant topilmadi: {args.slug}"
+    async with db_context(tenant_id=tenant_id) as session:
+        sub = await billing.subscribe(session, tenant_id, args.plan, status=args.status)
+        return f"{args.slug}: {sub.plan_code} ({sub.status}), {sub.period_end:%Y-%m-%d} gacha"
 
 
 async def _create_tenant(args: argparse.Namespace) -> str:
@@ -69,6 +90,8 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"{key}: {load_template(key).name.uz}")
         elif args.command == "create-tenant":
             print(asyncio.run(_create_tenant(args)))
+        elif args.command == "subscribe":
+            print(asyncio.run(_subscribe(args)))
     except AppError as exc:
         print(f"Xato: {translate(exc.code)} {exc.details or ''}".rstrip(), file=sys.stderr)
         return 1

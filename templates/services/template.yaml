@@ -86,6 +86,9 @@ roles:
 
 settings:
   phone_country_code: "998"
+  product_categories:
+    language: { uz: Til kurslari, ru: Языковые курсы, en: Language courses }
+    math: { uz: Matematika, ru: Математика, en: Mathematics }
   max_discount_pct: 15
   rethink_reminder_days: 1
   repeat_purchase_days: 30

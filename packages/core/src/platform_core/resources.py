@@ -16,6 +16,7 @@ Sohaga xos mantiq `before_save` / `after_save` ilgaklarida (servislarda) yozilad
 from __future__ import annotations
 
 import datetime as dt
+import re
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from decimal import Decimal
@@ -379,6 +380,22 @@ def _parse_filter(column: Any, raw: str) -> Any:
     return raw
 
 
+_DATE_ONLY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+async def _local_midnight(session: AsyncSession, tenant_id: UUID, raw: str) -> dt.datetime:
+    from zoneinfo import ZoneInfo
+
+    from platform_core.models import Tenant
+
+    try:
+        day = dt.date.fromisoformat(raw)
+    except ValueError as exc:
+        raise ValidationFailed("validation.invalid_filter", details={"value": raw[:40]}) from exc
+    timezone = await session.scalar(select(Tenant.timezone).where(Tenant.id == tenant_id))
+    return dt.datetime.combine(day, dt.time(), tzinfo=ZoneInfo(timezone or "Asia/Tashkent"))
+
+
 def _escape_like(value: str) -> str:
     return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
@@ -399,6 +416,14 @@ async def list_items(
         base_key, _, op = key.partition("__")
         if op and base_key in spec.ranges:
             column = spec.column(base_key)
+            if column.type.python_type is dt.datetime and _DATE_ONLY.match(raw):
+                # Sana (vaqtsiz) — tenant vaqt zonasidagi butun kun: "…gacha" shu kun oxirigacha.
+                start = await _local_midnight(session, principal.tenant_id, raw)
+                if op == "gte":
+                    conditions.append(column >= start)
+                else:
+                    conditions.append(column < start + dt.timedelta(days=1))
+                continue
             value = _parse_filter(column, raw)
             conditions.append(column >= value if op == "gte" else column <= value)
         elif not op and key in spec.filters:

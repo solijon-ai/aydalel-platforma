@@ -58,6 +58,7 @@ AUTHENTICATED = {
     ("PATCH", "/api/v1/me"),
     # Fayllar: ruxsat fayl maqsadiga qarab servisda tekshiriladi.
     ("POST", "/api/v1/files"),
+    ("GET", "/api/v1/files-by-key"),
     ("GET", "/api/v1/files/{file_id}"),
     ("GET", "/api/v1/plans"),
 }

@@ -43,6 +43,7 @@ async def _seed_catalog(client: httpx.AsyncClient, owner: dict[str, str]) -> Non
             json={
                 "sku": sku,
                 "name": {"uz": f"{sku} uz", "ru": f"{sku} ru"},
+                "category": "granite",
                 "unit_code": "m2",
                 "is_public": public,
                 "attributes": {"stone_type": "kok_saroy", "thickness_cm": 3},
@@ -82,6 +83,8 @@ async def test_public_catalog_shows_only_public_data(client: httpx.AsyncClient) 
     assert "min_price" not in catalog.text and "20.00" not in catalog.text
     stone = next(a for a in item["attributes"] if a["key"] == "stone_type")
     assert stone["value"] == "Кук сарой"
+    # Kategoriya nomi shablon sozlamasidan (kod emas).
+    assert item["category"] == "granite" and item["category_name"] == "Гранитная плитка"
     assert (await client.get(f"{API}/public/{slug}/catalog/SECRET-1")).status_code == 404
     assert (await client.get(f"{API}/public/no-such-company/catalog")).status_code == 404
     profile = await client.get(f"{API}/public/{slug}")

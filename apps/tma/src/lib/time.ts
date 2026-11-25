@@ -8,8 +8,6 @@ const MONTHS: Record<Lang, readonly string[]> = {
   en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
 };
 
-const pad2 = (n: number) => String(n).padStart(2, "0");
-
 export function endOfToday(now = new Date()): Date {
   const d = new Date(now);
   d.setHours(23, 59, 59, 999);
@@ -22,24 +20,62 @@ export function addDays(date: Date, days: number): Date {
   return d;
 }
 
+// Ko'rsatish vaqt zonasi — kompaniyaniki (CLAUDE.md 12: bazada UTC, ko'rsatishda tenant zonasi).
+// AuthProvider `/me` dan o'rnatadi; o'rnatilmagan bo'lsa — qurilma zonasi.
+let displayTimeZone: string | undefined;
+
+export function setDisplayTimeZone(timeZone: string | null | undefined): void {
+  displayTimeZone = timeZone || undefined;
+}
+
+interface Parts {
+  year: number;
+  month: number; // 1..12
+  day: number;
+  hour: string;
+  minute: string;
+}
+
+function parts(date: Date): Parts {
+  const out: Record<string, string> = {};
+  for (const p of new Intl.DateTimeFormat("en-GB", {
+    timeZone: displayTimeZone,
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(date)) {
+    out[p.type] = p.value;
+  }
+  return {
+    year: Number(out.year),
+    month: Number(out.month),
+    day: Number(out.day),
+    hour: (out.hour ?? "00").padStart(2, "0"),
+    minute: (out.minute ?? "00").padStart(2, "0"),
+  };
+}
+
 export function formatTime(iso: string | null | undefined): string {
   if (!iso) return "";
-  const d = new Date(iso);
-  return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+  const p = parts(new Date(iso));
+  return `${p.hour}:${p.minute}`;
 }
 
 export function formatDate(iso: string | null | undefined, lang: Lang): string {
   if (!iso) return "";
-  const d = new Date(iso);
-  return lang === "en"
-    ? `${MONTHS.en[d.getMonth()]} ${d.getDate()}`
-    : `${d.getDate()} ${MONTHS[lang][d.getMonth()]}`;
+  const p = parts(new Date(iso));
+  const month = MONTHS[lang][p.month - 1] ?? "";
+  return lang === "en" ? `${month} ${p.day}` : `${p.day} ${month}`;
 }
 
 export function formatDateTime(iso: string | null | undefined, lang: Lang): string {
   if (!iso) return "";
-  const d = new Date(iso);
-  const sameDay = d.toDateString() === new Date().toDateString();
+  const a = parts(new Date(iso));
+  const b = parts(new Date());
+  const sameDay = a.year === b.year && a.month === b.month && a.day === b.day;
   return sameDay ? formatTime(iso) : `${formatDate(iso, lang)}, ${formatTime(iso)}`;
 }
 

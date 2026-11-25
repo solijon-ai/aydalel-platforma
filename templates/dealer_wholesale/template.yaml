@@ -33,6 +33,13 @@ optional_modules:
 
 settings:
   phone_country_code: "998"
+  # Mahsulot kategoriyalari nomi (saytda va panelda kod o'rniga).
+  product_categories:
+    granite: { uz: Granit plitka, ru: Гранитная плитка, en: Granite tiles, tr: Granit plaka, zh: 花岗岩板 }
+    paving: { uz: Bruschatka, ru: Брусчатка, en: Paving stones, tr: Parke taşı, zh: 花岗岩铺路石 }
+    curb: { uz: Bordyur, ru: Бордюр, en: Curbs, tr: Bordür taşı, zh: 路缘石 }
+    blocks: { uz: Bloklar, ru: Блоки, en: Blocks, tr: Bloklar, zh: 砌块 }
+    house: { uz: Modulli uylar, ru: Модульные дома, en: Modular houses, tr: Modüler evler, zh: 模块化房屋 }
   max_discount_pct: 10
   price_change_threshold_pct: 30
   rethink_reminder_days: 2

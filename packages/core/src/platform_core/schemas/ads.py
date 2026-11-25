@@ -152,6 +152,7 @@ class CatalogItemOut(BaseModel):
     sku: str
     name: str
     category: str | None
+    category_name: str | None = None
     unit: str
     description: str
     photos: list[str]

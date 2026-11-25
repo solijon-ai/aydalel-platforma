@@ -13,7 +13,14 @@ from platform_core.db.session import db_context
 from platform_core.errors import AuthError, NotFound, PermissionDenied
 from platform_core.models.ai import AiInsight, StoredFile
 from platform_core.rbac import Principal
-from platform_core.schemas.ai import BillingOut, InsightOut, OnboardingOut, PlanOut
+from platform_core.schemas.ai import (
+    BillingOut,
+    InsightOut,
+    OnboardingOut,
+    PlanOut,
+    PlanRequestIn,
+    PlanRequestOut,
+)
 from platform_core.services import billing, files
 
 router = APIRouter(tags=["platform"])
@@ -75,6 +82,24 @@ async def upload_file(
 async def file_info(file_id: UUID, session: SessionDep, principal: PrincipalDep) -> Any:
     """Fayl ma'lumoti va yangi vaqtli havola (10 daqiqa)."""
     item = await session.get(StoredFile, file_id)
+    return _authorized_file(principal, item)
+
+
+@router.get("/files-by-key", response_model=FileOut, openapi_extra=AUTHENTICATED)
+async def file_by_key(
+    key: Annotated[str, Query(max_length=300)], session: SessionDep, principal: PrincipalDep
+) -> Any:
+    """Yozuvda saqlangan kalit (tashrif rasmi, qo'ng'iroq yozuvi) → vaqtli ko'rish havolasi."""
+    from sqlalchemy import select
+
+    item = await session.scalar(
+        select(StoredFile).where(StoredFile.tenant_id == principal.tenant_id, StoredFile.key == key)
+    )
+    return _authorized_file(principal, item)
+
+
+def _authorized_file(principal: Principal, item: StoredFile | None) -> Any:
+    """Fayl maqsadiga mos o'qish ruxsati (tashrif rasmi — visits, yozuv — calls ...)."""
     if item is None or item.tenant_id != principal.tenant_id or item.deleted_at is not None:
         raise NotFound()
     permission = _PURPOSE_PERMISSION.get(item.purpose, "tenant.manage")
@@ -129,18 +154,37 @@ async def list_insights(
     if kind:
         query = query.where(AiInsight.kind == kind)
     rows = (await session.scalars(query.order_by(AiInsight.id.desc()).limit(50))).all()
-    return [
-        {
-            "id": str(i.id),
-            "kind": i.kind,
-            "period_start": i.period_start,
-            "period_end": i.period_end,
-            "source": i.source,
-            "content": i.content,
-            "created_at": i.created_at,
-        }
-        for i in rows
-    ]
+    return [_insight_out(i) for i in rows]
+
+
+def _insight_out(i: AiInsight) -> dict[str, Any]:
+    return {
+        "id": str(i.id),
+        "kind": i.kind,
+        "period_start": i.period_start,
+        "period_end": i.period_end,
+        "source": i.source,
+        "content": i.content,
+        "created_at": i.created_at,
+    }
+
+
+@router.get("/insights/{insight_id}", response_model=InsightOut, response_model_exclude_unset=True)
+async def get_insight(
+    insight_id: UUID, session: SessionDep, principal: AnalyticsDirector
+) -> dict[str, Any]:
+    item = await session.get(AiInsight, insight_id)
+    if item is None or item.tenant_id != principal.tenant_id or item.deleted_at is not None:
+        raise NotFound()
+    return _insight_out(item)
+
+
+@router.post("/billing/plan-request", response_model=PlanRequestOut)
+async def request_plan(
+    body: PlanRequestIn, session: SessionDep, principal: BillingManage
+) -> dict[str, Any]:
+    """Tarifga o'tish so'rovi (to'lovli obuna qurilguncha administrator tasdiqlaydi)."""
+    return await billing.request_plan(session, principal, body.plan_code, body.note)
 
 
 @router.get("/billing", response_model=BillingOut, response_model_exclude_unset=True)

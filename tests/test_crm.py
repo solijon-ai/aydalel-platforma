@@ -804,3 +804,23 @@ async def test_won_deal_updates_contact_purchase_stats_immediately(
         assert stored is not None
         assert stored.purchase_count == 1
         assert stored.first_purchase_at is not None
+
+
+async def test_date_only_range_filter_covers_whole_local_day(client_factory: Any) -> None:
+    """Panel "…gacha" filtriga sana yuboradi: o'sha kun (tenant zonasida) to'liq kiradi."""
+    from datetime import datetime, timedelta
+    from zoneinfo import ZoneInfo
+
+    _, owner_headers, _, _ = await _setup(client_factory)
+    async with client_factory() as client:
+        await client.post(f"{API}/deals", headers=owner_headers, json={"title": "Bugungi bitim"})
+        today = datetime.now(ZoneInfo("Asia/Tashkent")).date()
+        same_day = await _items(client, f"deals?created_at__lte={today.isoformat()}", owner_headers)
+        assert any(d["title"] == "Bugungi bitim" for d in same_day)
+        yesterday = (today - timedelta(days=1)).isoformat()
+        before = await _items(client, f"deals?created_at__lte={yesterday}", owner_headers)
+        assert not any(d["title"] == "Bugungi bitim" for d in before)
+        from_today = await _items(
+            client, f"deals?created_at__gte={today.isoformat()}", owner_headers
+        )
+        assert any(d["title"] == "Bugungi bitim" for d in from_today)

@@ -14,6 +14,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from platform_core.models import Tenant
 
 DEFAULTS: dict[str, Any] = {
+    # Katalog: kategoriya kodi → tarjima qilingan nom ({"granite": {"uz": ..., "ru": ...}}).
+    "product_categories": {},
     # Mijozlar
     "phone_country_code": "998",
     "attribution": "last_non_direct",

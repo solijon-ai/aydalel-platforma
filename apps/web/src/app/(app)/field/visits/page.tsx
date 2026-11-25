@@ -1,6 +1,7 @@
 "use client";
 
 import { CrudPage } from "@/components/data/CrudPage";
+import { PhotosButton } from "@/features/files";
 import { ENUMS } from "@/lib/enums";
 
 /** Tashriflar xodimlar ilovasida (GPS, rasm, oflayn) yoziladi; panelda — ko'rish va tuzatish. */
@@ -31,7 +32,7 @@ export default function VisitsPage() {
         { key: "next_step_at", kind: "datetime" },
         {
           key: "photo_keys",
-          render: (row) => <span className="tabular-nums">{row.photo_keys?.length ?? 0}</span>,
+          render: (row) => <PhotosButton keys={row.photo_keys} />,
         },
         { key: "notes" },
       ]}

@@ -21,7 +21,15 @@ from platform_core.schemas.ai import LlmResult
 from platform_core.services import ai, billing, outbox
 from platform_workers import handlers
 from tests.conftest import FakeHttp
-from tests.helpers import API, Company, add_staff, login_owner, login_staff, make_company
+from tests.helpers import (
+    API,
+    Company,
+    add_staff,
+    audit_actions,
+    login_owner,
+    login_staff,
+    make_company,
+)
 
 TOKEN = "777000:AI-CLIENT-BOT"
 
@@ -355,3 +363,76 @@ async def test_subscription_seat_and_module_limits(client: httpx.AsyncClient) ->
     assert {p["code"] for p in plans} >= {"radar", "start", "business"}
     onboarding = (await client.get(f"{API}/onboarding", headers=owner)).json()
     assert onboarding["total"] == 5 and onboarding["steps"][0]["done"] is True
+
+
+async def test_file_link_by_key_respects_purpose_permission(client: httpx.AsyncClient) -> None:
+    """Tashrif rasmi kaliti → vaqtli havola; boshqa tenant yoki ruxsatsiz rol ololmaydi."""
+    company = await make_company()
+    _, manager_email = await add_staff(company, ["manager"])
+    _, warehouse_email = await add_staff(company, ["warehouse"])
+    manager = await login_staff(client, manager_email)
+    png = b"\x89PNG\r\n\x1a\n" + b"\x00" * 50
+    key = (
+        await client.post(
+            f"{API}/files",
+            headers=manager,
+            data={"purpose": "visit_photo"},
+            files={"file": ("o.png", png, "image/png")},
+        )
+    ).json()["key"]
+    link = await client.get(f"{API}/files-by-key", headers=manager, params={"key": key})
+    assert link.status_code == 200 and "files-download?" in link.json()["url"]
+    path = link.json()["url"].split("/api/v1", 1)[1]
+    assert (await client.get(f"{API}{path}")).content == png
+
+    warehouse = await login_staff(client, warehouse_email)
+    denied = await client.get(f"{API}/files-by-key", headers=warehouse, params={"key": key})
+    assert denied.status_code == 403
+    other_owner, _ = await login_owner(client, await make_company())
+    hidden = await client.get(f"{API}/files-by-key", headers=other_owner, params={"key": key})
+    assert hidden.status_code == 404
+
+
+async def test_plan_request_checks_fit_and_admin_confirms(client: httpx.AsyncClient) -> None:
+    from platform_core import cli
+
+    company = await make_company()
+    owner, _ = await login_owner(client, company)
+    # "radar" tarifi: 3 xodim, faqat radar moduli — dealer shablonidagi modullar sig'maydi.
+    mismatch = await client.post(
+        f"{API}/billing/plan-request", headers=owner, json={"plan_code": "radar"}
+    )
+    assert mismatch.status_code == 409
+    assert mismatch.json()["error"]["code"] == "billing.plan_mismatch"
+    ok = await client.post(
+        f"{API}/billing/plan-request", headers=owner, json={"plan_code": "enterprise"}
+    )
+    assert ok.status_code == 200, ok.text
+    overview = (await client.get(f"{API}/billing", headers=owner)).json()
+    assert overview["requested_plan"]["plan_code"] == "enterprise"
+    assert "billing.plan_requested" in [a.action for a in await audit_actions(company.tenant_id)]
+
+    async with db_context(tenant_id=company.tenant_id) as session:
+        from platform_core.models import Tenant
+
+        slug = (await session.get(Tenant, company.tenant_id)).slug  # type: ignore[union-attr]
+    args = cli._parser().parse_args(["subscribe", "--slug", slug, "--plan", "enterprise"])
+    assert "enterprise (active)" in await cli._subscribe(args)
+    confirmed = (await client.get(f"{API}/billing", headers=owner)).json()
+    assert confirmed["plan"]["code"] == "enterprise" and confirmed["status"] == "active"
+    assert confirmed.get("requested_plan") is None
+
+
+async def test_insight_detail(client: httpx.AsyncClient, fake_llm: FakeLlm) -> None:
+    company = await make_company()
+    owner, _ = await login_owner(client, company)
+    llm.set_backend(None)
+    async with db_context(tenant_id=company.tenant_id) as session:
+        await handlers.weekly_summary(session, company.tenant_id, force=True)
+    listed = (await client.get(f"{API}/insights", headers=owner)).json()
+    one = await client.get(f"{API}/insights/{listed[0]['id']}", headers=owner)
+    assert one.status_code == 200 and one.json()["id"] == listed[0]["id"]
+    other_owner, _ = await login_owner(client, await make_company())
+    assert (
+        await client.get(f"{API}/insights/{listed[0]['id']}", headers=other_owner)
+    ).status_code == 404
