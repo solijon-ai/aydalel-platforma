@@ -15,7 +15,7 @@ export function ConsentBanner({ lang, labels }: { lang: Locale; labels: Dictiona
       role="dialog"
       aria-live="polite"
       aria-label={labels.more}
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-stone-mid/20 bg-white p-4 shadow-[0_-8px_24px_rgb(0_0_0/0.08)]"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-stone-mid/20 bg-surface p-4 shadow-[0_-8px_24px_rgb(0_0_0/0.08)]"
     >
       <div className="mx-auto flex max-w-6xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-stone-dark">

@@ -45,14 +45,14 @@ export function Field({
 }
 
 export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("rounded-lg border bg-card shadow-xs", className)} {...props} />;
+  return <div className={cn("rounded-xl border bg-card shadow-card", className)} {...props} />;
 }
 
 export function CardHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
       className={cn(
-        "flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3",
+        "flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 sm:px-5",
         className,
       )}
       {...props}
@@ -61,18 +61,18 @@ export function CardHeader({ className, ...props }: React.HTMLAttributes<HTMLDiv
 }
 
 export function CardTitle({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) {
-  return <h2 className={cn("text-sm font-semibold", className)} {...props} />;
+  return <h2 className={cn("text-sm font-semibold tracking-tight", className)} {...props} />;
 }
 
 export function CardContent({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("p-4", className)} {...props} />;
+  return <div className={cn("p-4 sm:p-5", className)} {...props} />;
 }
 
 const BADGE: Record<string, string> = {
   default: "bg-muted text-foreground",
   primary: "bg-accent text-accent-foreground",
   success: "bg-success/15 text-success",
-  warning: "bg-warning/20 text-[oklch(0.45_0.12_75)]",
+  warning: "bg-warning/20 text-[oklch(0.45_0.12_75)] dark:text-warning",
   danger: "bg-destructive/15 text-destructive",
 };
 
@@ -103,9 +103,9 @@ export function PageHeader({
   actions?: React.ReactNode;
 }) {
   return (
-    <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+    <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
-        <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
         {description ? <p className="mt-1 text-sm text-muted-foreground">{description}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}

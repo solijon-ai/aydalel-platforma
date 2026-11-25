@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import * as React from "react";
 import { useAuth } from "@/auth/AuthProvider";
 import { LanguageSwitcher } from "@/components/shell/LanguageSwitcher";
+import { ThemeSwitcher } from "@/components/shell/ThemeSwitcher";
 import { NotificationsBell } from "@/components/shell/NotificationsBell";
 import { SidebarNav } from "@/components/shell/Sidebar";
 import { UserMenu } from "@/components/shell/UserMenu";
@@ -68,8 +69,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-card/95 px-3 backdrop-blur sm:px-4">
+      <div className="relative flex min-w-0 flex-1 flex-col overflow-x-clip">
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-card/80 px-3 backdrop-blur-md sm:px-5">
           <Button
             variant="ghost"
             size="icon"
@@ -80,11 +81,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <Menu />
           </Button>
           <div className="flex-1" />
+          <ThemeSwitcher className="hidden sm:inline-flex" />
           <LanguageSwitcher />
           <NotificationsBell />
           <UserMenu />
         </header>
-        <main id="main" className="min-w-0 flex-1 p-3 sm:p-6">
+        <main id="main" className="mx-auto w-full min-w-0 max-w-[1600px] flex-1 p-3 sm:p-6">
           <RouteGuard>{children}</RouteGuard>
         </main>
       </div>

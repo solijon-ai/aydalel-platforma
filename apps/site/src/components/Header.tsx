@@ -4,6 +4,7 @@ import type { Dictionary } from "@/lib/i18n";
 import { LOCALE_NAMES, LOCALES, type Locale } from "@/lib/i18n/locales";
 
 import { LanguageSwitcher } from "./LanguageSwitcher";
+import { ThemeToggle } from "./ThemeToggle";
 
 export function Header({
   lang,
@@ -33,7 +34,7 @@ export function Header({
   const locales = LOCALES.map((code) => ({ code, name: LOCALE_NAMES[code] }));
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-stone-ink/95 text-white backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-white/10 bg-graphite/95 text-white backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link href={`/${lang}`} className="flex min-w-0 items-center gap-2 font-bold">
           {logoUrl ? (
@@ -52,6 +53,7 @@ export function Header({
           ))}
         </nav>
         <div className="flex items-center gap-2">
+          <ThemeToggle labels={dict.theme} />
           <LanguageSwitcher current={lang} locales={locales} label={dict.nav.language} />
           <details className="relative lg:hidden">
             <summary className="cursor-pointer list-none rounded-md border border-white/20 px-3 py-1.5 text-sm">
@@ -59,7 +61,7 @@ export function Header({
             </summary>
             <nav
               aria-label={dict.nav.menu}
-              className="absolute right-0 mt-2 flex w-56 flex-col rounded-lg bg-white p-2 text-stone-ink shadow-xl"
+              className="absolute right-0 mt-2 flex w-56 flex-col rounded-lg bg-surface p-2 text-stone-ink shadow-xl ring-1 ring-black/5"
             >
               {links.map((link) => (
                 <a

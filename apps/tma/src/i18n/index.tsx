@@ -18,9 +18,18 @@ export type { MessageKey };
 const DICTS: Record<Lang, Record<MessageKey, string>> = { uz, ru, en };
 const OVERRIDE_KEY = "tma.lang";
 
+/** MDH tillari — ilova ruscha ochiladi. */
+const RU_REGION = new Set(["kk", "ky", "tg", "be", "uk", "hy", "ka", "mn", "az", "tk"]);
+
+/**
+ * Telegram/brauzer tilidan ilova tili: `uz`, `ru`, `en` o'zi; MDH tillari → `ru`; boshqa har
+ * qanday til (Yevropa, Xitoy, Turkiya...) → `en`; til noma'lum bo'lsa → `uz`.
+ */
 export function normalizeLang(value: string | null | undefined): Lang {
-  const v = (value || "").toLowerCase().slice(0, 2);
-  return v === "ru" || v === "en" ? v : "uz";
+  const v = (value || "").toLowerCase().split(/[-_]/)[0] ?? "";
+  if (!v) return "uz";
+  if (v === "uz" || v === "ru" || v === "en") return v;
+  return RU_REGION.has(v) ? "ru" : "en";
 }
 
 export type Params = Record<string, string | number>;

@@ -142,7 +142,7 @@ function Arch({
             {tags.map((tag, i) => (
               <li
                 key={tag}
-                className={`absolute ${TAG_POS[i] ?? ""} animate-float rounded-full bg-white/85 px-2.5 py-1 text-xs font-medium text-stone-ink shadow-sm ring-1 ring-black/5 backdrop-blur`}
+                className={`absolute ${TAG_POS[i] ?? ""} animate-float rounded-full bg-surface/85 px-2.5 py-1 text-xs font-medium text-stone-ink shadow-sm ring-1 ring-black/5 backdrop-blur`}
               >
                 {tag}
               </li>
@@ -150,7 +150,7 @@ function Arch({
           </ul>
         ) : null}
         {product.availability === "in_stock" ? (
-          <span className="absolute left-1/2 top-[6%] -translate-x-1/2 whitespace-nowrap rounded-full bg-white/85 px-3 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-kok-deep shadow-sm backdrop-blur-sm">
+          <span className="absolute left-1/2 top-[6%] -translate-x-1/2 whitespace-nowrap rounded-full bg-surface/85 px-3 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-kok-deep shadow-sm backdrop-blur-sm">
             {dict.products.inStock}
           </span>
         ) : null}
@@ -211,7 +211,7 @@ function Featured({
   return (
     <article
       data-reveal
-      className="group relative mb-14 grid overflow-hidden rounded-[2rem] bg-[#e9dfd0] ring-1 ring-black/5 sm:mb-20 lg:grid-cols-[1.05fr_1fr]"
+      className="group relative mb-14 grid overflow-hidden rounded-[2rem] bg-sand ring-1 ring-black/5 sm:mb-20 lg:grid-cols-[1.05fr_1fr]"
     >
       <div className="relative aspect-[4/5] overflow-hidden sm:aspect-[4/3] lg:aspect-[4/5]">
         <div data-parallax="6" className="absolute inset-x-0 -inset-y-[7%]">

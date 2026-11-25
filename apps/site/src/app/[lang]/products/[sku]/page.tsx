@@ -102,14 +102,14 @@ export default async function ProductPage({ params }: Params) {
           </p>
           {price ? <p className="mt-4 text-2xl font-semibold text-accent-dark">{price}</p> : null}
           {product.availability ? (
-            <p className="mt-2 inline-block rounded-full bg-white px-3 py-1 text-sm">
+            <p className="mt-2 inline-block rounded-full bg-surface px-3 py-1 text-sm">
               {product.availability === "in_stock" ? dict.products.inStock : dict.products.onOrder}
             </p>
           ) : null}
           {attributes.length ? (
             <section className="mt-6">
               <h2 className="mb-2 font-semibold">{dict.product.attributes}</h2>
-              <dl className="divide-y divide-stone-mid/15 rounded-xl bg-white">
+              <dl className="divide-y divide-stone-mid/15 rounded-xl bg-surface">
                 {attributes.map((attr) => (
                   <div key={attr.key} className="flex justify-between gap-4 px-4 py-2.5 text-sm">
                     <dt className="text-stone-mid">{attr.label}</dt>
@@ -125,7 +125,7 @@ export default async function ProductPage({ params }: Params) {
               <p className="whitespace-pre-line text-stone-dark">{product.description}</p>
             </section>
           ) : null}
-          <section id="price-form" className="mt-8 rounded-2xl bg-white p-5 shadow-sm sm:p-6">
+          <section id="price-form" className="mt-8 rounded-2xl bg-surface p-5 shadow-sm sm:p-6">
             <h2 className="mb-4 text-lg font-semibold">{dict.product.requestPrice}</h2>
             <LeadForm
               lang={lang}

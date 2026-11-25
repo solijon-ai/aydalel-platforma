@@ -111,7 +111,7 @@ export function LeadForm({
     return (
       <div
         role="status"
-        className={`rounded-xl p-5 ${dark ? "bg-white/10 text-white" : "bg-white text-stone-ink"}`}
+        className={`rounded-xl p-5 ${dark ? "bg-white/10 text-white" : "bg-surface text-stone-ink"}`}
       >
         <p className="font-semibold">
           {format(labels.success, { ref: shortReference(status.reference) })}

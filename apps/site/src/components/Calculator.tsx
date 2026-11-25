@@ -111,7 +111,7 @@ export function Calculator(props: Props) {
     <div className={stacked ? "grid gap-6" : "grid gap-8 lg:grid-cols-2"}>
       <form
         onSubmit={onSubmit}
-        className="grid content-start gap-4 self-start rounded-3xl bg-white p-5 shadow-sm ring-1 ring-black/5 sm:p-6"
+        className="grid content-start gap-4 self-start rounded-3xl bg-surface p-5 shadow-sm ring-1 ring-black/5 sm:p-6"
       >
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
@@ -227,7 +227,7 @@ export function Calculator(props: Props) {
                 </div>
               ))}
             </dl>
-            <div className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-black/5 sm:p-6">
+            <div className="rounded-3xl bg-surface p-5 shadow-sm ring-1 ring-black/5 sm:p-6">
               <p className="mb-3 font-semibold">{labels.sendTitle}</p>
               <LeadForm
                 lang={lang}

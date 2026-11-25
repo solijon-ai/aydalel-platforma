@@ -235,7 +235,7 @@ export default function DealsKanbanPage() {
       ) : kanban.isError ? (
         <ErrorState error={kanban.error} onRetry={() => void kanban.refetch()} />
       ) : (
-        <div className="-mx-3 flex gap-3 overflow-x-auto px-3 pb-4 sm:-mx-6 sm:px-6">
+        <div className="relative -mx-3 flex gap-3 overflow-x-auto px-3 pb-4 sm:-mx-6 sm:px-6">
           {stages.map((stage) => (
             <StageColumn
               key={stage.id}

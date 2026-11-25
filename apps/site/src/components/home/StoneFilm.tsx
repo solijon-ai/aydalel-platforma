@@ -39,7 +39,7 @@ export function StoneFilm({ hero, eyebrow, title, subtitle, stages, stageLabel }
       timeline={FLOAT_FILM.timeline}
       stage={{ background: FLOAT_FILM.background, shiftX: 0.2, scale: 0.84 }}
       // Keyingi bo'lim (mahsulotlar) krem fonda — film oxiri unga eriydi
-      fadeTo="#efe8dd"
+      fadeTo="var(--color-cream)"
     >
       {hero}
       <section

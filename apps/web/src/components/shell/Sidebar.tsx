@@ -19,9 +19,17 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
 
   return (
     <nav aria-label={t("shell.mainNav")} className="flex h-full flex-col">
-      <div className="border-b border-white/10 px-4 py-4">
-        <p className="truncate text-sm font-semibold text-white">{me?.tenant.name}</p>
-        <p className="truncate text-xs text-sidebar-foreground/70">{t("shell.product")}</p>
+      <div className="flex items-center gap-3 border-b border-white/10 px-4 py-4">
+        <span
+          aria-hidden
+          className="grid size-9 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-primary to-[oklch(0.55_0.17_290)] text-sm font-bold text-white shadow-md shadow-black/30"
+        >
+          {(me?.tenant.name ?? "·").trim().charAt(0).toUpperCase()}
+        </span>
+        <div className="min-w-0">
+          <p className="truncate text-sm font-semibold text-white">{me?.tenant.name}</p>
+          <p className="truncate text-xs text-sidebar-foreground/70">{t("shell.product")}</p>
+        </div>
       </div>
       <div className="flex-1 overflow-y-auto px-2 py-3">
         {groups.map((group) => (
@@ -39,9 +47,9 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
                       onClick={onNavigate}
                       aria-current={isActive ? "page" : undefined}
                       className={cn(
-                        "flex items-center gap-2 rounded-md px-2 py-1.5 text-sm transition-colors",
+                        "relative flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm transition-colors",
                         isActive
-                          ? "bg-sidebar-accent font-medium text-white"
+                          ? "bg-sidebar-accent font-medium text-white before:absolute before:inset-y-1.5 before:-left-2 before:w-[3px] before:rounded-full before:bg-primary"
                           : "text-sidebar-foreground hover:bg-sidebar-accent/60 hover:text-white",
                       )}
                     >

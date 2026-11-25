@@ -64,7 +64,7 @@ export default async function ProductsPage({ params }: Params) {
           </section>
         ))
       ) : (
-        <p className="mt-8 rounded-2xl bg-white p-6 text-stone-mid">{dict.products.empty}</p>
+        <p className="mt-8 rounded-2xl bg-surface p-6 text-stone-mid">{dict.products.empty}</p>
       )}
     </div>
   );

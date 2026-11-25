@@ -42,7 +42,7 @@ export function HouseStory({
       poster={HOUSE_FILM.poster}
       timeline={HOUSE_FILM.timeline}
       stage={{ background: HOUSE_FILM.background, shiftX: 0.17, scale: 0.7, focusW: 0.86 }}
-      fadeTo="#efe8dd"
+      fadeTo="var(--color-cream)"
     >
       <div
         className="relative z-30 text-white"

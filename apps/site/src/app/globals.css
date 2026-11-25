@@ -24,6 +24,10 @@
   --color-travertine: #e2d7c6;
   --color-stone-soft: #e8e0d3;
   --color-stone-paper: #f6f2eb;
+  /* Kartalar va forma maydonlari (kunduzi oq, tunda — qorong'i karta) */
+  --color-surface: #ffffff;
+  /* Galereya "sahnasi" foni */
+  --color-sand: #e9dfd0;
 
   /* "Ko'k saroy" — ikkinchi aksent (bezak va yirik matn); `-deep` — kichik matn uchun */
   --color-kok: #6e7f8d;
@@ -34,6 +38,8 @@
   --color-accent: #b0763a;
   --color-accent-dark: #8a5826;
   --color-accent-light: #d9a06a;
+  /* Asosiy tugma foni — ikkala rejimda bir xil (oq matn bilan kontrast) */
+  --color-bronze: #8a5826;
   --color-whatsapp: #1fa855;
 
   --animate-float: float 7s ease-in-out infinite;
@@ -51,6 +57,26 @@
 
 :root {
   color-scheme: light;
+}
+
+/*
+ * Tungi rejim (`data-theme="dark"` — lib/theme.ts): och "galereya" bo'limlari qorong'i
+ * travertinga aylanadi, matn yorug'lashadi. Qorong'i "kino" bo'limlari o'zgarmaydi.
+ */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-cream: #16181b;
+  --color-travertine: #2a2d32;
+  --color-stone-soft: #24272c;
+  --color-stone-paper: #1b1d21;
+  --color-surface: #22252a;
+  --color-sand: #202328;
+  --color-stone-ink: #ece6dc;
+  --color-stone-dark: #c9ced4;
+  --color-stone-mid: #a2a9b1;
+  --color-kok: #93a5b5;
+  --color-kok-deep: #a9b8c5;
+  --color-accent-dark: #d6a16b;
 }
 
 html {
@@ -293,7 +319,7 @@ dialog.sheet::backdrop {
 }
 
 @utility field {
-  @apply w-full rounded-lg border border-stone-mid/30 bg-white px-3 py-2.5 text-base text-stone-ink outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/30;
+  @apply w-full rounded-lg border border-stone-mid/30 bg-surface px-3 py-2.5 text-base text-stone-ink outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/30;
 }
 
 @utility btn {
@@ -301,7 +327,7 @@ dialog.sheet::backdrop {
 }
 
 @utility btn-primary {
-  @apply btn bg-accent-dark text-white hover:bg-[#744a20];
+  @apply btn bg-bronze text-white hover:bg-[#744a20];
 }
 
 @utility btn-whatsapp {
@@ -424,6 +450,15 @@ html.lenis body {
 /* Kinetik lentaning pastki qatori — kontur harflar */
 .band-outline {
   -webkit-text-stroke: 1px rgb(29 33 38 / 0.45);
+}
+
+:root[data-theme="dark"] .band-outline {
+  -webkit-text-stroke-color: rgb(236 230 220 / 0.35);
+}
+
+/* Tunda och kartalarning ingichka chegarasi (ring-black/5) ko'rinmaydi — yorug' chiziq */
+:root[data-theme="dark"] .ring-black\/5 {
+  --tw-ring-color: rgb(255 255 255 / 0.07);
 }
 
 /* Sahna rejimidagi birinchi kadr (ScrollFilm stage) — kanvas bilan bir xil joylashuv:

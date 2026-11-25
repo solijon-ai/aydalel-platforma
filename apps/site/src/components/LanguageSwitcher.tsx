@@ -24,7 +24,7 @@ export function LanguageSwitcher({
       >
         {current}
       </summary>
-      <ul className="absolute right-0 z-50 mt-2 w-40 rounded-lg bg-white p-1 text-sm text-stone-ink shadow-xl">
+      <ul className="absolute right-0 z-50 mt-2 w-40 rounded-lg bg-surface p-1 text-sm text-stone-ink shadow-xl">
         {locales.map((locale) => (
           <li key={locale.code}>
             <a

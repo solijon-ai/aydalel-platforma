@@ -19,6 +19,7 @@ import { parseSiteSettings } from "@/lib/content";
 import { getDictionary } from "@/lib/i18n";
 import { isLocale, LOCALES, type Locale } from "@/lib/i18n/locales";
 import { siteName } from "@/lib/site";
+import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import { alternates, openGraph, organizationJsonLd } from "@/lib/seo";
 
 const inter = Inter({
@@ -84,7 +85,11 @@ export default async function LangLayout({
   const modules = profile?.modules ?? [];
 
   return (
-    <html lang={lang} className={`${inter.variable} ${serif.variable}`}>
+    <html lang={lang} className={`${inter.variable} ${serif.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Kun/tun rejimi sahifa chizilishidan oldin (miltillamaydi) */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="min-h-dvh font-sans">
         <Header lang={lang} dict={dict} name={name} logoUrl={settings.logoUrl} modules={modules} />
         <main>{children}</main>

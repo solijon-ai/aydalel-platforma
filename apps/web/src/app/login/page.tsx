@@ -7,6 +7,7 @@ import { api, unwrap } from "@/api/client";
 import { isApiError } from "@/api/http";
 import { useAuth } from "@/auth/AuthProvider";
 import { LanguageSwitcher } from "@/components/shell/LanguageSwitcher";
+import { ThemeSwitcher } from "@/components/shell/ThemeSwitcher";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, Field } from "@/components/ui/misc";
@@ -44,7 +45,8 @@ function LoginInner() {
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-muted/40 p-4">
-      <div className="flex w-full max-w-sm justify-end">
+      <div className="flex w-full max-w-sm justify-end gap-2">
+        <ThemeSwitcher />
         <LanguageSwitcher />
       </div>
       <Card className="w-full max-w-sm">

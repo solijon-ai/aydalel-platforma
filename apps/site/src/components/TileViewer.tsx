@@ -71,7 +71,7 @@ export function TileViewer({
     <div className="grid gap-6 lg:grid-cols-[1fr_18rem]">
       <div
         ref={ref}
-        className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-[radial-gradient(120%_90%_at_50%_20%,#ffffff_0%,#efe8dd_55%,#e2d7c6_100%)]"
+        className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-[radial-gradient(120%_90%_at_50%_20%,var(--color-surface)_0%,var(--color-cream)_55%,var(--color-travertine)_100%)]"
       >
         {capable && visible ? (
           <TileScene

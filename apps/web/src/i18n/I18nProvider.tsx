@@ -3,6 +3,7 @@
 import * as React from "react";
 import { setApiLanguage } from "@/api/client";
 import type { UiLang } from "@/lib/money";
+import { detectUiLang } from "./detect";
 import { en } from "./en";
 import { humanize, interpolate, type MessageKey, type Messages, type Params } from "./messages";
 import { ru } from "./ru";
@@ -44,6 +45,13 @@ function readStored(): UiLang | null {
   }
 }
 
+/** Brauzer tili (birinchi kirishda, foydalanuvchi hali tanlamagan va profil tili yo'q). */
+function readBrowserLang(): UiLang {
+  return detectUiLang(typeof navigator === "undefined" ? [] : navigator.languages);
+}
+
+const noopSubscribe = () => () => undefined;
+
 const listeners = new Set<() => void>();
 
 function subscribe(callback: () => void): () => void {
@@ -60,7 +68,12 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   const stored = React.useSyncExternalStore(subscribe, readStored, () => null);
   const [sessionLang, setSessionLang] = React.useState<UiLang | null>(null);
   const [profileLang, setProfileLang] = React.useState<UiLang | null>(null);
-  const lang: UiLang = sessionLang ?? stored ?? profileLang ?? "uz";
+  const browserLang = React.useSyncExternalStore(
+    noopSubscribe,
+    readBrowserLang,
+    () => "uz" as UiLang,
+  );
+  const lang: UiLang = sessionLang ?? stored ?? profileLang ?? browserLang;
   const hasStoredChoice = sessionLang !== null || stored !== null;
 
   // Birinchi so'rovlardan oldin ham to'g'ri til yuborilsin.

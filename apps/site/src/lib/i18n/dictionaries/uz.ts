@@ -291,6 +291,12 @@ const uz = {
     kind: "So'rov turi",
     honeypot: "Bu maydonni to'ldirmang",
   },
+  theme: {
+    label: "Rejim",
+    system: "avtomatik",
+    light: "kunduzgi",
+    dark: "tungi",
+  },
   consent: {
     text: "Sayt ishlashi va reklama samaradorligini o'lchash uchun cookie'lardan foydalanamiz. Reklama cookie'lari faqat roziligingiz bilan yoqiladi.",
     accept: "Roziman",

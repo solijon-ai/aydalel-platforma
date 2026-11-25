@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   localizePath,
   negotiateLocale,
+  regionalLocale,
   parseAcceptLanguage,
   splitLocalePath,
 } from "@/lib/i18n/locales";
@@ -32,9 +33,19 @@ describe("negotiateLocale", () => {
     expect(negotiateLocale("de-DE,fr;q=0.9,en;q=0.5")).toBe("en");
   });
   it("mos til yo'q yoki sarlavha yo'q → standart (uz)", () => {
-    expect(negotiateLocale("de-DE")).toBe("uz");
     expect(negotiateLocale(undefined)).toBe("uz");
     expect(negotiateLocale("*")).toBe("uz");
+  });
+  it("mos til yo'q → mintaqa: Yevropa → en, MDH → ru, turkiy → tr, xitoy lahjasi → zh", () => {
+    expect(negotiateLocale("de-DE")).toBe("en");
+    expect(negotiateLocale("fr-FR,it;q=0.8")).toBe("en");
+    expect(negotiateLocale("pl,es;q=0.5")).toBe("en");
+    expect(negotiateLocale("kk-KZ")).toBe("ru");
+    expect(negotiateLocale("uk-UA")).toBe("ru");
+    expect(negotiateLocale("az-AZ")).toBe("tr");
+    expect(negotiateLocale("zh-Hant-TW")).toBe("zh");
+    expect(negotiateLocale("yue-HK")).toBe("zh");
+    expect(regionalLocale("ja-JP")).toBe("en");
   });
   it("tanlangan til cookie'si ustun", () => {
     expect(negotiateLocale("ru-RU", { cookie: "en" })).toBe("en");

@@ -285,6 +285,12 @@ const en: Dictionary = {
     kind: "Request type",
     honeypot: "Do not fill in this field",
   },
+  theme: {
+    label: "Theme",
+    system: "automatic",
+    light: "light",
+    dark: "dark",
+  },
   consent: {
     text: "We use cookies to run the site and measure advertising. Advertising cookies are enabled only with your consent.",
     accept: "Accept",

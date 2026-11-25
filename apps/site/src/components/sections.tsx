@@ -401,7 +401,7 @@ export function Partners({
             className="mt-10 aspect-[16/9] rounded-3xl bg-stone-soft ring-1 ring-black/5"
           />
         </div>
-        <div className="h-fit rounded-3xl bg-white p-6 shadow-sm ring-1 ring-black/5 sm:p-8">
+        <div className="h-fit rounded-3xl bg-surface p-6 shadow-sm ring-1 ring-black/5 sm:p-8">
           <h3 className="mb-4 font-serif text-2xl font-medium">{dict.partners.formTitle}</h3>
           <LeadForm
             lang={lang}
@@ -588,7 +588,7 @@ export function Contacts({
                       href={m.href}
                       target="_blank"
                       rel="noopener"
-                      className="btn border border-stone-mid/30 bg-white py-2 text-sm"
+                      className="btn border border-stone-mid/30 bg-surface py-2 text-sm"
                     >
                       {m.label}
                     </a>
@@ -609,7 +609,7 @@ export function Contacts({
         </div>
         <div
           id="price-form"
-          className="h-fit rounded-3xl bg-white p-6 shadow-sm ring-1 ring-black/5 sm:p-8"
+          className="h-fit rounded-3xl bg-surface p-6 shadow-sm ring-1 ring-black/5 sm:p-8"
         >
           <h3 className="font-serif text-3xl font-medium">{dict.contacts.formTitle}</h3>
           <p className="mb-5 mt-1 text-sm text-stone-mid">{dict.contacts.formText}</p>

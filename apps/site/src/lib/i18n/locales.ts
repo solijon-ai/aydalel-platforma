@@ -64,9 +64,29 @@ export function parseAcceptLanguage(header: string | null | undefined): string[]
   return tags.map((t) => t.tag);
 }
 
+/** MDH tillari — rus tilini tushunadigan mintaqa. */
+const RU_REGION = new Set(["kk", "ky", "tg", "be", "uk", "hy", "ka", "mn", "ab", "os"]);
+/** Turk tiliga yaqin turkiy tillar. */
+const TR_REGION = new Set(["az", "tk", "crh", "gag", "ku"]);
+/** Xitoy tilining boshqa yozuv/lahja teglari. */
+const ZH_REGION = new Set(["yue", "wuu", "hak", "nan", "cmn", "gan", "hsn"]);
+
+/**
+ * Saytda bo'lmagan til uchun mintaqaviy til: MDH → rus, turkiy → turk, xitoy lahjalari → xitoy,
+ * qolgan hammasi (Yevropa, Amerika, Yaqin Sharq, Osiyo) → ingliz.
+ */
+export function regionalLocale(tag: string): Locale {
+  const primary = tag.toLowerCase().split("-")[0] ?? "";
+  if (RU_REGION.has(primary)) return "ru";
+  if (TR_REGION.has(primary)) return "tr";
+  if (ZH_REGION.has(primary)) return "zh";
+  return "en";
+}
+
 /**
  * Brauzer tillaridan saytdagi eng mosini tanlaydi: `zh-CN` → `zh`, `uz-Cyrl` → `uz`, `*` → standart.
- * Avval foydalanuvchi o'zi tanlagan til (cookie) hisobga olinadi.
+ * Avval foydalanuvchi o'zi tanlagan til (cookie), keyin brauzer ro'yxatidagi aniq mos til; hech
+ * biri mos kelmasa — birinchi tilning mintaqasi (`de` → `en`, `kk` → `ru`, `az` → `tr`).
  */
 export function negotiateLocale(
   acceptLanguage: string | null | undefined,
@@ -77,13 +97,17 @@ export function negotiateLocale(
   if (options.cookie && isLocale(options.cookie) && supported.includes(options.cookie)) {
     return options.cookie;
   }
-  for (const tag of parseAcceptLanguage(acceptLanguage)) {
-    if (tag === "*") return fallback;
+  const tags = parseAcceptLanguage(acceptLanguage);
+  for (const tag of tags) {
+    if (tag === "*") break;
     const primary = tag.split("-")[0];
     const match = supported.find((locale) => locale === primary);
     if (match) return match;
   }
-  return fallback;
+  const first = tags[0];
+  if (!first || first === "*") return fallback;
+  const regional = regionalLocale(first);
+  return supported.includes(regional) ? regional : fallback;
 }
 
 /** `/ru/products/x` → `{ locale: "ru", rest: "/products/x" }`; tilsiz yo'l uchun `locale: null`. */

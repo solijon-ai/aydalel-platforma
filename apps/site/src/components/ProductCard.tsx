@@ -47,7 +47,7 @@ export function ProductCard({
   const price = priceFromText(product, currency, lang, dict);
   const href = `/${lang}/products/${encodeURIComponent(product.sku)}`;
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5 transition hover:shadow-md">
+    <article className="group flex flex-col overflow-hidden rounded-2xl bg-surface shadow-sm ring-1 ring-black/5 transition hover:shadow-md">
       <Link href={href} className="relative block aspect-[4/3] overflow-hidden">
         {photo ? (
           <SmartImage
@@ -60,7 +60,7 @@ export function ProductCard({
           <span aria-hidden className="granite absolute inset-0" />
         )}
         {product.availability ? (
-          <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-xs font-medium">
+          <span className="absolute left-3 top-3 rounded-full bg-surface/90 px-2.5 py-1 text-xs font-medium">
             {product.availability === "in_stock" ? dict.products.inStock : dict.products.onOrder}
           </span>
         ) : null}

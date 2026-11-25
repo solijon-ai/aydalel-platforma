@@ -253,6 +253,12 @@ const zh: Dictionary = {
     kind: "请求类型",
     honeypot: "请勿填写此字段",
   },
+  theme: {
+    label: "主题",
+    system: "自动",
+    light: "浅色",
+    dark: "深色",
+  },
   consent: {
     text: "我们使用 Cookie 来运行网站并衡量广告效果。广告 Cookie 仅在您同意后启用。",
     accept: "同意",

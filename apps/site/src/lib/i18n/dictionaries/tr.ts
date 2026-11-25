@@ -281,6 +281,12 @@ const tr: Dictionary = {
     kind: "Talep türü",
     honeypot: "Bu alanı doldurmayın",
   },
+  theme: {
+    label: "Tema",
+    system: "otomatik",
+    light: "açık",
+    dark: "koyu",
+  },
   consent: {
     text: "Siteyi çalıştırmak ve reklam etkinliğini ölçmek için çerez kullanıyoruz. Reklam çerezleri yalnızca onayınızla etkinleşir.",
     accept: "Kabul et",
