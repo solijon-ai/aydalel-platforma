@@ -30,6 +30,8 @@ export interface ScrollFilmProps {
   className?: string;
   /** Har scroll kadrida ulush (0…1) — matn/rang effektlari uchun. */
   onProgress?: (progress: number) => void;
+  /** Film oxirida pastki chet shu rangga eriydi (keyingi bo'lim foni) — chegara sezilmaydi. */
+  fadeTo?: string;
   children: ReactNode;
 }
 
@@ -43,10 +45,12 @@ export function ScrollFilm({
   focusX = 0.5,
   className = "",
   onProgress,
+  fadeTo,
   children,
 }: ScrollFilmProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const fadeRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef(onProgress);
 
   useEffect(() => {
@@ -127,6 +131,10 @@ export function ScrollFilm({
       const range = root.offsetHeight - (window.innerHeight - HEADER);
       const progress = range > 0 ? Math.min(Math.max((HEADER - rect.top) / range, 0), 1) : 0;
       progressRef.current?.(progress);
+      if (fadeRef.current) {
+        const t = Math.min(Math.max((progress - 0.9) / 0.1, 0), 1);
+        fadeRef.current.style.opacity = (t * t * (3 - 2 * t)).toFixed(3);
+      }
       target = frameAt(progress, total);
       schedule();
     };
@@ -203,6 +211,16 @@ export function ScrollFilm({
           <canvas ref={canvasRef} className="absolute inset-0 size-full" />
           <div className="absolute inset-0 bg-[linear-gradient(90deg,rgb(11_12_14/0.72)_0%,rgb(11_12_14/0.25)_45%,transparent_70%),linear-gradient(0deg,rgb(11_12_14/0.7)_0%,transparent_40%)]" />
           <div className="film-grain absolute -inset-[4%]" />
+          {fadeTo ? (
+            <div
+              ref={fadeRef}
+              className="absolute inset-0"
+              style={{
+                opacity: 0,
+                backgroundImage: `linear-gradient(to bottom, transparent 35%, ${fadeTo} 100%)`,
+              }}
+            />
+          ) : null}
         </div>
       </div>
       <div className="relative z-10">{children}</div>

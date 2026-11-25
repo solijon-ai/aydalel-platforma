@@ -7,10 +7,11 @@
 /**
  * Bosh sahifa filmi: 4 ta AI klip (Google Flow, Veo 3.1) — har biri oldingisining oxirgi kadridan
  * boshlangan, bitta uzluksiz kadr bo'lib ulangan: sayqallangan plita ustida suv → zavodda olmos
- * arra → granit hovli → oqshomdagi uy. 10 kadr/s, 314 kadr.
+ * arra → zavod hovlisi → granit hovli → oqshomdagi uy. Kadrlar harakat bo'yicha teng tanlangan
+ * (kamera sekinlashgan joyda scroll "qotib" qolmaydi), 318 kadr.
  */
 export const STONE_FILM = {
-  clips: [{ name: "stone", frames: 314 }],
+  clips: [{ name: "stone", frames: 318 }],
   widths: [960, 1280] as [number, number],
   poster: "/media/film/stone/1280/001.webp",
 };

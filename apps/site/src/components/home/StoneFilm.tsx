@@ -1,10 +1,11 @@
 /**
  * Bosh sahifaning "kino" qismi: hero va "Kondan obyektgacha" — bitta uzluksiz AI film
- * (sayqallangan plita ustida suv → zavodda olmos arra → granit hovli → oqshomdagi uy),
- * scroll bilan oldinga-orqaga boshqariladi. Matn (server render) film ustidan oqib o'tadi.
+ * (sayqallangan plita ustida suv → zavodda olmos arra → zavod hovlisi → granit hovli →
+ * oqshomdagi uy), scroll bilan oldinga-orqaga boshqariladi. Matn (server render) film ustidan
+ * oqib o'tadi.
  */
 
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import type { Step } from "@/lib/content";
 import { STONE_FILM } from "@/lib/film";
@@ -12,10 +13,16 @@ import { STONE_FILM } from "@/lib/film";
 import { ScrollFilm } from "./ScrollFilm";
 
 /**
- * Bosqich bloklari balandligi: matn filmning o'z bo'lagi ustida chiqishi uchun (kesish — arra,
- * yotqizish — bruschatkali hovli, obyekt — oqshomdagi uy).
+ * Hikoya qismining balandligi (hero'dan keyin). Hero bir ekran (`100svh − 4rem`) bo'lgani uchun
+ * scroll oralig'i aynan shu balandlikka teng — film ulushi `p` sahifadagi joyga to'g'ri o'giriladi.
  */
-const CHAPTER_HEIGHTS = ["min-h-[180svh]", "min-h-[120svh]", "min-h-[130svh]"];
+const STORY_SVH = 600;
+
+/**
+ * Har bosqich kartasi filmning qaysi nuqtasida ekran markazida turadi (kadrlarni ko'rib
+ * belgilangan): kesish — olmos arra, yotqizish — taxlangan plitali zavod hovlisi, obyekt — uy.
+ */
+const CHAPTER_AT = [0.46, 0.72, 0.9];
 
 export interface StoneFilmProps {
   hero: ReactNode;
@@ -35,6 +42,8 @@ export function StoneFilm({ hero, eyebrow, title, subtitle, stages, stageLabel }
       widths={STONE_FILM.widths}
       poster={STONE_FILM.poster}
       focusX={0.55}
+      // Keyingi bo'lim (mahsulotlar) krem fonda — film oxiri unga eriydi
+      fadeTo="#efe8dd"
       className="bg-ink"
     >
       {hero}
@@ -42,9 +51,10 @@ export function StoneFilm({ hero, eyebrow, title, subtitle, stages, stageLabel }
         id="story"
         aria-labelledby="story-title"
         className="relative z-30 text-white"
+        style={{ height: `${STORY_SVH}svh` }}
         data-configurator-hide
       >
-        <header className="mx-auto max-w-6xl px-4 pb-[30svh] pt-[24svh] sm:px-6">
+        <header className="mx-auto max-w-6xl px-4 pt-[24svh] sm:px-6">
           <p className="eyebrow text-accent-light">{eyebrow}</p>
           <h2
             id="story-title"
@@ -60,9 +70,12 @@ export function StoneFilm({ hero, eyebrow, title, subtitle, stages, stageLabel }
           {stages.map((stage, i) => (
             <li
               key={stage.title}
-              className={`mx-auto flex max-w-6xl px-4 sm:px-6 ${CHAPTER_HEIGHTS[i] ?? "min-h-[130svh]"}`}
+              // Karta markazi film ulushi `--p` da ekranda turadi: telefonda pastroqda (tepada —
+              // film), kompyuterda — ekran o'rtasida
+              style={{ "--p": CHAPTER_AT[i] ?? (i + 1) / (stages.length + 1) } as CSSProperties}
+              className="absolute inset-x-0 top-[calc(var(--p)*600svh-20svh)] mx-auto max-w-6xl -translate-y-1/2 px-4 sm:top-[calc(var(--p)*600svh-50svh+2rem)] sm:px-6"
             >
-              <div className="mt-[46svh] h-fit max-w-md rounded-3xl bg-ink/45 p-6 ring-1 ring-white/10 backdrop-blur-md sm:mt-[28svh] sm:p-8">
+              <div className="max-w-md rounded-3xl bg-ink/45 p-6 ring-1 ring-white/10 backdrop-blur-md sm:p-8">
                 <p className="text-xs font-semibold uppercase tracking-[0.24em] text-accent-light">
                   {stageLabel} {String(i + 1).padStart(2, "0")} / {count}
                 </p>
@@ -74,7 +87,6 @@ export function StoneFilm({ hero, eyebrow, title, subtitle, stages, stageLabel }
             </li>
           ))}
         </ol>
-        <div aria-hidden className="h-[50svh]" />
       </section>
     </ScrollFilm>
   );
