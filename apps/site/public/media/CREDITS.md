@@ -45,9 +45,20 @@ kon bloki → kesilgan plitalar → sayqallangan plita va suv → plitkalar naqs
 hovli va uy. 5 ta kalit kadr Gemini'da (sof qora fonda), video Kling 4.0 (1080p, kalit kadrlar
 orqali) bilan yaratilgan (2026-11-25), kompaniyaning Kling hisobida. Kalit kadrlar —
 `marketing/reels/keyframes/`. `marketing/reels/film-frames.ps1` bilan fon sahifa rangiga
-(#121417) keltirilib, 20 kadr/s WebP ketma-ketlikka ajratilgan (960 va 1280 px).
+(#121417) keltirilib, WebP ketma-ketlikka ajratilgan (960 va 1280 px). Plitalar kameraga uchib
+chiqadigan 3,6–5,4 s oralig'i Kling 4.0 "ko'prik" klipi (5 s, aynan o'sha ikki kadr orasida) bilan
+almashtirilgan — plitalar kadr ichida sekin bitta plitaga yig'iladi.
 Kadrlar sun'iy intellekt bilan yaratilgan; ular kompaniyaning haqiqiy mahsuloti, zavodi yoki
 obyekti emas.
+
+## "Blokdan uygacha" filmi (`film/house/`)
+
+Modulli uy qurilishi: suzuvchi yer bo'lagi ustida poydevor → bloklar uchib kelib devor bo'ladi →
+armatura → beton belbog' → tom → suvoq, derazalar, chiroqlar va bog'. 6 ta kalit kadr Gemini'da
+(bitta kamera burchagi, sof qora fon; `marketing/reels/keyframes/h*.jpg`), video Kling 4.0 bilan
+(2026-11-25): 15 s asosiy klip + poydevordan devorlargacha 5 s kirish klipi, chokisiz ulangan.
+Kadrlar sun'iy intellekt bilan yaratilgan; ular kompaniyaning haqiqiy uyi yoki qurilish
+jarayonining surati emas.
 
 ## Oldingi film (`film/stone/`) — hozir faqat reel kompozitsiyasida
 

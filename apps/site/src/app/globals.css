@@ -430,10 +430,10 @@ html.lenis body {
    keng ekranda to'ldirib o'ngga suriladi, tor ekranda markaziy 64% eniga sig'adi va
    yuqoriga ko'tariladi (pastda — hero matni) */
 .stage-poster {
-  width: 156.25%;
+  width: calc(100% / var(--focus, 0.64));
   height: auto;
-  left: -28.125%;
-  top: calc(30% - 43.945vw);
+  left: calc((100% - 100% / var(--focus, 0.64)) / 2);
+  top: calc(30% - 28.125vw / var(--focus, 0.64));
   /* Kanvasdagi kabi: ekran ichidagi kadr chetlari fonga eriydi */
   mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
 }

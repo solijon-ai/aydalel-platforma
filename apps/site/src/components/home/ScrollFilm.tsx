@@ -51,7 +51,13 @@ export interface ScrollFilmProps {
    * Ustida qatlam yo'q, kadr kesilmaydi (telefonda obyekt eniga sig'adi), kompyuterda obyekt
    * matnga joy qoldirib o'ngga suriladi; scroll'gacha obyekt havoda sekin suzadi.
    */
-  stage?: { background: string; shiftX?: number; scale?: number };
+  stage?: {
+    background: string;
+    shiftX?: number;
+    scale?: number;
+    /** Telefonda kadrning eniga sig'adigan markaziy qismi (keng obyekt — kattaroq qiymat). */
+    focusW?: number;
+  };
   children: ReactNode;
 }
 
@@ -79,6 +85,7 @@ export function ScrollFilm({
   const stageBg = stage?.background;
   const shiftX = stage?.shiftX ?? 0.12;
   const wideScale = stage?.scale ?? 1;
+  const focusW = stage?.focusW ?? 0.64;
   const progressRef = useRef(onProgress);
   const timelineRef = useRef(timeline);
 
@@ -147,7 +154,7 @@ export function ScrollFilm({
           canvas.height,
           shiftX,
           0.2,
-          0.64,
+          focusW,
           wideScale,
         );
         ctx.drawImage(img, s.dx, s.dy, s.dw, s.dh);
@@ -280,7 +287,7 @@ export function ScrollFilm({
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", resize);
     };
-  }, [clips, widths, focusX, stageBg, shiftX, wideScale]);
+  }, [clips, widths, focusX, stageBg, shiftX, wideScale, focusW]);
 
   const layer = "sticky top-16 h-[calc(100svh-4rem)]";
   if (stage) {
@@ -300,7 +307,13 @@ export function ScrollFilm({
                 alt=""
                 fetchPriority="high"
                 className="stage-poster absolute max-w-none"
-                style={{ "--shift": `${shiftX * 100}%`, "--scale": wideScale } as CSSProperties}
+                style={
+                  {
+                    "--shift": `${shiftX * 100}%`,
+                    "--scale": wideScale,
+                    "--focus": focusW,
+                  } as CSSProperties
+                }
               />
               <canvas ref={canvasRef} className="absolute inset-0 size-full" />
             </div>

@@ -10,29 +10,58 @@
  * naqsh bo'lib teriladi → suzuvchi hovli va uy. Fon `background` ga keltirilgan (sahifa rangi).
  */
 export const FLOAT_FILM = {
-  clips: [{ name: "float", frames: 301 }],
+  clips: [{ name: "float", frames: 291 }],
   widths: [960, 1280] as [number, number],
   poster: "/media/film/float/poster.webp",
   background: "#121417",
   /**
-   * Scroll → film. Film sahnalari (ulushda): blok 0–0.14, plitalar 0.16–0.32, sayqallangan plita
-   * 0.36–0.56, plitkalar terilishi 0.6–0.84, hovli va uy 0.88–1. Blok hero + sarlavha + "Kon"
+   * Scroll → film. Film sahnalari (ulushda): blok 0–0.10, plitalar yelpig'ichi 0.12–0.32, plitalar
+   * sekin bitta plitaga yig'iladi 0.32–0.46 (Kling "ko'prik" klipi), sayqallangan plita va suv
+   * 0.48–0.66, plitkalar terilishi 0.68–0.88, hovli va uy 0.9–1. Blok hero + sarlavha + "Kon"
    * matni davomida ushlab turiladi, keyin har bir sahna o'z matni ekran o'rtasida turganda.
    */
   timeline: [
     [0, 0],
-    [0.24, 0.13],
-    [0.38, 0.28],
-    [0.45, 0.37],
-    [0.6, 0.54],
-    [0.7, 0.66],
-    [0.82, 0.84],
-    [0.92, 0.96],
+    [0.24, 0.1],
+    [0.36, 0.28],
+    [0.46, 0.47],
+    [0.6, 0.64],
+    [0.7, 0.7],
+    [0.82, 0.86],
+    [0.92, 0.97],
     [1, 1],
   ] as [number, number][],
   /** Hikoya sarlavhasi va bosqich matnlari ekranda turadigan scroll ulushlari (tartib bilan). */
   intro: 0.14,
   chapters: [0.21, 0.33, 0.52, 0.76, 0.95],
+};
+
+/**
+ * "Blokdan uygacha" filmi (Kling 4.0: 5 s kirish + 15 s asosiy klip, 1080p, chokisiz ulangan):
+ * sof fonda suzuvchi yer bo'lagi — poydevor → bloklar to'dasi uchib kelib devor bo'ladi →
+ * armatura → beton belbog' → tom → suvoq, derazalar, chiroqlar va bog'.
+ */
+export const HOUSE_FILM = {
+  clips: [{ name: "house", frames: 301 }],
+  widths: [960, 1280] as [number, number],
+  poster: "/media/film/house/poster.webp",
+  background: "#121417",
+  /**
+   * Film sahnalari (ulushda): poydevor 0–0.04, bloklar to'dasi va devorlar 0.06–0.36, armatura
+   * 0.38–0.46, beton belbog' 0.48–0.56, tom 0.56–0.68, suvoq 0.72–0.84, chiroqlar va bog' 0.88–1.
+   */
+  timeline: [
+    [0, 0],
+    [0.24, 0.02],
+    [0.38, 0.22],
+    [0.5, 0.45],
+    [0.64, 0.51],
+    [0.78, 0.66],
+    [0.9, 0.92],
+    [1, 1],
+  ] as [number, number][],
+  intro: 0.1,
+  chapters: [0.2, 0.34, 0.48, 0.62, 0.76, 0.92],
 };
 
 export function filmFrameSrc(name: string, width: number, index: number): string {
