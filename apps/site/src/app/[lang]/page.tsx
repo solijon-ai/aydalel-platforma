@@ -119,7 +119,11 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
               kgLabel={dict.units.kg ?? "kg"}
               thicknesses={calculator.thicknesses}
               finishes={calculator.finishes}
-              products={catalog.map((p) => ({ sku: p.sku, name: p.name })).slice(0, 100)}
+              products={catalog
+                // Kalkulyator maydon (m²) bo'yicha hisoblaydi: dona va metr mahsulotlari mos emas.
+                .filter((p) => p.unit === "m2")
+                .map((p) => ({ sku: p.sku, name: p.name }))
+                .slice(0, 100)}
             />
           </div>
         </section>

@@ -16,7 +16,7 @@ from platform_api.deps import PUBLIC
 from platform_core.context import get_request_context
 from platform_core.db.session import db_context
 from platform_core.errors import NotFound, RateLimited
-from platform_core.schemas.ads import LeadIn, LeadOut, TouchIn
+from platform_core.schemas.ads import CatalogItemOut, LeadIn, LeadOut, SiteProfileOut, TouchIn
 from platform_core.security.ratelimit import RateLimiter
 from platform_core.services import public_site
 
@@ -37,7 +37,9 @@ async def _limit(request: Request, bucket: str, limit: int) -> None:
         raise RateLimited()
 
 
-@router.get("", openapi_extra=PUBLIC)
+@router.get(
+    "", openapi_extra=PUBLIC, response_model=SiteProfileOut, response_model_exclude_unset=True
+)
 async def site_profile(slug: str, request: Request, lang: Lang = "uz") -> dict[str, Any]:
     await _limit(request, "read", 120)
     tenant_id = await public_site.tenant_by_slug(slug)
@@ -45,7 +47,12 @@ async def site_profile(slug: str, request: Request, lang: Lang = "uz") -> dict[s
         return await public_site.profile(session, tenant_id, lang)
 
 
-@router.get("/catalog", openapi_extra=PUBLIC)
+@router.get(
+    "/catalog",
+    openapi_extra=PUBLIC,
+    response_model=list[CatalogItemOut],
+    response_model_exclude_unset=True,
+)
 async def site_catalog(slug: str, request: Request, lang: Lang = "uz") -> list[dict[str, Any]]:
     """Ommaviy mahsulotlar va "...dan boshlab" narx (ommaviy narx turlaridan)."""
     await _limit(request, "read", 120)
@@ -54,7 +61,12 @@ async def site_catalog(slug: str, request: Request, lang: Lang = "uz") -> list[d
         return await public_site.catalog(session, tenant_id, lang)
 
 
-@router.get("/catalog/{sku}", openapi_extra=PUBLIC)
+@router.get(
+    "/catalog/{sku}",
+    openapi_extra=PUBLIC,
+    response_model=CatalogItemOut,
+    response_model_exclude_unset=True,
+)
 async def site_product(slug: str, sku: str, request: Request, lang: Lang = "uz") -> dict[str, Any]:
     await _limit(request, "read", 120)
     tenant_id = await public_site.tenant_by_slug(slug)

@@ -49,4 +49,10 @@ def localized(value: Mapping[str, str] | None, lang: str = DEFAULT) -> str:
     """Tarjima qilinadigan nom ({"uz": ..., "ru": ...}) dan kerakli tildagisi."""
     if not value:
         return ""
-    return value.get(lang) or value.get(DEFAULT) or next(iter(value.values()), "")
+    # Xorijiy tillarda (en, tr, zh) tarjima bo'lmasa — avval inglizcha: chet ellik xaridorga
+    # o'zbekchadan ko'ra tushunarli. O'zbek va rus tillarida — asosiy til.
+    chain = (lang, "en", DEFAULT) if lang not in (DEFAULT, "ru") else (lang, DEFAULT)
+    for code in chain:
+        if value.get(code):
+            return value[code]
+    return next(iter(value.values()), "")

@@ -50,6 +50,14 @@ API sxemasi o'zgarsa: `uv run python -m platform_api.export_openapi`, keyin har 
 Demo foydalanuvchilar `packages/core/src/platform_core/seed.py` da, parol — `.env` dagi
 `SEED_DEMO_PASSWORD`. Egasi (`owner`) birinchi kirishda 2FA sozlashi shart.
 
+`make seed-demo` har bir demo kompaniyaga shablon papkasidagi `demo.yaml` dan o'ylab topilgan
+biznes ma'lumot yuklaydi (mahsulot, narx, qoldiq, mijoz, bitim, to'lov, reklama xarajati) — ekranlar
+bo'sh bo'lmaydi. Ma'lumot odatdagi servislar orqali yaratiladi (audit, hodisalar, hisob-kitob).
+
+Mini App'ni brauzerda sinash: demo menejerning o'ylab topilgan Telegram ID si `990000002`
+(`seed.py`). `.env` ga lokal `STAFF_BOT_TOKEN` qo'ying, keyin `apps/tma` da
+`STAFF_BOT_TOKEN=... TG_USER_ID=990000002 pnpm dev:init-data` → `.env.local`.
+
 ## Tuzilishi
 
 | Papka | Nima |

@@ -325,3 +325,59 @@ def test_http_client_logs_do_not_leak_tokens() -> None:
     configure_logging()
     for name in ("httpx", "httpcore"):
         assert logging.getLogger(name).getEffectiveLevel() >= logging.WARNING
+
+
+async def test_site_lead_with_product_and_quantity_gets_deal_item(
+    client: httpx.AsyncClient,
+) -> None:
+    """Kalkulyator: mijoz tanlagan mahsulot va m² — bitimda qator va summa (voronka qiymati)."""
+    company = await make_company()
+    owner, _ = await login_owner(client, company)
+    slug = await _slug(company)
+    product = await client.post(
+        f"{API}/products",
+        headers=owner,
+        json={"sku": "KS-3", "name": {"uz": "Ko'k saroy 3 sm"}, "unit_code": "m2"},
+    )
+    assert product.status_code == 201, product.text
+    lists = (await client.get(f"{API}/price-lists", headers=owner)).json()["items"]
+    default = next(p for p in lists if p["is_default"])
+    price = await client.put(
+        f"{API}/prices",
+        headers=owner,
+        json={"price_list_id": default["id"], "product_id": product.json()["id"], "amount": "28"},
+    )
+    assert price.status_code == 200, price.text
+
+    lead = await client.post(
+        f"{API}/public/{slug}/leads",
+        json={
+            "kind": "calculator",
+            "name": "Kalkulyator Mijoz",
+            "phone": "+998901119900",
+            "product_skus": ["KS-3"],
+            "quantity": "250",
+        },
+    )
+    assert lead.status_code == 201, lead.text
+    deals_list = (await client.get(f"{API}/deals", headers=owner)).json()["items"]
+    deal = next(d for d in deals_list if d["title"].startswith("Kalkulyator Mijoz"))
+    assert deal["title"] == "Kalkulyator Mijoz — Kalkulyator hisobi"
+    assert Decimal(deal["amount"]) == Decimal("7000.00")
+    items = (await client.get(f"{API}/deals/{deal['id']}/items", headers=owner)).json()
+    assert [(i["quantity"], i["unit_price"]) for i in items] == [("250.000", "28.00")]
+
+    # Bir nechta mahsulot yoki noto'g'ri hajm — qator qo'shilmaydi (o'ylab topmaymiz).
+    await client.post(
+        f"{API}/public/{slug}/leads",
+        json={
+            "kind": "price_request",
+            "name": "Ikki Mahsulot",
+            "phone": "+998901119901",
+            "product_skus": ["KS-3", "BOSHQA"],
+            "quantity": "abc",
+        },
+    )
+    deals_list = (await client.get(f"{API}/deals", headers=owner)).json()["items"]
+    other = next(d for d in deals_list if d["title"].startswith("Ikki Mahsulot"))
+    assert Decimal(other["amount"]) == 0

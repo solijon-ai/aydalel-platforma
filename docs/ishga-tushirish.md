@@ -16,7 +16,7 @@ tegishli funksiya o'chiq turadi (qolgan tizim ishlayveradi).
 
 | Ulanish | Kerak | Eslatma |
 |---|---|---|
-| Xodimlar boti | `STAFF_BOT_TOKEN` (.env), BotFather'da webhook: `PUBLIC_API_URL/api/v1/webhooks/staff-bot` | Maxfiy token: `telegram.webhook_secret(token, "staff")` |
+| Xodimlar boti | `STAFF_BOT_TOKEN`, `STAFF_BOT_USERNAME` (.env), BotFather'da webhook: `PUBLIC_API_URL/api/v1/webhooks/staff-bot` | Maxfiy token: `telegram.webhook_secret(token, "staff")`. Email bilan qo'shilgan xodim Telegram'ni o'zi ulaydi: panel → Profil → "Telegram'ni ulash" (bir martalik havola, 15 daqiqa) |
 | Mini App | BotFather → `/newapp`, URL = `TMA_URL` | `apps/tma/README.md` |
 | Mijozlar boti | `telegram_bot` ulanishi + kanal → "Ulash" tugmasi | Webhook avtomatik o'rnatiladi |
 | Hamkorlar boti | `telegram_bot` ulanishi, `settings.role=partner` | Webhook: `/api/v1/webhooks/partner-bot/{tenant}/{integration}` |

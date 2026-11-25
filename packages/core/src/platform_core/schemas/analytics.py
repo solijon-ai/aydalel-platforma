@@ -1,0 +1,160 @@
+"""Analitika javob sxemalari: direktor ekrani, hisobot, trend, sotuv voronkasi.
+
+Servislar lug'at qaytaradi; bu sxemalar uning aniq shaklini OpenAPI'ga chiqaradi. Summalar va
+ulushlar — `Decimal` (JSON'da satr). Maxfiy maydonlar (`profit`, `margin`, `roas`,
+`net_profit`) ruxsatsiz rolga umuman qaytarilmaydi: endpointlar `response_model_exclude_unset`
+bilan ishlaydi, shuning uchun bu maydonlar standart qiymat bilan qayta qo'shilmaydi.
+"""
+
+from __future__ import annotations
+
+from datetime import date
+from decimal import Decimal
+from typing import Literal
+from uuid import UUID
+
+from pydantic import BaseModel
+
+
+class BucketOut(BaseModel):
+    leads: int
+    won: int
+    lost: int
+    conversion: Decimal | None
+    revenue: Decimal
+    avg_deal: Decimal | None
+    spend: Decimal
+    cpl: Decimal | None
+    quantity: Decimal
+    # `finance.view_margin` bo'lsagina:
+    profit: Decimal | None = None
+    margin: Decimal | None = None
+    roas: Decimal | None = None
+
+
+# Kalit maydonlar qatorning boshida turadi (servis lug'atidagi tartib): `Class(BucketOut, _Key)`.
+class _SourceKey(BaseModel):
+    source_id: UUID | None
+    name: str
+    channel: str
+    code: str
+
+
+class _OwnerKey(BaseModel):
+    owner_id: UUID | None
+
+
+class _MarketKey(BaseModel):
+    market: str
+
+
+class SourceBucketOut(BucketOut, _SourceKey):
+    pass
+
+
+class OwnerBucketOut(BucketOut, _OwnerKey):
+    pass
+
+
+class MarketBucketOut(BucketOut, _MarketKey):
+    pass
+
+
+class ReportPeriodOut(BaseModel):
+    label: str
+    start: str
+    end: str
+
+
+class ReportOut(BaseModel):
+    period: ReportPeriodOut
+    currency: str
+    totals: BucketOut
+    cash_in: Decimal
+    refunds: Decimal
+    expenses: Decimal
+    ad_spend: Decimal
+    new_customers: int
+    cac: Decimal | None
+    avg_first_response_seconds: int | None
+    avg_speed_to_lead_minutes: int | None
+    lost_by_category: dict[str, int]
+    by_source: list[SourceBucketOut]
+    by_owner: list[OwnerBucketOut]
+    by_market: list[MarketBucketOut]
+    fx_missing: list[str]
+    # `finance.view_margin` bo'lsagina:
+    net_profit: Decimal | None = None
+
+
+class DirectorOwnerOut(OwnerBucketOut):
+    name: str | None
+
+
+class DirectorCompareOut(BaseModel):
+    """Oldingi davrga nisbatan o'zgarish (ulush); oldingi davr nol bo'lsa — null."""
+
+    leads: Decimal | None
+    won: Decimal | None
+    revenue: Decimal | None
+    cash_in: Decimal | None
+    # `finance.view_margin` bo'lsagina:
+    profit: Decimal | None = None
+
+
+class DirectorDebtOut(BaseModel):
+    contact_id: UUID
+    name: str
+    overdue: Decimal
+    outstanding: Decimal
+    days: int
+
+
+class DirectorDebtsOut(BaseModel):
+    aging: dict[str, Decimal]
+    overdue_total: Decimal
+    top: list[DirectorDebtOut]
+
+
+class RecommendationOut(BaseModel):
+    code: str
+    severity: Literal["high", "medium", "low"]
+    params: dict[str, str | int]
+
+
+class OpenPipelineOut(BaseModel):
+    count: int
+    amount: Decimal
+
+
+class DirectorOut(ReportOut):
+    by_owner: list[DirectorOwnerOut]  # type: ignore[assignment]
+    compare: DirectorCompareOut
+    debts: DirectorDebtsOut
+    recommendations: list[RecommendationOut]
+    open_pipeline: OpenPipelineOut
+
+
+class TrendPointOut(BaseModel):
+    day: date
+    leads: int
+    won: int
+    revenue: Decimal
+    cash: Decimal
+    # `finance.view_margin` bo'lsagina:
+    profit: Decimal | None = None
+
+
+class FunnelStageOut(BaseModel):
+    code: Literal["leads", "scheduled", "held", "offered", "won"]
+    count: int
+    rate: Decimal | None
+
+
+class FunnelOut(BaseModel):
+    stages: list[FunnelStageOut]
+    show_rate: Decimal | None
+    offer_rate: Decimal | None
+    close_rate: Decimal | None
+    cash_collected: Decimal | None
+    bottleneck: Literal["scheduled", "held", "offered", "won"] | None

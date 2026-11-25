@@ -13,10 +13,14 @@ from platform_core import resources
 from platform_core.rbac import Principal
 from platform_core.schemas.radar import (
     ChecklistIn,
+    CompetitorsOut,
     EnrollIn,
+    EnrollmentOut,
     EventLeadIn,
+    EventLeadOut,
     ExportDocumentIn,
     ExportPriceIn,
+    ExportPriceOut,
     TenderDecisionIn,
     TenderResultIn,
 )
@@ -85,13 +89,20 @@ async def tender_result(
     return _tender(principal, tender)
 
 
-@router.get("/analytics/competitors")
+@router.get(
+    "/analytics/competitors", response_model=CompetitorsOut, response_model_exclude_unset=True
+)
 async def competitor_analysis(session: SessionDep, principal: RadarRead) -> dict[str, Any]:
     """G'oliblar arxivi: kim qancha va qaysi narxda yutgan, bizning narx bilan farq."""
     return await radar.competitors(session, principal)
 
 
-@router.post("/events/{event_id}/leads", status_code=201)
+@router.post(
+    "/events/{event_id}/leads",
+    response_model=EventLeadOut,
+    status_code=201,
+    response_model_exclude_unset=True,
+)
 async def event_lead(
     event_id: UUID, body: EventLeadIn, session: SessionDep, principal: CrmManage
 ) -> dict[str, Any]:
@@ -99,7 +110,7 @@ async def event_lead(
     return await radar.event_lead(session, principal, event_id, body.model_dump())
 
 
-@router.post("/export/price")
+@router.post("/export/price", response_model=ExportPriceOut, response_model_exclude_unset=True)
 async def export_price(
     body: ExportPriceIn, session: SessionDep, principal: ExportRead
 ) -> dict[str, Any]:
@@ -140,7 +151,12 @@ async def export_document_html(
     )
 
 
-@router.post("/email-sequences/enroll", status_code=201)
+@router.post(
+    "/email-sequences/enroll",
+    response_model=EnrollmentOut,
+    status_code=201,
+    response_model_exclude_unset=True,
+)
 async def sequence_enroll(
     body: EnrollIn, session: SessionDep, principal: ExportManage
 ) -> dict[str, Any]:

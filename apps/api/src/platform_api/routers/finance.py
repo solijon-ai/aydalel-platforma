@@ -20,6 +20,7 @@ from platform_core.db.session import db_context
 from platform_core.errors import AuthError, NotFound, ValidationFailed
 from platform_core.models import Tenant
 from platform_core.rbac import Principal
+from platform_core.schemas.analytics import DirectorOut, ReportOut, TrendPointOut
 from platform_core.schemas.finance import (
     AllocationIn,
     PaymentIn,
@@ -231,7 +232,7 @@ async def public_stone_calculator(slug: str, body: StoneCalcIn, request: Request
         return await warehouse.stone_calculation(session, tenant_id, body)
 
 
-@router.get("/analytics/director")
+@router.get("/analytics/director", response_model=DirectorOut, response_model_exclude_unset=True)
 async def director_dashboard(
     session: SessionDep,
     principal: Director,
@@ -241,7 +242,7 @@ async def director_dashboard(
     return await dashboard.director(session, principal, period)
 
 
-@router.get("/analytics/report")
+@router.get("/analytics/report", response_model=ReportOut, response_model_exclude_unset=True)
 async def analytics_report(
     session: SessionDep,
     principal: Analyst,
@@ -260,7 +261,9 @@ async def analytics_report(
     )
 
 
-@router.get("/analytics/trend")
+@router.get(
+    "/analytics/trend", response_model=list[TrendPointOut], response_model_exclude_unset=True
+)
 async def analytics_trend(
     session: SessionDep, principal: Analyst, days: Annotated[int, Query(ge=1, le=366)] = 30
 ) -> list[dict[str, Any]]:

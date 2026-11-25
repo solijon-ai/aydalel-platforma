@@ -153,6 +153,8 @@ async def _execute(
             )
             due = datetime.now(UTC) + timedelta(minutes=int(action.get("due_in_minutes", 60)))
             deal_id = context.get("id") if event.event_type.startswith("deal.") else None
+            if await _already_settled(session, event, deal_id, action):
+                continue
             await tasks.create_auto_task(
                 session,
                 tenant_id=event.tenant_id,
@@ -220,6 +222,22 @@ async def run_rules(session: AsyncSession, event: OutboxEvent) -> None:
 
 
 # --- Shablon bo'limi ---
+
+
+async def _already_settled(
+    session: AsyncSession, event: OutboxEvent, deal_id: Any, action: dict[str, Any]
+) -> bool:
+    """Hodisa kechikib qayta ishlansa: bitim allaqachon yopilgan yoki mijoz bilan bog'lanilgan
+    bo'lsa, "yangi so'rovga bog'laning" vazifasi ochilmaydi (tasks.settle_deal_tasks bilan bir xil)."""
+    if event.event_type != "deal.created" or not deal_id:
+        return False
+    deal = await session.get(Deal, _uuid_or_none(deal_id))
+    if deal is None:
+        return False
+    if deal.stage_kind != "open":
+        return True
+    return action.get("kind") == "call" and deal.first_contact_at is not None
+
 
 from platform_core.services import template_data  # noqa: E402
 

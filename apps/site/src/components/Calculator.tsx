@@ -3,7 +3,7 @@
 import { useId, useState, type FormEvent } from "react";
 
 import { publicApiUrl, publicTenantSlug } from "@/lib/config";
-import { formatMoney, pickPrice, type Option } from "@/lib/content";
+import { formatMoney, formatNumber, pickPrice, type Option } from "@/lib/content";
 import { format, type Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 
@@ -97,12 +97,14 @@ export function Calculator(props: Props) {
   const done = state.s === "done" ? state : null;
   const price = done?.result.price ? pickPrice(done.result.price, props.currency) : null;
   const priceText = price ? formatMoney(price.amount, price.currency, props.intlLocale) : "—";
-  const number = (value: string | number) =>
-    new Intl.NumberFormat(props.intlLocale).format(value as Intl.StringNumericLiteral);
+  const number = (value: string | number) => formatNumber(value, props.intlLocale);
 
   return (
     <div className="grid gap-8 lg:grid-cols-2">
-      <form onSubmit={onSubmit} className="grid gap-4 rounded-2xl bg-white p-5 shadow-sm sm:p-6">
+      <form
+        onSubmit={onSubmit}
+        className="grid content-start gap-4 self-start rounded-2xl bg-white p-5 shadow-sm sm:p-6"
+      >
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor={`${id}-area`} className="mb-1 block text-sm font-medium">

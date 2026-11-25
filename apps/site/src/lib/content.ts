@@ -470,7 +470,49 @@ export function pickPrice(
   return first ? { currency: first[0], amount: first[1] } : null;
 }
 
+// Brauzerlar (Chrome ham) `uz` uchun to'liq CLDR ma'lumotiga ega emas: "$ 1,234.50" chiqaradi,
+// Node esa "1 234,50 US$". Natija server va brauzerda bir xil bo'lishi (hydration) va o'zbekcha
+// to'g'ri ko'rinishi uchun `uz` qo'lda formatlanadi; qolgan tillar Intl orqali.
+const UZ_CURRENCY: Record<string, string> = {
+  USD: "US$",
+  UZS: "so'm",
+  EUR: "€",
+  CNY: "CN¥",
+  TRY: "TRY",
+};
+
+function formatUz(value: string | number, maxFraction: number): string {
+  // Satr ustida (float'siz): "1234567.505" → "1 234 567,51".
+  const raw = String(value).trim();
+  const m = /^(-)?(\d+)(?:\.(\d+))?$/.exec(raw);
+  if (!m) return raw;
+  let int = m[2] ?? "0";
+  let frac = m[3] ?? "";
+  if (frac.length > maxFraction) {
+    const scaled =
+      BigInt(int + frac.slice(0, maxFraction)) + (Number(frac[maxFraction]) >= 5 ? 1n : 0n);
+    const digits = scaled.toString().padStart(maxFraction + 1, "0");
+    int = maxFraction ? digits.slice(0, -maxFraction) : digits;
+    frac = maxFraction ? digits.slice(-maxFraction) : "";
+  }
+  frac = frac.replace(/0+$/, "");
+  int = int.replace(/^0+(?=\d)/, "").replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
+  const zero = /^0$/.test(int) && !frac;
+  return (m[1] && !zero ? "-" : "") + int + (frac ? `,${frac}` : "");
+}
+
+/** Oddiy son (qalinlik, m², kg) — server va brauzerda bir xil. */
+export function formatNumber(value: string | number, intlLocale: string, maxFraction = 3): string {
+  if (intlLocale.startsWith("uz")) return formatUz(value, maxFraction);
+  return new Intl.NumberFormat(intlLocale, { maximumFractionDigits: maxFraction }).format(
+    value as Intl.StringNumericLiteral,
+  );
+}
+
 export function formatMoney(amount: string, currency: string, intlLocale: string): string {
+  if (intlLocale.startsWith("uz")) {
+    return `${formatUz(amount, 2)}\u00a0${UZ_CURRENCY[currency] ?? currency}`;
+  }
   try {
     return new Intl.NumberFormat(intlLocale, {
       style: "currency",

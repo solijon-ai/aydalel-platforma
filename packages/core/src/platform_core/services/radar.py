@@ -748,7 +748,19 @@ async def competitors(
         (Decimal(our) - Decimal(won)) / Decimal(won) for won, our in participated if won and our
     ]
     own_inn = str(await settings.get_value(session, principal.tenant_id, "own_inn") or "")
-    own_wins = sum(int(r[2]) for r in rows if own_inn and r[1] == own_inn)
+    # O'z g'alabalarimiz — barcha arxivdan (faqat top ro'yxatdan emas).
+    own_wins = (
+        int(
+            await session.scalar(
+                select(func.count()).where(
+                    TenderAward.tenant_id == principal.tenant_id, TenderAward.winner_inn == own_inn
+                )
+            )
+            or 0
+        )
+        if own_inn
+        else 0
+    )
     return {
         "competitors": [
             {

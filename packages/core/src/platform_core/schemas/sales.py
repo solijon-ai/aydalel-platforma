@@ -158,3 +158,23 @@ class TelephonyEvent(BaseModel):
     extension: str | None = Field(default=None, max_length=40)
 
     model_config = {"populate_by_name": True}
+
+
+class KpiTeamRowOut(BaseModel):
+    """Reyting qatori. `fact`/`plan` kalitlari — ko'rsatkich kodlari; `profit` faqat
+    `finance.view_margin` bilan."""
+
+    membership_id: UUID
+    name: str
+    fact: dict[str, Decimal]
+    plan: dict[str, Decimal]
+
+
+class RouteStopOut(BaseModel):
+    site_object_id: UUID
+    name: str
+    lat: float
+    lng: float
+    status: str
+    task_id: UUID | None
+    distance_km: float

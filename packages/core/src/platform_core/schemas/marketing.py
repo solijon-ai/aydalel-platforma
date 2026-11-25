@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
-from pydantic import Field
+from pydantic import BaseModel, Field
 
 from platform_core.money import Currency, Percent, PositiveMoney
 from platform_core.schemas.common import In, Localized, LongText, Name, ShortText, Tags
@@ -123,3 +123,108 @@ class ContentReportRow(In):
 
 def decimal_or_none(value: Decimal | None) -> str | None:
     return None if value is None else str(value)
+
+
+# --- Javob sxemalari ---
+
+
+class ContentRowOut(BaseModel):
+    """Video → sotuv: bitta post bo'yicha ko'rsatkichlar."""
+
+    content_id: UUID
+    kind: str
+    hook_text: str | None
+    views: int
+    direct_messages: int
+    retention_3s: Decimal | None
+    leads: int
+    won: int
+    revenue: Decimal
+
+
+class ContentKindStatsOut(BaseModel):
+    # Yig'indi `Decimal` sifatida hisoblanadi, shuning uchun sanoqlar ham satr ko'rinishida keladi.
+    views: Decimal
+    leads: Decimal
+    won: Decimal
+    revenue: Decimal
+
+
+class WeakHookFinding(BaseModel):
+    code: Literal["weak_hook"]
+    content_id: UUID
+    retention_3s: Decimal
+
+
+class WeakCtaFinding(BaseModel):
+    code: Literal["weak_cta"]
+    content_id: UUID
+    views: int
+
+
+class SalesGapFinding(BaseModel):
+    code: Literal["sales_gap"]
+    content_id: UUID
+    leads: int
+
+
+ContentFinding = Annotated[
+    WeakHookFinding | WeakCtaFinding | SalesGapFinding, Field(discriminator="code")
+]
+
+
+class ContentAnalysisOut(BaseModel):
+    best_kind: str | None
+    by_kind: dict[str, ContentKindStatsOut]
+    findings: list[ContentFinding]
+
+
+class ContentReportOut(BaseModel):
+    items: list[ContentRowOut]
+    analysis: ContentAnalysisOut
+
+
+class LeaderboardRowOut(BaseModel):
+    rank: int
+    partner_id: UUID
+    name: str
+    code: str
+    level: str | None
+    points_year: int
+
+
+class RetentionAtRiskOut(BaseModel):
+    count: int
+    lifetime_revenue: Decimal
+
+
+class RetentionCohortOut(BaseModel):
+    cohort: str
+    customers: int
+    returned: int
+    rate: Decimal | None
+
+
+class RetentionMetricsOut(BaseModel):
+    currency: str
+    buyers: int
+    repeat_share: Decimal | None
+    churn_rate: Decimal | None
+    at_risk: RetentionAtRiskOut
+    by_status: dict[str, int]
+    cohorts: list[RetentionCohortOut]
+
+
+class AudienceOut(BaseModel):
+    """Reklama auditoriyasi: SHA-256 telefonlar (faqat rozilik berganlar)."""
+
+    kind: str
+    schema_: Literal["PHONE_SHA256"] = Field(alias="schema")
+    count: int
+    data: list[str]
+
+
+class ProductRecommendationOut(BaseModel):
+    product_id: UUID
+    name: str
+    buyers: int

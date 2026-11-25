@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import re
+import time
 from dataclasses import dataclass
 from typing import Literal
 from uuid import UUID
@@ -10,6 +13,7 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from platform_core.config import get_settings
 from platform_core.db.session import set_scope
 from platform_core.errors import NotFound, ValidationFailed
 from platform_core.models import Account
@@ -99,3 +103,59 @@ async def get_own_account(session: AsyncSession, account_id: UUID) -> Account:
     if account is None:
         raise NotFound()
     return account
+
+
+# --- Telegram'ni mavjud shaxsga ulash ---
+# Email/telefon bilan qo'shilgan xodim Mini App'ga kirishi uchun Telegram ID kerak. Uni admin
+# qo'lda yozmaydi (shaxs bir nechta kompaniyada bo'lishi mumkin): foydalanuvchi o'zi panelda
+# bir martalik havola oladi va xodimlar botida ochadi — bot yuboruvchining Telegram ID sini
+# shu shaxsga bog'laydi. Havola imzolangan, 15 daqiqa amal qiladi, bazada saqlanmaydi.
+
+TELEGRAM_LINK_TTL_SECONDS = 15 * 60
+TELEGRAM_LINK_PREFIX = "link_"
+
+
+def _link_signature(payload: str) -> str:
+    secret = get_settings().jwt_secret.get_secret_value().encode()
+    return hmac.new(secret, f"tglink:{payload}".encode(), hashlib.sha256).hexdigest()[:16]
+
+
+def telegram_link_token(account_id: UUID, *, now: float | None = None) -> tuple[str, int]:
+    """`/start` parametri (Telegram cheklovi: 64 belgi, [A-Za-z0-9_-]) va amal qilish muddati."""
+    expires = int(now if now is not None else time.time()) + TELEGRAM_LINK_TTL_SECONDS
+    payload = f"{account_id.hex}{expires:x}"
+    return f"{TELEGRAM_LINK_PREFIX}{payload}{_link_signature(payload)}", expires
+
+
+def parse_telegram_link_token(token: str, *, now: float | None = None) -> UUID | None:
+    if not token.startswith(TELEGRAM_LINK_PREFIX):
+        return None
+    body = token[len(TELEGRAM_LINK_PREFIX) :]
+    payload, signature = body[:-16], body[-16:]
+    if len(payload) < 33 or not hmac.compare_digest(signature, _link_signature(payload)):
+        return None
+    try:
+        account_id = UUID(hex=payload[:32])
+        expires = int(payload[32:], 16)
+    except ValueError:
+        return None
+    if expires < int(now if now is not None else time.time()):
+        return None
+    return account_id
+
+
+async def link_telegram(
+    session: AsyncSession, account_id: UUID, telegram_id: int
+) -> Literal["linked", "already", "taken"]:
+    """Sessiya `app.account_id = account_id` bilan ochilgan bo'lishi kerak (account_self policy)."""
+    await set_scope(session, login_lookup=f"tg:{int(telegram_id)}")
+    try:
+        owner = await session.scalar(select(Account).where(Account.telegram_id == int(telegram_id)))
+    finally:
+        await set_scope(session, login_lookup=None)
+    if owner is not None:
+        return "already" if owner.id == account_id else "taken"
+    account = await get_own_account(session, account_id)
+    account.telegram_id = int(telegram_id)
+    await session.flush()
+    return "linked"

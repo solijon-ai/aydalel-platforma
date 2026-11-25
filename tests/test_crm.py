@@ -5,6 +5,7 @@ from __future__ import annotations
 import io
 from decimal import Decimal
 from typing import Any
+from uuid import UUID
 
 import httpx
 from openpyxl import Workbook
@@ -695,3 +696,73 @@ async def test_services_tenant_runs_the_same_flow(client: httpx.AsyncClient) -> 
     )
     assert won.json()["stage_kind"] == "won"
     assert Decimal(won.json()["amount"]) == Decimal("1350000")
+
+
+async def test_new_lead_task_settles_on_first_contact_and_close(
+    client_factory: Any, worker_engine: AsyncEngine
+) -> None:
+    """Bog'lanilgan/yopilgan bitimning "yangi so'rov" vazifasi menejer ro'yxatida qolmaydi."""
+    company, _, manager_headers, _ = await _setup(client_factory)
+    async with client_factory() as client:
+        first = (
+            await client.post(f"{API}/deals", headers=manager_headers, json={"title": "Lid A"})
+        ).json()
+        second = (
+            await client.post(f"{API}/deals", headers=manager_headers, json={"title": "Lid B"})
+        ).json()
+        stages = await _items(client, "pipeline-stages?limit=200", manager_headers)
+    await outbox.relay_all(worker_engine)
+    await outbox.relay_all(worker_engine)
+
+    by_code = {s["code"]: s["id"] for s in stages if s["pipeline_id"] == first["pipeline_id"]}
+    async with client_factory() as client:
+        moved = await client.post(
+            f"{API}/deals/{first['id']}/stage",
+            headers=manager_headers,
+            json={"stage_id": by_code["contacted"]},
+        )
+        assert moved.status_code == 200, moved.text
+        reasons = await _items(client, "lost-reasons", manager_headers)
+        lost = await client.post(
+            f"{API}/deals/{second['id']}/stage",
+            headers=manager_headers,
+            json={"stage_id": by_code["lost"], "lost_reason_id": reasons[0]["id"]},
+        )
+        assert lost.status_code == 200, lost.text
+
+    async with db_context(tenant_id=company.tenant_id) as session:
+        rows = {
+            str(t.deal_id): (t.status, t.result)
+            for t in await session.scalars(
+                select(Task).where(
+                    Task.tenant_id == company.tenant_id, Task.rule_code == "new_lead_call"
+                )
+            )
+        }
+    assert rows[first["id"]] == ("done", "auto:first_contact")
+    assert rows[second["id"]] == ("canceled", "auto:deal_closed")
+
+    # Hodisa kechikib kelsa ham yopilgan bitimga yangi vazifa ochilmaydi.
+    async with client_factory() as client:
+        third = (
+            await client.post(f"{API}/deals", headers=manager_headers, json={"title": "Lid C"})
+        ).json()
+        await client.post(
+            f"{API}/deals/{third['id']}/stage",
+            headers=manager_headers,
+            json={"stage_id": by_code["contacted"]},
+        )
+    await outbox.relay_all(worker_engine)
+    await outbox.relay_all(worker_engine)
+    async with db_context(tenant_id=company.tenant_id) as session:
+        late = (
+            await session.scalars(
+                select(Task).where(
+                    Task.tenant_id == company.tenant_id,
+                    Task.deal_id == UUID(third["id"]),
+                    Task.status == "open",
+                    Task.rule_code == "new_lead_call",
+                )
+            )
+        ).all()
+    assert late == []

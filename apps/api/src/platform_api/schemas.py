@@ -92,7 +92,16 @@ class MeOut(BaseModel):
     roles: list[str]
     permissions: dict[str, str]
     mfa_setup_required: bool
+    telegram_linked: bool = False
     tenant: TenantOut
+
+
+class TelegramLinkOut(BaseModel):
+    """Xodimlar botida ochiladigan bir martalik havola (Mini App'ga kirish uchun)."""
+
+    url: str | None
+    start_parameter: str
+    expires_at: datetime
 
 
 # --- Xodimlar ---

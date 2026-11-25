@@ -147,3 +147,13 @@ describe("narx va rasm", () => {
     expect(jsonLd({ name: "</script><script>alert(1)</script>" })).not.toContain("</script>");
   });
 });
+
+describe("uz formatlash (brauzer ICU'siga bog'liq emas)", () => {
+  it("son va pul server/brauzerda bir xil", async () => {
+    const { formatMoney, formatNumber } = await import("@/lib/content");
+    expect(formatNumber(1.8, "uz-Latn-UZ")).toBe("1,8");
+    expect(formatNumber("12345.5", "uz-Latn-UZ")).toBe("12 345,5");
+    expect(formatMoney("0.45", "USD", "uz-Latn-UZ")).toBe("0,45 US$");
+    expect(formatMoney("372000.00", "UZS", "uz-Latn-UZ")).toBe("372 000 so'm");
+  });
+});

@@ -27,6 +27,11 @@ from platform_core.models import Account, Membership, Tenant
 from platform_core.models.crm import Approval, Notification, Task
 from platform_core.rbac import Principal, load_principal
 from platform_core.services import approvals
+from platform_core.services.accounts import (
+    TELEGRAM_LINK_PREFIX,
+    link_telegram,
+    parse_telegram_link_token,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -88,6 +93,11 @@ async def handle_update(
     if not sender.get("id") or chat.get("type") != "private":
         return []
     chat_id = int(chat["id"])
+    parts = text.split()
+    if len(parts) == 2 and parts[0] == "/start" and parts[1].startswith(TELEGRAM_LINK_PREFIX):
+        notice = await _link(parts[1], int(sender["id"]), sender.get("language_code"), engine)
+        if notice is not None:
+            return [BotReply(chat_id, notice)]
     account = await _account(int(sender["id"]), engine)
     if account is None:
         return [
@@ -107,6 +117,29 @@ async def handle_update(
             buttons,
         )
     ]
+
+
+async def _link(
+    token: str, telegram_id: int, language: str | None, engine: AsyncEngine | None
+) -> str | None:
+    """Panelda olingan havola. None — muvaffaqiyatli (keyin odatdagi salom ko'rsatiladi)."""
+    lang = language if language in ("uz", "ru", "en") else "uz"
+    account_id = parse_telegram_link_token(token)
+    if account_id is None:
+        return translate("bot.link_invalid", lang)
+    async with db_context(account_id=account_id, engine=engine) as session:
+        result = await link_telegram(session, account_id, telegram_id)
+        if result == "taken":
+            return translate("bot.link_taken", lang)
+        if result == "linked":
+            await _record_link_event(session, account_id)
+    return None
+
+
+async def _record_link_event(session: AsyncSession, account_id: UUID) -> None:
+    from platform_core.services.auth import record_event
+
+    await record_event(session, f"account:{account_id}", "telegram_linked", account_id)
 
 
 async def _tasks_reply(

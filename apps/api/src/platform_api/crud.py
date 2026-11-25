@@ -7,6 +7,8 @@ tekshiradi). Ro'yxatda: cursor sahifalash, `q` qidiruv, spec'da ruxsat etilgan f
 # Bu faylda `from __future__ import annotations` yo'q: endpoint annotatsiyalari mahalliy
 # o'zgaruvchilarga (Reader, Create...) tayanadi va FastAPI ularni darhol ko'rishi kerak.
 
+import datetime as dt
+from decimal import Decimal
 from typing import Annotated, Any
 from uuid import UUID
 
@@ -19,6 +21,51 @@ from platform_core.rbac import Principal
 from platform_core.resources import ResourceSpec
 
 _RESERVED = {"cursor", "limit", "q"}
+
+
+def _column_schema(spec: ResourceSpec, name: str) -> dict[str, Any]:
+    """Filtr parametrining OpenAPI turi — model ustunidan."""
+    try:
+        python_type = spec.column(name).type.python_type
+    except NotImplementedError:
+        return {"type": "string"}
+    if python_type is bool:
+        return {"type": "boolean"}
+    if python_type is int:
+        return {"type": "integer"}
+    if python_type is UUID:
+        return {"type": "string", "format": "uuid"}
+    if python_type is dt.date:
+        return {"type": "string", "format": "date"}
+    if python_type is dt.datetime:
+        return {"type": "string", "format": "date-time"}
+    if python_type is Decimal:
+        return {"type": "string", "pattern": r"^-?\d+(\.\d+)?$"}
+    return {"type": "string"}
+
+
+def filter_parameters(spec: ResourceSpec) -> list[dict[str, Any]]:
+    """`spec.filters` va `spec.ranges` ni sxemaga query parametr sifatida chiqaradi.
+
+    Endpoint ularni `request.query_params` dan o'qiydi (ro'yxat spec'ga bog'liq), shuning uchun
+    FastAPI o'zi ko'rmaydi; frontend turlari shu ro'yxatdan generatsiya qilinadi.
+    """
+    params: list[dict[str, Any]] = []
+    for name in spec.filters:
+        params.append(
+            {"name": name, "in": "query", "required": False, "schema": _column_schema(spec, name)}
+        )
+    for name in spec.ranges:
+        for op in ("gte", "lte"):
+            params.append(
+                {
+                    "name": f"{name}__{op}",
+                    "in": "query",
+                    "required": False,
+                    "schema": _column_schema(spec, name),
+                }
+            )
+    return params
 
 
 def page_model(out: type[BaseModel]) -> type[BaseModel]:
@@ -65,6 +112,9 @@ def crud_router(spec: ResourceSpec) -> APIRouter:
         response_model=Page,
         response_model_exclude_unset=True,
         summary=f"{spec.key}: ro'yxat",
+        openapi_extra={"parameters": filter_parameters(spec)}
+        if spec.filters or spec.ranges
+        else None,
         description=spec.description
         + (f"\n\nFiltrlar: {', '.join(spec.filters)}" if spec.filters else "")
         + (f"\n\nOraliq (`__gte`/`__lte`): {', '.join(spec.ranges)}" if spec.ranges else ""),

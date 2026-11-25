@@ -7,9 +7,10 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from platform_api.deps import AUTHENTICATED, AnyPrincipalDep, PrincipalDep, SessionDep
 from platform_api.routers.tenant import tenant_out
-from platform_api.schemas import MeOut, PasswordChangeIn
+from platform_api.schemas import MeOut, PasswordChangeIn, TelegramLinkOut
+from platform_core.config import get_settings
+from platform_core.services import accounts, tenants
 from platform_core.services import auth as auth_service
-from platform_core.services import tenants
 
 router = APIRouter(prefix="/me", tags=["me"])
 
@@ -18,12 +19,14 @@ router = APIRouter(prefix="/me", tags=["me"])
 async def me(session: SessionDep, principal: AnyPrincipalDep) -> MeOut:
     """Joriy foydalanuvchi, uning rollari, ruxsatlari va kompaniyasi (interfeys shunga tayanadi)."""
     tenant = await tenants.get_tenant(session, principal.tenant_id)
+    account = await accounts.get_own_account(session, principal.account_id)
     return MeOut(
         account_id=principal.account_id,
         membership_id=principal.membership_id,
         display_name=principal.display_name,
         locale=principal.locale,
         roles=sorted(principal.roles),
+        telegram_linked=account.telegram_id is not None,
         # 2FA sozlanmaguncha hech qaysi ruxsat ishlamaydi.
         permissions={} if principal.mfa_pending else principal.effective_permissions(),
         mfa_setup_required=principal.mfa_pending,
@@ -62,9 +65,11 @@ async def update_me(body: MePatchIn, session: SessionDep, principal: PrincipalDe
         new=body.model_dump(exclude_none=True),
     )
     tenant = await tenants.get_tenant(session, principal.tenant_id)
+    account = await accounts.get_own_account(session, principal.account_id)
     return MeOut(
         account_id=principal.account_id,
         membership_id=principal.membership_id,
+        telegram_linked=account.telegram_id is not None,
         display_name=body.display_name or principal.display_name,
         locale=body.locale or principal.locale,
         roles=sorted(principal.roles),
@@ -83,4 +88,21 @@ async def change_password(
         principal,
         current_password=body.current_password,
         new_password=body.new_password,
+    )
+
+
+@router.post("/telegram-link", response_model=TelegramLinkOut, openapi_extra=AUTHENTICATED)
+async def telegram_link(principal: PrincipalDep) -> TelegramLinkOut:
+    """Telegram'ni shu shaxsga ulash: havola xodimlar botida ochiladi, 15 daqiqa amal qiladi.
+
+    Bot yuboruvchining Telegram ID sini bog'laydi — shundan keyin Mini App'ga kirish mumkin.
+    """
+    from datetime import UTC, datetime
+
+    token, expires = accounts.telegram_link_token(principal.account_id)
+    username = get_settings().staff_bot_username.lstrip("@")
+    return TelegramLinkOut(
+        url=f"https://t.me/{username}?start={token}" if username else None,
+        start_parameter=token,
+        expires_at=datetime.fromtimestamp(expires, UTC),
     )

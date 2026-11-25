@@ -31,7 +31,7 @@ import {
   Spinner,
 } from "../components/ui";
 import { useI18n } from "../i18n";
-import { formatNumber } from "../lib/money";
+import { addDecimal, formatNumber } from "../lib/money";
 import { isPast, useNow } from "../lib/clock";
 import { formatDateTime } from "../lib/time";
 import { confirmAction, haptic } from "../telegram/webapp";
@@ -57,12 +57,14 @@ function ItemRow({
   item,
   currency,
   canReserve,
+  reserved,
   onReserve,
   onDelete,
 }: {
   item: DealItem;
   currency: string | null | undefined;
   canReserve: boolean;
+  reserved: string | null;
   onReserve: (unitCode: string | null | undefined) => void;
   onDelete?: () => void;
 }) {
@@ -81,14 +83,23 @@ function ItemRow({
       <span className="row-right stack-right">
         <Money value={item.total} currency={currency} />
         <span className="row-actions-inline">
-          {canReserve && item.product_id && (
-            <button
-              type="button"
-              className="link-btn"
-              onClick={() => onReserve(product.data?.unit_code ?? item.unit_code)}
-            >
-              {t("deals.reserve")}
-            </button>
+          {reserved ? (
+            <span className="row-sub">
+              {t("deals.reserved_qty", {
+                qty: `${formatNumber(reserved, lang)} ${unit(item.unit_code)}`,
+              })}
+            </span>
+          ) : (
+            canReserve &&
+            item.product_id && (
+              <button
+                type="button"
+                className="link-btn"
+                onClick={() => onReserve(product.data?.unit_code ?? item.unit_code)}
+              >
+                {t("deals.reserve")}
+              </button>
+            )
           )}
           {onDelete && (
             <button type="button" className="link-btn danger-text" onClick={onDelete}>
@@ -291,12 +302,25 @@ export default function DealDetail() {
     onError,
   });
 
+  const reservations = useList<Reservation>(
+    "reservations",
+    { deal_id: id, status: "active", limit: 100 },
+    { enabled: canReserve },
+  );
+  const reservedByProduct = new Map<string, string>();
+  for (const r of reservations.data?.items ?? []) {
+    if (!r.product_id) continue;
+    const prev = reservedByProduct.get(r.product_id);
+    reservedByProduct.set(r.product_id, addDecimal(prev ?? "0", r.quantity ?? "0"));
+  }
+
   const reserve = useMutation({
     mutationFn: (v: { batch_id: string; quantity: string; days: number }) =>
       api.post<Reservation>("/stock/reserve", { deal_id: id, ...v }),
     onSuccess: () => {
       setSheet(null);
       void invalidateLists(qc, "stock-batches");
+      void invalidateLists(qc, "reservations");
       toast.show(t("deals.reserved"));
     },
     onError,
@@ -459,6 +483,7 @@ export default function DealDetail() {
             item={it}
             currency={d.currency}
             canReserve={canReserve}
+            reserved={it.product_id ? (reservedByProduct.get(it.product_id) ?? null) : null}
             onReserve={(unitCode) => setSheet({ kind: "reserve", item: it, unitCode })}
             onDelete={
               canManage && isOpen

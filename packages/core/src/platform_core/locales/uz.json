@@ -199,5 +199,16 @@
   "files.unsupported_type": "Bu turdagi fayl qabul qilinmaydi (JPG, PNG, WEBP, PDF, XLSX, MP4, OGG, MP3).",
   "notify.call_score": "Suhbat bahosi: {score}/100. Maslahat: {advice}",
   "report.weekly": "🧭 Haftalik xulosa\n{text}",
-  "error.route_not_found": "Bunday manzil yo'q."
+  "error.route_not_found": "Bunday manzil yo'q.",
+  "bot.link_invalid": "Havola noto'g'ri yoki muddati o'tgan. Panelda yangi havola oling.",
+  "bot.link_taken": "Bu Telegram hisobi boshqa foydalanuvchiga ulangan. Administratorga murojaat qiling.",
+  "lead.kind.price_request": "Narx so'rovi",
+  "lead.kind.sample_request": "Namuna so'rovi",
+  "lead.kind.catalog_download": "Katalog yuklab oldi",
+  "lead.kind.partner_request": "Hamkorlik so'rovi",
+  "lead.kind.callback": "Qayta qo'ng'iroq",
+  "lead.kind.calculator": "Kalkulyator hisobi",
+  "lead.kind.export_inquiry": "Eksport so'rovi",
+  "lead.kind.house_request": "Uy bo'yicha so'rov",
+  "lead.kind.chat": "Saytdagi chat"
 }

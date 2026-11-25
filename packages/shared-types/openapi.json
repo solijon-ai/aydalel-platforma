@@ -420,6 +420,34 @@
     "x-access": "authenticated"
    }
   },
+  "/api/v1/me/telegram-link": {
+   "post": {
+    "tags": [
+     "me"
+    ],
+    "summary": "Telegram Link",
+    "description": "Telegram'ni shu shaxsga ulash: havola xodimlar botida ochiladi, 15 daqiqa amal qiladi.\n\nBot yuboruvchining Telegram ID sini bog'laydi — shundan keyin Mini App'ga kirish mumkin.",
+    "operationId": "telegram_link_api_v1_me_telegram_link_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TelegramLinkOut"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "x-access": "authenticated"
+   }
+  },
   "/api/v1/tenant": {
    "get": {
     "tags": [
@@ -1822,6 +1850,32 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "price_list_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "product_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "currency",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
      }
     ],
     "responses": {
@@ -2778,9 +2832,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "type": "object",
-         "additionalProperties": true,
-         "title": "Response Site Profile Api V1 Public  Slug  Get"
+         "$ref": "#/components/schemas/SiteProfileOut"
         }
        }
       }
@@ -2837,8 +2889,7 @@
         "schema": {
          "type": "array",
          "items": {
-          "type": "object",
-          "additionalProperties": true
+          "$ref": "#/components/schemas/CatalogItemOut"
          },
          "title": "Response Site Catalog Api V1 Public  Slug  Catalog Get"
         }
@@ -2903,9 +2954,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "type": "object",
-         "additionalProperties": true,
-         "title": "Response Site Product Api V1 Public  Slug  Catalog  Sku  Get"
+         "$ref": "#/components/schemas/CatalogItemOut"
         }
        }
       }
@@ -3139,6 +3188,83 @@
         }
        ],
        "title": "Q"
+      }
+     },
+     {
+      "name": "method",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "direction",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "contact_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "deal_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "invoice_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "currency",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "received_at__gte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "received_at__lte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
       }
      }
     ],
@@ -3681,9 +3807,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "type": "object",
-         "additionalProperties": true,
-         "title": "Response Director Dashboard Api V1 Analytics Director Get"
+         "$ref": "#/components/schemas/DirectorOut"
         }
        }
       }
@@ -3742,9 +3866,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "type": "object",
-         "additionalProperties": true,
-         "title": "Response Analytics Report Api V1 Analytics Report Get"
+         "$ref": "#/components/schemas/ReportOut"
         }
        }
       }
@@ -3796,8 +3918,7 @@
         "schema": {
          "type": "array",
          "items": {
-          "type": "object",
-          "additionalProperties": true
+          "$ref": "#/components/schemas/TrendPointOut"
          },
          "title": "Response Analytics Trend Api V1 Analytics Trend Get"
         }
@@ -4078,9 +4199,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "type": "object",
-         "additionalProperties": true,
-         "title": "Response Sales Funnel Api V1 Analytics Funnel Get"
+         "$ref": "#/components/schemas/FunnelOut"
         }
        }
       }
@@ -4193,8 +4312,7 @@
         "schema": {
          "type": "array",
          "items": {
-          "type": "object",
-          "additionalProperties": true
+          "$ref": "#/components/schemas/KpiTeamRowOut"
          },
          "title": "Response Kpi Team Api V1 Kpi Team Get"
         }
@@ -4366,6 +4484,68 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "deal_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "contact_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "site_object_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "membership_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "result",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "visited_at__gte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "visited_at__lte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
      }
     ],
     "responses": {
@@ -4467,8 +4647,7 @@
         "schema": {
          "type": "array",
          "items": {
-          "type": "object",
-          "additionalProperties": true
+          "$ref": "#/components/schemas/RouteStopOut"
          },
          "title": "Response Visit Route Api V1 Visits Route Get"
         }
@@ -4586,9 +4765,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "type": "object",
-         "additionalProperties": true,
-         "title": "Response Content Report Api V1 Analytics Content Get"
+         "$ref": "#/components/schemas/ContentReportOut"
         }
        }
       }
@@ -4737,8 +4914,7 @@
        "application/json": {
         "schema": {
          "items": {
-          "additionalProperties": true,
-          "type": "object"
+          "$ref": "#/components/schemas/LeaderboardRowOut"
          },
          "type": "array",
          "title": "Response Partners Leaderboard Api V1 Partners Leaderboard Get"
@@ -4767,9 +4943,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "type": "object",
-         "title": "Response Retention Metrics Api V1 Retention Metrics Get"
+         "$ref": "#/components/schemas/RetentionMetricsOut"
         }
        }
       }
@@ -4815,8 +4989,7 @@
         "schema": {
          "type": "array",
          "items": {
-          "type": "object",
-          "additionalProperties": true
+          "$ref": "#/components/schemas/ProductRecommendationOut"
          },
          "title": "Response Contact Recommendations Api V1 Contacts  Contact Id  Recommendations Get"
         }
@@ -4866,9 +5039,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "type": "object",
-         "additionalProperties": true,
-         "title": "Response Retention Audience Api V1 Retention Audiences  Kind  Get"
+         "$ref": "#/components/schemas/AudienceOut"
         }
        }
       }
@@ -5135,9 +5306,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "type": "object",
-         "title": "Response Competitor Analysis Api V1 Analytics Competitors Get"
+         "$ref": "#/components/schemas/CompetitorsOut"
         }
        }
       }
@@ -5191,9 +5360,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "type": "object",
-         "additionalProperties": true,
-         "title": "Response Event Lead Api V1 Events  Event Id  Leads Post"
+         "$ref": "#/components/schemas/EventLeadOut"
         }
        }
       }
@@ -5235,9 +5402,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "type": "object",
-         "title": "Response Export Price Api V1 Export Price Post"
+         "$ref": "#/components/schemas/ExportPriceOut"
         }
        }
       }
@@ -5389,9 +5554,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "type": "object",
-         "title": "Response Sequence Enroll Api V1 Email Sequences Enroll Post"
+         "$ref": "#/components/schemas/EnrollmentOut"
         }
        }
       }
@@ -5657,8 +5820,7 @@
         "schema": {
          "type": "array",
          "items": {
-          "type": "object",
-          "additionalProperties": true
+          "$ref": "#/components/schemas/InsightOut"
          },
          "title": "Response List Insights Api V1 Insights Get"
         }
@@ -5691,9 +5853,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "type": "object",
-         "title": "Response Billing Overview Api V1 Billing Get"
+         "$ref": "#/components/schemas/BillingOut"
         }
        }
       }
@@ -5720,8 +5880,7 @@
        "application/json": {
         "schema": {
          "items": {
-          "additionalProperties": true,
-          "type": "object"
+          "$ref": "#/components/schemas/PlanOut"
          },
          "type": "array",
          "title": "Response List Plans Api V1 Plans Get"
@@ -5752,9 +5911,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "type": "object",
-         "title": "Response Onboarding Status Api V1 Onboarding Get"
+         "$ref": "#/components/schemas/OnboardingOut"
         }
        }
       }
@@ -5872,6 +6029,66 @@
         }
        ],
        "title": "Q"
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "kind",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "object_type",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "object_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "requested_by",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "created_at__gte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "created_at__lte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
       }
      }
     ],
@@ -6005,6 +6222,14 @@
         }
        ],
        "title": "Q"
+      }
+     },
+     {
+      "name": "entity",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
       }
      }
     ],
@@ -6278,6 +6503,14 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "kind",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
      }
     ],
     "responses": {
@@ -6549,6 +6782,56 @@
         }
        ],
        "title": "Q"
+      }
+     },
+     {
+      "name": "kind",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "channel",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "market",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "active",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "ad_campaign_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "content_item_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
       }
      }
     ],
@@ -6822,6 +7105,46 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "category",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "unit_code",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "is_public",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "active",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "tags",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
      }
     ],
     "responses": {
@@ -7093,6 +7416,30 @@
         }
        ],
        "title": "Q"
+      }
+     },
+     {
+      "name": "currency",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "is_public",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "active",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
       }
      }
     ],
@@ -7453,6 +7800,42 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "price_list_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "product_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "created_at__gte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "created_at__lte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
      }
     ],
     "responses": {
@@ -7585,6 +7968,41 @@
         }
        ],
        "title": "Q"
+      }
+     },
+     {
+      "name": "product_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "currency",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "valid_from__gte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "valid_from__lte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
       }
      }
     ],
@@ -7858,6 +8276,74 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "kind",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "owner_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "source_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "city",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "tags",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "created_at__gte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "created_at__lte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
      }
     ],
     "responses": {
@@ -8129,6 +8615,126 @@
         }
        ],
        "title": "Q"
+      }
+     },
+     {
+      "name": "kind",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "company_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "owner_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "source_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "partner_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "retention_status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "city",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "tags",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "consent_marketing",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "created_at__gte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "created_at__lte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "last_purchase_at__gte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "last_purchase_at__lte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
       }
      }
     ],
@@ -8402,6 +9008,31 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "contact_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "channel",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "external_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
      }
     ],
     "responses": {
@@ -8673,6 +9304,101 @@
         }
        ],
        "title": "Q"
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "kind",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "assignee_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "contact_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "deal_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "source",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "priority",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "due_at__gte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "due_at__lte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "created_at__gte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "created_at__lte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
       }
      }
     ],
@@ -8946,6 +9672,14 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "kind",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
      }
     ],
     "responses": {
@@ -9217,6 +9951,23 @@
         }
        ],
        "title": "Q"
+      }
+     },
+     {
+      "name": "pipeline_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "kind",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
       }
      }
     ],
@@ -9490,6 +10241,22 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "category",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "active",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
      }
     ],
     "responses": {
@@ -9761,6 +10528,190 @@
         }
        ],
        "title": "Q"
+      }
+     },
+     {
+      "name": "pipeline_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "stage_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "stage_kind",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "owner_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "contact_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "company_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "source_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "partner_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "market",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "client_kind",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "approval_status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "tags",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "tender_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "created_at__gte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "created_at__lte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "won_at__gte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "won_at__lte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "expected_close_on__gte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "expected_close_on__lte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "next_step_at__gte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "next_step_at__lte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
       }
      }
     ],
@@ -10034,6 +10985,40 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "currency",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "source",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "day__gte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "day__lte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
      }
     ],
     "responses": {
@@ -10305,6 +11290,14 @@
         }
        ],
        "title": "Q"
+      }
+     },
+     {
+      "name": "kind",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
       }
      }
     ],
@@ -10578,6 +11571,75 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "category_code",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "currency",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "ad_campaign_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "deal_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "membership_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "method",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "spent_on__gte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "spent_on__lte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
      }
     ],
     "responses": {
@@ -10849,6 +11911,93 @@
         }
        ],
        "title": "Q"
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "kind",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "deal_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "contact_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "company_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "currency",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "issue_date__gte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "issue_date__lte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "due_date__gte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "due_date__lte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
       }
      }
     ],
@@ -11170,6 +12319,31 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "contact_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "trust_level",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "blocked",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
      }
     ],
     "responses": {
@@ -11441,6 +12615,23 @@
         }
        ],
        "title": "Q"
+      }
+     },
+     {
+      "name": "deal_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
       }
      }
     ],
@@ -11714,6 +12905,76 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "deal_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "contact_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "currency",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "created_at__gte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "created_at__lte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "valid_until__gte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "valid_until__lte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
      }
     ],
     "responses": {
@@ -11941,6 +13202,41 @@
         }
        ],
        "title": "Q"
+      }
+     },
+     {
+      "name": "deal_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "signed_on__gte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "signed_on__lte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
       }
      }
     ],
@@ -12214,6 +13510,22 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "kind",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
      }
     ],
     "responses": {
@@ -12485,6 +13797,31 @@
         }
        ],
        "title": "Q"
+      }
+     },
+     {
+      "name": "kind",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "integration_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
       }
      }
     ],
@@ -12758,6 +14095,57 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "product_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "location",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "grade",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "unit_code",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "received_on__gte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "received_on__lte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
      }
     ],
     "responses": {
@@ -13030,6 +14418,41 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "batch_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "product_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "deal_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
      }
     ],
     "responses": {
@@ -13162,6 +14585,49 @@
         }
        ],
        "title": "Q"
+      }
+     },
+     {
+      "name": "deal_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "vehicle_type",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "scheduled_on__gte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "scheduled_on__lte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
       }
      }
     ],
@@ -13434,6 +14900,94 @@
         }
        ],
        "title": "Q"
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "channel_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "contact_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "assignee_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "handler",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "deal_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "last_message_at__gte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "last_message_at__lte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "awaiting_since__gte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "awaiting_since__lte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
       }
      }
     ],
@@ -13895,6 +15449,92 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "platform",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "kind",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "assignee_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "collab_partner_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "account_ref",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "planned_on__gte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "planned_on__lte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "published_at__gte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "published_at__lte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
      }
     ],
     "responses": {
@@ -14166,6 +15806,33 @@
         }
        ],
        "title": "Q"
+      }
+     },
+     {
+      "name": "content_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "day__gte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "day__lte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
       }
      }
     ],
@@ -14439,6 +16106,30 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "kind",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "tags",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
      }
     ],
     "responses": {
@@ -14710,6 +16401,24 @@
         }
        ],
        "title": "Q"
+      }
+     },
+     {
+      "name": "day__gte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "day__lte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
       }
      }
     ],
@@ -14983,6 +16692,31 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "active",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "content_item_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "scope",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
      }
     ],
     "responses": {
@@ -15254,6 +16988,39 @@
         }
        ],
        "title": "Q"
+      }
+     },
+     {
+      "name": "kind",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "level",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "active",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "contact_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
       }
      }
     ],
@@ -15527,6 +17294,50 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "partner_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "deal_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "kind",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "created_at__gte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "created_at__lte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
      }
     ],
     "responses": {
@@ -15660,6 +17471,42 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "partner_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "deal_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "created_at__gte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "created_at__lte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
      }
     ],
     "responses": {
@@ -15792,6 +17639,32 @@
         }
        ],
        "title": "Q"
+      }
+     },
+     {
+      "name": "partner_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "direction",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "contact_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
       }
      }
     ],
@@ -16065,6 +17938,93 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "deal_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "destination_country",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "incoterm",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "etd__gte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "etd__lte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "eta__gte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "eta__lte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "fx_due_date__gte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "fx_due_date__lte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
      }
     ],
     "responses": {
@@ -16336,6 +18296,59 @@
         }
        ],
        "title": "Q"
+      }
+     },
+     {
+      "name": "contact_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "deal_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "product_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "sent_on__gte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "sent_on__lte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
       }
      }
     ],
@@ -16609,6 +18622,32 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "deal_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "shipment_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "kind",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
      }
     ],
     "responses": {
@@ -16741,6 +18780,22 @@
         }
        ],
        "title": "Q"
+      }
+     },
+     {
+      "name": "active",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "market",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
       }
      }
     ],
@@ -17014,6 +19069,14 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "active",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
      }
     ],
     "responses": {
@@ -17285,6 +19348,14 @@
         }
        ],
        "title": "Q"
+      }
+     },
+     {
+      "name": "active",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
       }
      }
     ],
@@ -17558,6 +19629,125 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "source_code",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "region",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "owner_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "score",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "ikpu_codes",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "deadline_at__gte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "deadline_at__lte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "published_at__gte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "published_at__lte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "amount__gte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^-?\\d+(\\.\\d+)?$"
+      }
+     },
+     {
+      "name": "amount__lte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^-?\\d+(\\.\\d+)?$"
+      }
+     },
+     {
+      "name": "score__gte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "score__lte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
      }
     ],
     "responses": {
@@ -17830,6 +20020,56 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "source_code",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "winner_inn",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "region",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "we_participated",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "awarded_at__gte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "awarded_at__lte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
      }
     ],
     "responses": {
@@ -17962,6 +20202,30 @@
         }
        ],
        "title": "Q"
+      }
+     },
+     {
+      "name": "kind",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "region",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
       }
      }
     ],
@@ -18235,6 +20499,40 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "starts_on__gte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "starts_on__lte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
      }
     ],
     "responses": {
@@ -18507,6 +20805,49 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "competitor",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "product_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "currency",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "observed_on__gte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "observed_on__lte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
      }
     ],
     "responses": {
@@ -18778,6 +21119,41 @@
         }
        ],
        "title": "Q"
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "owner_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "contact_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "deal_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
       }
      }
     ],
@@ -19194,6 +21570,40 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "period",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "membership_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "metric",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "channel",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
      }
     ],
     "responses": {
@@ -19465,6 +21875,15 @@
         }
        ],
        "title": "Q"
+      }
+     },
+     {
+      "name": "membership_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
       }
      }
     ],
@@ -19738,6 +22157,32 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "membership_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "period",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
      }
     ],
     "responses": {
@@ -19926,6 +22371,22 @@
         }
        ],
        "title": "Q"
+      }
+     },
+     {
+      "name": "active",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "is_default",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
       }
      }
     ],
@@ -20199,6 +22660,22 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "category",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "active",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
      }
     ],
     "responses": {
@@ -20470,6 +22947,22 @@
         }
        ],
        "title": "Q"
+      }
+     },
+     {
+      "name": "kind",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "active",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
       }
      }
     ],
@@ -20743,6 +23236,67 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "deal_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "contact_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "owner_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "kind",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "scheduled_at__gte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "scheduled_at__lte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
      }
     ],
     "responses": {
@@ -21015,6 +23569,75 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "direction",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "contact_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "membership_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "deal_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "line",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "started_at__gte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "started_at__lte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
      }
     ],
     "responses": {
@@ -21147,6 +23770,51 @@
         }
        ],
        "title": "Q"
+      }
+     },
+     {
+      "name": "membership_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "call_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "conversation_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "created_at__gte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "created_at__lte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
       }
      }
     ],
@@ -21420,6 +24088,30 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "platform",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "market",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "active",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
      }
     ],
     "responses": {
@@ -21691,6 +24383,39 @@
         }
        ],
        "title": "Q"
+      }
+     },
+     {
+      "name": "ad_account_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "platform",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "market",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
       }
      }
     ],
@@ -21964,6 +24689,41 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "campaign_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "currency",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "day__gte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "day__lte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
      }
     ],
     "responses": {
@@ -22235,6 +24995,40 @@
         }
        ],
        "title": "Q"
+      }
+     },
+     {
+      "name": "platform",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "account_ref",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "day__gte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "day__lte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
       }
      }
     ],
@@ -22508,6 +25302,30 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "locale",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "published",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "key",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
      }
     ],
     "responses": {
@@ -22780,6 +25598,76 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "contact_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "deal_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "source_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "ad_campaign_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "channel",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "is_direct",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "occurred_at__gte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "occurred_at__lte",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
      }
     ],
     "responses": {
@@ -22912,6 +25800,22 @@
         }
        ],
        "title": "Q"
+      }
+     },
+     {
+      "name": "trigger",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "active",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
       }
      }
     ],
@@ -24597,6 +27501,39 @@
     "title": "Attribution",
     "description": "Saytdan keladigan kuzatuv ma'lumoti (cookie'da saqlangan UTM va click ID)."
    },
+   "AudienceOut": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "title": "Kind"
+     },
+     "schema": {
+      "type": "string",
+      "const": "PHONE_SHA256",
+      "title": "Schema"
+     },
+     "count": {
+      "type": "integer",
+      "title": "Count"
+     },
+     "data": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Data"
+     }
+    },
+    "type": "object",
+    "required": [
+     "kind",
+     "schema",
+     "count",
+     "data"
+    ],
+    "title": "AudienceOut",
+    "description": "Reklama auditoriyasi: SHA-256 telefonlar (faqat rozilik berganlar)."
+   },
    "AuditEntryOut": {
     "properties": {
      "id": {
@@ -25650,6 +28587,108 @@
     ],
     "title": "AwardFieldsOutPage"
    },
+   "BillingOut": {
+    "properties": {
+     "plan": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/BillingPlanOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "period_end": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Period End"
+     },
+     "seats_used": {
+      "type": "integer",
+      "title": "Seats Used"
+     },
+     "seat_limit": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Seat Limit"
+     },
+     "modules": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Modules"
+     }
+    },
+    "type": "object",
+    "required": [
+     "plan",
+     "status",
+     "seats_used",
+     "seat_limit"
+    ],
+    "title": "BillingOut",
+    "description": "Obuna holati. Obuna yo'q bo'lsa: `plan` null, `status` = \"unlimited\", davr va modullar yo'q."
+   },
+   "BillingPlanOut": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "name": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Name"
+     },
+     "price_monthly": {
+      "type": "string",
+      "title": "Price Monthly"
+     },
+     "currency": {
+      "type": "string",
+      "title": "Currency"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "name",
+     "price_monthly",
+     "currency"
+    ],
+    "title": "BillingPlanOut"
+   },
    "Body_upload_file_api_v1_files_post": {
     "properties": {
      "purpose": {
@@ -25694,6 +28733,113 @@
      "file"
     ],
     "title": "Body_upload_import_api_v1_imports_post"
+   },
+   "BucketOut": {
+    "properties": {
+     "leads": {
+      "type": "integer",
+      "title": "Leads"
+     },
+     "won": {
+      "type": "integer",
+      "title": "Won"
+     },
+     "lost": {
+      "type": "integer",
+      "title": "Lost"
+     },
+     "conversion": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Conversion"
+     },
+     "revenue": {
+      "type": "string",
+      "title": "Revenue"
+     },
+     "avg_deal": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Avg Deal"
+     },
+     "spend": {
+      "type": "string",
+      "title": "Spend"
+     },
+     "cpl": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cpl"
+     },
+     "quantity": {
+      "type": "string",
+      "title": "Quantity"
+     },
+     "profit": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Profit"
+     },
+     "margin": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Margin"
+     },
+     "roas": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Roas"
+     }
+    },
+    "type": "object",
+    "required": [
+     "leads",
+     "won",
+     "lost",
+     "conversion",
+     "revenue",
+     "avg_deal",
+     "spend",
+     "cpl",
+     "quantity"
+    ],
+    "title": "BucketOut"
    },
    "CallScoreIn": {
     "properties": {
@@ -26005,6 +29151,112 @@
      "items"
     ],
     "title": "CallScoreOutPage"
+   },
+   "CatalogAttributeOut": {
+    "properties": {
+     "key": {
+      "type": "string",
+      "title": "Key"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "value": {
+      "$ref": "#/components/schemas/JsonValue"
+     },
+     "raw": {
+      "$ref": "#/components/schemas/JsonValue"
+     }
+    },
+    "type": "object",
+    "required": [
+     "key",
+     "label",
+     "value",
+     "raw"
+    ],
+    "title": "CatalogAttributeOut"
+   },
+   "CatalogItemOut": {
+    "properties": {
+     "sku": {
+      "type": "string",
+      "title": "Sku"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "category": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Category"
+     },
+     "unit": {
+      "type": "string",
+      "title": "Unit"
+     },
+     "description": {
+      "type": "string",
+      "title": "Description"
+     },
+     "photos": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Photos"
+     },
+     "attributes": {
+      "items": {
+       "$ref": "#/components/schemas/CatalogAttributeOut"
+      },
+      "type": "array",
+      "title": "Attributes"
+     },
+     "price_from": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Price From"
+     },
+     "availability": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "in_stock",
+         "on_order"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Availability"
+     }
+    },
+    "type": "object",
+    "required": [
+     "sku",
+     "name",
+     "category",
+     "unit",
+     "description",
+     "photos",
+     "attributes",
+     "price_from",
+     "availability"
+    ],
+    "title": "CatalogItemOut"
    },
    "ChannelIn": {
     "properties": {
@@ -27655,6 +30907,103 @@
     ],
     "title": "CompetitorPriceOutPage"
    },
+   "CompetitorRowOut": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "inn": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Inn"
+     },
+     "wins": {
+      "type": "integer",
+      "title": "Wins"
+     },
+     "total": {
+      "type": "string",
+      "title": "Total"
+     },
+     "avg": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Avg"
+     },
+     "share": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Share"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "inn",
+     "wins",
+     "total",
+     "avg",
+     "share"
+    ],
+    "title": "CompetitorRowOut"
+   },
+   "CompetitorsOut": {
+    "properties": {
+     "competitors": {
+      "items": {
+       "$ref": "#/components/schemas/CompetitorRowOut"
+      },
+      "type": "array",
+      "title": "Competitors"
+     },
+     "our_participations": {
+      "type": "integer",
+      "title": "Our Participations"
+     },
+     "our_wins": {
+      "type": "integer",
+      "title": "Our Wins"
+     },
+     "avg_price_gap": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Avg Price Gap"
+     }
+    },
+    "type": "object",
+    "required": [
+     "competitors",
+     "our_participations",
+     "our_wins",
+     "avg_price_gap"
+    ],
+    "title": "CompetitorsOut"
+   },
    "ConnectOut": {
     "properties": {
      "webhook_url": {
@@ -28499,6 +31848,60 @@
     ],
     "title": "ContactOutPage"
    },
+   "ContentAnalysisOut": {
+    "properties": {
+     "best_kind": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Best Kind"
+     },
+     "by_kind": {
+      "additionalProperties": {
+       "$ref": "#/components/schemas/ContentKindStatsOut"
+      },
+      "type": "object",
+      "title": "By Kind"
+     },
+     "findings": {
+      "items": {
+       "oneOf": [
+        {
+         "$ref": "#/components/schemas/WeakHookFinding"
+        },
+        {
+         "$ref": "#/components/schemas/WeakCtaFinding"
+        },
+        {
+         "$ref": "#/components/schemas/SalesGapFinding"
+        }
+       ],
+       "discriminator": {
+        "propertyName": "code",
+        "mapping": {
+         "sales_gap": "#/components/schemas/SalesGapFinding",
+         "weak_cta": "#/components/schemas/WeakCtaFinding",
+         "weak_hook": "#/components/schemas/WeakHookFinding"
+        }
+       }
+      },
+      "type": "array",
+      "title": "Findings"
+     }
+    },
+    "type": "object",
+    "required": [
+     "best_kind",
+     "by_kind",
+     "findings"
+    ],
+    "title": "ContentAnalysisOut"
+   },
    "ContentItemIn": {
     "properties": {
      "platform": {
@@ -29104,6 +32507,123 @@
      "items"
     ],
     "title": "ContentItemOutPage"
+   },
+   "ContentKindStatsOut": {
+    "properties": {
+     "views": {
+      "type": "string",
+      "title": "Views"
+     },
+     "leads": {
+      "type": "string",
+      "title": "Leads"
+     },
+     "won": {
+      "type": "string",
+      "title": "Won"
+     },
+     "revenue": {
+      "type": "string",
+      "title": "Revenue"
+     }
+    },
+    "type": "object",
+    "required": [
+     "views",
+     "leads",
+     "won",
+     "revenue"
+    ],
+    "title": "ContentKindStatsOut"
+   },
+   "ContentReportOut": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/ContentRowOut"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "analysis": {
+      "$ref": "#/components/schemas/ContentAnalysisOut"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items",
+     "analysis"
+    ],
+    "title": "ContentReportOut"
+   },
+   "ContentRowOut": {
+    "properties": {
+     "content_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Content Id"
+     },
+     "kind": {
+      "type": "string",
+      "title": "Kind"
+     },
+     "hook_text": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Hook Text"
+     },
+     "views": {
+      "type": "integer",
+      "title": "Views"
+     },
+     "direct_messages": {
+      "type": "integer",
+      "title": "Direct Messages"
+     },
+     "retention_3s": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Retention 3S"
+     },
+     "leads": {
+      "type": "integer",
+      "title": "Leads"
+     },
+     "won": {
+      "type": "integer",
+      "title": "Won"
+     },
+     "revenue": {
+      "type": "string",
+      "title": "Revenue"
+     }
+    },
+    "type": "object",
+    "required": [
+     "content_id",
+     "kind",
+     "hook_text",
+     "views",
+     "direct_messages",
+     "retention_3s",
+     "leads",
+     "won",
+     "revenue"
+    ],
+    "title": "ContentRowOut",
+    "description": "Video → sotuv: bitta post bo'yicha ko'rsatkichlar."
    },
    "ContentScriptIn": {
     "properties": {
@@ -33022,6 +36542,422 @@
     ],
     "title": "DeliveryOutPage"
    },
+   "DirectorCompareOut": {
+    "properties": {
+     "leads": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Leads"
+     },
+     "won": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Won"
+     },
+     "revenue": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Revenue"
+     },
+     "cash_in": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cash In"
+     },
+     "profit": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Profit"
+     }
+    },
+    "type": "object",
+    "required": [
+     "leads",
+     "won",
+     "revenue",
+     "cash_in"
+    ],
+    "title": "DirectorCompareOut",
+    "description": "Oldingi davrga nisbatan o'zgarish (ulush); oldingi davr nol bo'lsa — null."
+   },
+   "DirectorDebtOut": {
+    "properties": {
+     "contact_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Contact Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "overdue": {
+      "type": "string",
+      "title": "Overdue"
+     },
+     "outstanding": {
+      "type": "string",
+      "title": "Outstanding"
+     },
+     "days": {
+      "type": "integer",
+      "title": "Days"
+     }
+    },
+    "type": "object",
+    "required": [
+     "contact_id",
+     "name",
+     "overdue",
+     "outstanding",
+     "days"
+    ],
+    "title": "DirectorDebtOut"
+   },
+   "DirectorDebtsOut": {
+    "properties": {
+     "aging": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Aging"
+     },
+     "overdue_total": {
+      "type": "string",
+      "title": "Overdue Total"
+     },
+     "top": {
+      "items": {
+       "$ref": "#/components/schemas/DirectorDebtOut"
+      },
+      "type": "array",
+      "title": "Top"
+     }
+    },
+    "type": "object",
+    "required": [
+     "aging",
+     "overdue_total",
+     "top"
+    ],
+    "title": "DirectorDebtsOut"
+   },
+   "DirectorOut": {
+    "properties": {
+     "period": {
+      "$ref": "#/components/schemas/ReportPeriodOut"
+     },
+     "currency": {
+      "type": "string",
+      "title": "Currency"
+     },
+     "totals": {
+      "$ref": "#/components/schemas/BucketOut"
+     },
+     "cash_in": {
+      "type": "string",
+      "title": "Cash In"
+     },
+     "refunds": {
+      "type": "string",
+      "title": "Refunds"
+     },
+     "expenses": {
+      "type": "string",
+      "title": "Expenses"
+     },
+     "ad_spend": {
+      "type": "string",
+      "title": "Ad Spend"
+     },
+     "new_customers": {
+      "type": "integer",
+      "title": "New Customers"
+     },
+     "cac": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cac"
+     },
+     "avg_first_response_seconds": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Avg First Response Seconds"
+     },
+     "avg_speed_to_lead_minutes": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Avg Speed To Lead Minutes"
+     },
+     "lost_by_category": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "type": "object",
+      "title": "Lost By Category"
+     },
+     "by_source": {
+      "items": {
+       "$ref": "#/components/schemas/SourceBucketOut"
+      },
+      "type": "array",
+      "title": "By Source"
+     },
+     "by_owner": {
+      "items": {
+       "$ref": "#/components/schemas/DirectorOwnerOut"
+      },
+      "type": "array",
+      "title": "By Owner"
+     },
+     "by_market": {
+      "items": {
+       "$ref": "#/components/schemas/MarketBucketOut"
+      },
+      "type": "array",
+      "title": "By Market"
+     },
+     "fx_missing": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Fx Missing"
+     },
+     "net_profit": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Net Profit"
+     },
+     "compare": {
+      "$ref": "#/components/schemas/DirectorCompareOut"
+     },
+     "debts": {
+      "$ref": "#/components/schemas/DirectorDebtsOut"
+     },
+     "recommendations": {
+      "items": {
+       "$ref": "#/components/schemas/RecommendationOut"
+      },
+      "type": "array",
+      "title": "Recommendations"
+     },
+     "open_pipeline": {
+      "$ref": "#/components/schemas/OpenPipelineOut"
+     }
+    },
+    "type": "object",
+    "required": [
+     "period",
+     "currency",
+     "totals",
+     "cash_in",
+     "refunds",
+     "expenses",
+     "ad_spend",
+     "new_customers",
+     "cac",
+     "avg_first_response_seconds",
+     "avg_speed_to_lead_minutes",
+     "lost_by_category",
+     "by_source",
+     "by_owner",
+     "by_market",
+     "fx_missing",
+     "compare",
+     "debts",
+     "recommendations",
+     "open_pipeline"
+    ],
+    "title": "DirectorOut"
+   },
+   "DirectorOwnerOut": {
+    "properties": {
+     "owner_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Owner Id"
+     },
+     "leads": {
+      "type": "integer",
+      "title": "Leads"
+     },
+     "won": {
+      "type": "integer",
+      "title": "Won"
+     },
+     "lost": {
+      "type": "integer",
+      "title": "Lost"
+     },
+     "conversion": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Conversion"
+     },
+     "revenue": {
+      "type": "string",
+      "title": "Revenue"
+     },
+     "avg_deal": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Avg Deal"
+     },
+     "spend": {
+      "type": "string",
+      "title": "Spend"
+     },
+     "cpl": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cpl"
+     },
+     "quantity": {
+      "type": "string",
+      "title": "Quantity"
+     },
+     "profit": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Profit"
+     },
+     "margin": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Margin"
+     },
+     "roas": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Roas"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     }
+    },
+    "type": "object",
+    "required": [
+     "owner_id",
+     "leads",
+     "won",
+     "lost",
+     "conversion",
+     "revenue",
+     "avg_deal",
+     "spend",
+     "cpl",
+     "quantity",
+     "name"
+    ],
+    "title": "DirectorOwnerOut"
+   },
    "EmailSequenceIn": {
     "properties": {
      "name": {
@@ -33264,6 +37200,38 @@
      "contact_id"
     ],
     "title": "EnrollIn"
+   },
+   "EnrollmentOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "next_send_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next Send At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "status",
+     "next_send_at"
+    ],
+    "title": "EnrollmentOut"
    },
    "EventIn": {
     "properties": {
@@ -33683,6 +37651,39 @@
      "full_name"
     ],
     "title": "EventLeadIn"
+   },
+   "EventLeadOut": {
+    "properties": {
+     "contact_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Contact Id"
+     },
+     "deal_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Deal Id"
+     },
+     "enrollment_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Enrollment Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "contact_id",
+     "deal_id",
+     "enrollment_id"
+    ],
+    "title": "EventLeadOut"
    },
    "EventOut": {
     "properties": {
@@ -34677,6 +38678,35 @@
     ],
     "title": "ExportDocumentIn"
    },
+   "ExportPriceComponentsOut": {
+    "properties": {
+     "factory": {
+      "type": "string",
+      "title": "Factory"
+     },
+     "packaging": {
+      "type": "string",
+      "title": "Packaging"
+     },
+     "freight": {
+      "type": "string",
+      "title": "Freight"
+     },
+     "insurance": {
+      "type": "string",
+      "title": "Insurance"
+     }
+    },
+    "type": "object",
+    "required": [
+     "factory",
+     "packaging",
+     "freight",
+     "insurance"
+    ],
+    "title": "ExportPriceComponentsOut",
+    "description": "1 m² uchun tarkib."
+   },
    "ExportPriceIn": {
     "properties": {
      "product_id": {
@@ -34727,6 +38757,79 @@
      "destination_country"
     ],
     "title": "ExportPriceIn"
+   },
+   "ExportPriceOut": {
+    "properties": {
+     "product": {
+      "type": "string",
+      "title": "Product"
+     },
+     "currency": {
+      "type": "string",
+      "title": "Currency"
+     },
+     "area_m2": {
+      "type": "string",
+      "title": "Area M2"
+     },
+     "containers": {
+      "type": "integer",
+      "title": "Containers"
+     },
+     "components_per_m2": {
+      "$ref": "#/components/schemas/ExportPriceComponentsOut"
+     },
+     "variants": {
+      "items": {
+       "$ref": "#/components/schemas/ExportPriceVariantOut"
+      },
+      "type": "array",
+      "title": "Variants"
+     }
+    },
+    "type": "object",
+    "required": [
+     "product",
+     "currency",
+     "area_m2",
+     "containers",
+     "components_per_m2",
+     "variants"
+    ],
+    "title": "ExportPriceOut"
+   },
+   "ExportPriceVariantOut": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "enum": [
+       "FCA",
+       "CIP",
+       "DAP"
+      ],
+      "title": "Code"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "per_m2": {
+      "type": "string",
+      "title": "Per M2"
+     },
+     "total": {
+      "type": "string",
+      "title": "Total"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "label",
+     "per_m2",
+     "total"
+    ],
+    "title": "ExportPriceVariantOut"
    },
    "FileOut": {
     "properties": {
@@ -34779,6 +38882,125 @@
      "url"
     ],
     "title": "FileOut"
+   },
+   "FunnelOut": {
+    "properties": {
+     "stages": {
+      "items": {
+       "$ref": "#/components/schemas/FunnelStageOut"
+      },
+      "type": "array",
+      "title": "Stages"
+     },
+     "show_rate": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Show Rate"
+     },
+     "offer_rate": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Offer Rate"
+     },
+     "close_rate": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Close Rate"
+     },
+     "cash_collected": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cash Collected"
+     },
+     "bottleneck": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "scheduled",
+         "held",
+         "offered",
+         "won"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bottleneck"
+     }
+    },
+    "type": "object",
+    "required": [
+     "stages",
+     "show_rate",
+     "offer_rate",
+     "close_rate",
+     "cash_collected",
+     "bottleneck"
+    ],
+    "title": "FunnelOut"
+   },
+   "FunnelStageOut": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "enum": [
+       "leads",
+       "scheduled",
+       "held",
+       "offered",
+       "won"
+      ],
+      "title": "Code"
+     },
+     "count": {
+      "type": "integer",
+      "title": "Count"
+     },
+     "rate": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rate"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "count",
+     "rate"
+    ],
+    "title": "FunnelStageOut"
    },
    "FxRateIn": {
     "properties": {
@@ -35387,6 +39609,68 @@
      "errors"
     ],
     "title": "ImportJobOut"
+   },
+   "InsightOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "kind": {
+      "type": "string",
+      "title": "Kind"
+     },
+     "period_start": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Period Start"
+     },
+     "period_end": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Period End"
+     },
+     "source": {
+      "type": "string",
+      "title": "Source"
+     },
+     "content": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Content"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "kind",
+     "period_start",
+     "period_end",
+     "source",
+     "content",
+     "created_at"
+    ],
+    "title": "InsightOut"
    },
    "IntegrationIn": {
     "properties": {
@@ -36152,6 +40436,7 @@
     ],
     "title": "InvoiceOutPage"
    },
+   "JsonValue": {},
    "KanbanOut": {
     "properties": {
      "pipeline_id": {
@@ -36575,6 +40860,42 @@
      "items"
     ],
     "title": "KpiPlanOutPage"
+   },
+   "KpiTeamRowOut": {
+    "properties": {
+     "membership_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Membership Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "fact": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Fact"
+     },
+     "plan": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Plan"
+     }
+    },
+    "type": "object",
+    "required": [
+     "membership_id",
+     "name",
+     "fact",
+     "plan"
+    ],
+    "title": "KpiTeamRowOut",
+    "description": "Reyting qatori. `fact`/`plan` kalitlari — ko'rsatkich kodlari; `profit` faqat\n`finance.view_margin` bilan."
    },
    "LeadIn": {
     "properties": {
@@ -37314,6 +41635,52 @@
     ],
     "title": "LeadSourceOutPage"
    },
+   "LeaderboardRowOut": {
+    "properties": {
+     "rank": {
+      "type": "integer",
+      "title": "Rank"
+     },
+     "partner_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Partner Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "level": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Level"
+     },
+     "points_year": {
+      "type": "integer",
+      "title": "Points Year"
+     }
+    },
+    "type": "object",
+    "required": [
+     "rank",
+     "partner_id",
+     "name",
+     "code",
+     "level",
+     "points_year"
+    ],
+    "title": "LeaderboardRowOut"
+   },
    "LostReasonIn": {
     "properties": {
      "code": {
@@ -37613,6 +41980,118 @@
     "type": "object",
     "title": "MarkReadIn"
    },
+   "MarketBucketOut": {
+    "properties": {
+     "market": {
+      "type": "string",
+      "title": "Market"
+     },
+     "leads": {
+      "type": "integer",
+      "title": "Leads"
+     },
+     "won": {
+      "type": "integer",
+      "title": "Won"
+     },
+     "lost": {
+      "type": "integer",
+      "title": "Lost"
+     },
+     "conversion": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Conversion"
+     },
+     "revenue": {
+      "type": "string",
+      "title": "Revenue"
+     },
+     "avg_deal": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Avg Deal"
+     },
+     "spend": {
+      "type": "string",
+      "title": "Spend"
+     },
+     "cpl": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cpl"
+     },
+     "quantity": {
+      "type": "string",
+      "title": "Quantity"
+     },
+     "profit": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Profit"
+     },
+     "margin": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Margin"
+     },
+     "roas": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Roas"
+     }
+    },
+    "type": "object",
+    "required": [
+     "market",
+     "leads",
+     "won",
+     "lost",
+     "conversion",
+     "revenue",
+     "avg_deal",
+     "spend",
+     "cpl",
+     "quantity"
+    ],
+    "title": "MarketBucketOut"
+   },
    "MeOut": {
     "properties": {
      "account_id": {
@@ -37650,6 +42129,11 @@
      "mfa_setup_required": {
       "type": "boolean",
       "title": "Mfa Setup Required"
+     },
+     "telegram_linked": {
+      "type": "boolean",
+      "title": "Telegram Linked",
+      "default": false
      },
      "tenant": {
       "$ref": "#/components/schemas/TenantOut"
@@ -38868,6 +43352,75 @@
     ],
     "title": "OfferOutPage"
    },
+   "OnboardingOut": {
+    "properties": {
+     "steps": {
+      "items": {
+       "$ref": "#/components/schemas/OnboardingStepOut"
+      },
+      "type": "array",
+      "title": "Steps"
+     },
+     "done": {
+      "type": "integer",
+      "title": "Done"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     }
+    },
+    "type": "object",
+    "required": [
+     "steps",
+     "done",
+     "total"
+    ],
+    "title": "OnboardingOut"
+   },
+   "OnboardingStepOut": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "enum": [
+       "template",
+       "products",
+       "contacts_import",
+       "channels",
+       "team"
+      ],
+      "title": "Code"
+     },
+     "done": {
+      "type": "boolean",
+      "title": "Done"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "done"
+    ],
+    "title": "OnboardingStepOut"
+   },
+   "OpenPipelineOut": {
+    "properties": {
+     "count": {
+      "type": "integer",
+      "title": "Count"
+     },
+     "amount": {
+      "type": "string",
+      "title": "Amount"
+     }
+    },
+    "type": "object",
+    "required": [
+     "count",
+     "amount"
+    ],
+    "title": "OpenPipelineOut"
+   },
    "OpportunityIn": {
     "properties": {
      "kind": {
@@ -39256,6 +43809,126 @@
      "items"
     ],
     "title": "OpportunityOutPage"
+   },
+   "OwnerBucketOut": {
+    "properties": {
+     "owner_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Owner Id"
+     },
+     "leads": {
+      "type": "integer",
+      "title": "Leads"
+     },
+     "won": {
+      "type": "integer",
+      "title": "Won"
+     },
+     "lost": {
+      "type": "integer",
+      "title": "Lost"
+     },
+     "conversion": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Conversion"
+     },
+     "revenue": {
+      "type": "string",
+      "title": "Revenue"
+     },
+     "avg_deal": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Avg Deal"
+     },
+     "spend": {
+      "type": "string",
+      "title": "Spend"
+     },
+     "cpl": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cpl"
+     },
+     "quantity": {
+      "type": "string",
+      "title": "Quantity"
+     },
+     "profit": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Profit"
+     },
+     "margin": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Margin"
+     },
+     "roas": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Roas"
+     }
+    },
+    "type": "object",
+    "required": [
+     "owner_id",
+     "leads",
+     "won",
+     "lost",
+     "conversion",
+     "revenue",
+     "avg_deal",
+     "spend",
+     "cpl",
+     "quantity"
+    ],
+    "title": "OwnerBucketOut"
    },
    "PartnerIn": {
     "properties": {
@@ -40166,6 +44839,43 @@
      "items"
     ],
     "title": "PipelineOutPage"
+   },
+   "PlanOut": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "name": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Name"
+     },
+     "price_monthly": {
+      "type": "string",
+      "title": "Price Monthly"
+     },
+     "currency": {
+      "type": "string",
+      "title": "Currency"
+     },
+     "limits": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Limits"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "name",
+     "price_monthly",
+     "currency",
+     "limits"
+    ],
+    "title": "PlanOut"
    },
    "PlaybookIn": {
     "properties": {
@@ -41730,6 +46440,30 @@
     ],
     "title": "ProductOutPage"
    },
+   "ProductRecommendationOut": {
+    "properties": {
+     "product_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Product Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "buyers": {
+      "type": "integer",
+      "title": "Buyers"
+     }
+    },
+    "type": "object",
+    "required": [
+     "product_id",
+     "name",
+     "buyers"
+    ],
+    "title": "ProductRecommendationOut"
+   },
    "QuoteCreateIn": {
     "properties": {
      "deal_id": {
@@ -42078,6 +46812,44 @@
      "items"
     ],
     "title": "QuoteOutPage"
+   },
+   "RecommendationOut": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "severity": {
+      "type": "string",
+      "enum": [
+       "high",
+       "medium",
+       "low"
+      ],
+      "title": "Severity"
+     },
+     "params": {
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "object",
+      "title": "Params"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "severity",
+     "params"
+    ],
+    "title": "RecommendationOut"
    },
    "ReferralIn": {
     "properties": {
@@ -42604,6 +47376,162 @@
     ],
     "title": "ReplyTemplateOutPage"
    },
+   "ReportOut": {
+    "properties": {
+     "period": {
+      "$ref": "#/components/schemas/ReportPeriodOut"
+     },
+     "currency": {
+      "type": "string",
+      "title": "Currency"
+     },
+     "totals": {
+      "$ref": "#/components/schemas/BucketOut"
+     },
+     "cash_in": {
+      "type": "string",
+      "title": "Cash In"
+     },
+     "refunds": {
+      "type": "string",
+      "title": "Refunds"
+     },
+     "expenses": {
+      "type": "string",
+      "title": "Expenses"
+     },
+     "ad_spend": {
+      "type": "string",
+      "title": "Ad Spend"
+     },
+     "new_customers": {
+      "type": "integer",
+      "title": "New Customers"
+     },
+     "cac": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cac"
+     },
+     "avg_first_response_seconds": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Avg First Response Seconds"
+     },
+     "avg_speed_to_lead_minutes": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Avg Speed To Lead Minutes"
+     },
+     "lost_by_category": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "type": "object",
+      "title": "Lost By Category"
+     },
+     "by_source": {
+      "items": {
+       "$ref": "#/components/schemas/SourceBucketOut"
+      },
+      "type": "array",
+      "title": "By Source"
+     },
+     "by_owner": {
+      "items": {
+       "$ref": "#/components/schemas/OwnerBucketOut"
+      },
+      "type": "array",
+      "title": "By Owner"
+     },
+     "by_market": {
+      "items": {
+       "$ref": "#/components/schemas/MarketBucketOut"
+      },
+      "type": "array",
+      "title": "By Market"
+     },
+     "fx_missing": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Fx Missing"
+     },
+     "net_profit": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Net Profit"
+     }
+    },
+    "type": "object",
+    "required": [
+     "period",
+     "currency",
+     "totals",
+     "cash_in",
+     "refunds",
+     "expenses",
+     "ad_spend",
+     "new_customers",
+     "cac",
+     "avg_first_response_seconds",
+     "avg_speed_to_lead_minutes",
+     "lost_by_category",
+     "by_source",
+     "by_owner",
+     "by_market",
+     "fx_missing"
+    ],
+    "title": "ReportOut"
+   },
+   "ReportPeriodOut": {
+    "properties": {
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "start": {
+      "type": "string",
+      "title": "Start"
+     },
+     "end": {
+      "type": "string",
+      "title": "End"
+     }
+    },
+    "type": "object",
+    "required": [
+     "label",
+     "start",
+     "end"
+    ],
+    "title": "ReportPeriodOut"
+   },
    "ReserveIn": {
     "properties": {
      "deal_id": {
@@ -42645,6 +47573,121 @@
      "quantity"
     ],
     "title": "ReserveIn"
+   },
+   "RetentionAtRiskOut": {
+    "properties": {
+     "count": {
+      "type": "integer",
+      "title": "Count"
+     },
+     "lifetime_revenue": {
+      "type": "string",
+      "title": "Lifetime Revenue"
+     }
+    },
+    "type": "object",
+    "required": [
+     "count",
+     "lifetime_revenue"
+    ],
+    "title": "RetentionAtRiskOut"
+   },
+   "RetentionCohortOut": {
+    "properties": {
+     "cohort": {
+      "type": "string",
+      "title": "Cohort"
+     },
+     "customers": {
+      "type": "integer",
+      "title": "Customers"
+     },
+     "returned": {
+      "type": "integer",
+      "title": "Returned"
+     },
+     "rate": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rate"
+     }
+    },
+    "type": "object",
+    "required": [
+     "cohort",
+     "customers",
+     "returned",
+     "rate"
+    ],
+    "title": "RetentionCohortOut"
+   },
+   "RetentionMetricsOut": {
+    "properties": {
+     "currency": {
+      "type": "string",
+      "title": "Currency"
+     },
+     "buyers": {
+      "type": "integer",
+      "title": "Buyers"
+     },
+     "repeat_share": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Repeat Share"
+     },
+     "churn_rate": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Churn Rate"
+     },
+     "at_risk": {
+      "$ref": "#/components/schemas/RetentionAtRiskOut"
+     },
+     "by_status": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "type": "object",
+      "title": "By Status"
+     },
+     "cohorts": {
+      "items": {
+       "$ref": "#/components/schemas/RetentionCohortOut"
+      },
+      "type": "array",
+      "title": "Cohorts"
+     }
+    },
+    "type": "object",
+    "required": [
+     "currency",
+     "buyers",
+     "repeat_share",
+     "churn_rate",
+     "at_risk",
+     "by_status",
+     "cohorts"
+    ],
+    "title": "RetentionMetricsOut"
    },
    "RethinkIn": {
     "properties": {
@@ -43116,6 +48159,83 @@
     "additionalProperties": false,
     "type": "object",
     "title": "RolePatchIn"
+   },
+   "RouteStopOut": {
+    "properties": {
+     "site_object_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Site Object Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "lat": {
+      "type": "number",
+      "title": "Lat"
+     },
+     "lng": {
+      "type": "number",
+      "title": "Lng"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "task_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Task Id"
+     },
+     "distance_km": {
+      "type": "number",
+      "title": "Distance Km"
+     }
+    },
+    "type": "object",
+    "required": [
+     "site_object_id",
+     "name",
+     "lat",
+     "lng",
+     "status",
+     "task_id",
+     "distance_km"
+    ],
+    "title": "RouteStopOut"
+   },
+   "SalesGapFinding": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "const": "sales_gap",
+      "title": "Code"
+     },
+     "content_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Content Id"
+     },
+     "leads": {
+      "type": "integer",
+      "title": "Leads"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "content_id",
+     "leads"
+    ],
+    "title": "SalesGapFinding"
    },
    "SampleIn": {
     "properties": {
@@ -45302,6 +50422,60 @@
     ],
     "title": "SiteObjectOutPage"
    },
+   "SiteProfileOut": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "languages": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Languages"
+     },
+     "default_language": {
+      "type": "string",
+      "title": "Default Language"
+     },
+     "currency": {
+      "type": "string",
+      "title": "Currency"
+     },
+     "modules": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Modules"
+     },
+     "site": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Site"
+     },
+     "content": {
+      "additionalProperties": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "object",
+      "title": "Content"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "languages",
+     "default_language",
+     "currency",
+     "modules",
+     "site",
+     "content"
+    ],
+    "title": "SiteProfileOut"
+   },
    "SocialStatsIn": {
     "properties": {
      "platform": {
@@ -45663,6 +50837,141 @@
      "items"
     ],
     "title": "SocialStatsOutPage"
+   },
+   "SourceBucketOut": {
+    "properties": {
+     "source_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "channel": {
+      "type": "string",
+      "title": "Channel"
+     },
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "leads": {
+      "type": "integer",
+      "title": "Leads"
+     },
+     "won": {
+      "type": "integer",
+      "title": "Won"
+     },
+     "lost": {
+      "type": "integer",
+      "title": "Lost"
+     },
+     "conversion": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Conversion"
+     },
+     "revenue": {
+      "type": "string",
+      "title": "Revenue"
+     },
+     "avg_deal": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Avg Deal"
+     },
+     "spend": {
+      "type": "string",
+      "title": "Spend"
+     },
+     "cpl": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cpl"
+     },
+     "quantity": {
+      "type": "string",
+      "title": "Quantity"
+     },
+     "profit": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Profit"
+     },
+     "margin": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Margin"
+     },
+     "roas": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Roas"
+     }
+    },
+    "type": "object",
+    "required": [
+     "source_id",
+     "name",
+     "channel",
+     "code",
+     "leads",
+     "won",
+     "lost",
+     "conversion",
+     "revenue",
+     "avg_deal",
+     "spend",
+     "cpl",
+     "quantity"
+    ],
+    "title": "SourceBucketOut"
    },
    "StageIn": {
     "properties": {
@@ -47233,6 +52542,38 @@
      "items"
     ],
     "title": "TaskOutPage"
+   },
+   "TelegramLinkOut": {
+    "properties": {
+     "url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Url"
+     },
+     "start_parameter": {
+      "type": "string",
+      "title": "Start Parameter"
+     },
+     "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Expires At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "url",
+     "start_parameter",
+     "expires_at"
+    ],
+    "title": "TelegramLinkOut",
+    "description": "Xodimlar botida ochiladigan bir martalik havola (Mini App'ga kirish uchun)."
    },
    "TelegramLoginIn": {
     "properties": {
@@ -48990,6 +54331,51 @@
     ],
     "title": "TouchIn"
    },
+   "TrendPointOut": {
+    "properties": {
+     "day": {
+      "type": "string",
+      "format": "date",
+      "title": "Day"
+     },
+     "leads": {
+      "type": "integer",
+      "title": "Leads"
+     },
+     "won": {
+      "type": "integer",
+      "title": "Won"
+     },
+     "revenue": {
+      "type": "string",
+      "title": "Revenue"
+     },
+     "cash": {
+      "type": "string",
+      "title": "Cash"
+     },
+     "profit": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Profit"
+     }
+    },
+    "type": "object",
+    "required": [
+     "day",
+     "leads",
+     "won",
+     "revenue",
+     "cash"
+    ],
+    "title": "TrendPointOut"
+   },
    "UnitIn": {
     "properties": {
      "code": {
@@ -49819,6 +55205,56 @@
      "items"
     ],
     "title": "VisitOutPage"
+   },
+   "WeakCtaFinding": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "const": "weak_cta",
+      "title": "Code"
+     },
+     "content_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Content Id"
+     },
+     "views": {
+      "type": "integer",
+      "title": "Views"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "content_id",
+     "views"
+    ],
+    "title": "WeakCtaFinding"
+   },
+   "WeakHookFinding": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "const": "weak_hook",
+      "title": "Code"
+     },
+     "content_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Content Id"
+     },
+     "retention_3s": {
+      "type": "string",
+      "title": "Retention 3S"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "content_id",
+     "retention_3s"
+    ],
+    "title": "WeakHookFinding"
    },
    "WebhookInfoOut": {
     "properties": {

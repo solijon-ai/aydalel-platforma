@@ -213,3 +213,59 @@ class ExportPriceIn(In):
 
 class ExportDocumentIn(In):
     kind: Literal["proforma", "invoice", "packing_list", "dop", "certificates"]
+
+
+# --- Javob sxemalari ---
+
+
+class CompetitorRowOut(BaseModel):
+    name: str
+    inn: str | None
+    wins: int
+    total: Decimal
+    avg: Decimal | None
+    share: Decimal | None
+
+
+class CompetitorsOut(BaseModel):
+    competitors: list[CompetitorRowOut]
+    our_participations: int
+    our_wins: int
+    avg_price_gap: Decimal | None
+
+
+class EventLeadOut(BaseModel):
+    contact_id: UUID
+    deal_id: UUID
+    enrollment_id: UUID | None
+
+
+class ExportPriceComponentsOut(BaseModel):
+    """1 m² uchun tarkib."""
+
+    factory: Decimal
+    packaging: Decimal
+    freight: Decimal
+    insurance: Decimal
+
+
+class ExportPriceVariantOut(BaseModel):
+    code: Literal["FCA", "CIP", "DAP"]
+    label: str
+    per_m2: Decimal
+    total: Decimal
+
+
+class ExportPriceOut(BaseModel):
+    product: str
+    currency: str
+    area_m2: Decimal
+    containers: int
+    components_per_m2: ExportPriceComponentsOut
+    variants: list[ExportPriceVariantOut]
+
+
+class EnrollmentOut(BaseModel):
+    id: UUID
+    status: str
+    next_send_at: datetime | None

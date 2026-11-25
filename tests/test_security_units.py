@@ -329,3 +329,15 @@ def test_language_negotiation() -> None:
     assert i18n.pick_language(None) == "uz"
     assert i18n.translate("auth.forbidden", "en") == "You do not have permission for this action."
     assert i18n.translate("no.such.key", "ru") == "no.such.key"
+
+
+def test_localized_fallback_prefers_english_for_foreign_languages() -> None:
+    from platform_core.i18n import localized
+
+    name = {"uz": "Silliqlangan", "ru": "Полированный", "en": "Polished"}
+    assert localized(name, "zh") == "Polished"
+    assert localized(name, "tr") == "Polished"
+    assert localized(name, "ru") == "Полированный"
+    assert localized({"uz": "Nav"}, "zh") == "Nav"
+    assert localized({"en": "Grade"}, "ru") == "Grade"
+    assert localized({}, "uz") == ""

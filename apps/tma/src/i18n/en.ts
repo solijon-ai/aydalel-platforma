@@ -94,6 +94,7 @@ export const en: Record<MessageKey, string> = {
   "deals.reserve": "Reserve",
   "deals.reserve_days": "{days} d",
   "deals.reserved": "Reserved",
+  "deals.reserved_qty": "Reserved: {qty}",
   "deals.script": "Call script (CLOSER)",
   "deals.make_quote": "Quote",
   "deals.no_conversation": "No conversation with this client yet",

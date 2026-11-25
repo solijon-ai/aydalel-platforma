@@ -113,7 +113,9 @@ export function LeadForm({
         role="status"
         className={`rounded-xl p-5 ${dark ? "bg-white/10 text-white" : "bg-white text-stone-ink"}`}
       >
-        <p className="font-semibold">{format(labels.success, { ref: status.reference || "—" })}</p>
+        <p className="font-semibold">
+          {format(labels.success, { ref: shortReference(status.reference) })}
+        </p>
         {successLink ? (
           <a href={successLink.href} target="_blank" rel="noopener" className="btn-primary mt-4">
             {successLink.label}
@@ -220,4 +222,9 @@ export function LeadForm({
       </p>
     </form>
   );
+}
+
+/** Mijozga ko'rsatiladigan qisqa raqam (to'liq kalit Pixel/CAPI event_id sifatida qoladi). */
+export function shortReference(reference: string): string {
+  return reference ? `#${reference.slice(-6).toUpperCase()}` : "—";
 }

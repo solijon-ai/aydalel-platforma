@@ -94,6 +94,7 @@ export const ru: Record<MessageKey, string> = {
   "deals.reserve": "Бронь",
   "deals.reserve_days": "{days} дн.",
   "deals.reserved": "Забронировано",
+  "deals.reserved_qty": "Бронь: {qty}",
   "deals.script": "Скрипт разговора (CLOSER)",
   "deals.make_quote": "Коммерческое предложение",
   "deals.no_conversation": "С этим клиентом ещё нет переписки",

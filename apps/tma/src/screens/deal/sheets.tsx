@@ -345,11 +345,14 @@ export function ReserveSheet({
     { product_id: productId ?? undefined, limit: 50 },
     { enabled: open && Boolean(productId) },
   );
-  const [batch, setBatch] = useState<string | null>(null);
-  const [qty, setQty] = useState(defaultQty);
+  const [picked, setBatch] = useState<string | null>(null);
+  // "85.000" emas, "85" — menejer o'zgartiradigan qiymat.
+  const [qty, setQty] = useState(() => trimDecimal(defaultQty));
   const [days, setDays] = useState(3);
   const normalized = normalizeDecimalInput(qty);
   const free = (batches.data?.items ?? []).filter((b) => isPositive(batchFree(b)));
+  // Bitta partiya bo'lsa — tanlangan hisoblanadi (ortiqcha bosish yo'q).
+  const batch = picked ?? (free.length === 1 ? (free[0]?.id ?? null) : null);
   return (
     <Sheet open={open} onClose={onClose} title={t("deals.reserve")}>
       {batches.isLoading && <Spinner />}
@@ -401,4 +404,8 @@ export function ReserveSheet({
       </Button>
     </Sheet>
   );
+}
+
+function trimDecimal(value: string): string {
+  return value.includes(".") ? value.replace(/\.?0+$/, "") : value;
 }

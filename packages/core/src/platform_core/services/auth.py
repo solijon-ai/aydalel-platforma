@@ -80,6 +80,13 @@ async def _record_event(
     await session.flush()
 
 
+async def record_event(
+    session: AsyncSession, key: str, kind: str, account_id: UUID | None = None
+) -> None:
+    """Kirish jurnaliga (auth_events) yozuv — boshqa servislar uchun."""
+    await _record_event(session, key, kind, account_id)
+
+
 async def _recent_failures(session: AsyncSession, key: str) -> int:
     """Oxirgi muvaffaqiyatli kirishdan keyingi, oyna ichidagi muvaffaqiyatsiz urinishlar."""
     settings = get_settings()

@@ -18,7 +18,16 @@ from platform_core.db.session import db_context
 from platform_core.errors import AuthError, NotFound, ValidationFailed
 from platform_core.models import Tenant
 from platform_core.rbac import Principal
-from platform_core.schemas.sales import KpiMeOut, ScriptOut, ScriptStepIn, TelephonyEvent, VisitIn
+from platform_core.schemas.analytics import FunnelOut
+from platform_core.schemas.sales import (
+    KpiMeOut,
+    KpiTeamRowOut,
+    RouteStopOut,
+    ScriptOut,
+    ScriptStepIn,
+    TelephonyEvent,
+    VisitIn,
+)
 from platform_core.services import (
     field_sales,
     integrations,
@@ -55,7 +64,7 @@ async def deal_script_step(
     )
 
 
-@router.get("/analytics/funnel")
+@router.get("/analytics/funnel", response_model=FunnelOut, response_model_exclude_unset=True)
 async def sales_funnel(
     session: SessionDep,
     principal: SalesRead,
@@ -87,7 +96,7 @@ async def kpi_me(session: SessionDep, principal: KpiRead, period: date | None = 
     return await kpi.my_kpi(session, principal, period)
 
 
-@router.get("/kpi/team")
+@router.get("/kpi/team", response_model=list[KpiTeamRowOut], response_model_exclude_unset=True)
 async def kpi_team(
     session: SessionDep, principal: KpiRead, period: date | None = None
 ) -> list[dict[str, Any]]:
@@ -113,7 +122,7 @@ async def create_visit(
     return VisitOut.model_validate(resources.serialize(field_sales.VISITS, principal, visit))
 
 
-@router.get("/visits/route")
+@router.get("/visits/route", response_model=list[RouteStopOut], response_model_exclude_unset=True)
 async def visit_route(
     session: SessionDep,
     principal: VisitsRead,

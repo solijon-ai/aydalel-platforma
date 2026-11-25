@@ -1,0 +1,133 @@
+# Demo ma'lumot (faqat `make seed-demo`, prod'ga yuklanmaydi). Ismlar, telefonlar, narxlar —
+# o'ylab topilgan; haqiqiy mijoz ma'lumoti emas. Sanalar bugundan orqaga `days_ago` bilan.
+# Format: platform_core/demo_data.py.
+
+# Bitimda `price_list` berilmasa shu narx turi (berilmasa — standart narx ro'yxati).
+default_price_list: cash_usd
+
+fx_rates:
+  - {currency: USD, rate: "12750.00"}
+
+products:
+  - sku: KS-3-P
+    name: {uz: "Ko'k saroy granit, 3 sm, silliqlangan", ru: "Гранит Кок сарой, 3 см, полированный", en: "Kok Saroy granite, 3 cm, polished"}
+    category: granite
+    unit_code: m2
+    attributes: {stone_type: kok_saroy, grade: a, thickness_cm: 3, finish: polished, size: "60x30"}
+    prices: {cash_usd: "28.00", wholesale: "25.00", export: "31.00", transfer_uzs: "372000.00"}
+    cost: "16.50"
+    stock: [{batch_code: "KS3-2611", location: "A-1", grade: A, quantity: "1450"}]
+  - sku: KS-2-F
+    name: {uz: "Ko'k saroy granit, 2 sm, termo", ru: "Гранит Кок сарой, 2 см, термо", en: "Kok Saroy granite, 2 cm, flamed"}
+    category: granite
+    unit_code: m2
+    attributes: {stone_type: kok_saroy, grade: a, thickness_cm: 2, finish: flamed, size: "60x30"}
+    prices: {cash_usd: "22.00", wholesale: "19.50", export: "24.00", transfer_uzs: "292000.00"}
+    cost: "12.80"
+    stock: [{batch_code: "KS2-2610", location: "A-2", grade: A, quantity: "980"}]
+  - sku: BD-3-P
+    name: {uz: "Black Diamond granit, 3 sm, silliqlangan", ru: "Гранит Black Diamond, 3 см, полированный", en: "Black Diamond granite, 3 cm, polished"}
+    category: granite
+    unit_code: m2
+    attributes: {stone_type: black_diamond, grade: a, thickness_cm: 3, finish: polished, size: "60x40"}
+    prices: {cash_usd: "38.00", wholesale: "34.00", export: "42.00", transfer_uzs: "505000.00"}
+    cost: "23.00"
+    stock: [{batch_code: "BD3-2609", location: "B-1", grade: A, quantity: "420"}]
+  - sku: KS-B-3
+    name: {uz: "Granit B nav, 3 sm", ru: "Гранит сорт B, 3 см", en: "Granite grade B, 3 cm"}
+    category: granite
+    unit_code: m2
+    attributes: {stone_type: kok_saroy, grade: b, thickness_cm: 3, finish: flamed}
+    prices: {cash_usd: "15.00", wholesale: "13.50", transfer_uzs: "199000.00"}
+    cost: "9.20"
+    stock: [{batch_code: "KSB-2611", location: "C-1", grade: B, quantity: "2100"}]
+  - sku: BR-6
+    name: {uz: "Granit bruschatka, 6 sm", ru: "Гранитная брусчатка, 6 см", en: "Granite paving stone, 6 cm"}
+    category: paving
+    unit_code: m2
+    attributes: {stone_type: kok_saroy, grade: a, thickness_cm: 6, size: "10x10"}
+    prices: {cash_usd: "19.00", wholesale: "17.00", transfer_uzs: "252000.00"}
+    cost: "11.00"
+    stock: [{batch_code: "BR6-2610", location: "D-1", grade: A, quantity: "3200"}]
+  - sku: BRD-1
+    name: {uz: "Granit bordyur 100x30x15", ru: "Гранитный бордюр 100x30x15", en: "Granite curb 100x30x15"}
+    category: curb
+    unit_code: m
+    attributes: {stone_type: kok_saroy, grade: a, size: "100x30x15"}
+    prices: {cash_usd: "11.00", wholesale: "9.80", transfer_uzs: "146000.00"}
+    cost: "6.40"
+    stock: [{batch_code: "BRD-2611", location: "D-2", grade: A, quantity: "1800"}]
+  - sku: POL-2
+    name: {uz: "Granit polosa, 2 sm", ru: "Гранитная полоса, 2 см", en: "Granite strip, 2 cm"}
+    category: granite
+    unit_code: m
+    attributes: {stone_type: kok_saroy, grade: a, thickness_cm: 2, size: "100x10"}
+    prices: {cash_usd: "4.50", wholesale: "4.00", transfer_uzs: "60000.00"}
+    cost: "2.40"
+    stock: [{batch_code: "POL-2611", location: "A-3", grade: A, quantity: "5400"}]
+  - sku: SHB-20
+    name: {uz: "Shlakoblok 390x190x188", ru: "Шлакоблок 390x190x188", en: "Cinder block 390x190x188"}
+    category: blocks
+    unit_code: pcs
+    attributes: {size: "390x190x188"}
+    prices: {cash_usd: "0.45", wholesale: "0.40", transfer_uzs: "6000.00"}
+    cost: "0.28"
+    stock: [{batch_code: "SHB-2611", location: "Hovli", quantity: "42000"}]
+
+ad_campaigns:
+  - {key: ig_main, platform: meta, name: "Instagram — granit plitka (Navoiy)", utm_campaign: ig_granit, daily_spend: "18.00", daily_clicks: 140}
+  - {key: g_search, platform: google, name: "Google qidiruv — bruschatka", utm_campaign: g_bruschatka, daily_spend: "9.00", daily_clicks: 45}
+
+contacts:
+  - {key: c01, full_name: "Jasur Rahimov", kind: private, phone: "+998901110101", city: "Navoiy", owner: menejer1, campaign: ig_main}
+  - {key: c02, full_name: "Dilnoza Karimova", kind: designer, phone: "+998901110102", city: "Toshkent", owner: menejer1, campaign: ig_main}
+  - {key: c03, full_name: "Bekzod Toshpo'latov", kind: builder, phone: "+998901110103", city: "Navoiy", owner: menejer2, source: field, company: "Navoiy Qurilish Servis"}
+  - {key: c04, full_name: "Sardor Aliyev", kind: shop, phone: "+998901110104", city: "Buxoro", owner: menejer2, source: phone, company: "Buxoro Tosh Savdo"}
+  - {key: c05, full_name: "Malika Yusupova", kind: private, phone: "+998901110105", city: "Samarqand", owner: menejer1, source: site}
+  - {key: c06, full_name: "Otabek Nurmatov", kind: master, phone: "+998901110106", city: "Karmana", owner: menejer2, source: referral}
+  - {key: c07, full_name: "Aziz Qodirov", kind: builder, phone: "+998901110107", city: "Toshkent", owner: menejer1, campaign: g_search, company: "Poytaxt Build"}
+  - {key: c08, full_name: "Nodira Ismoilova", kind: private, phone: "+998901110108", city: "Navoiy", owner: menejer2, source: telegram}
+  - {key: c09, full_name: "Mehmet Yilmaz", kind: importer, phone: "+905321110109", city: "Istanbul", country: TR, language: tr, owner: menejer1, source: exhibition, company: "Yilmaz Mermer Ltd"}
+  - {key: c10, full_name: "Rustam Ergashev", kind: distributor, phone: "+998901110110", city: "Qarshi", owner: menejer2, source: walk_in, company: "Janub Qurilish Materiallari"}
+  - {key: c11, full_name: "Gulnora Xasanova", kind: private, phone: "+998901110111", city: "Navoiy", owner: menejer1, source: instagram}
+  - {key: c12, full_name: "Farrux Saidov", kind: builder, phone: "+998901110112", city: "Zarafshon", owner: menejer2, source: tender, company: "Zarafshon Obod"}
+
+# stage: bosqich kodi; paid: to'langan ulush (0..1); lost: yo'qotish sababi.
+deals:
+  - {title: "Hovli bruschatka 220 m²", contact: c01, stage: delivered, days_ago: 84, items: [{sku: BR-6, quantity: "220"}, {sku: BRD-1, quantity: "90"}], paid: 1}
+  - {title: "Kvartira pol, Ko'k saroy", contact: c02, stage: won, days_ago: 70, items: [{sku: KS-2-F, quantity: "140"}], paid: 1}
+  - {title: "Turar-joy majmuasi fasad", contact: c03, stage: won, days_ago: 62, price_list: wholesale, items: [{sku: KS-3-P, quantity: "650"}, {sku: POL-2, quantity: "400"}], paid: 0.6}
+  - {title: "Do'kon uchun ulgurji partiya", contact: c04, stage: won, days_ago: 55, price_list: wholesale, items: [{sku: KS-B-3, quantity: "900"}, {sku: BRD-1, quantity: "300"}], paid: 1}
+  - {title: "Uy zinapoyasi Black Diamond", contact: c05, stage: won, days_ago: 41, items: [{sku: BD-3-P, quantity: "38"}], paid: 1}
+  - {title: "Usta orqali — hovli", contact: c06, stage: delivered, days_ago: 36, items: [{sku: BR-6, quantity: "160"}], paid: 1, discount: "60.00"}
+  - {title: "Ofis binosi kirish qismi", contact: c07, stage: won, days_ago: 27, items: [{sku: BD-3-P, quantity: "120"}, {sku: KS-3-P, quantity: "200"}], paid: 0.3}
+  - {title: "Shlakoblok — garaj", contact: c08, stage: won, days_ago: 19, items: [{sku: SHB-20, quantity: "6000"}], paid: 1}
+  - {title: "Ko'k saroy — Turkiya konteyner", contact: c09, stage: proforma, pipeline: export, market: export, days_ago: 16, price_list: export, items: [{sku: KS-3-P, quantity: "500"}]}
+  - {title: "Diler: oylik buyurtma", contact: c10, stage: won, days_ago: 9, price_list: wholesale, items: [{sku: KS-2-F, quantity: "400"}, {sku: BRD-1, quantity: "200"}], paid: 0.5}
+  - {title: "Hovli va yo'lak", contact: c11, stage: quoted, days_ago: 6, items: [{sku: BR-6, quantity: "85"}]}
+  - {title: "Maktab obodonlashtirish", contact: c12, stage: submitted, pipeline: tender, days_ago: 12, items: [{sku: BR-6, quantity: "1200"}, {sku: BRD-1, quantity: "600"}]}
+  - {title: "Kottej pol va zinapoya", contact: c02, stage: negotiating, days_ago: 4, items: [{sku: KS-3-P, quantity: "180"}]}
+  - {title: "Restoran terrasasi", contact: c07, stage: meeting, days_ago: 3, items: [{sku: KS-2-F, quantity: "95"}]}
+  - {title: "Hovli — narx so'rovi", contact: c08, stage: contacted, days_ago: 2}
+  - {title: "Instagram'dan so'rov", contact: c11, stage: new, days_ago: 0}
+  - {title: "Uy fasadi — arzonroq topdi", contact: c05, stage: lost, days_ago: 30, items: [{sku: KS-3-P, quantity: "75"}], lost: competitor_cheaper}
+  - {title: "Qarzga so'radi", contact: c01, stage: lost, days_ago: 22, items: [{sku: BD-3-P, quantity: "40"}], lost: credit_requested}
+  - {title: "Rang mos kelmadi", contact: c06, stage: lost, days_ago: 14, items: [{sku: KS-2-F, quantity: "60"}], lost: color_mismatch}
+
+expenses:
+  - {category_code: rent, amount: "1200.00", days_ago: 25, vendor: "Ombor ijarasi"}
+  - {category_code: salary, amount: "4800.00", days_ago: 24, note: "Oylik (demo)"}
+  - {category_code: transport, amount: "640.00", days_ago: 18, vendor: "Yuk tashish"}
+  - {category_code: field_sales, amount: "210.00", days_ago: 11, note: "Dala tashriflari yoqilg'isi"}
+  - {category_code: office, amount: "95.00", days_ago: 5}
+
+tasks:
+  - {title: "Bekzodga qolgan to'lovni eslatish", assignee: menejer2, contact: c03, due_days: -2, kind: call}
+  - {title: "Dilnozaga yangi smeta yuborish", assignee: menejer1, contact: c02, due_days: 1, kind: follow_up}
+  - {title: "Mehmet: namuna yetib keldimi?", assignee: menejer1, contact: c09, due_days: 0, kind: call}
+
+kpi_plans:
+  - {owner: menejer1, metric: revenue, target: "25000"}
+  - {owner: menejer1, metric: leads, target: "30"}
+  - {owner: menejer2, metric: revenue, target: "20000"}
+  - {owner: menejer2, metric: leads, target: "25"}

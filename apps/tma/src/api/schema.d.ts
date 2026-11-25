@@ -202,6 +202,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/telegram-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Telegram Link
+         * @description Telegram'ni shu shaxsga ulash: havola xodimlar botida ochiladi, 15 daqiqa amal qiladi.
+         *
+         *     Bot yuboruvchining Telegram ID sini bog'laydi — shundan keyin Mini App'ga kirish mumkin.
+         */
+        post: operations["telegram_link_api_v1_me_telegram_link_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tenant": {
         parameters: {
             query?: never;
@@ -5076,6 +5098,23 @@ export interface components {
             /** Referrer */
             referrer?: string | null;
         };
+        /**
+         * AudienceOut
+         * @description Reklama auditoriyasi: SHA-256 telefonlar (faqat rozilik berganlar).
+         */
+        AudienceOut: {
+            /** Kind */
+            kind: string;
+            /**
+             * Schema
+             * @constant
+             */
+            schema: "PHONE_SHA256";
+            /** Count */
+            count: number;
+            /** Data */
+            data: string[];
+        };
         /** AuditEntryOut */
         AuditEntryOut: {
             /**
@@ -5349,6 +5388,36 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /**
+         * BillingOut
+         * @description Obuna holati. Obuna yo'q bo'lsa: `plan` null, `status` = "unlimited", davr va modullar yo'q.
+         */
+        BillingOut: {
+            plan: components["schemas"]["BillingPlanOut"] | null;
+            /** Status */
+            status: string;
+            /** Period End */
+            period_end?: string | null;
+            /** Seats Used */
+            seats_used: number;
+            /** Seat Limit */
+            seat_limit: number | null;
+            /** Modules */
+            modules?: string[] | string | null;
+        };
+        /** BillingPlanOut */
+        BillingPlanOut: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: {
+                [key: string]: string;
+            };
+            /** Price Monthly */
+            price_monthly: string;
+            /** Currency */
+            currency: string;
+        };
         /** Body_upload_file_api_v1_files_post */
         Body_upload_file_api_v1_files_post: {
             /** Purpose */
@@ -5367,6 +5436,33 @@ export interface components {
             entity: string;
             /** File */
             file: string;
+        };
+        /** BucketOut */
+        BucketOut: {
+            /** Leads */
+            leads: number;
+            /** Won */
+            won: number;
+            /** Lost */
+            lost: number;
+            /** Conversion */
+            conversion: string | null;
+            /** Revenue */
+            revenue: string;
+            /** Avg Deal */
+            avg_deal: string | null;
+            /** Spend */
+            spend: string;
+            /** Cpl */
+            cpl: string | null;
+            /** Quantity */
+            quantity: string;
+            /** Profit */
+            profit?: string | null;
+            /** Margin */
+            margin?: string | null;
+            /** Roas */
+            roas?: string | null;
         };
         /** CallScoreIn */
         CallScoreIn: {
@@ -5441,6 +5537,38 @@ export interface components {
             items: components["schemas"]["CallScoreOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+        };
+        /** CatalogAttributeOut */
+        CatalogAttributeOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            value: components["schemas"]["JsonValue"];
+            raw: components["schemas"]["JsonValue"];
+        };
+        /** CatalogItemOut */
+        CatalogItemOut: {
+            /** Sku */
+            sku: string;
+            /** Name */
+            name: string;
+            /** Category */
+            category: string | null;
+            /** Unit */
+            unit: string;
+            /** Description */
+            description: string;
+            /** Photos */
+            photos: string[];
+            /** Attributes */
+            attributes: components["schemas"]["CatalogAttributeOut"][];
+            /** Price From */
+            price_from: {
+                [key: string]: string;
+            };
+            /** Availability */
+            availability: ("in_stock" | "on_order") | null;
         };
         /** ChannelIn */
         ChannelIn: {
@@ -5829,6 +5957,32 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /** CompetitorRowOut */
+        CompetitorRowOut: {
+            /** Name */
+            name: string;
+            /** Inn */
+            inn: string | null;
+            /** Wins */
+            wins: number;
+            /** Total */
+            total: string;
+            /** Avg */
+            avg: string | null;
+            /** Share */
+            share: string | null;
+        };
+        /** CompetitorsOut */
+        CompetitorsOut: {
+            /** Competitors */
+            competitors: components["schemas"]["CompetitorRowOut"][];
+            /** Our Participations */
+            our_participations: number;
+            /** Our Wins */
+            our_wins: number;
+            /** Avg Price Gap */
+            avg_price_gap: string | null;
+        };
         /** ConnectOut */
         ConnectOut: {
             /** Webhook Url */
@@ -6015,6 +6169,17 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /** ContentAnalysisOut */
+        ContentAnalysisOut: {
+            /** Best Kind */
+            best_kind: string | null;
+            /** By Kind */
+            by_kind: {
+                [key: string]: components["schemas"]["ContentKindStatsOut"];
+            };
+            /** Findings */
+            findings: (components["schemas"]["WeakHookFinding"] | components["schemas"]["WeakCtaFinding"] | components["schemas"]["SalesGapFinding"])[];
+        };
         /** ContentItemIn */
         ContentItemIn: {
             /**
@@ -6135,6 +6300,50 @@ export interface components {
             items: components["schemas"]["ContentItemOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+        };
+        /** ContentKindStatsOut */
+        ContentKindStatsOut: {
+            /** Views */
+            views: string;
+            /** Leads */
+            leads: string;
+            /** Won */
+            won: string;
+            /** Revenue */
+            revenue: string;
+        };
+        /** ContentReportOut */
+        ContentReportOut: {
+            /** Items */
+            items: components["schemas"]["ContentRowOut"][];
+            analysis: components["schemas"]["ContentAnalysisOut"];
+        };
+        /**
+         * ContentRowOut
+         * @description Video → sotuv: bitta post bo'yicha ko'rsatkichlar.
+         */
+        ContentRowOut: {
+            /**
+             * Content Id
+             * Format: uuid
+             */
+            content_id: string;
+            /** Kind */
+            kind: string;
+            /** Hook Text */
+            hook_text: string | null;
+            /** Views */
+            views: number;
+            /** Direct Messages */
+            direct_messages: number;
+            /** Retention 3S */
+            retention_3s: string | null;
+            /** Leads */
+            leads: number;
+            /** Won */
+            won: number;
+            /** Revenue */
+            revenue: string;
         };
         /** ContentScriptIn */
         ContentScriptIn: {
@@ -7076,6 +7285,122 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /**
+         * DirectorCompareOut
+         * @description Oldingi davrga nisbatan o'zgarish (ulush); oldingi davr nol bo'lsa — null.
+         */
+        DirectorCompareOut: {
+            /** Leads */
+            leads: string | null;
+            /** Won */
+            won: string | null;
+            /** Revenue */
+            revenue: string | null;
+            /** Cash In */
+            cash_in: string | null;
+            /** Profit */
+            profit?: string | null;
+        };
+        /** DirectorDebtOut */
+        DirectorDebtOut: {
+            /**
+             * Contact Id
+             * Format: uuid
+             */
+            contact_id: string;
+            /** Name */
+            name: string;
+            /** Overdue */
+            overdue: string;
+            /** Outstanding */
+            outstanding: string;
+            /** Days */
+            days: number;
+        };
+        /** DirectorDebtsOut */
+        DirectorDebtsOut: {
+            /** Aging */
+            aging: {
+                [key: string]: string;
+            };
+            /** Overdue Total */
+            overdue_total: string;
+            /** Top */
+            top: components["schemas"]["DirectorDebtOut"][];
+        };
+        /** DirectorOut */
+        DirectorOut: {
+            period: components["schemas"]["ReportPeriodOut"];
+            /** Currency */
+            currency: string;
+            totals: components["schemas"]["BucketOut"];
+            /** Cash In */
+            cash_in: string;
+            /** Refunds */
+            refunds: string;
+            /** Expenses */
+            expenses: string;
+            /** Ad Spend */
+            ad_spend: string;
+            /** New Customers */
+            new_customers: number;
+            /** Cac */
+            cac: string | null;
+            /** Avg First Response Seconds */
+            avg_first_response_seconds: number | null;
+            /** Avg Speed To Lead Minutes */
+            avg_speed_to_lead_minutes: number | null;
+            /** Lost By Category */
+            lost_by_category: {
+                [key: string]: number;
+            };
+            /** By Source */
+            by_source: components["schemas"]["SourceBucketOut"][];
+            /** By Owner */
+            by_owner: components["schemas"]["DirectorOwnerOut"][];
+            /** By Market */
+            by_market: components["schemas"]["MarketBucketOut"][];
+            /** Fx Missing */
+            fx_missing: string[];
+            /** Net Profit */
+            net_profit?: string | null;
+            compare: components["schemas"]["DirectorCompareOut"];
+            debts: components["schemas"]["DirectorDebtsOut"];
+            /** Recommendations */
+            recommendations: components["schemas"]["RecommendationOut"][];
+            open_pipeline: components["schemas"]["OpenPipelineOut"];
+        };
+        /** DirectorOwnerOut */
+        DirectorOwnerOut: {
+            /** Owner Id */
+            owner_id: string | null;
+            /** Leads */
+            leads: number;
+            /** Won */
+            won: number;
+            /** Lost */
+            lost: number;
+            /** Conversion */
+            conversion: string | null;
+            /** Revenue */
+            revenue: string;
+            /** Avg Deal */
+            avg_deal: string | null;
+            /** Spend */
+            spend: string;
+            /** Cpl */
+            cpl: string | null;
+            /** Quantity */
+            quantity: string;
+            /** Profit */
+            profit?: string | null;
+            /** Margin */
+            margin?: string | null;
+            /** Roas */
+            roas?: string | null;
+            /** Name */
+            name: string | null;
+        };
         /** EmailSequenceIn */
         EmailSequenceIn: {
             /** Name */
@@ -7145,6 +7470,18 @@ export interface components {
              * Format: uuid
              */
             contact_id: string;
+        };
+        /** EnrollmentOut */
+        EnrollmentOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Status */
+            status: string;
+            /** Next Send At */
+            next_send_at: string | null;
         };
         /** EventIn */
         EventIn: {
@@ -7239,6 +7576,21 @@ export interface components {
             consent_marketing?: boolean;
             /** Sequence Id */
             sequence_id?: string | null;
+        };
+        /** EventLeadOut */
+        EventLeadOut: {
+            /**
+             * Contact Id
+             * Format: uuid
+             */
+            contact_id: string;
+            /**
+             * Deal Id
+             * Format: uuid
+             */
+            deal_id: string;
+            /** Enrollment Id */
+            enrollment_id: string | null;
         };
         /** EventOut */
         EventOut: {
@@ -7468,6 +7820,20 @@ export interface components {
              */
             kind: "proforma" | "invoice" | "packing_list" | "dop" | "certificates";
         };
+        /**
+         * ExportPriceComponentsOut
+         * @description 1 m² uchun tarkib.
+         */
+        ExportPriceComponentsOut: {
+            /** Factory */
+            factory: string;
+            /** Packaging */
+            packaging: string;
+            /** Freight */
+            freight: string;
+            /** Insurance */
+            insurance: string;
+        };
         /** ExportPriceIn */
         ExportPriceIn: {
             /**
@@ -7481,6 +7847,34 @@ export interface components {
             destination_country: string;
             /** Thickness Cm */
             thickness_cm?: number | string | null;
+        };
+        /** ExportPriceOut */
+        ExportPriceOut: {
+            /** Product */
+            product: string;
+            /** Currency */
+            currency: string;
+            /** Area M2 */
+            area_m2: string;
+            /** Containers */
+            containers: number;
+            components_per_m2: components["schemas"]["ExportPriceComponentsOut"];
+            /** Variants */
+            variants: components["schemas"]["ExportPriceVariantOut"][];
+        };
+        /** ExportPriceVariantOut */
+        ExportPriceVariantOut: {
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "FCA" | "CIP" | "DAP";
+            /** Label */
+            label: string;
+            /** Per M2 */
+            per_m2: string;
+            /** Total */
+            total: string;
         };
         /** FileOut */
         FileOut: {
@@ -7505,6 +7899,33 @@ export interface components {
             url: string;
             /** Created At */
             created_at?: unknown;
+        };
+        /** FunnelOut */
+        FunnelOut: {
+            /** Stages */
+            stages: components["schemas"]["FunnelStageOut"][];
+            /** Show Rate */
+            show_rate: string | null;
+            /** Offer Rate */
+            offer_rate: string | null;
+            /** Close Rate */
+            close_rate: string | null;
+            /** Cash Collected */
+            cash_collected: string | null;
+            /** Bottleneck */
+            bottleneck: ("scheduled" | "held" | "offered" | "won") | null;
+        };
+        /** FunnelStageOut */
+        FunnelStageOut: {
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "leads" | "scheduled" | "held" | "offered" | "won";
+            /** Count */
+            count: number;
+            /** Rate */
+            rate: string | null;
         };
         /** FxRateIn */
         FxRateIn: {
@@ -7692,6 +8113,31 @@ export interface components {
             /** Finished At */
             finished_at?: unknown;
         };
+        /** InsightOut */
+        InsightOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Period Start */
+            period_start: string | null;
+            /** Period End */
+            period_end: string | null;
+            /** Source */
+            source: string;
+            /** Content */
+            content: {
+                [key: string]: unknown;
+            };
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
         /** IntegrationIn */
         IntegrationIn: {
             /**
@@ -7865,6 +8311,7 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        JsonValue: unknown;
         /** KanbanOut */
         KanbanOut: {
             /**
@@ -7987,6 +8434,28 @@ export interface components {
             items: components["schemas"]["KpiPlanOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+        };
+        /**
+         * KpiTeamRowOut
+         * @description Reyting qatori. `fact`/`plan` kalitlari — ko'rsatkich kodlari; `profit` faqat
+         *     `finance.view_margin` bilan.
+         */
+        KpiTeamRowOut: {
+            /**
+             * Membership Id
+             * Format: uuid
+             */
+            membership_id: string;
+            /** Name */
+            name: string;
+            /** Fact */
+            fact: {
+                [key: string]: string;
+            };
+            /** Plan */
+            plan: {
+                [key: string]: string;
+            };
         };
         /**
          * LeadIn
@@ -8154,6 +8623,24 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /** LeaderboardRowOut */
+        LeaderboardRowOut: {
+            /** Rank */
+            rank: number;
+            /**
+             * Partner Id
+             * Format: uuid
+             */
+            partner_id: string;
+            /** Name */
+            name: string;
+            /** Code */
+            code: string;
+            /** Level */
+            level: string | null;
+            /** Points Year */
+            points_year: number;
+        };
         /** LostReasonIn */
         LostReasonIn: {
             /** Code */
@@ -8233,6 +8720,35 @@ export interface components {
             /** Ids */
             ids?: string[] | null;
         };
+        /** MarketBucketOut */
+        MarketBucketOut: {
+            /** Market */
+            market: string;
+            /** Leads */
+            leads: number;
+            /** Won */
+            won: number;
+            /** Lost */
+            lost: number;
+            /** Conversion */
+            conversion: string | null;
+            /** Revenue */
+            revenue: string;
+            /** Avg Deal */
+            avg_deal: string | null;
+            /** Spend */
+            spend: string;
+            /** Cpl */
+            cpl: string | null;
+            /** Quantity */
+            quantity: string;
+            /** Profit */
+            profit?: string | null;
+            /** Margin */
+            margin?: string | null;
+            /** Roas */
+            roas?: string | null;
+        };
         /** MeOut */
         MeOut: {
             /**
@@ -8257,6 +8773,11 @@ export interface components {
             };
             /** Mfa Setup Required */
             mfa_setup_required: boolean;
+            /**
+             * Telegram Linked
+             * @default false
+             */
+            telegram_linked?: boolean;
             tenant: components["schemas"]["TenantOut"];
         };
         /** MePatchIn */
@@ -8611,6 +9132,32 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /** OnboardingOut */
+        OnboardingOut: {
+            /** Steps */
+            steps: components["schemas"]["OnboardingStepOut"][];
+            /** Done */
+            done: number;
+            /** Total */
+            total: number;
+        };
+        /** OnboardingStepOut */
+        OnboardingStepOut: {
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "template" | "products" | "contacts_import" | "channels" | "team";
+            /** Done */
+            done: boolean;
+        };
+        /** OpenPipelineOut */
+        OpenPipelineOut: {
+            /** Count */
+            count: number;
+            /** Amount */
+            amount: string;
+        };
         /** OpportunityIn */
         OpportunityIn: {
             /**
@@ -8696,6 +9243,35 @@ export interface components {
             items: components["schemas"]["OpportunityOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+        };
+        /** OwnerBucketOut */
+        OwnerBucketOut: {
+            /** Owner Id */
+            owner_id: string | null;
+            /** Leads */
+            leads: number;
+            /** Won */
+            won: number;
+            /** Lost */
+            lost: number;
+            /** Conversion */
+            conversion: string | null;
+            /** Revenue */
+            revenue: string;
+            /** Avg Deal */
+            avg_deal: string | null;
+            /** Spend */
+            spend: string;
+            /** Cpl */
+            cpl: string | null;
+            /** Quantity */
+            quantity: string;
+            /** Profit */
+            profit?: string | null;
+            /** Margin */
+            margin?: string | null;
+            /** Roas */
+            roas?: string | null;
         };
         /** PartnerIn */
         PartnerIn: {
@@ -8925,6 +9501,23 @@ export interface components {
             items: components["schemas"]["PipelineOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+        };
+        /** PlanOut */
+        PlanOut: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: {
+                [key: string]: string;
+            };
+            /** Price Monthly */
+            price_monthly: string;
+            /** Currency */
+            currency: string;
+            /** Limits */
+            limits: {
+                [key: string]: unknown;
+            };
         };
         /** PlaybookIn */
         PlaybookIn: {
@@ -9353,6 +9946,18 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /** ProductRecommendationOut */
+        ProductRecommendationOut: {
+            /**
+             * Product Id
+             * Format: uuid
+             */
+            product_id: string;
+            /** Name */
+            name: string;
+            /** Buyers */
+            buyers: number;
+        };
         /** QuoteCreateIn */
         QuoteCreateIn: {
             /**
@@ -9438,6 +10043,20 @@ export interface components {
             items: components["schemas"]["QuoteOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+        };
+        /** RecommendationOut */
+        RecommendationOut: {
+            /** Code */
+            code: string;
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "high" | "medium" | "low";
+            /** Params */
+            params: {
+                [key: string]: string | number;
+            };
         };
         /** ReferralIn */
         ReferralIn: {
@@ -9571,6 +10190,52 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /** ReportOut */
+        ReportOut: {
+            period: components["schemas"]["ReportPeriodOut"];
+            /** Currency */
+            currency: string;
+            totals: components["schemas"]["BucketOut"];
+            /** Cash In */
+            cash_in: string;
+            /** Refunds */
+            refunds: string;
+            /** Expenses */
+            expenses: string;
+            /** Ad Spend */
+            ad_spend: string;
+            /** New Customers */
+            new_customers: number;
+            /** Cac */
+            cac: string | null;
+            /** Avg First Response Seconds */
+            avg_first_response_seconds: number | null;
+            /** Avg Speed To Lead Minutes */
+            avg_speed_to_lead_minutes: number | null;
+            /** Lost By Category */
+            lost_by_category: {
+                [key: string]: number;
+            };
+            /** By Source */
+            by_source: components["schemas"]["SourceBucketOut"][];
+            /** By Owner */
+            by_owner: components["schemas"]["OwnerBucketOut"][];
+            /** By Market */
+            by_market: components["schemas"]["MarketBucketOut"][];
+            /** Fx Missing */
+            fx_missing: string[];
+            /** Net Profit */
+            net_profit?: string | null;
+        };
+        /** ReportPeriodOut */
+        ReportPeriodOut: {
+            /** Label */
+            label: string;
+            /** Start */
+            start: string;
+            /** End */
+            end: string;
+        };
         /** ReserveIn */
         ReserveIn: {
             /**
@@ -9590,6 +10255,42 @@ export interface components {
              * @default 7
              */
             days?: number;
+        };
+        /** RetentionAtRiskOut */
+        RetentionAtRiskOut: {
+            /** Count */
+            count: number;
+            /** Lifetime Revenue */
+            lifetime_revenue: string;
+        };
+        /** RetentionCohortOut */
+        RetentionCohortOut: {
+            /** Cohort */
+            cohort: string;
+            /** Customers */
+            customers: number;
+            /** Returned */
+            returned: number;
+            /** Rate */
+            rate: string | null;
+        };
+        /** RetentionMetricsOut */
+        RetentionMetricsOut: {
+            /** Currency */
+            currency: string;
+            /** Buyers */
+            buyers: number;
+            /** Repeat Share */
+            repeat_share: string | null;
+            /** Churn Rate */
+            churn_rate: string | null;
+            at_risk: components["schemas"]["RetentionAtRiskOut"];
+            /** By Status */
+            by_status: {
+                [key: string]: number;
+            };
+            /** Cohorts */
+            cohorts: components["schemas"]["RetentionCohortOut"][];
         };
         /** RethinkIn */
         RethinkIn: {
@@ -9716,6 +10417,41 @@ export interface components {
             requires_2fa?: boolean | null;
             /** Grants */
             grants?: components["schemas"]["GrantModel"][] | null;
+        };
+        /** RouteStopOut */
+        RouteStopOut: {
+            /**
+             * Site Object Id
+             * Format: uuid
+             */
+            site_object_id: string;
+            /** Name */
+            name: string;
+            /** Lat */
+            lat: number;
+            /** Lng */
+            lng: number;
+            /** Status */
+            status: string;
+            /** Task Id */
+            task_id: string | null;
+            /** Distance Km */
+            distance_km: number;
+        };
+        /** SalesGapFinding */
+        SalesGapFinding: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            code: "sales_gap";
+            /**
+             * Content Id
+             * Format: uuid
+             */
+            content_id: string;
+            /** Leads */
+            leads: number;
         };
         /** SampleIn */
         SampleIn: {
@@ -10227,6 +10963,29 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /** SiteProfileOut */
+        SiteProfileOut: {
+            /** Name */
+            name: string;
+            /** Languages */
+            languages: string[];
+            /** Default Language */
+            default_language: string;
+            /** Currency */
+            currency: string;
+            /** Modules */
+            modules: string[];
+            /** Site */
+            site: {
+                [key: string]: unknown;
+            };
+            /** Content */
+            content: {
+                [key: string]: {
+                    [key: string]: unknown;
+                };
+            };
+        };
         /** SocialStatsIn */
         SocialStatsIn: {
             /**
@@ -10337,6 +11096,41 @@ export interface components {
             items: components["schemas"]["SocialStatsOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+        };
+        /** SourceBucketOut */
+        SourceBucketOut: {
+            /** Source Id */
+            source_id: string | null;
+            /** Name */
+            name: string;
+            /** Channel */
+            channel: string;
+            /** Code */
+            code: string;
+            /** Leads */
+            leads: number;
+            /** Won */
+            won: number;
+            /** Lost */
+            lost: number;
+            /** Conversion */
+            conversion: string | null;
+            /** Revenue */
+            revenue: string;
+            /** Avg Deal */
+            avg_deal: string | null;
+            /** Spend */
+            spend: string;
+            /** Cpl */
+            cpl: string | null;
+            /** Quantity */
+            quantity: string;
+            /** Profit */
+            profit?: string | null;
+            /** Margin */
+            margin?: string | null;
+            /** Roas */
+            roas?: string | null;
         };
         /** StageIn */
         StageIn: {
@@ -10692,6 +11486,21 @@ export interface components {
             items: components["schemas"]["TaskOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+        };
+        /**
+         * TelegramLinkOut
+         * @description Xodimlar botida ochiladigan bir martalik havola (Mini App'ga kirish uchun).
+         */
+        TelegramLinkOut: {
+            /** Url */
+            url: string | null;
+            /** Start Parameter */
+            start_parameter: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
         };
         /** TelegramLoginIn */
         TelegramLoginIn: {
@@ -11133,6 +11942,24 @@ export interface components {
         TouchIn: {
             attribution: components["schemas"]["Attribution"];
         };
+        /** TrendPointOut */
+        TrendPointOut: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Leads */
+            leads: number;
+            /** Won */
+            won: number;
+            /** Revenue */
+            revenue: string;
+            /** Cash */
+            cash: string;
+            /** Profit */
+            profit?: string | null;
+        };
         /** UnitIn */
         UnitIn: {
             /** Code */
@@ -11318,6 +12145,36 @@ export interface components {
             items: components["schemas"]["VisitOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+        };
+        /** WeakCtaFinding */
+        WeakCtaFinding: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            code: "weak_cta";
+            /**
+             * Content Id
+             * Format: uuid
+             */
+            content_id: string;
+            /** Views */
+            views: number;
+        };
+        /** WeakHookFinding */
+        WeakHookFinding: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            code: "weak_hook";
+            /**
+             * Content Id
+             * Format: uuid
+             */
+            content_id: string;
+            /** Retention 3S */
+            retention_3s: string;
         };
         /** WebhookInfoOut */
         WebhookInfoOut: {
@@ -12103,6 +12960,26 @@ export interface operations {
             };
         };
     };
+    telegram_link_api_v1_me_telegram_link_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TelegramLinkOut"];
+                };
+            };
+        };
+    };
     get_tenant_api_v1_tenant_get: {
         parameters: {
             query?: never;
@@ -12880,6 +13757,9 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                price_list_id?: string;
+                product_id?: string;
+                currency?: string;
             };
             header?: never;
             path?: never;
@@ -13480,9 +14360,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["SiteProfileOut"];
                 };
             };
             /** @description Validation Error */
@@ -13515,9 +14393,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    }[];
+                    "application/json": components["schemas"]["CatalogItemOut"][];
                 };
             };
             /** @description Validation Error */
@@ -13551,9 +14427,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["CatalogItemOut"];
                 };
             };
             /** @description Validation Error */
@@ -13645,6 +14519,15 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                method?: string;
+                direction?: string;
+                status?: string;
+                contact_id?: string;
+                deal_id?: string;
+                invoice_id?: string;
+                currency?: string;
+                received_at__gte?: string;
+                received_at__lte?: string;
             };
             header?: never;
             path?: never;
@@ -14039,9 +14922,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["DirectorOut"];
                 };
             };
             /** @description Validation Error */
@@ -14073,9 +14954,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["ReportOut"];
                 };
             };
             /** @description Validation Error */
@@ -14106,9 +14985,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    }[];
+                    "application/json": components["schemas"]["TrendPointOut"][];
                 };
             };
             /** @description Validation Error */
@@ -14272,9 +15149,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["FunnelOut"];
                 };
             };
             /** @description Validation Error */
@@ -14336,9 +15211,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    }[];
+                    "application/json": components["schemas"]["KpiTeamRowOut"][];
                 };
             };
             /** @description Validation Error */
@@ -14389,6 +15262,13 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                deal_id?: string;
+                contact_id?: string;
+                site_object_id?: string;
+                membership_id?: string;
+                result?: string;
+                visited_at__gte?: string;
+                visited_at__lte?: string;
             };
             header?: never;
             path?: never;
@@ -14468,9 +15348,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    }[];
+                    "application/json": components["schemas"]["RouteStopOut"][];
                 };
             };
             /** @description Validation Error */
@@ -14536,9 +15414,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["ContentReportOut"];
                 };
             };
             /** @description Validation Error */
@@ -14637,9 +15513,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    }[];
+                    "application/json": components["schemas"]["LeaderboardRowOut"][];
                 };
             };
         };
@@ -14659,9 +15533,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["RetentionMetricsOut"];
                 };
             };
         };
@@ -14683,9 +15555,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    }[];
+                    "application/json": components["schemas"]["ProductRecommendationOut"][];
                 };
             };
             /** @description Validation Error */
@@ -14716,9 +15586,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["AudienceOut"];
                 };
             };
             /** @description Validation Error */
@@ -14886,9 +15754,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["CompetitorsOut"];
                 };
             };
         };
@@ -14914,9 +15780,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["EventLeadOut"];
                 };
             };
             /** @description Validation Error */
@@ -14949,9 +15813,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["ExportPriceOut"];
                 };
             };
             /** @description Validation Error */
@@ -15050,9 +15912,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["EnrollmentOut"];
                 };
             };
             /** @description Validation Error */
@@ -15211,9 +16071,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    }[];
+                    "application/json": components["schemas"]["InsightOut"][];
                 };
             };
             /** @description Validation Error */
@@ -15242,9 +16100,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["BillingOut"];
                 };
             };
         };
@@ -15264,9 +16120,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    }[];
+                    "application/json": components["schemas"]["PlanOut"][];
                 };
             };
         };
@@ -15286,9 +16140,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["OnboardingOut"];
                 };
             };
         };
@@ -15332,6 +16184,13 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                status?: string;
+                kind?: string;
+                object_type?: string;
+                object_id?: string;
+                requested_by?: string;
+                created_at__gte?: string;
+                created_at__lte?: string;
             };
             header?: never;
             path?: never;
@@ -15396,6 +16255,7 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                entity?: string;
             };
             header?: never;
             path?: never;
@@ -15557,6 +16417,7 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                kind?: string;
             };
             header?: never;
             path?: never;
@@ -15718,6 +16579,12 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                kind?: string;
+                channel?: string;
+                market?: string;
+                active?: boolean;
+                ad_campaign_id?: string;
+                content_item_id?: string;
             };
             header?: never;
             path?: never;
@@ -15879,6 +16746,11 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                category?: string;
+                unit_code?: string;
+                is_public?: boolean;
+                active?: boolean;
+                tags?: string;
             };
             header?: never;
             path?: never;
@@ -16040,6 +16912,9 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                currency?: string;
+                is_public?: boolean;
+                active?: boolean;
             };
             header?: never;
             path?: never;
@@ -16261,6 +17136,10 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                price_list_id?: string;
+                product_id?: string;
+                created_at__gte?: string;
+                created_at__lte?: string;
             };
             header?: never;
             path?: never;
@@ -16325,6 +17204,10 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                product_id?: string;
+                currency?: string;
+                valid_from__gte?: string;
+                valid_from__lte?: string;
             };
             header?: never;
             path?: never;
@@ -16486,6 +17369,14 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                kind?: string;
+                owner_id?: string;
+                source_id?: string;
+                city?: string;
+                country?: string;
+                tags?: string;
+                created_at__gte?: string;
+                created_at__lte?: string;
             };
             header?: never;
             path?: never;
@@ -16647,6 +17538,20 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                kind?: string;
+                company_id?: string;
+                owner_id?: string;
+                source_id?: string;
+                partner_id?: string;
+                retention_status?: string;
+                city?: string;
+                country?: string;
+                tags?: string;
+                consent_marketing?: boolean;
+                created_at__gte?: string;
+                created_at__lte?: string;
+                last_purchase_at__gte?: string;
+                last_purchase_at__lte?: string;
             };
             header?: never;
             path?: never;
@@ -16808,6 +17713,9 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                contact_id?: string;
+                channel?: string;
+                external_id?: string;
             };
             header?: never;
             path?: never;
@@ -16969,6 +17877,17 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                status?: string;
+                kind?: string;
+                assignee_id?: string;
+                contact_id?: string;
+                deal_id?: string;
+                source?: string;
+                priority?: string;
+                due_at__gte?: string;
+                due_at__lte?: string;
+                created_at__gte?: string;
+                created_at__lte?: string;
             };
             header?: never;
             path?: never;
@@ -17130,6 +18049,7 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                kind?: string;
             };
             header?: never;
             path?: never;
@@ -17291,6 +18211,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                pipeline_id?: string;
+                kind?: string;
             };
             header?: never;
             path?: never;
@@ -17452,6 +18374,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                category?: string;
+                active?: boolean;
             };
             header?: never;
             path?: never;
@@ -17613,6 +18537,27 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                pipeline_id?: string;
+                stage_id?: string;
+                stage_kind?: string;
+                owner_id?: string;
+                contact_id?: string;
+                company_id?: string;
+                source_id?: string;
+                partner_id?: string;
+                market?: string;
+                client_kind?: string;
+                approval_status?: string;
+                tags?: string;
+                tender_id?: string;
+                created_at__gte?: string;
+                created_at__lte?: string;
+                won_at__gte?: string;
+                won_at__lte?: string;
+                expected_close_on__gte?: string;
+                expected_close_on__lte?: string;
+                next_step_at__gte?: string;
+                next_step_at__lte?: string;
             };
             header?: never;
             path?: never;
@@ -17774,6 +18719,10 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                currency?: string;
+                source?: string;
+                day__gte?: string;
+                day__lte?: string;
             };
             header?: never;
             path?: never;
@@ -17935,6 +18884,7 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                kind?: string;
             };
             header?: never;
             path?: never;
@@ -18096,6 +19046,14 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                category_code?: string;
+                currency?: string;
+                ad_campaign_id?: string;
+                deal_id?: string;
+                membership_id?: string;
+                method?: string;
+                spent_on__gte?: string;
+                spent_on__lte?: string;
             };
             header?: never;
             path?: never;
@@ -18257,6 +19215,16 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                status?: string;
+                kind?: string;
+                deal_id?: string;
+                contact_id?: string;
+                company_id?: string;
+                currency?: string;
+                issue_date__gte?: string;
+                issue_date__lte?: string;
+                due_date__gte?: string;
+                due_date__lte?: string;
             };
             header?: never;
             path?: never;
@@ -18449,6 +19417,9 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                contact_id?: string;
+                trust_level?: string;
+                blocked?: boolean;
             };
             header?: never;
             path?: never;
@@ -18610,6 +19581,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                deal_id?: string;
+                status?: string;
             };
             header?: never;
             path?: never;
@@ -18771,6 +19744,14 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                deal_id?: string;
+                contact_id?: string;
+                status?: string;
+                currency?: string;
+                created_at__gte?: string;
+                created_at__lte?: string;
+                valid_until__gte?: string;
+                valid_until__lte?: string;
             };
             header?: never;
             path?: never;
@@ -18899,6 +19880,10 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                deal_id?: string;
+                status?: string;
+                signed_on__gte?: string;
+                signed_on__lte?: string;
             };
             header?: never;
             path?: never;
@@ -19060,6 +20045,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                kind?: string;
+                status?: string;
             };
             header?: never;
             path?: never;
@@ -19221,6 +20208,9 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                kind?: string;
+                status?: string;
+                integration_id?: string;
             };
             header?: never;
             path?: never;
@@ -19382,6 +20372,12 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                product_id?: string;
+                location?: string;
+                grade?: string;
+                unit_code?: string;
+                received_on__gte?: string;
+                received_on__lte?: string;
             };
             header?: never;
             path?: never;
@@ -19543,6 +20539,10 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                batch_id?: string;
+                product_id?: string;
+                deal_id?: string;
+                status?: string;
             };
             header?: never;
             path?: never;
@@ -19607,6 +20607,11 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                deal_id?: string;
+                status?: string;
+                vehicle_type?: string;
+                scheduled_on__gte?: string;
+                scheduled_on__lte?: string;
             };
             header?: never;
             path?: never;
@@ -19768,6 +20773,16 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                status?: string;
+                channel_id?: string;
+                contact_id?: string;
+                assignee_id?: string;
+                handler?: string;
+                deal_id?: string;
+                last_message_at__gte?: string;
+                last_message_at__lte?: string;
+                awaiting_since__gte?: string;
+                awaiting_since__lte?: string;
             };
             header?: never;
             path?: never;
@@ -20028,6 +21043,16 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                platform?: string;
+                kind?: string;
+                status?: string;
+                assignee_id?: string;
+                collab_partner_id?: string;
+                account_ref?: string;
+                planned_on__gte?: string;
+                planned_on__lte?: string;
+                published_at__gte?: string;
+                published_at__lte?: string;
             };
             header?: never;
             path?: never;
@@ -20189,6 +21214,9 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                content_id?: string;
+                day__gte?: string;
+                day__lte?: string;
             };
             header?: never;
             path?: never;
@@ -20350,6 +21378,9 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                kind?: string;
+                status?: string;
+                tags?: string;
             };
             header?: never;
             path?: never;
@@ -20511,6 +21542,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                day__gte?: string;
+                day__lte?: string;
             };
             header?: never;
             path?: never;
@@ -20672,6 +21705,9 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                active?: boolean;
+                content_item_id?: string;
+                scope?: string;
             };
             header?: never;
             path?: never;
@@ -20833,6 +21869,10 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                kind?: string;
+                level?: string;
+                active?: boolean;
+                contact_id?: string;
             };
             header?: never;
             path?: never;
@@ -20994,6 +22034,11 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                partner_id?: string;
+                deal_id?: string;
+                kind?: string;
+                created_at__gte?: string;
+                created_at__lte?: string;
             };
             header?: never;
             path?: never;
@@ -21058,6 +22103,10 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                partner_id?: string;
+                deal_id?: string;
+                created_at__gte?: string;
+                created_at__lte?: string;
             };
             header?: never;
             path?: never;
@@ -21122,6 +22171,9 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                partner_id?: string;
+                direction?: string;
+                contact_id?: string;
             };
             header?: never;
             path?: never;
@@ -21283,6 +22335,16 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                deal_id?: string;
+                status?: string;
+                destination_country?: string;
+                incoterm?: string;
+                etd__gte?: string;
+                etd__lte?: string;
+                eta__gte?: string;
+                eta__lte?: string;
+                fx_due_date__gte?: string;
+                fx_due_date__lte?: string;
             };
             header?: never;
             path?: never;
@@ -21444,6 +22506,12 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                contact_id?: string;
+                deal_id?: string;
+                status?: string;
+                product_id?: string;
+                sent_on__gte?: string;
+                sent_on__lte?: string;
             };
             header?: never;
             path?: never;
@@ -21605,6 +22673,9 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                deal_id?: string;
+                shipment_id?: string;
+                kind?: string;
             };
             header?: never;
             path?: never;
@@ -21669,6 +22740,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                active?: boolean;
+                market?: string;
             };
             header?: never;
             path?: never;
@@ -21830,6 +22903,7 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                active?: boolean;
             };
             header?: never;
             path?: never;
@@ -21991,6 +23065,7 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                active?: boolean;
             };
             header?: never;
             path?: never;
@@ -22152,6 +23227,20 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                status?: string;
+                source_code?: string;
+                region?: string;
+                owner_id?: string;
+                score?: number;
+                ikpu_codes?: string;
+                deadline_at__gte?: string;
+                deadline_at__lte?: string;
+                published_at__gte?: string;
+                published_at__lte?: string;
+                amount__gte?: string;
+                amount__lte?: string;
+                score__gte?: number;
+                score__lte?: number;
             };
             header?: never;
             path?: never;
@@ -22313,6 +23402,12 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                source_code?: string;
+                winner_inn?: string;
+                region?: string;
+                we_participated?: boolean;
+                awarded_at__gte?: string;
+                awarded_at__lte?: string;
             };
             header?: never;
             path?: never;
@@ -22377,6 +23472,9 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                kind?: string;
+                status?: string;
+                region?: string;
             };
             header?: never;
             path?: never;
@@ -22538,6 +23636,10 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                status?: string;
+                country?: string;
+                starts_on__gte?: string;
+                starts_on__lte?: string;
             };
             header?: never;
             path?: never;
@@ -22699,6 +23801,11 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                competitor?: string;
+                product_id?: string;
+                currency?: string;
+                observed_on__gte?: string;
+                observed_on__lte?: string;
             };
             header?: never;
             path?: never;
@@ -22860,6 +23967,10 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                status?: string;
+                owner_id?: string;
+                contact_id?: string;
+                deal_id?: string;
             };
             header?: never;
             path?: never;
@@ -23116,6 +24227,10 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                period?: string;
+                membership_id?: string;
+                metric?: string;
+                channel?: string;
             };
             header?: never;
             path?: never;
@@ -23277,6 +24392,7 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                membership_id?: string;
             };
             header?: never;
             path?: never;
@@ -23438,6 +24554,9 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                membership_id?: string;
+                period?: string;
+                status?: string;
             };
             header?: never;
             path?: never;
@@ -23537,6 +24656,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                active?: boolean;
+                is_default?: boolean;
             };
             header?: never;
             path?: never;
@@ -23698,6 +24819,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                category?: string;
+                active?: boolean;
             };
             header?: never;
             path?: never;
@@ -23859,6 +24982,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                kind?: string;
+                active?: boolean;
             };
             header?: never;
             path?: never;
@@ -24020,6 +25145,13 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                deal_id?: string;
+                contact_id?: string;
+                owner_id?: string;
+                kind?: string;
+                status?: string;
+                scheduled_at__gte?: string;
+                scheduled_at__lte?: string;
             };
             header?: never;
             path?: never;
@@ -24181,6 +25313,14 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                direction?: string;
+                status?: string;
+                contact_id?: string;
+                membership_id?: string;
+                deal_id?: string;
+                line?: string;
+                started_at__gte?: string;
+                started_at__lte?: string;
             };
             header?: never;
             path?: never;
@@ -24245,6 +25385,11 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                membership_id?: string;
+                call_id?: string;
+                conversation_id?: string;
+                created_at__gte?: string;
+                created_at__lte?: string;
             };
             header?: never;
             path?: never;
@@ -24406,6 +25551,9 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                platform?: string;
+                market?: string;
+                active?: boolean;
             };
             header?: never;
             path?: never;
@@ -24567,6 +25715,10 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                ad_account_id?: string;
+                platform?: string;
+                status?: string;
+                market?: string;
             };
             header?: never;
             path?: never;
@@ -24728,6 +25880,10 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                campaign_id?: string;
+                currency?: string;
+                day__gte?: string;
+                day__lte?: string;
             };
             header?: never;
             path?: never;
@@ -24889,6 +26045,10 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                platform?: string;
+                account_ref?: string;
+                day__gte?: string;
+                day__lte?: string;
             };
             header?: never;
             path?: never;
@@ -25050,6 +26210,9 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                locale?: string;
+                published?: boolean;
+                key?: string;
             };
             header?: never;
             path?: never;
@@ -25211,6 +26374,14 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                contact_id?: string;
+                deal_id?: string;
+                source_id?: string;
+                ad_campaign_id?: string;
+                channel?: string;
+                is_direct?: boolean;
+                occurred_at__gte?: string;
+                occurred_at__lte?: string;
             };
             header?: never;
             path?: never;
@@ -25275,6 +26446,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                trigger?: string;
+                active?: boolean;
             };
             header?: never;
             path?: never;

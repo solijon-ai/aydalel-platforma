@@ -16,7 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from platform_core import resources
 from platform_core.errors import Conflict
-from platform_core.models.crm import Task
+from platform_core.models.crm import AutomationRule, Task
 from platform_core.rbac import Principal
 from platform_core.schemas.crm import TaskIn
 from platform_core.services import audit, notifications, outbox
@@ -155,6 +155,43 @@ async def cancel_auto_tasks(session: AsyncSession, tenant_id: UUID, dedupe_key: 
     )
 
 
+async def settle_deal_tasks(
+    session: AsyncSession, tenant_id: UUID, deal_id: UUID, *, reason: str
+) -> int:
+    """Bitim holati o'zgarganda eskirgan avtomatik vazifalarni yopadi (ro'yxat tozaligi uchun).
+
+    - `first_contact`: "yangi so'rovga bog'laning" turidagi vazifalar (`deal.created` qoidasidan,
+      qo'ng'iroq turi) bajarildi deb belgilanadi — menejer bog'landi.
+    - `closed`: bitim yutildi/yo'qotildi — shu bitimning barcha ochiq avtomatik vazifalari bekor.
+      (Yopilishdan keyin keladigan qoidalar, masalan tavsiya so'rash, keyin yaratiladi.)
+    Qo'lda yaratilgan vazifalarga tegilmaydi.
+    """
+    conditions = [
+        Task.tenant_id == tenant_id,
+        Task.deal_id == deal_id,
+        Task.status == "open",
+        Task.source != "manual",
+        Task.deleted_at.is_(None),
+    ]
+    values: dict[str, object]
+    if reason == "first_contact":
+        created_rules = select(AutomationRule.code).where(
+            AutomationRule.tenant_id == tenant_id, AutomationRule.trigger == "deal.created"
+        )
+        conditions += [Task.kind == "call", Task.rule_code.in_(created_rules)]
+        values = {
+            "status": "done",
+            "completed_at": datetime.now(UTC),
+            "result": "auto:first_contact",
+        }
+    elif reason == "closed":
+        values = {"status": "canceled", "result": "auto:deal_closed"}
+    else:
+        raise ValueError(reason)
+    result = await session.execute(update(Task).where(*conditions).values(**values))
+    return int(getattr(result, "rowcount", 0) or 0)
+
+
 async def complete(
     session: AsyncSession, principal: Principal, task_id: UUID, result: str | None
 ) -> Task:
@@ -186,4 +223,12 @@ async def open_count(session: AsyncSession, tenant_id: UUID, assignee_id: UUID) 
     return len(rows.all())
 
 
-__all__ = ["SPEC", "audit", "cancel_auto_tasks", "complete", "create_auto_task", "open_count"]
+__all__ = [
+    "SPEC",
+    "audit",
+    "cancel_auto_tasks",
+    "complete",
+    "create_auto_task",
+    "open_count",
+    "settle_deal_tasks",
+]

@@ -27,6 +27,8 @@ class Settings(BaseSettings):
     jwt_secret: SecretStr
     master_key: SecretStr
     staff_bot_token: SecretStr = SecretStr("")
+    # Bot nomi (@siz): panelda "Telegram'ni ulash" havolasi t.me/<nom>?start=... uchun.
+    staff_bot_username: str = ""
 
     access_token_ttl_minutes: int = 15
     refresh_token_ttl_days: int = 30

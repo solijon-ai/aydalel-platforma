@@ -199,5 +199,16 @@
   "files.unsupported_type": "Такой тип файла не принимается (JPG, PNG, WEBP, PDF, XLSX, MP4, OGG, MP3).",
   "notify.call_score": "Оценка разговора: {score}/100. Совет: {advice}",
   "report.weekly": "🧭 Итоги недели\n{text}",
-  "error.route_not_found": "Такого адреса нет."
+  "error.route_not_found": "Такого адреса нет.",
+  "bot.link_invalid": "Ссылка неверна или устарела. Получите новую в панели.",
+  "bot.link_taken": "Этот аккаунт Telegram привязан к другому пользователю. Обратитесь к администратору.",
+  "lead.kind.price_request": "Запрос цены",
+  "lead.kind.sample_request": "Запрос образца",
+  "lead.kind.catalog_download": "Скачал каталог",
+  "lead.kind.partner_request": "Заявка на партнёрство",
+  "lead.kind.callback": "Обратный звонок",
+  "lead.kind.calculator": "Расчёт калькулятора",
+  "lead.kind.export_inquiry": "Экспортный запрос",
+  "lead.kind.house_request": "Запрос по дому",
+  "lead.kind.chat": "Чат на сайте"
 }

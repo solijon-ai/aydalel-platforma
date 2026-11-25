@@ -111,7 +111,7 @@ export function Today() {
           {task.title}
         </span>
         <span className={`row-sub${late ? " danger-text" : ""}`}>
-          {late ? formatDateTime(task.due_at, lang) : formatTime(task.due_at, lang)}
+          {late ? formatDateTime(task.due_at, lang) : formatTime(task.due_at)}
         </span>
       </button>
       <button

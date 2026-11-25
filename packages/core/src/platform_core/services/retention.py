@@ -337,7 +337,11 @@ async def metrics(session: AsyncSession, principal: Principal, months: int = 6) 
     buyers = sum(c for c, _ in by_status.values())
     repeat = int(
         await session.scalar(
-            select(func.count()).where(Contact.tenant_id == tenant.id, Contact.purchase_count >= 2)
+            select(func.count()).where(
+                Contact.tenant_id == tenant.id,
+                Contact.purchase_count >= 2,
+                Contact.deleted_at.is_(None),
+            )
         )
         or 0
     )

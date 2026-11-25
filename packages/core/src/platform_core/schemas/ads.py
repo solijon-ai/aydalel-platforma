@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 from datetime import date
+from decimal import Decimal
 from typing import Any, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, JsonValue
 
 from platform_core.money import Currency, PositiveMoney
 from platform_core.schemas.common import Email, In, Market, Name, RawPhone, ShortText
@@ -125,3 +126,35 @@ class LeadOut(BaseModel):
 
 class TouchIn(In):
     attribution: Attribution
+
+
+# --- Ommaviy sayt javoblari ---
+
+
+class SiteProfileOut(BaseModel):
+    name: str
+    languages: list[str]
+    default_language: str
+    currency: str
+    modules: list[str]
+    site: dict[str, Any]  # tenant sozlamasidagi `site` bo'limi (erkin shakl)
+    content: dict[str, dict[str, Any]]  # SiteContent.key → kontent bloki
+
+
+class CatalogAttributeOut(BaseModel):
+    key: str
+    label: str
+    value: JsonValue  # tanlov bo'lsa — tarjima qilingan yorliq, aks holda xom qiymat
+    raw: JsonValue
+
+
+class CatalogItemOut(BaseModel):
+    sku: str
+    name: str
+    category: str | None
+    unit: str
+    description: str
+    photos: list[str]
+    attributes: list[CatalogAttributeOut]
+    price_from: dict[str, Decimal]  # valyuta → eng past ommaviy narx
+    availability: Literal["in_stock", "on_order"] | None

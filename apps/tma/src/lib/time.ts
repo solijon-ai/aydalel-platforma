@@ -1,6 +1,14 @@
 import type { Lang } from "./money";
 
-const LOCALES: Record<Lang, string> = { uz: "uz-Latn-UZ", ru: "ru-RU", en: "en-GB" };
+// Telegram ichidagi WebView'lar `uz` uchun CLDR ma'lumotiga ega emas ("M11 25"), shuning uchun
+// oy nomlari qo'lda. Soat — hamma tilda 24 soatlik HH:MM.
+const MONTHS: Record<Lang, readonly string[]> = {
+  uz: ["yan", "fev", "mar", "apr", "may", "iyn", "iyl", "avg", "sen", "okt", "noy", "dek"],
+  ru: ["янв", "фев", "мар", "апр", "мая", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"],
+  en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+};
+
+const pad2 = (n: number) => String(n).padStart(2, "0");
 
 export function endOfToday(now = new Date()): Date {
   const d = new Date(now);
@@ -14,21 +22,25 @@ export function addDays(date: Date, days: number): Date {
   return d;
 }
 
-export function formatTime(iso: string | null | undefined, lang: Lang): string {
+export function formatTime(iso: string | null | undefined): string {
   if (!iso) return "";
-  return new Date(iso).toLocaleTimeString(LOCALES[lang], { hour: "2-digit", minute: "2-digit" });
+  const d = new Date(iso);
+  return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
 }
 
 export function formatDate(iso: string | null | undefined, lang: Lang): string {
   if (!iso) return "";
-  return new Date(iso).toLocaleDateString(LOCALES[lang], { day: "numeric", month: "short" });
+  const d = new Date(iso);
+  return lang === "en"
+    ? `${MONTHS.en[d.getMonth()]} ${d.getDate()}`
+    : `${d.getDate()} ${MONTHS[lang][d.getMonth()]}`;
 }
 
 export function formatDateTime(iso: string | null | undefined, lang: Lang): string {
   if (!iso) return "";
   const d = new Date(iso);
   const sameDay = d.toDateString() === new Date().toDateString();
-  return sameDay ? formatTime(iso, lang) : `${formatDate(iso, lang)}, ${formatTime(iso, lang)}`;
+  return sameDay ? formatTime(iso) : `${formatDate(iso, lang)}, ${formatTime(iso)}`;
 }
 
 /** Kutish vaqti qisqa nishon uchun: {value: 5, unit: "m"}. */

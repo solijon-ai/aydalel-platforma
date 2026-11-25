@@ -234,8 +234,9 @@ async def price(
                 "total": str(q2(fca_m2 * area_m2)),
             },
             {
-                "code": "CIP" if destination_country else "DAP",
-                "label": f"CIP/DAP {destination_country}",
+                # Manzilgacha: yuk + sug'urta narxda (sug'urta sotuvchida — CIP).
+                "code": "CIP",
+                "label": f"CIP {destination_country}",
                 "per_m2": str(delivered_m2),
                 "total": str(q2(delivered_m2 * area_m2)),
             },

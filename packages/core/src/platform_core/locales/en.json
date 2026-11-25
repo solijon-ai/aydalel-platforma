@@ -199,5 +199,16 @@
   "files.unsupported_type": "Unsupported file type (JPG, PNG, WEBP, PDF, XLSX, MP4, OGG, MP3).",
   "notify.call_score": "Call score: {score}/100. Tip: {advice}",
   "report.weekly": "🧭 Weekly summary\n{text}",
-  "error.route_not_found": "No such endpoint."
+  "error.route_not_found": "No such endpoint.",
+  "bot.link_invalid": "The link is invalid or expired. Get a new one in the panel.",
+  "bot.link_taken": "This Telegram account is linked to another user. Contact your administrator.",
+  "lead.kind.price_request": "Price request",
+  "lead.kind.sample_request": "Sample request",
+  "lead.kind.catalog_download": "Catalog download",
+  "lead.kind.partner_request": "Partnership request",
+  "lead.kind.callback": "Callback request",
+  "lead.kind.calculator": "Calculator estimate",
+  "lead.kind.export_inquiry": "Export inquiry",
+  "lead.kind.house_request": "House inquiry",
+  "lead.kind.chat": "Website chat"
 }

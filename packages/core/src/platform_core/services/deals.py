@@ -374,6 +374,13 @@ async def move_stage(
 
     now = datetime.now(UTC)
     old_stage_id, old_kind = deal.stage_id, deal.stage_kind
+    old_stage = await session.get(PipelineStage, old_stage_id) if old_stage_id else None
+    # Voronkada oldinga siljish (bosqichni chetlab o'tsa ham) = mijoz bilan bog'lanilgan.
+    moved_forward = (
+        old_stage is not None
+        and old_stage.pipeline_id == stage.pipeline_id
+        and stage.position > old_stage.position
+    )
     deal.pipeline_id = stage.pipeline_id
     deal.stage_id = stage.id
     deal.stage_kind = stage.kind
@@ -387,8 +394,11 @@ async def move_stage(
         if old_kind != "open":
             deal.won_at = deal.lost_at = deal.closed_at = None
             deal.lost_reason_id = None
-        if deal.first_contact_at is None and stage.milestone is not None:
+        if deal.first_contact_at is None and (stage.milestone is not None or moved_forward):
             deal.first_contact_at = now
+            await tasks.settle_deal_tasks(session, deal.tenant_id, deal.id, reason="first_contact")
+    if stage.kind in ("won", "lost") and old_kind == "open":
+        await tasks.settle_deal_tasks(session, deal.tenant_id, deal.id, reason="closed")
     session.add(
         DealStageHistory(
             tenant_id=deal.tenant_id,
@@ -440,6 +450,7 @@ async def move_stage(
 async def mark_first_contact(session: AsyncSession, deal: Deal) -> None:
     if deal.first_contact_at is None:
         deal.first_contact_at = datetime.now(UTC)
+        await tasks.settle_deal_tasks(session, deal.tenant_id, deal.id, reason="first_contact")
         await session.flush()
 
 
@@ -670,6 +681,44 @@ async def add_item(
             "unit_price": str(item.unit_price),
         },
     )
+    await outbox.emit(
+        session,
+        tenant_id=deal.tenant_id,
+        event_type="deal.items_changed",
+        payload={"id": str(deal.id)},
+    )
+    return item
+
+
+async def add_system_item(
+    session: AsyncSession, deal: Deal, product_id: UUID, quantity: Decimal
+) -> DealItem | None:
+    """Tizim nomidan qator (sayt formasi: mijoz tanlagan mahsulot va hajm).
+
+    Narx — ochiq narx ro'yxatidan, tannarx — oxirgi tannarx. Narxi yo'q mahsulot qo'shilmaydi
+    (summani o'ylab topmaymiz); menejer keyin o'zi to'ldiradi.
+    """
+    if deal.stage_kind != "open" or quantity <= 0:
+        return None
+    product = await catalog.get_product(session, deal.tenant_id, product_id)
+    price = await catalog.price_for(session, deal.tenant_id, product.id, deal.currency)
+    if price is None:
+        return None
+    item = DealItem(
+        tenant_id=deal.tenant_id,
+        deal_id=deal.id,
+        product_id=product.id,
+        description=localized(product.name),
+        quantity=quantity,
+        unit_code=product.unit_code,
+        unit_price=price.amount,
+        discount_amount=ZERO,
+        cost_price=await catalog.latest_cost(session, deal.tenant_id, product.id, deal.currency),
+        total=q2(quantity * price.amount),
+    )
+    session.add(item)
+    await session.flush()
+    await recalculate(session, deal)
     await outbox.emit(
         session,
         tenant_id=deal.tenant_id,

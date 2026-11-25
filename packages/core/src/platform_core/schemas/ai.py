@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import date, datetime
+from decimal import Decimal
 from typing import Any, Literal
+from uuid import UUID
 
 from pydantic import BaseModel, Field
 
@@ -173,3 +176,49 @@ class AskIn(In):
 class AskOut(BaseModel):
     answer: str
     sources: list[str] = Field(default_factory=list)
+
+
+# --- Javob sxemalari ---
+
+
+class InsightOut(BaseModel):
+    id: UUID
+    kind: str
+    period_start: date | None
+    period_end: date | None
+    source: str
+    content: dict[str, Any]  # xulosa turiga qarab erkin shakl (AI JSON javobi)
+    created_at: datetime
+
+
+class BillingPlanOut(BaseModel):
+    code: str
+    name: dict[str, str]
+    price_monthly: Decimal
+    currency: str
+
+
+class BillingOut(BaseModel):
+    """Obuna holati. Obuna yo'q bo'lsa: `plan` null, `status` = "unlimited", davr va modullar yo'q."""
+
+    plan: BillingPlanOut | None
+    status: str
+    period_end: datetime | None = None
+    seats_used: int
+    seat_limit: int | None
+    modules: list[str] | str | None = None  # tarif `limits.modules`: ro'yxat yoki "*"
+
+
+class PlanOut(BillingPlanOut):
+    limits: dict[str, Any]  # tarif chegaralari (erkin shakl: seats, modules...)
+
+
+class OnboardingStepOut(BaseModel):
+    code: Literal["template", "products", "contacts_import", "channels", "team"]
+    done: bool
+
+
+class OnboardingOut(BaseModel):
+    steps: list[OnboardingStepOut]
+    done: int
+    total: int

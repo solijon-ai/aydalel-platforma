@@ -19,7 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from platform_core.config import get_settings
 from platform_core.db.session import db_context
 from platform_core.errors import NotFound, ValidationFailed
-from platform_core.i18n import localized
+from platform_core.i18n import localized, translate
 from platform_core.models import Tenant
 from platform_core.models.ads import Consent, SiteContent
 from platform_core.models.crm import Company, CustomFieldDefinition, Price, PriceList, Product
@@ -129,7 +129,7 @@ async def catalog(
     )
     if sku is not None:
         query = query.where(Product.sku == sku)
-    products = (await session.scalars(query.order_by(Product.category, Product.sku))).all()
+    products = (await session.scalars(query.order_by(Product.id))).all()
     prices = dict(
         (
             (product_id, currency),
@@ -258,16 +258,19 @@ async def submit_lead(
         if contact.owner_id is None:
             contact.owner_id = owner_id
         export = lead.kind in _EXPORT_KINDS or (lead.country not in (None, "UZ"))
+        tenant = await session.get(Tenant, tenant_id)
+        language = tenant.default_language if tenant is not None else "uz"
         deal = await deals.create_system_deal(
             session,
             tenant_id=tenant_id,
-            title=f"{lead.name}: {lead.kind}"[:300],
+            title=f"{lead.name} — {translate(f'lead.kind.{lead.kind}', language)}"[:300],
             contact=contact,
             source_id=source_id,
             owner_id=owner_id,
             pipeline_kind="export" if export else None,
             market="export" if export else "domestic",
         )
+        await _add_requested_items(session, deal, lead)
     touch.deal_id = deal.id
     await session.flush()
     await audit.record(
@@ -295,6 +298,39 @@ async def submit_lead(
     )
     # Har bir forma uchun noyob (Pixel/CAPI event_id): bir mijozning ikkinchi so'rovi ham alohida.
     return touch.id.hex
+
+
+def _parse_quantity(raw: str | None) -> Decimal | None:
+    if not raw:
+        return None
+    text = raw.strip().replace(" ", "").replace(" ", "").replace(",", ".")
+    try:
+        value = Decimal(text)
+    except ArithmeticError:
+        return None
+    return value if 0 < value < Decimal("1000000") else None
+
+
+async def _add_requested_items(session: AsyncSession, deal: Any, lead: LeadIn) -> None:
+    """Mijoz formada mahsulot va hajm ko'rsatgan bo'lsa — bitimga qator (summa voronkada ko'rinadi).
+
+    Hajm faqat bitta mahsulot tanlanganda ishlatiladi: bir nechta mahsulotga bitta "m²" ni
+    bo'lib bo'lmaydi — u holda menejer qatorlarni o'zi to'ldiradi (xabar mijoz kartasida).
+    """
+    quantity = _parse_quantity(lead.quantity)
+    skus = list(dict.fromkeys(lead.product_skus))
+    if quantity is None or len(skus) != 1:
+        return
+    product = await session.scalar(
+        select(Product).where(
+            Product.tenant_id == deal.tenant_id,
+            Product.sku == skus[0],
+            Product.is_public.is_(True),
+            Product.deleted_at.is_(None),
+        )
+    )
+    if product is not None:
+        await deals.add_system_item(session, deal, product.id, quantity)
 
 
 async def record_visit(session: AsyncSession, tenant_id: UUID, data: Any) -> None:

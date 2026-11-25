@@ -1,0 +1,44 @@
+# Demo ma'lumot (faqat `make seed-demo`): ikkinchi soha — o'quv markazi. O'ylab topilgan.
+default_price_list: standard
+
+products:
+  - sku: ENG-B1
+    name: {uz: "Ingliz tili B1 (oylik)", ru: "Английский B1 (в месяц)", en: "English B1 (monthly)"}
+    category: language
+    unit_code: month
+    prices: {standard: "450000.00"}
+    cost: "210000.00"
+  - sku: IELTS-7
+    name: {uz: "IELTS 7.0 tayyorlov (oylik)", ru: "Подготовка к IELTS 7.0 (в месяц)", en: "IELTS 7.0 prep (monthly)"}
+    category: language
+    unit_code: month
+    prices: {standard: "750000.00"}
+    cost: "380000.00"
+  - sku: MATH-IND
+    name: {uz: "Matematika, individual dars", ru: "Математика, индивидуально", en: "Math, private lesson"}
+    category: math
+    unit_code: session
+    prices: {standard: "120000.00"}
+    cost: "60000.00"
+
+ad_campaigns:
+  - {key: ig_ielts, platform: meta, name: "Instagram — IELTS kursi", utm_campaign: ig_ielts, daily_spend: "60000.00", daily_clicks: 90, days: 45}
+
+contacts:
+  - {key: s1, full_name: "Ziyoda Mirzayeva", kind: student, phone: "+998931230001", city: "Toshkent", owner: qabul, campaign: ig_ielts}
+  - {key: s2, full_name: "Javohir Usmonov", kind: student, phone: "+998931230002", city: "Toshkent", owner: qabul, source: telegram}
+  - {key: s3, full_name: "Kamola Abdullayeva", kind: parent, phone: "+998931230003", city: "Toshkent", owner: qabul, source: referral}
+  - {key: s4, full_name: "Shohruh Rasulov", kind: student, phone: "+998931230004", city: "Toshkent", owner: qabul, source: walk_in}
+
+deals:
+  - {title: "IELTS — 3 oy", contact: s1, stage: enrolled, days_ago: 40, items: [{sku: IELTS-7, quantity: "3"}], paid: 1}
+  - {title: "Ingliz tili B1", contact: s2, stage: enrolled, days_ago: 21, items: [{sku: ENG-B1, quantity: "2"}], paid: 0.5}
+  - {title: "Farzandiga matematika", contact: s3, stage: trial, days_ago: 5, items: [{sku: MATH-IND, quantity: "8"}]}
+  - {title: "Kurs narxi so'radi", contact: s4, stage: lost, days_ago: 12, items: [{sku: ENG-B1, quantity: "1"}], lost: price}
+
+expenses:
+  - {category_code: rent, amount: "6000000.00", days_ago: 20}
+  - {category_code: salary, amount: "14000000.00", days_ago: 18}
+
+tasks:
+  - {title: "Kamola opaga sinov darsi natijasini aytish", assignee: qabul, contact: s3, due_days: 1, kind: call}

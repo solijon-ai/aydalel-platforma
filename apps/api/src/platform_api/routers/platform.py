@@ -13,6 +13,7 @@ from platform_core.db.session import db_context
 from platform_core.errors import AuthError, NotFound, PermissionDenied
 from platform_core.models.ai import AiInsight, StoredFile
 from platform_core.rbac import Principal
+from platform_core.schemas.ai import BillingOut, InsightOut, OnboardingOut, PlanOut
 from platform_core.services import billing, files
 
 router = APIRouter(tags=["platform"])
@@ -115,7 +116,7 @@ async def download_file(
     )
 
 
-@router.get("/insights")
+@router.get("/insights", response_model=list[InsightOut], response_model_exclude_unset=True)
 async def list_insights(
     session: SessionDep, principal: AnalyticsDirector, kind: str | None = None
 ) -> list[dict[str, Any]]:
@@ -142,17 +143,22 @@ async def list_insights(
     ]
 
 
-@router.get("/billing")
+@router.get("/billing", response_model=BillingOut, response_model_exclude_unset=True)
 async def billing_overview(session: SessionDep, principal: BillingManage) -> dict[str, Any]:
     return await billing.overview(session, principal.tenant_id)
 
 
-@router.get("/plans", openapi_extra=AUTHENTICATED)
+@router.get(
+    "/plans",
+    openapi_extra=AUTHENTICATED,
+    response_model=list[PlanOut],
+    response_model_exclude_unset=True,
+)
 async def list_plans(session: SessionDep, principal: PrincipalDep) -> list[dict[str, Any]]:
     return await billing.plans(session)
 
 
-@router.get("/onboarding")
+@router.get("/onboarding", response_model=OnboardingOut, response_model_exclude_unset=True)
 async def onboarding_status(session: SessionDep, principal: TenantRead) -> dict[str, Any]:
     """Ishga tushirish bosqichlari: shablon, mahsulotlar, mijozlar importi, kanallar, jamoa."""
     return await billing.onboarding(session, principal.tenant_id)

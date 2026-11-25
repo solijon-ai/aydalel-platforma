@@ -16,7 +16,15 @@ from platform_core import resources
 from platform_core.db.session import db_context
 from platform_core.errors import AuthError, NotFound
 from platform_core.rbac import Principal
-from platform_core.schemas.marketing import PayoutIn, PointsAdjustIn
+from platform_core.schemas.marketing import (
+    AudienceOut,
+    ContentReportOut,
+    LeaderboardRowOut,
+    PayoutIn,
+    PointsAdjustIn,
+    ProductRecommendationOut,
+    RetentionMetricsOut,
+)
 from platform_core.services import (
     integrations,
     marketing,
@@ -39,7 +47,9 @@ CrmRead = Annotated[Principal, Depends(require_permission("crm.read"))]
 PartnerOut: Any = partners.PARTNERS.out_schema
 
 
-@router.get("/analytics/content")
+@router.get(
+    "/analytics/content", response_model=ContentReportOut, response_model_exclude_unset=True
+)
 async def content_report(
     session: SessionDep, principal: MarketingRead, start: date, end: date
 ) -> dict[str, Any]:
@@ -72,7 +82,11 @@ async def partner_points(
     return PartnerOut.model_validate(resources.serialize(partners.PARTNERS, principal, partner))
 
 
-@router.get("/partners-leaderboard")
+@router.get(
+    "/partners-leaderboard",
+    response_model=list[LeaderboardRowOut],
+    response_model_exclude_unset=True,
+)
 async def partners_leaderboard(
     session: SessionDep, principal: PartnersRead
 ) -> list[dict[str, Any]]:
@@ -80,12 +94,18 @@ async def partners_leaderboard(
     return await partners.leaderboard(session, principal.tenant_id)
 
 
-@router.get("/retention/metrics")
+@router.get(
+    "/retention/metrics", response_model=RetentionMetricsOut, response_model_exclude_unset=True
+)
 async def retention_metrics(session: SessionDep, principal: RetentionRead) -> dict[str, Any]:
     return await retention.metrics(session, principal)
 
 
-@router.get("/contacts/{contact_id}/recommendations")
+@router.get(
+    "/contacts/{contact_id}/recommendations",
+    response_model=list[ProductRecommendationOut],
+    response_model_exclude_unset=True,
+)
 async def contact_recommendations(
     contact_id: UUID, session: SessionDep, principal: CrmRead
 ) -> list[dict[str, Any]]:
@@ -93,7 +113,9 @@ async def contact_recommendations(
     return await retention.recommendations(session, principal, contact_id)
 
 
-@router.get("/retention/audiences/{kind}")
+@router.get(
+    "/retention/audiences/{kind}", response_model=AudienceOut, response_model_exclude_unset=True
+)
 async def retention_audience(
     kind: str, session: SessionDep, principal: RetentionRead
 ) -> dict[str, Any]:

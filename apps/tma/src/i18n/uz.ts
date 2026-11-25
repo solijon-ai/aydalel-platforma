@@ -93,6 +93,7 @@ export const uz = {
   "deals.reserve": "Bron",
   "deals.reserve_days": "{days} kun",
   "deals.reserved": "Bron qilindi",
+  "deals.reserved_qty": "Bron: {qty}",
   "deals.script": "Suhbat skripti (CLOSER)",
   "deals.make_quote": "Narx taklifi",
   "deals.no_conversation": "Bu mijoz bilan yozishma hali yo'q",
