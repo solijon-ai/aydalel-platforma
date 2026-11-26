@@ -824,3 +824,29 @@ async def test_date_only_range_filter_covers_whole_local_day(client_factory: Any
             client, f"deals?created_at__gte={today.isoformat()}", owner_headers
         )
         assert any(d["title"] == "Bugungi bitim" for d in from_today)
+
+
+async def test_list_by_ids_and_unread_notification_count(client: httpx.AsyncClient) -> None:
+    """`ids` — bir nechta yozuvni bitta so'rovda (panelda nomlar uchun); o'qilmaganlar soni."""
+    company = await make_company()
+    owner, _ = await login_owner(client, company)
+    ids = []
+    for n in range(3):
+        created = await client.post(
+            f"{API}/contacts",
+            headers=owner,
+            json={"full_name": f"Mijoz {n}", "phone": f"+99890111220{n}"},
+        )
+        assert created.status_code == 201, created.text
+        ids.append(created.json()["id"])
+
+    picked = await client.get(
+        f"{API}/contacts", headers=owner, params={"ids": f"{ids[0]},{ids[2]}"}
+    )
+    assert picked.status_code == 200, picked.text
+    assert {item["id"] for item in picked.json()["items"]} == {ids[0], ids[2]}
+    bad = await client.get(f"{API}/contacts", headers=owner, params={"ids": "not-a-uuid"})
+    assert bad.status_code == 422
+
+    count = await client.get(f"{API}/notifications/unread-count", headers=owner)
+    assert count.status_code == 200 and count.json()["count"] >= 0

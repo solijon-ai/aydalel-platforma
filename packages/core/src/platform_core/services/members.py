@@ -7,11 +7,13 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from uuid import UUID
 
-from sqlalchemy import ColumnElement, delete, func, or_, select
+from sqlalchemy import ColumnElement, delete, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from platform_core.errors import Conflict, NotFound, PermissionDenied, ValidationFailed
 from platform_core.models import Account, Membership, MembershipRole, Role
+from platform_core.models.crm import Company, Contact, Deal, Task
+from platform_core.models.inbox import Conversation
 from platform_core.rbac import Principal, Scope
 from platform_core.services import audit, outbox
 from platform_core.services.accounts import AccountLookup, find_or_create_account
@@ -349,18 +351,63 @@ async def update_member(
     return await _load_view(session, principal.tenant_id, Membership.id == membership.id)
 
 
+async def transfer_ownership(
+    session: AsyncSession, tenant_id: UUID, from_id: UUID, to_id: UUID
+) -> dict[str, int]:
+    """Xodimning ishini boshqasiga o'tkazadi: mijozlar, kompaniyalar, ochiq bitimlar, ochiq
+    vazifalar va suhbatlar. Yopilgan bitimlar tarixi (KPI, mukofot) o'z egasida qoladi.
+    """
+    statements = {
+        "contacts": update(Contact)
+        .where(Contact.tenant_id == tenant_id, Contact.owner_id == from_id)
+        .values(owner_id=to_id),
+        "companies": update(Company)
+        .where(Company.tenant_id == tenant_id, Company.owner_id == from_id)
+        .values(owner_id=to_id),
+        "deals": update(Deal)
+        .where(Deal.tenant_id == tenant_id, Deal.owner_id == from_id, Deal.stage_kind == "open")
+        .values(owner_id=to_id),
+        "tasks": update(Task)
+        .where(Task.tenant_id == tenant_id, Task.assignee_id == from_id, Task.status == "open")
+        .values(assignee_id=to_id),
+        "conversations": update(Conversation)
+        .where(Conversation.tenant_id == tenant_id, Conversation.assignee_id == from_id)
+        .values(assignee_id=to_id),
+    }
+    counts: dict[str, int] = {}
+    for key, statement in statements.items():
+        result = await session.execute(statement)
+        counts[key] = int(getattr(result, "rowcount", 0) or 0)
+    return counts
+
+
 async def deactivate_member(
-    session: AsyncSession, principal: Principal, membership_id: UUID
+    session: AsyncSession,
+    principal: Principal,
+    membership_id: UUID,
+    *,
+    transfer_to_id: UUID | None = None,
 ) -> MemberView:
     """Xodim ishdan ketdi: kirish darhol yopiladi, sessiyalar bekor qilinadi.
 
-    Uning mijozlari va yozishmalarini boshqa menejerga o'tkazishni CRM moduli
-    `member.deactivated` hodisasiga obuna bo'lib bajaradi.
+    `transfer_to_id` berilsa — uning mijozlari, ochiq bitimlari, vazifalari va suhbatlari shu
+    xodimga o'tkaziladi (CLAUDE.md 4.8). Allaqachon bo'shatilgan xodim uchun ham chaqirish
+    mumkin (o'tkazishni keyinroq bajarish).
     """
     membership = await _get(session, principal.tenant_id, membership_id)
     if membership.id == principal.membership_id:
         raise Conflict("members.cannot_deactivate_self")
     await _assert_can_manage(session, principal, membership)
+    if transfer_to_id is not None:
+        target = await session.get(Membership, transfer_to_id)
+        if (
+            target is None
+            or target.tenant_id != principal.tenant_id
+            or target.id == membership.id
+            or target.status != "active"
+            or target.deleted_at is not None
+        ):
+            raise ValidationFailed("members.transfer_invalid")
 
     if membership.status != "deactivated":
         membership.status = "deactivated"
@@ -395,4 +442,18 @@ async def deactivate_member(
                 else None,
             },
         )
+    if transfer_to_id is not None:
+        moved = await transfer_ownership(
+            session, principal.tenant_id, membership.id, transfer_to_id
+        )
+        if any(moved.values()):
+            await audit.record(
+                session,
+                tenant_id=principal.tenant_id,
+                actor=principal,
+                action="member.work_transferred",
+                object_type="membership",
+                object_id=membership.id,
+                new={"to": str(transfer_to_id), **moved},
+            )
     return await _load_view(session, principal.tenant_id, Membership.id == membership.id)

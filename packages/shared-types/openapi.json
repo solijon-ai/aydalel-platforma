@@ -802,7 +802,7 @@
      "members"
     ],
     "summary": "Deactivate Member",
-    "description": "Xodim ishdan ketdi: kirish bir amal bilan yopiladi, barcha sessiyalari bekor bo'ladi.",
+    "description": "Xodim ishdan ketdi: kirish bir amal bilan yopiladi, sessiyalari bekor bo'ladi; ishi o'tkaziladi.",
     "operationId": "deactivate_member_api_v1_members__membership_id__deactivate_post",
     "security": [
      {
@@ -821,6 +821,23 @@
       }
      }
     ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/DeactivateIn"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Body"
+       }
+      }
+     }
+    },
     "responses": {
      "200": {
       "description": "Successful Response",
@@ -1852,6 +1869,25 @@
       }
      },
      {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
       "name": "price_list_id",
       "in": "query",
       "required": false,
@@ -2094,6 +2130,34 @@
       }
      }
     },
+    "x-access": "authenticated"
+   }
+  },
+  "/api/v1/notifications/unread-count": {
+   "get": {
+    "tags": [
+     "crm"
+    ],
+    "summary": "Unread Notifications Count",
+    "description": "O'qilmagan xabarnomalar soni (qo'ng'iroqcha nishoni uchun).",
+    "operationId": "unread_notifications_count_api_v1_notifications_unread_count_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CountOut"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
     "x-access": "authenticated"
    }
   },
@@ -3189,6 +3253,25 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
       "name": "method",
@@ -4484,6 +4567,25 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
       "name": "deal_id",
@@ -6177,6 +6279,25 @@
       }
      },
      {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
       "name": "status",
       "in": "query",
       "required": false,
@@ -6368,6 +6489,25 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
       "name": "entity",
@@ -6650,6 +6790,25 @@
       }
      },
      {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
       "name": "kind",
       "in": "query",
       "required": false,
@@ -6928,6 +7087,25 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
       "name": "kind",
@@ -7252,6 +7430,25 @@
       }
      },
      {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
       "name": "category",
       "in": "query",
       "required": false,
@@ -7562,6 +7759,25 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
       "name": "currency",
@@ -7947,6 +8163,25 @@
       }
      },
      {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
       "name": "price_list_id",
       "in": "query",
       "required": false,
@@ -8114,6 +8349,25 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
       "name": "product_id",
@@ -8421,6 +8675,25 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
       "name": "kind",
@@ -8761,6 +9034,25 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
       "name": "kind",
@@ -9155,6 +9447,25 @@
       }
      },
      {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
       "name": "contact_id",
       "in": "query",
       "required": false,
@@ -9450,6 +9761,25 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
       "name": "status",
@@ -9819,6 +10149,25 @@
       }
      },
      {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
       "name": "kind",
       "in": "query",
       "required": false,
@@ -10097,6 +10446,25 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
       "name": "pipeline_id",
@@ -10388,6 +10756,25 @@
       }
      },
      {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
       "name": "category",
       "in": "query",
       "required": false,
@@ -10674,6 +11061,25 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
       "name": "pipeline_id",
@@ -11132,6 +11538,25 @@
       }
      },
      {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
       "name": "currency",
       "in": "query",
       "required": false,
@@ -11438,6 +11863,25 @@
       }
      },
      {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
       "name": "kind",
       "in": "query",
       "required": false,
@@ -11716,6 +12160,25 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
       "name": "category_code",
@@ -12057,6 +12520,25 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
       "name": "status",
@@ -12466,6 +12948,25 @@
       }
      },
      {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
       "name": "contact_id",
       "in": "query",
       "required": false,
@@ -12763,6 +13264,25 @@
       }
      },
      {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
       "name": "deal_id",
       "in": "query",
       "required": false,
@@ -13050,6 +13570,25 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
       "name": "deal_id",
@@ -13348,6 +13887,25 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
       "name": "deal_id",
@@ -13657,6 +14215,25 @@
       }
      },
      {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
       "name": "kind",
       "in": "query",
       "required": false,
@@ -13943,6 +14520,25 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
       "name": "kind",
@@ -14240,6 +14836,25 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
       "name": "product_id",
@@ -14565,6 +15180,25 @@
       }
      },
      {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
       "name": "batch_id",
       "in": "query",
       "required": false,
@@ -14731,6 +15365,25 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
       "name": "deal_id",
@@ -15048,6 +15701,25 @@
       }
      },
      {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
       "name": "status",
       "in": "query",
       "required": false,
@@ -15322,6 +15994,25 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      }
     ],
     "responses": {
@@ -15594,6 +16285,25 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
       "name": "platform",
@@ -15954,6 +16664,25 @@
       }
      },
      {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
       "name": "content_id",
       "in": "query",
       "required": false,
@@ -16253,6 +16982,25 @@
       }
      },
      {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
       "name": "kind",
       "in": "query",
       "required": false,
@@ -16549,6 +17297,25 @@
       }
      },
      {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
       "name": "day__gte",
       "in": "query",
       "required": false,
@@ -16837,6 +17604,25 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
       "name": "active",
@@ -17134,6 +17920,25 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
       "name": "kind",
@@ -17441,6 +18246,25 @@
       }
      },
      {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
       "name": "partner_id",
       "in": "query",
       "required": false,
@@ -17618,6 +18442,25 @@
       }
      },
      {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
       "name": "partner_id",
       "in": "query",
       "required": false,
@@ -17785,6 +18628,25 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
       "name": "partner_id",
@@ -18083,6 +18945,25 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
       "name": "deal_id",
@@ -18444,6 +19325,25 @@
       }
      },
      {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
       "name": "contact_id",
       "in": "query",
       "required": false,
@@ -18769,6 +19669,25 @@
       }
      },
      {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
       "name": "deal_id",
       "in": "query",
       "required": false,
@@ -18926,6 +19845,25 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
       "name": "active",
@@ -19216,6 +20154,25 @@
       }
      },
      {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
       "name": "active",
       "in": "query",
       "required": false,
@@ -19496,6 +20453,25 @@
       }
      },
      {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
       "name": "active",
       "in": "query",
       "required": false,
@@ -19774,6 +20750,25 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
       "name": "status",
@@ -20167,6 +21162,25 @@
       }
      },
      {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
       "name": "source_code",
       "in": "query",
       "required": false,
@@ -20348,6 +21362,25 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
       "name": "kind",
@@ -20644,6 +21677,25 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
       "name": "status",
@@ -20950,6 +22002,25 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
       "name": "competitor",
@@ -21265,6 +22336,25 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
       "name": "status",
@@ -21717,6 +22807,25 @@
       }
      },
      {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
       "name": "period",
       "in": "query",
       "required": false,
@@ -22023,6 +23132,25 @@
       }
      },
      {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
       "name": "membership_id",
       "in": "query",
       "required": false,
@@ -22304,6 +23432,25 @@
       }
      },
      {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
       "name": "membership_id",
       "in": "query",
       "required": false,
@@ -22517,6 +23664,25 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
       "name": "active",
@@ -22807,6 +23973,25 @@
       }
      },
      {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
       "name": "category",
       "in": "query",
       "required": false,
@@ -23095,6 +24280,25 @@
       }
      },
      {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
       "name": "kind",
       "in": "query",
       "required": false,
@@ -23381,6 +24585,25 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
       "name": "deal_id",
@@ -23716,6 +24939,25 @@
       }
      },
      {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
       "name": "direction",
       "in": "query",
       "required": false,
@@ -23916,6 +25158,25 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
       "name": "membership_id",
@@ -24235,6 +25496,25 @@
       }
      },
      {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
       "name": "platform",
       "in": "query",
       "required": false,
@@ -24529,6 +25809,25 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
       "name": "ad_account_id",
@@ -24834,6 +26133,25 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
       "name": "campaign_id",
@@ -25143,6 +26461,25 @@
       }
      },
      {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
       "name": "platform",
       "in": "query",
       "required": false,
@@ -25449,6 +26786,25 @@
       }
      },
      {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
       "name": "locale",
       "in": "query",
       "required": false,
@@ -25745,6 +27101,25 @@
       }
      },
      {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
       "name": "contact_id",
       "in": "query",
       "required": false,
@@ -25946,6 +27321,25 @@
        ],
        "title": "Q"
       }
+     },
+     {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
       "name": "trigger",
@@ -34604,6 +35998,25 @@
      "items"
     ],
     "title": "CustomFieldOutPage"
+   },
+   "DeactivateIn": {
+    "properties": {
+     "transfer_to_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Transfer To Id"
+     }
+    },
+    "type": "object",
+    "title": "DeactivateIn",
+    "description": "Bo'shatilayotgan xodimning mijozlari, ochiq bitimlari, vazifalari va suhbatlari kimga o'tadi."
    },
    "DealIn": {
     "properties": {
@@ -43561,7 +44974,8 @@
        "products",
        "contacts_import",
        "channels",
-       "team"
+       "team",
+       "site_contacts"
       ],
       "title": "Code"
      },

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+import re
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from typing import Any
@@ -414,6 +415,11 @@ async def test_quote_document_is_escaped_and_numbered(client: httpx.AsyncClient)
     assert document.status_code == 200
     assert "<script>alert(1)</script>" not in document.text
     assert "&lt;script&gt;" in document.text and "Коммерческое предложение" in document.text
+    # Mijozga yuboriladigan ko'rinish: tildagi format, xom ISO sana va `50.00` emas.
+    assert "50,00" in document.text and "50.00" not in document.text
+    assert re.search(r"\d{2}\.\d{2}\.\d{4}", document.text)
+    assert not re.search(r"\d{4}-\d{2}-\d{2}", document.text)
+    assert "Менеджер" in document.text and "Предложение действует до" in document.text
     assert "default-src 'none'" in document.headers["content-security-policy"]
 
 

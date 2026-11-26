@@ -8,7 +8,7 @@ from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import or_, select, update
+from sqlalchemy import func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from platform_core.i18n import translate
@@ -122,6 +122,22 @@ async def list_for(
         query = query.where(Notification.id < cursor)
     rows = (await session.scalars(query.order_by(Notification.id.desc()).limit(limit + 1))).all()
     return list(rows[:limit]), (rows[limit - 1].id if len(rows) > limit else None)
+
+
+async def unread_count(session: AsyncSession, principal: Principal) -> int:
+    return int(
+        await session.scalar(
+            select(func.count())
+            .select_from(Notification)
+            .where(
+                Notification.tenant_id == principal.tenant_id,
+                Notification.membership_id == principal.membership_id,
+                Notification.read_at.is_(None),
+                Notification.deleted_at.is_(None),
+            )
+        )
+        or 0
+    )
 
 
 async def mark_read(

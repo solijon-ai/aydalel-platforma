@@ -54,6 +54,7 @@ AUTHENTICATED = {
     ("POST", "/api/v1/auth/2fa/setup"),
     ("POST", "/api/v1/auth/2fa/enable"),
     ("GET", "/api/v1/notifications"),
+    ("GET", "/api/v1/notifications/unread-count"),
     ("POST", "/api/v1/notifications/read"),
     ("PATCH", "/api/v1/me"),
     # Fayllar: ruxsat fayl maqsadiga qarab servisda tekshiriladi.

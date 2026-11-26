@@ -354,3 +354,53 @@ async def test_reports_to_can_be_set_and_cleared(client: httpx.AsyncClient) -> N
         {"display_name": "Yangi Ism"},
         {"reports_to_id": None},
     ]
+
+
+async def test_deactivation_transfers_work_to_another_member(
+    client: httpx.AsyncClient, client_factory: ClientFactory
+) -> None:
+    """Xodim ketganda mijozlari va ochiq bitimlari boshqa menejerga o'tadi (CLAUDE.md 4.8)."""
+    company = await make_company()
+    leaving, email = await add_staff(company, ["manager"])
+    successor, _ = await add_staff(company, ["manager"])
+
+    async with client_factory() as staff_client:
+        staff_headers = await login_staff(staff_client, email)
+        contact = await staff_client.post(
+            f"{API}/contacts",
+            headers=staff_headers,
+            json={"full_name": "O'tkaziladigan mijoz", "phone": "+998901112233"},
+        )
+        assert contact.status_code == 201, contact.text
+        deal = await staff_client.post(
+            f"{API}/deals",
+            headers=staff_headers,
+            json={"title": "Ochiq bitim", "contact_id": contact.json()["id"]},
+        )
+        assert deal.status_code == 201, deal.text
+        assert contact.json()["owner_id"] == str(leaving.id)
+
+    headers, _ = await login_owner(client, company)
+    # O'ziga yoki mavjud bo'lmagan xodimga o'tkazib bo'lmaydi — hech narsa o'zgarmaydi.
+    for target in (str(leaving.id), str(uuid4())):
+        bad = await client.post(
+            f"{API}/members/{leaving.id}/deactivate",
+            headers=headers,
+            json={"transfer_to_id": target},
+        )
+        assert (bad.status_code, error_code(bad)) == (422, "members.transfer_invalid")
+    assert await audit_actions(company.tenant_id, "member.deactivated") == []
+
+    done = await client.post(
+        f"{API}/members/{leaving.id}/deactivate",
+        headers=headers,
+        json={"transfer_to_id": str(successor.id)},
+    )
+    assert done.status_code == 200 and done.json()["status"] == "deactivated"
+    moved_contact = await client.get(f"{API}/contacts/{contact.json()['id']}", headers=headers)
+    moved_deal = await client.get(f"{API}/deals/{deal.json()['id']}", headers=headers)
+    assert moved_contact.json()["owner_id"] == str(successor.id)
+    assert moved_deal.json()["owner_id"] == str(successor.id)
+    entry = (await audit_actions(company.tenant_id, "member.work_transferred"))[-1]
+    assert entry.new_values["to"] == str(successor.id)
+    assert entry.new_values["contacts"] == 1 and entry.new_values["deals"] == 1

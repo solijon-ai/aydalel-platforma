@@ -283,6 +283,12 @@ class CountOut(BaseModel):
     count: int
 
 
+@router.get("/notifications/unread-count", response_model=CountOut, openapi_extra=AUTHENTICATED)
+async def unread_notifications_count(session: SessionDep, principal: PrincipalDep) -> CountOut:
+    """O'qilmagan xabarnomalar soni (qo'ng'iroqcha nishoni uchun)."""
+    return CountOut(count=await notifications.unread_count(session, principal))
+
+
 @router.post("/notifications/read", response_model=CountOut, openapi_extra=AUTHENTICATED)
 async def mark_notifications_read(
     body: MarkReadIn, session: SessionDep, principal: PrincipalDep

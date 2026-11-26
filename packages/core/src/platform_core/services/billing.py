@@ -214,6 +214,21 @@ async def plans(session: AsyncSession) -> list[dict[str, Any]]:
     ]
 
 
+def has_site_contacts(stored: dict[str, Any] | None) -> bool:
+    """`settings.site` da telefon yoki messenjer kiritilganmi (saytda aloqa kanali ko'rinadimi)."""
+    site = (stored or {}).get("site")
+    if not isinstance(site, dict):
+        return False
+    phones = site.get("phones") or site.get("phone")
+    if isinstance(phones, str):
+        phones = [phones]
+    has_phone = any(isinstance(p, str) and p.strip() for p in phones or [])
+    has_messenger = any(
+        isinstance(site.get(k), str) and site[k].strip() for k in ("whatsapp", "telegram")
+    )
+    return has_phone or has_messenger
+
+
 async def onboarding(session: AsyncSession, tenant_id: UUID) -> dict[str, Any]:
     """Onboarding (1 kunda ishga tushish): soha → import → kanallar → xodimlar."""
     tenant = await session.get(Tenant, tenant_id)
@@ -236,5 +251,7 @@ async def onboarding(session: AsyncSession, tenant_id: UUID) -> dict[str, Any]:
         {"code": "contacts_import", "done": await count(Contact) > 0},
         {"code": "channels", "done": await count(Channel) > 0},
         {"code": "team", "done": await active_seats(session, tenant_id) > 1},
+        # Sayt va hujjatlarda mijoz bog'lana oladigan kamida bitta kanal (telefon yoki messenjer).
+        {"code": "site_contacts", "done": has_site_contacts(tenant.settings)},
     ]
     return {"steps": steps, "done": sum(1 for s in steps if s["done"]), "total": len(steps)}

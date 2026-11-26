@@ -12,6 +12,7 @@ from tests.helpers import (
     audit_actions,
     login_owner,
     login_staff,
+    login_with_2fa,
     make_company,
 )
 from tests.test_auth_api import error_code
@@ -157,14 +158,15 @@ async def test_admin_cannot_grant_permissions_they_lack(
     company = await make_company()
     _, admin_email = await add_staff(company, ["admin"])
     owner_headers, _ = await login_owner(client, company)
-    # Sinov uchun admin rolidan 2FA talabini olib tashlaymiz.
+    # Tizim rolida 2FA majburiyligini egasi ham olib tashlay olmaydi (CLAUDE.md 4.2).
     roles = {r["code"]: r for r in (await client.get(f"{API}/roles", headers=owner_headers)).json()}
-    await client.patch(
+    relaxed = await client.patch(
         f"{API}/roles/{roles['admin']['id']}", headers=owner_headers, json={"requires_2fa": False}
     )
+    assert (relaxed.status_code, error_code(relaxed)) == (409, "roles.mfa_locked")
 
     async with client_factory() as admin:
-        headers = await login_staff(admin, admin_email)
+        headers, _ = await login_with_2fa(admin, admin_email)
         denied = await admin.post(
             f"{API}/roles",
             headers=headers,

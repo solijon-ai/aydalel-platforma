@@ -362,7 +362,16 @@ async def test_subscription_seat_and_module_limits(client: httpx.AsyncClient) ->
     plans = (await client.get(f"{API}/plans", headers=owner)).json()
     assert {p["code"] for p in plans} >= {"radar", "start", "business"}
     onboarding = (await client.get(f"{API}/onboarding", headers=owner)).json()
-    assert onboarding["total"] == 5 and onboarding["steps"][0]["done"] is True
+    assert onboarding["total"] == 6 and onboarding["steps"][0]["done"] is True
+    # Sayt aloqa kanali kiritilmagan — bosqich ochiq; telefon kiritilgach yopiladi.
+    by_code = {s["code"]: s["done"] for s in onboarding["steps"]}
+    assert by_code["site_contacts"] is False
+    saved = await client.patch(
+        f"{API}/tenant/settings", headers=owner, json={"site": {"phones": ["+998 00 000 00 00"]}}
+    )
+    assert saved.status_code == 200, saved.text
+    onboarding = (await client.get(f"{API}/onboarding", headers=owner)).json()
+    assert {s["code"]: s["done"] for s in onboarding["steps"]}["site_contacts"] is True
 
 
 async def test_file_link_by_key_respects_purpose_permission(client: httpx.AsyncClient) -> None:

@@ -187,6 +187,8 @@ roles:
       - code: stock.manage
       - code: stock.reserve
       - code: deliveries.manage
+      # Yuk og'irligi, paddon va mashina hisobi — yuk chiqarishda kerak
+      - code: stone_tools.use
 
   - code: partner
     name: { uz: Hamkor, ru: Партнёр, en: Partner }

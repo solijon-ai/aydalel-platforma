@@ -230,7 +230,7 @@ class PlanOut(BillingPlanOut):
 
 
 class OnboardingStepOut(BaseModel):
-    code: Literal["template", "products", "contacts_import", "channels", "team"]
+    code: Literal["template", "products", "contacts_import", "channels", "team", "site_contacts"]
     done: bool
 
 

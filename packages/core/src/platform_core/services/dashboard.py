@@ -19,6 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from platform_core import resources
 from platform_core.analytics import metrics
 from platform_core.errors import NotFound
+from platform_core.formatting import fmt_date, fmt_number
 from platform_core.models import Membership, Tenant
 from platform_core.models.crm import Deal
 from platform_core.models.finance import AggDealsDaily, Payment
@@ -326,6 +327,7 @@ async def daily_report(session: AsyncSession, tenant_id: UUID, *, force: bool = 
     ):
         return 0
     report = await metrics.build(session, tenant_id, metrics.period_for("today", tenant.timezone))
+    lang = tenant.default_language
     debt_rows = await finance.debtors(session, tenant_id)
     overdue = q2(sum((r.overdue_base for r in debt_rows), ZERO))
     owners = await notifications.members_with_role(session, tenant_id, "owner")
@@ -336,13 +338,13 @@ async def daily_report(session: AsyncSession, tenant_id: UUID, *, force: bool = 
         kind="report.daily",
         title_key="report.daily",
         params={
-            "date": stamp,
+            "date": fmt_date(now.date()),
             "leads": report.totals.leads,
             "won": report.totals.won,
-            "revenue": str(q2(report.totals.revenue)),
-            "profit": str(q2(report.totals.profit)),
-            "cash": str(report.cash_in),
-            "overdue": str(overdue),
+            "revenue": fmt_number(report.totals.revenue, lang),
+            "profit": fmt_number(report.totals.profit, lang),
+            "cash": fmt_number(report.cash_in, lang),
+            "overdue": fmt_number(overdue, lang),
             "currency": report.currency,
         },
         link="/dashboard",

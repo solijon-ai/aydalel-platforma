@@ -17,10 +17,23 @@ from pydantic import BaseModel, create_model
 
 from platform_api.deps import SessionDep, require_permission
 from platform_core import resources
+from platform_core.errors import ValidationFailed
 from platform_core.rbac import Principal
 from platform_core.resources import ResourceSpec
 
-_RESERVED = {"cursor", "limit", "q"}
+_RESERVED = {"cursor", "limit", "q", "ids"}
+_MAX_IDS = 200
+
+
+def _parse_ids(raw: str) -> list[UUID]:
+    """`ids=a,b,c` → UUID ro'yxati; noto'g'ri qiymat yoki juda ko'p ID — 422."""
+    parts = [p.strip() for p in raw.split(",") if p.strip()]
+    if len(parts) > _MAX_IDS:
+        raise ValidationFailed("validation.invalid", details={"field": "ids"})
+    try:
+        return [UUID(p) for p in parts]
+    except ValueError as exc:
+        raise ValidationFailed("validation.invalid", details={"field": "ids"}) from exc
 
 
 def _column_schema(spec: ResourceSpec, name: str) -> dict[str, Any]:
@@ -93,14 +106,31 @@ def crud_router(spec: ResourceSpec) -> APIRouter:
         cursor: UUID | None = None,
         limit: Annotated[int, Query(ge=1, le=200)] = 50,
         q: Annotated[str | None, Query(max_length=100)] = None,
+        ids: Annotated[
+            str | None,
+            Query(
+                max_length=_MAX_IDS * 37,
+                description="Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+            ),
+        ] = None,
     ) -> Any:
+        extra = []
+        if ids is not None:
+            extra.append(spec.column("id").in_(_parse_ids(ids)))
         filters = {
             k: v
             for k, v in request.query_params.items()
             if k not in _RESERVED and (k in spec.filters or k.partition("__")[0] in spec.ranges)
         }
         items, next_cursor = await resources.list_items(
-            session, principal, spec, cursor=cursor, limit=limit, q=q, filters=filters
+            session,
+            principal,
+            spec,
+            cursor=cursor,
+            limit=limit,
+            q=q,
+            filters=filters,
+            extra=extra,
         )
         return Page(items=[Out.model_validate(i) for i in items], next_cursor=next_cursor)
 

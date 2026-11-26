@@ -198,6 +198,9 @@ async def update_role(
         old["name"], new["name"] = role.name, name
         role.name = name
     if requires_2fa is not None and requires_2fa != role.requires_2fa:
+        # Shablondan kelgan (tizim) rolda 2FA majburiy bo'lsa — yumshatib bo'lmaydi (CLAUDE.md 4.2).
+        if role.is_system and role.requires_2fa:
+            raise Conflict("roles.mfa_locked")
         old["requires_2fa"], new["requires_2fa"] = role.requires_2fa, requires_2fa
         role.requires_2fa = requires_2fa
     if grants is not None:

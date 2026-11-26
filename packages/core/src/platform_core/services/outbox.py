@@ -126,12 +126,20 @@ async def _log_security_event(session: AsyncSession, event: OutboxEvent) -> None
         | mask_mapping(event.payload),
     )
     owners = await notifications.members_with_role(session, event.tenant_id, "owner")
+    who = ""
+    member_id = event.payload.get("membership_id")
+    if member_id:
+        from platform_core.models import Membership
+
+        member = await session.get(Membership, UUID(str(member_id)))
+        if member is not None and member.tenant_id == event.tenant_id:
+            who = member.display_name
     await notifications.notify(
         session,
         tenant_id=event.tenant_id,
         membership_ids=owners,
         kind=event.event_type,
         title_key=f"notify.{event.event_type.replace('.', '_')}",
-        params={"ip": str(event.payload.get("ip", ""))},
+        params={"ip": str(event.payload.get("ip", "")), "name": who or "—"},
         link="/settings/audit",
     )

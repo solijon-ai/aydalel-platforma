@@ -5,6 +5,7 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
+from pydantic import BaseModel
 
 from platform_api.deps import SessionDep, require_permission
 from platform_api.schemas import MemberCreateIn, MemberOut, MemberPage, MemberPatchIn
@@ -68,10 +69,24 @@ async def update_member(
     return MemberOut(**asdict(member))
 
 
+class DeactivateIn(BaseModel):
+    """Bo'shatilayotgan xodimning mijozlari, ochiq bitimlari, vazifalari va suhbatlari kimga o'tadi."""
+
+    transfer_to_id: UUID | None = None
+
+
 @router.post("/{membership_id}/deactivate", response_model=MemberOut)
 async def deactivate_member(
-    membership_id: UUID, session: SessionDep, principal: Manager
+    membership_id: UUID,
+    session: SessionDep,
+    principal: Manager,
+    body: DeactivateIn | None = None,
 ) -> MemberOut:
-    """Xodim ishdan ketdi: kirish bir amal bilan yopiladi, barcha sessiyalari bekor bo'ladi."""
-    member = await members.deactivate_member(session, principal, membership_id)
+    """Xodim ishdan ketdi: kirish bir amal bilan yopiladi, sessiyalari bekor bo'ladi; ishi o'tkaziladi."""
+    member = await members.deactivate_member(
+        session,
+        principal,
+        membership_id,
+        transfer_to_id=body.transfer_to_id if body else None,
+    )
     return MemberOut(**asdict(member))

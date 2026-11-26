@@ -120,7 +120,12 @@ async def login_staff(client: httpx.AsyncClient, email: str) -> dict[str, str]:
 
 async def login_owner(client: httpx.AsyncClient, company: Company) -> tuple[dict[str, str], str]:
     """Egasi sifatida kiradi va 2FA'ni yoqadi. (sarlavhalar, TOTP siri) qaytaradi."""
-    headers = bearer(await login(client, company.owner_email))
+    return await login_with_2fa(client, company.owner_email)
+
+
+async def login_with_2fa(client: httpx.AsyncClient, email: str) -> tuple[dict[str, str], str]:
+    """2FA majburiy rol (owner, admin, accountant): kiradi va 2FA'ni yoqadi."""
+    headers = bearer(await login(client, email))
     setup = await client.post(f"{API}/auth/2fa/setup", headers=headers)
     assert setup.status_code == 200, setup.text
     secret = parse_qs(urlparse(setup.json()["otpauth_uri"]).query)["secret"][0]
