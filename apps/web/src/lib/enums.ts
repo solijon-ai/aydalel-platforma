@@ -23,6 +23,7 @@ export const ENUMS = {
     "office",
     "other",
   ],
+  costSource: ["manual", "import", "onec"],
   expenseMethod: ["cash", "bank", "card", "other"],
   fxSource: ["cbu", "manual"],
   identityChannel: ["telegram", "instagram", "facebook", "whatsapp", "site", "phone", "email"],

@@ -7,6 +7,7 @@ import { useResourceList } from "@/api/hooks";
 import { useAuth } from "@/auth/AuthProvider";
 import { DataTable } from "@/components/data/CrudPage";
 import { Money } from "@/components/data/display";
+import { CodeRefName } from "@/components/data/refs";
 import { Card, CardHeader, CardTitle, PageHeader } from "@/components/ui/misc";
 import { EmptyState, ErrorState, Spinner } from "@/components/ui/states";
 import { AgingCards } from "@/features/AgingCards";
@@ -191,7 +192,12 @@ export default function CashflowPage() {
               rows={expenses.items.slice(0, RECENT)}
               columns={[
                 { key: "spent_on", kind: "date" },
-                { key: "category_code", kind: "mono" },
+                {
+                  key: "category_code",
+                  render: (row) => (
+                    <CodeRefName resource="expense-categories" code={row.category_code ?? null} />
+                  ),
+                },
                 { key: "vendor" },
                 { key: "amount", kind: "money", currencyKey: "currency" },
               ]}

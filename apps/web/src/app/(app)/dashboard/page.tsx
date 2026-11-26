@@ -472,7 +472,9 @@ export default function DashboardPage() {
             )}
           </Card>
 
-          <div className="grid items-start gap-4 2xl:grid-cols-2">
+          {/* Menejerlar jadvali foyda ustuni bilan kengroq joy talab qiladi — teng ikkiga bo'linsa
+              gorizontal aylantirishga tushib qoladi */}
+          <div className="grid items-start gap-4 2xl:grid-cols-[minmax(0,5fr)_minmax(0,3fr)]">
             <Card>
               <CardHeader>
                 <CardTitle>{t("dashboard.managers")}</CardTitle>

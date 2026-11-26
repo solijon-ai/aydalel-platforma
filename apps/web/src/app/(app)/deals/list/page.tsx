@@ -61,7 +61,8 @@ export default function DealsListPage() {
           { key: "title" },
           { key: "stage_id", kind: "ref", ref: "pipeline-stages" },
           { key: "contact_id", kind: "ref", ref: "contacts" },
-          { key: "owner_id", kind: "member" },
+          // Qisqa sarlavha: egasida foyda ustuni qo'shilganda jadval ekranga sig'ishi uchun
+          { key: "owner_id", kind: "member", label: "field.assignee_id" },
           { key: "amount", kind: "money", currencyKey: "currency" },
           { key: "paid_amount", kind: "money", currencyKey: "currency" },
           {

@@ -1,6 +1,7 @@
 "use client";
 
 import { CrudPage } from "@/components/data/CrudPage";
+import { ENUMS } from "@/lib/enums";
 
 export default function ProductCostsPage() {
   return (
@@ -17,7 +18,7 @@ export default function ProductCostsPage() {
         { key: "product_id", kind: "ref", ref: "products" },
         { key: "cost_price", kind: "money", currencyKey: "currency" },
         { key: "valid_from", kind: "date" },
-        { key: "source" },
+        { key: "source", kind: "enum", enumGroup: "costSource" },
         { key: "batch_ref", kind: "mono" },
       ]}
       fields={[
@@ -25,7 +26,7 @@ export default function ProductCostsPage() {
         { name: "cost_price", kind: "decimal", required: true },
         { name: "currency", kind: "currency", required: true },
         { name: "valid_from", kind: "date", required: true },
-        { name: "source", kind: "text" },
+        { name: "source", kind: "select", options: ENUMS.costSource, enumGroup: "costSource" },
         { name: "batch_ref", kind: "text" },
       ]}
     />

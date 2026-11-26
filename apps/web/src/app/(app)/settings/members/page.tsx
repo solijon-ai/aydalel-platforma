@@ -1,7 +1,7 @@
 "use client";
 
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Pencil, Plus, UserX } from "lucide-react";
+import { Copy, KeyRound, Pencil, Plus, UserX } from "lucide-react";
 import * as React from "react";
 import { api, request, unwrap } from "@/api/client";
 import type { Member, Page, Role } from "@/api/types";
@@ -17,6 +17,7 @@ import { EmptyState, ErrorState, InlineError, LoadMore, Spinner } from "@/compon
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 import { useToast } from "@/components/ui/toast";
 import { useI18n } from "@/i18n/I18nProvider";
+import { generatePassword, inviteProblem, MIN_PASSWORD_LENGTH, sortRoles } from "@/lib/members";
 import { localized } from "@/lib/utils";
 
 function useRoles() {
@@ -49,8 +50,12 @@ function MemberDialog({
   );
   const [selected, setSelected] = React.useState<string[]>(member?.roles ?? []);
   const [reportsTo, setReportsTo] = React.useState<string | null>(member?.reports_to_id ?? null);
+  // Vaqtinchalik parol: email/telefon bilan qo'shilgan xodim veb-panelga shu bilan kiradi
+  const [password, setPassword] = React.useState("");
+  // Qo'shilgandan keyin kirish ma'lumotlari bir marta ko'rsatiladi (egasi xodimga yetkazadi)
+  const [issued, setIssued] = React.useState<{ login: string; password: string } | null>(null);
   // Saqlanmagan o'zgarish bilan yopishda so'raladi (Esc, ×, tashqariga bosish, "Bekor qilish")
-  const snapshot = JSON.stringify({ name, email, phone, telegram, selected, reportsTo });
+  const snapshot = JSON.stringify({ name, email, phone, telegram, selected, reportsTo, password });
   const [initialSnapshot] = React.useState(snapshot);
   const { requestClose, bar } = useUnsavedGuard(snapshot !== initialSnapshot, onClose);
 
@@ -63,9 +68,10 @@ function MemberDialog({
     setError(null);
     if (!name.trim()) return setLocal(t("form.required"));
     if (selected.length === 0) return setLocal(t("members.roleRequired"));
-    if (!member && !email.trim() && !phone.trim() && !telegram.trim())
-      return setLocal(t("members.contactRequired"));
-    if (telegram && !/^\d+$/.test(telegram.trim())) return setLocal(t("form.invalidInt"));
+    if (!member) {
+      const problem = inviteProblem({ email, phone, telegram, password });
+      if (problem) return setLocal(t(problem, { n: MIN_PASSWORD_LENGTH }));
+    }
     setLocal(null);
     setBusy(true);
     try {
@@ -86,18 +92,50 @@ function MemberDialog({
               telegram_id: telegram.trim() ? Number.parseInt(telegram.trim(), 10) : null,
               roles: selected,
               reports_to_id: reportsTo,
+              password: password || null,
             },
           }),
         );
       }
       await qc.invalidateQueries({ queryKey: ["members"] });
       toast.success(member ? t("common.saved") : t("members.invited"));
-      onClose();
+      if (!member && password) setIssued({ login: email.trim() || phone.trim(), password });
+      else onClose();
     } catch (err) {
       setError(err);
     } finally {
       setBusy(false);
     }
+  }
+
+  if (issued) {
+    return (
+      <Dialog open onOpenChange={(v) => !v && onClose()}>
+        <DialogContent title={t("members.issuedTitle")} closeLabel={t("common.close")}>
+          <p className="text-sm text-muted-foreground">{t("members.issuedText")}</p>
+          <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-md border bg-muted/30 p-3 text-sm">
+            <dt className="text-muted-foreground">{t("login.login")}</dt>
+            <dd className="break-all font-medium">{issued.login || "—"}</dd>
+            <dt className="text-muted-foreground">{t("members.password")}</dt>
+            <dd className="break-all font-mono font-medium">{issued.password}</dd>
+          </dl>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                void navigator.clipboard
+                  ?.writeText(`${issued.login}\n${issued.password}`)
+                  .then(() => toast.success(t("members.copied")));
+              }}
+            >
+              <Copy />
+              {t("members.copy")}
+            </Button>
+            <Button onClick={onClose}>{t("common.close")}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    );
   }
 
   return (
@@ -141,12 +179,40 @@ function MemberDialog({
                   onChange={(e) => setTelegram(e.target.value)}
                 />
               </Field>
+              <Field
+                label={t("members.password")}
+                htmlFor="m-pass"
+                hint={t("members.passwordHint")}
+              >
+                <div className="flex gap-2">
+                  {/* Ochiq matn: egasi parolni xodimga yetkazishi kerak; brauzer saqlab qolmasin */}
+                  <Input
+                    id="m-pass"
+                    className="font-mono"
+                    autoComplete="off"
+                    spellCheck={false}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                  />
+                  <Button
+                    variant="outline"
+                    className="shrink-0"
+                    onClick={() => setPassword(generatePassword())}
+                  >
+                    <KeyRound />
+                    {t("members.generate")}
+                  </Button>
+                </div>
+              </Field>
+              <p className="text-xs text-muted-foreground sm:col-span-2">
+                {t("members.contactHint")}
+              </p>
             </>
           ) : null}
           <fieldset className="sm:col-span-2">
             <legend className="mb-2 text-sm font-medium">{t("nav.roles")}</legend>
             <div className="grid gap-2 sm:grid-cols-3">
-              {roles.map((r) => (
+              {sortRoles(roles).map((r) => (
                 <Checkbox
                   key={r.id}
                   checked={selected.includes(r.code)}

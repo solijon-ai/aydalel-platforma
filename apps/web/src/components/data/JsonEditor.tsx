@@ -102,9 +102,11 @@ interface NodeProps {
   commit: (next: Json) => void;
   disabled?: boolean;
   itemTemplate?: Json;
+  /** Ko'rinadigan yorlig'i yo'q maydon uchun (ro'yxat elementi) — ekran o'quvchiga nom */
+  ariaLabel?: string;
 }
 
-function Node({ id, value, path, root, commit, disabled, itemTemplate }: NodeProps) {
+function Node({ id, value, path, root, commit, disabled, itemTemplate, ariaLabel }: NodeProps) {
   const { t, tf } = useI18n();
   const set = (next: Json) => commit(setAt(root, path, next));
 
@@ -120,7 +122,9 @@ function Node({ id, value, path, root, commit, disabled, itemTemplate }: NodePro
     );
   }
   if (typeof value === "number") {
-    return <NumberField id={id} value={value} disabled={disabled} onCommit={set} />;
+    return (
+      <NumberField id={id} value={value} disabled={disabled} ariaLabel={ariaLabel} onCommit={set} />
+    );
   }
   if (typeof value === "string" || value === null) {
     const text = value ?? "";
@@ -130,10 +134,17 @@ function Node({ id, value, path, root, commit, disabled, itemTemplate }: NodePro
         className="min-h-16"
         value={text}
         disabled={disabled}
+        aria-label={ariaLabel}
         onChange={(e) => set(e.target.value)}
       />
     ) : (
-      <Input id={id} value={text} disabled={disabled} onChange={(e) => set(e.target.value)} />
+      <Input
+        id={id}
+        value={text}
+        disabled={disabled}
+        aria-label={ariaLabel}
+        onChange={(e) => set(e.target.value)}
+      />
     );
   }
   if (isLocalizedText(value)) {
@@ -178,6 +189,7 @@ function Node({ id, value, path, root, commit, disabled, itemTemplate }: NodePro
                 path={[...path, index]}
                 root={root}
                 commit={commit}
+                ariaLabel={simple ? t("json.itemLabel", { n: index + 1 }) : undefined}
                 disabled={disabled}
               />
             </div>
@@ -344,11 +356,13 @@ function NumberField({
   id,
   value,
   disabled,
+  ariaLabel,
   onCommit,
 }: {
   id?: string;
   value: number;
   disabled?: boolean;
+  ariaLabel?: string;
   onCommit: (value: number) => void;
 }) {
   const [text, setText] = React.useState(String(value));
@@ -360,6 +374,7 @@ function NumberField({
       id={id}
       inputMode="decimal"
       className="max-w-40"
+      aria-label={ariaLabel}
       value={shown}
       disabled={disabled}
       onChange={(e) => {

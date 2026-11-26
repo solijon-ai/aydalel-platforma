@@ -5,6 +5,7 @@ import Link from "next/link";
 import * as React from "react";
 import { listResource, request } from "@/api/client";
 import { useResourceAll, useResourceItem, useResourceItemBatched } from "@/api/hooks";
+import { isApiError } from "@/api/http";
 import type { ListParams, Member, Page, ResourceKey } from "@/api/types";
 import { useAuth } from "@/auth/AuthProvider";
 import { Input, Select } from "@/components/ui/input";
@@ -141,14 +142,22 @@ export function RefName({
   id: string | null | undefined;
   link?: boolean;
 }) {
-  const { lang } = useI18n();
+  const { lang, t } = useI18n();
   const { can } = useAuth();
   const allowed = canReadRef(resource, can);
   const query = useResourceItemBatched(resource, id, { enabled: allowed });
   if (!id || !allowed) return <>—</>;
   if (query.isPending) return <span className="text-muted-foreground">…</span>;
-  if (query.isError)
+  if (query.isError) {
+    // O'chirilgan (yoki endi ko'rinmaydigan) obyekt: ID parchasi foydalanuvchiga hech narsa demaydi
+    if (isApiError(query.error) && query.error.status === 404)
+      return (
+        <span className="text-xs italic text-muted-foreground" title={id}>
+          {t("ref.gone")}
+        </span>
+      );
     return <span className="font-mono text-xs text-muted-foreground">{id.slice(0, 8)}</span>;
+  }
   const text = refLabel(resource, query.data, lang);
   const href = REFS[resource]?.href?.(id);
   return link && href ? (
@@ -157,6 +166,21 @@ export function RefName({
     </Link>
   ) : (
     <>{text}</>
+  );
+}
+
+/** `code` bo'yicha bog'langan ma'lumotnoma nomi (masalan xarajat turi): kod emas, nomi ko'rinadi. */
+export function CodeRefName({ resource, code }: { resource: ResourceKey; code: string | null }) {
+  const { lang } = useI18n();
+  const { can } = useAuth();
+  const allowed = canReadRef(resource, can);
+  const query = useResourceAll(resource, {}, { enabled: allowed && Boolean(code) });
+  if (!code) return <>—</>;
+  const row = ((query.data ?? []) as Row[]).find((r) => r.code === code);
+  return row ? (
+    <>{refLabel(resource, row, lang)}</>
+  ) : (
+    <span className="font-mono text-xs">{code}</span>
   );
 }
 

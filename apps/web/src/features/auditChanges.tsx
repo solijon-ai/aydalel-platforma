@@ -27,6 +27,11 @@ const REF_KEYS: Record<string, "contacts" | "companies" | "products" | "lead-sou
   product_id: "products",
   source_id: "lead-sources",
 };
+/** Ro'yxatdan tanlanadigan maydonlar — kod emas, tarjimasi ko'rsatiladi ("domestic" → "Ichki bozor"). */
+const ENUM_KEYS: Record<string, string> = {
+  market: "market",
+  approval_status: "approvalStatus",
+};
 const NUMBER_KEYS = new Set([
   "quantity",
   "unit_price",
@@ -90,6 +95,8 @@ export function AuditChanges({
         return <RefName resource={resource} id={value} link={false} />;
       }
       if (key === "status" && typeof value === "string") return te("memberStatus", value);
+      const enumGroup = ENUM_KEYS[key];
+      if (enumGroup && typeof value === "string") return te(enumGroup, value);
       if (NUMBER_KEYS.has(key) && (typeof value === "string" || typeof value === "number")) {
         return formatNumber(value, lang);
       }

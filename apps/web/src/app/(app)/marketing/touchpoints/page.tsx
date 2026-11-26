@@ -22,7 +22,7 @@ export default function TouchpointsPage() {
       ]}
       columns={[
         { key: "occurred_at", kind: "datetime" },
-        { key: "channel" },
+        { key: "channel", kind: "enum", enumGroup: "sourceChannel" },
         { key: "source_id", kind: "ref", ref: "lead-sources" },
         { key: "ad_campaign_id", kind: "ref", ref: "ad-campaigns" },
         { key: "utm_source", kind: "mono" },

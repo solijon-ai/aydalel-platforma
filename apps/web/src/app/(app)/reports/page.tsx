@@ -218,7 +218,8 @@ export default function ReportsPage() {
             )}
           </Card>
 
-          <div className="grid gap-4 xl:grid-cols-2">
+          {/* Menejerlar va bozorlar jadvali 9 ustunli — yonma-yon sig'maydi, ustma-ust turadi */}
+          <div className="grid gap-4">
             <Card>
               <CardHeader>
                 <CardTitle>{t("dashboard.managers")}</CardTitle>

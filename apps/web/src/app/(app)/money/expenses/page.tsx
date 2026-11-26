@@ -1,6 +1,7 @@
 "use client";
 
 import { CrudPage } from "@/components/data/CrudPage";
+import { CodeRefName } from "@/components/data/refs";
 import { ENUMS } from "@/lib/enums";
 
 export default function ExpensesPage() {
@@ -28,7 +29,12 @@ export default function ExpensesPage() {
       ]}
       columns={[
         { key: "spent_on", kind: "date" },
-        { key: "category_code", kind: "mono" },
+        {
+          key: "category_code",
+          render: (row) => (
+            <CodeRefName resource="expense-categories" code={row.category_code ?? null} />
+          ),
+        },
         { key: "vendor" },
         { key: "method", kind: "enum", enumGroup: "expenseMethod" },
         { key: "amount", kind: "money", currencyKey: "currency" },

@@ -15,6 +15,7 @@ import { EmptyState, ErrorState, InlineError, Spinner } from "@/components/ui/st
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 import { useToast } from "@/components/ui/toast";
 import { useI18n } from "@/i18n/I18nProvider";
+import { sortRoles } from "@/lib/members";
 import { localized } from "@/lib/utils";
 
 type Scope = "own" | "team" | "all";
@@ -147,7 +148,7 @@ function RoleDialog({
                         className="flex items-center justify-between gap-2 text-sm"
                       >
                         <span className="min-w-0">
-                          <span className="block truncate">
+                          <span className="block leading-snug">
                             {tx(`perm.${p.code}`, undefined, p.code)}
                           </span>
                           <span className="block font-mono text-[11px] text-muted-foreground">
@@ -155,7 +156,7 @@ function RoleDialog({
                           </span>
                         </span>
                         <Select
-                          className="h-8 w-28 text-xs"
+                          className="h-8 w-32 shrink-0 text-xs"
                           value={grants[p.code] ?? ""}
                           disabled={!own}
                           title={!own ? t("roles.cannotGrant") : undefined}
@@ -247,7 +248,7 @@ export default function RolesPage() {
               </tr>
             </THead>
             <TBody>
-              {roles.data.map((r) => (
+              {sortRoles(roles.data).map((r) => (
                 <TR key={r.id}>
                   <TD className="font-medium">
                     {localized(r.name, lang, r.code)}

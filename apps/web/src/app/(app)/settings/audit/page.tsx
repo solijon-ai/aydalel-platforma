@@ -40,7 +40,26 @@ const ACTIONS = (Object.keys(uz) as string[])
   .filter((key) => /^audit\.[a-z_]+\.[a-z_]+$/.test(key))
   .map((key) => key.slice("audit.".length))
   .sort();
-const OBJECT_TYPES = [...new Set(ACTIONS.map((a) => a.split(".")[0] ?? a))].sort();
+/** Obyekt turlari — `auditObject.<tur>` kalitlaridan: jurnalda va filtrda kod emas, nom ko'rinadi. */
+const OBJECT_TYPES = (Object.keys(uz) as string[])
+  .filter((key) => key.startsWith("auditObject."))
+  .map((key) => key.slice("auditObject.".length));
+
+type Tx = (key: string, params?: Record<string, string | number>, fallback?: string) => string;
+
+function objectLabel(tx: Tx, type: string): string {
+  return tx(`auditObject.${type}`, undefined, type);
+}
+
+/** Amal nomi: maxsus tarjima bo'lsa — o'sha; bo'lmasa "<obyekt> — yaratildi/o'zgartirildi/o'chirildi". */
+function actionLabel(tx: Tx, action: string): string {
+  const specific = tx(`audit.${action}`, undefined, "");
+  if (specific) return specific;
+  const dot = action.lastIndexOf(".");
+  if (dot <= 0) return action;
+  const object = objectLabel(tx, action.slice(0, dot));
+  return tx(`auditVerb.${action.slice(dot + 1)}`, { object }, "") || action;
+}
 
 export default function AuditPage() {
   const { t, tx } = useI18n();
@@ -68,6 +87,11 @@ export default function AuditPage() {
     getNextPageParam: (last) => last.next_cursor ?? undefined,
   });
   const rows = query.data?.pages.flatMap((p) => p.items) ?? [];
+  const byLabel = (a: { label: string }, b: { label: string }) => a.label.localeCompare(b.label);
+  const actionOptions = ACTIONS.map((a) => ({ value: a, label: actionLabel(tx, a) })).sort(byLabel);
+  const objectOptions = OBJECT_TYPES.map((o) => ({ value: o, label: objectLabel(tx, o) })).sort(
+    byLabel,
+  );
 
   return (
     <div>
@@ -87,9 +111,9 @@ export default function AuditPage() {
               onChange={(e) => setDraft((d) => ({ ...d, action: e.target.value }))}
             >
               <option value="">{t("audit.allActions")}</option>
-              {ACTIONS.map((a) => (
-                <option key={a} value={a}>
-                  {tx(`audit.${a}`, undefined, a)}
+              {actionOptions.map((a) => (
+                <option key={a.value} value={a.value}>
+                  {a.label}
                 </option>
               ))}
             </Select>
@@ -101,9 +125,9 @@ export default function AuditPage() {
               onChange={(e) => setDraft((d) => ({ ...d, object_type: e.target.value }))}
             >
               <option value="">{t("audit.allObjects")}</option>
-              {OBJECT_TYPES.map((o) => (
-                <option key={o} value={o}>
-                  {o}
+              {objectOptions.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
                 </option>
               ))}
             </Select>
@@ -159,13 +183,13 @@ export default function AuditPage() {
                       )}
                     </TD>
                     <TD>
-                      <span className="block">{tx(`audit.${r.action}`, undefined, r.action)}</span>
+                      <span className="block">{actionLabel(tx, r.action)}</span>
                       <span className="font-mono text-[11px] text-muted-foreground">
                         {r.action}
                       </span>
                     </TD>
                     <TD>
-                      <span className="block">{r.object_type}</span>
+                      <span className="block">{objectLabel(tx, r.object_type)}</span>
                       {r.object_id ? (
                         <button
                           type="button"
