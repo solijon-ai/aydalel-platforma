@@ -677,6 +677,7 @@ async def add_item(
         object_id=deal.id,
         new={
             "item_id": str(item.id),
+            **_item_ref(item),
             "quantity": str(item.quantity),
             "unit_price": str(item.unit_price),
         },
@@ -781,7 +782,11 @@ async def update_item(
         action="deal.item_updated",
         object_type="deal",
         object_id=deal.id,
-        new={"item_id": str(item.id), **{k: str(v) for k, v in changes.items()}},
+        new={
+            "item_id": str(item.id),
+            **_item_ref(item),
+            **{k: str(v) for k, v in changes.items()},
+        },
     )
     return item
 
@@ -803,8 +808,18 @@ async def remove_item(
         action="deal.item_removed",
         object_type="deal",
         object_id=deal.id,
-        new={"item_id": str(item.id)},
+        new={"item_id": str(item.id), **_item_ref(item), "quantity": str(item.quantity)},
     )
+
+
+def _item_ref(item: DealItem) -> dict[str, str]:
+    """Tarixda pozitsiya qaysi mahsulot ekani ko'rinsin (faqat miqdor va narx hech narsa demaydi)."""
+    ref: dict[str, str] = {}
+    if item.product_id is not None:
+        ref["product_id"] = str(item.product_id)
+    elif item.description:
+        ref["description"] = item.description
+    return ref
 
 
 def item_out(principal: Principal, item: DealItem) -> dict[str, Any]:

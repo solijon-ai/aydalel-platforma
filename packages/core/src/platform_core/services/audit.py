@@ -27,16 +27,21 @@ async def record(
     object_id: UUID | str | None = None,
     actor: Principal | None = None,
     actor_account_id: UUID | None = None,
+    actor_membership_id: UUID | None = None,
     old: Mapping[str, Any] | None = None,
     new: Mapping[str, Any] | None = None,
 ) -> None:
-    """O'zgarish bilan bir tranzaksiyada yoziladi. Sirlar va shaxsiy ma'lumot maskalanadi."""
+    """O'zgarish bilan bir tranzaksiyada yoziladi. Sirlar va shaxsiy ma'lumot maskalanadi.
+
+    `actor` bo'lmagan joylarda (kirish, chiqish — hali `Principal` yo'q) kim ekani
+    `actor_account_id` + `actor_membership_id` orqali beriladi: jurnalda "Tizim" emas, xodim ko'rinadi.
+    """
     ctx = get_request_context()
     session.add(
         AuditLog(
             tenant_id=tenant_id,
             actor_account_id=actor.account_id if actor else actor_account_id,
-            actor_membership_id=actor.membership_id if actor else None,
+            actor_membership_id=actor.membership_id if actor else actor_membership_id,
             action=action,
             object_type=object_type,
             object_id=str(object_id) if object_id is not None else None,

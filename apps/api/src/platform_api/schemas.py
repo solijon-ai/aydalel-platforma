@@ -134,6 +134,10 @@ class MemberCreateIn(Strict):
     phone: str | None = Field(default=None, max_length=32)
     roles: list[RoleCode] = Field(min_length=1, max_length=20)
     reports_to_id: UUID | None = None
+    # Vaqtinchalik parol: email/telefon bilan qo'shilgan xodim veb-panelga shu bilan kiradi va
+    # profilida almashtiradi. Faqat YANGI shaxsga qo'yiladi — mavjud shaxsning (boshqa kompaniyada
+    # ham bo'lishi mumkin) paroli hech qachon o'zgarmaydi.
+    password: str | None = Field(default=None, min_length=10, max_length=1024)
 
     @model_validator(mode="after")
     def _one_identifier(self) -> Self:

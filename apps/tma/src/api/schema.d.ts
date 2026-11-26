@@ -8970,6 +8970,8 @@ export interface components {
             roles: string[];
             /** Reports To Id */
             reports_to_id?: string | null;
+            /** Password */
+            password?: string | null;
         };
         /** MemberOut */
         MemberOut: {

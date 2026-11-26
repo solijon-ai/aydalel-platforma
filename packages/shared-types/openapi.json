@@ -45089,6 +45089,19 @@
        }
       ],
       "title": "Reports To Id"
+     },
+     "password": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 1024,
+        "minLength": 10
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Password"
      }
     },
     "additionalProperties": false,

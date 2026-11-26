@@ -58,6 +58,70 @@ async def test_owner_adds_member_with_audit_and_event(client: httpx.AsyncClient)
     assert (duplicate.status_code, error_code(duplicate)) == (409, "members.already_exists")
 
 
+async def test_invited_member_logs_in_with_initial_password(
+    client: httpx.AsyncClient, client_factory: ClientFactory
+) -> None:
+    """Email bilan qo'shilgan xodim vaqtinchalik parol bilan kiradi; mavjud shaxs paroli o'zgarmaydi."""
+    company = await make_company()
+    headers, _ = await login_owner(client, company)
+    email = unique_email("parolli")
+    temporary = "Vaqtinchalik-parol-1"
+
+    short = await client.post(
+        f"{API}/members",
+        headers=headers,
+        json={"display_name": "Qisqa", "email": email, "roles": ["manager"], "password": "qisqa"},
+    )
+    assert short.status_code == 422
+
+    created = await client.post(
+        f"{API}/members",
+        headers=headers,
+        json={
+            "display_name": "Parolli Menejer",
+            "email": email,
+            "roles": ["manager"],
+            "password": temporary,
+        },
+    )
+    assert created.status_code == 201, created.text
+    assert temporary not in created.text
+    # Parol auditga ham, hodisaga ham tushmaydi
+    entry = (await audit_actions(company.tenant_id, "member.added"))[-1]
+    assert temporary not in str(entry.new_values)
+    assert temporary not in str(
+        (await outbox_events(company.tenant_id, "member.added"))[-1].payload
+    )
+
+    async with client_factory() as member_client:
+        ok = await login(member_client, email, password=temporary)
+        assert ok.status_code == 200, ok.text
+    async with client_factory() as member_client:
+        assert (await login(member_client, email, password="Boshqa-parol-12345")).status_code == 401
+
+    # Shaxs boshqa kompaniyada allaqachon bor: yangi kompaniya admini uning parolini almashtira olmaydi
+    other = await make_company()
+    async with client_factory() as other_client:
+        other_headers, _ = await login_owner(other_client, other)
+        linked = await other_client.post(
+            f"{API}/members",
+            headers=other_headers,
+            json={
+                "display_name": "O'sha odam",
+                "email": email,
+                "roles": ["manager"],
+                "password": "Egallab-olish-urinishi-1",
+            },
+        )
+        assert linked.status_code == 201, linked.text
+    async with client_factory() as member_client:
+        hijack = await login(member_client, email, password="Egallab-olish-urinishi-1")
+        assert hijack.status_code == 401
+    async with client_factory() as member_client:
+        still = await login(member_client, email, password=temporary, tenant_id=company.tenant_id)
+        assert still.status_code == 200, still.text
+
+
 async def test_member_input_is_validated(client: httpx.AsyncClient) -> None:
     company = await make_company()
     headers, _ = await login_owner(client, company)

@@ -301,8 +301,13 @@ async def test_deal_profit_margin_hidden_from_manager_and_lost_reason_required(
     assert [h.to_kind for h in history] == ["open", "lost"]
     events = {e.event_type for e in await outbox_events(company.tenant_id)}
     assert {"deal.created", "deal.stage_changed", "deal.lost", "contact.created"} <= events
-    actions = {a.action for a in await audit_actions(company.tenant_id)}
+    audit_rows = await audit_actions(company.tenant_id)
+    actions = {a.action for a in audit_rows}
     assert {"deal.created", "deal.item_added", "deal.stage_changed"} <= actions
+    # Tarixda pozitsiya qaysi mahsulot ekani ko'rinadi (mahsulot yoki erkin tavsif)
+    added = next(a for a in audit_rows if a.action == "deal.item_added")
+    assert added.new_values is not None
+    assert added.new_values.get("product_id") or added.new_values.get("description")
 
 
 async def test_big_discount_needs_approval_before_won(client_factory: Any) -> None:

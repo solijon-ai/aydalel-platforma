@@ -280,7 +280,12 @@ async def test_logout_invalidates_access_token_immediately(client: httpx.AsyncCl
     assert (await client.post(f"{API}/auth/logout", headers=ORIGIN)).status_code == 204
     assert (await client.get(f"{API}/me", headers=headers)).status_code == 401
     assert (await client.post(f"{API}/auth/refresh", headers=ORIGIN)).status_code == 401
-    assert len(await audit_actions(company.tenant_id, "auth.logout")) == 1
+    logouts = await audit_actions(company.tenant_id, "auth.logout")
+    assert len(logouts) == 1
+    # Jurnalda "Tizim" emas, aynan kirgan/chiqqan xodim ko'rinadi
+    logins = await audit_actions(company.tenant_id, "auth.login")
+    assert logins[-1].actor_membership_id is not None
+    assert logouts[0].actor_membership_id == logins[-1].actor_membership_id
 
 
 async def test_expired_session_cannot_be_refreshed(client: httpx.AsyncClient) -> None:

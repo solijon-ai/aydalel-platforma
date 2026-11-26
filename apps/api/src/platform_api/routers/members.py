@@ -49,6 +49,7 @@ async def add_member(body: MemberCreateIn, session: SessionDep, principal: Manag
         display_name=body.display_name,
         role_codes=list(body.roles),
         reports_to_id=body.reports_to_id,
+        password=body.password,
     )
     return MemberOut(**asdict(member))
 
