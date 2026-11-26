@@ -25,7 +25,7 @@ from typing import Annotated, Any, cast
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, create_model
-from sqlalchemy import ColumnElement, String, or_, select, text
+from sqlalchemy import ColumnElement, String, func, or_, select, text
 from sqlalchemy import cast as sa_cast
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -411,7 +411,49 @@ async def list_items(
     filters: Mapping[str, str] | None = None,
     extra: Sequence[ColumnElement[bool]] = (),
 ) -> tuple[list[dict[str, Any]], UUID | None]:
-    conditions = await _visible(session, principal, spec, spec.read)
+    conditions = await _list_conditions(session, principal, spec, q=q, filters=filters, extra=extra)
+    if cursor is not None:
+        conditions.append(spec.column("id") < cursor)
+    rows = (
+        await session.scalars(
+            select(spec.model)
+            .where(*conditions)
+            .order_by(spec.column("id").desc())
+            .limit(limit + 1)
+        )
+    ).all()
+    items = [serialize(spec, principal, row) for row in rows[:limit]]
+    if spec.decorate is not None and items:
+        await spec.decorate(session, principal, items)
+    return items, (rows[limit - 1].id if len(rows) > limit else None)  # type: ignore[attr-defined]
+
+
+async def count_items(
+    session: AsyncSession,
+    principal: Principal,
+    spec: ResourceSpec,
+    *,
+    q: str | None = None,
+    filters: Mapping[str, str] | None = None,
+    extra: Sequence[ColumnElement[bool]] = (),
+) -> int:
+    """Shu filtrga mos yozuvlar soni (foydalanuvchi ko'ra oladiganlari)."""
+    conditions = await _list_conditions(session, principal, spec, q=q, filters=filters, extra=extra)
+    return int(
+        await session.scalar(select(func.count()).select_from(spec.model).where(*conditions)) or 0
+    )
+
+
+async def _list_conditions(
+    session: AsyncSession,
+    principal: Principal,
+    spec: ResourceSpec,
+    *,
+    q: str | None,
+    filters: Mapping[str, str] | None,
+    extra: Sequence[ColumnElement[bool]],
+) -> list[ColumnElement[bool]]:
+    conditions = list(await _visible(session, principal, spec, spec.read))
     for key, raw in (filters or {}).items():
         base_key, _, op = key.partition("__")
         if op and base_key in spec.ranges:
@@ -439,20 +481,7 @@ async def list_items(
             or_(*(sa_cast(spec.column(c), String).ilike(pattern) for c in spec.search))
         )
     conditions.extend(extra)
-    if cursor is not None:
-        conditions.append(spec.column("id") < cursor)
-    rows = (
-        await session.scalars(
-            select(spec.model)
-            .where(*conditions)
-            .order_by(spec.column("id").desc())
-            .limit(limit + 1)
-        )
-    ).all()
-    items = [serialize(spec, principal, row) for row in rows[:limit]]
-    if spec.decorate is not None and items:
-        await spec.decorate(session, principal, items)
-    return items, (rows[limit - 1].id if len(rows) > limit else None)  # type: ignore[attr-defined]
+    return conditions
 
 
 async def load(

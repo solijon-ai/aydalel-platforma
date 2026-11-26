@@ -74,6 +74,8 @@ class ReportOut(BaseModel):
     refunds: Decimal
     expenses: Decimal
     ad_spend: Decimal
+    # Sof pul oqimi: kirim − qaytarilgan − xarajatlar − reklama
+    net_cash: Decimal = Decimal(0)
     new_customers: int
     cac: Decimal | None
     avg_first_response_seconds: int | None

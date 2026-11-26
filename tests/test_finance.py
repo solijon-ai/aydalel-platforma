@@ -626,6 +626,21 @@ async def test_director_dashboard_and_daily_report(client_factory: Any) -> None:
         assert data["totals"]["leads"] == 2 and data["totals"]["won"] == 1
         assert data["totals"]["revenue"] == "1000.00"
         assert data["cash_in"] == "400.00" and data["ad_spend"] == "100.00"
+        # Ixtiyoriy davr hisobotida sof pul oqimi: kirim − qaytarilgan − xarajat − reklama
+        today = date.today()
+        report = (
+            await client.get(
+                f"{API}/analytics/report",
+                headers=owner,
+                params={"start": str(today - timedelta(days=40)), "end": str(today)},
+            )
+        ).json()
+        assert Decimal(report["net_cash"]) == (
+            Decimal(report["cash_in"])
+            - Decimal(report["refunds"])
+            - Decimal(report["expenses"])
+            - Decimal(report["ad_spend"])
+        )
         campaign_row = next(r for r in data["by_source"] if r["source_id"] == campaign["source_id"])
         assert campaign_row["spend"] == "100.00" and campaign_row["won"] == 1
         assert "roas" in campaign_row and "profit" in data["totals"]

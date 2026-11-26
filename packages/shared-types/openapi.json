@@ -1888,6 +1888,18 @@
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
+     },
+     {
       "name": "price_list_id",
       "in": "query",
       "required": false,
@@ -3274,6 +3286,18 @@
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
+     },
+     {
       "name": "method",
       "in": "query",
       "required": false,
@@ -3440,8 +3464,32 @@
      "finance"
     ],
     "summary": "List Debts",
-    "description": "Qarzdorlar: muddat bo'yicha guruhlar (joriy, 0–30, 31–60, 60+).",
+    "description": "Qarzdorlar: muddat bo'yicha guruhlar (joriy, 0–30, 31–60, 60+); `contact_id` — bitta mijoz.",
     "operationId": "list_debts_api_v1_debts_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "contact_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Contact Id"
+      }
+     }
+    ],
     "responses": {
      "200": {
       "description": "Successful Response",
@@ -3452,13 +3500,18 @@
         }
        }
       }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
      }
-    },
-    "security": [
-     {
-      "HTTPBearer": []
-     }
-    ]
+    }
    }
   },
   "/api/v1/deals/{deal_id}/credit-request": {
@@ -4586,6 +4639,18 @@
        "title": "Ids"
       },
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
      },
      {
       "name": "deal_id",
@@ -6298,6 +6363,18 @@
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
+     },
+     {
       "name": "status",
       "in": "query",
       "required": false,
@@ -6508,6 +6585,18 @@
        "title": "Ids"
       },
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
      },
      {
       "name": "entity",
@@ -6809,6 +6898,18 @@
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
+     },
+     {
       "name": "kind",
       "in": "query",
       "required": false,
@@ -7106,6 +7207,18 @@
        "title": "Ids"
       },
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
      },
      {
       "name": "kind",
@@ -7449,6 +7562,18 @@
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
+     },
+     {
       "name": "category",
       "in": "query",
       "required": false,
@@ -7778,6 +7903,18 @@
        "title": "Ids"
       },
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
      },
      {
       "name": "currency",
@@ -8182,6 +8319,18 @@
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
+     },
+     {
       "name": "price_list_id",
       "in": "query",
       "required": false,
@@ -8368,6 +8517,18 @@
        "title": "Ids"
       },
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
      },
      {
       "name": "product_id",
@@ -8694,6 +8855,18 @@
        "title": "Ids"
       },
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
      },
      {
       "name": "kind",
@@ -9053,6 +9226,18 @@
        "title": "Ids"
       },
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
      },
      {
       "name": "kind",
@@ -9466,6 +9651,18 @@
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
+     },
+     {
       "name": "contact_id",
       "in": "query",
       "required": false,
@@ -9780,6 +9977,18 @@
        "title": "Ids"
       },
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
      },
      {
       "name": "status",
@@ -10168,6 +10377,18 @@
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
+     },
+     {
       "name": "kind",
       "in": "query",
       "required": false,
@@ -10465,6 +10686,18 @@
        "title": "Ids"
       },
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
      },
      {
       "name": "pipeline_id",
@@ -10775,6 +11008,18 @@
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
+     },
+     {
       "name": "category",
       "in": "query",
       "required": false,
@@ -11080,6 +11325,18 @@
        "title": "Ids"
       },
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
      },
      {
       "name": "pipeline_id",
@@ -11557,6 +11814,18 @@
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
+     },
+     {
       "name": "currency",
       "in": "query",
       "required": false,
@@ -11882,6 +12151,18 @@
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
+     },
+     {
       "name": "kind",
       "in": "query",
       "required": false,
@@ -12179,6 +12460,18 @@
        "title": "Ids"
       },
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
      },
      {
       "name": "category_code",
@@ -12539,6 +12832,18 @@
        "title": "Ids"
       },
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
      },
      {
       "name": "status",
@@ -12967,6 +13272,18 @@
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
+     },
+     {
       "name": "contact_id",
       "in": "query",
       "required": false,
@@ -13283,6 +13600,18 @@
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
+     },
+     {
       "name": "deal_id",
       "in": "query",
       "required": false,
@@ -13589,6 +13918,18 @@
        "title": "Ids"
       },
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
      },
      {
       "name": "deal_id",
@@ -13906,6 +14247,18 @@
        "title": "Ids"
       },
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
      },
      {
       "name": "deal_id",
@@ -14234,6 +14587,18 @@
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
+     },
+     {
       "name": "kind",
       "in": "query",
       "required": false,
@@ -14539,6 +14904,18 @@
        "title": "Ids"
       },
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
      },
      {
       "name": "kind",
@@ -14855,6 +15232,18 @@
        "title": "Ids"
       },
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
      },
      {
       "name": "product_id",
@@ -15199,6 +15588,18 @@
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
+     },
+     {
       "name": "batch_id",
       "in": "query",
       "required": false,
@@ -15384,6 +15785,18 @@
        "title": "Ids"
       },
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
      },
      {
       "name": "deal_id",
@@ -15720,6 +16133,18 @@
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
+     },
+     {
       "name": "status",
       "in": "query",
       "required": false,
@@ -16013,6 +16438,18 @@
        "title": "Ids"
       },
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
      }
     ],
     "responses": {
@@ -16304,6 +16741,18 @@
        "title": "Ids"
       },
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
      },
      {
       "name": "platform",
@@ -16683,6 +17132,18 @@
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
+     },
+     {
       "name": "content_id",
       "in": "query",
       "required": false,
@@ -17001,6 +17462,18 @@
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
+     },
+     {
       "name": "kind",
       "in": "query",
       "required": false,
@@ -17316,6 +17789,18 @@
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
+     },
+     {
       "name": "day__gte",
       "in": "query",
       "required": false,
@@ -17623,6 +18108,18 @@
        "title": "Ids"
       },
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
      },
      {
       "name": "active",
@@ -17939,6 +18436,18 @@
        "title": "Ids"
       },
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
      },
      {
       "name": "kind",
@@ -18265,6 +18774,18 @@
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
+     },
+     {
       "name": "partner_id",
       "in": "query",
       "required": false,
@@ -18461,6 +18982,18 @@
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
+     },
+     {
       "name": "partner_id",
       "in": "query",
       "required": false,
@@ -18647,6 +19180,18 @@
        "title": "Ids"
       },
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
      },
      {
       "name": "partner_id",
@@ -18964,6 +19509,18 @@
        "title": "Ids"
       },
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
      },
      {
       "name": "deal_id",
@@ -19344,6 +19901,18 @@
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
+     },
+     {
       "name": "contact_id",
       "in": "query",
       "required": false,
@@ -19688,6 +20257,18 @@
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
+     },
+     {
       "name": "deal_id",
       "in": "query",
       "required": false,
@@ -19864,6 +20445,18 @@
        "title": "Ids"
       },
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
      },
      {
       "name": "active",
@@ -20173,6 +20766,18 @@
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
+     },
+     {
       "name": "active",
       "in": "query",
       "required": false,
@@ -20472,6 +21077,18 @@
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
+     },
+     {
       "name": "active",
       "in": "query",
       "required": false,
@@ -20769,6 +21386,18 @@
        "title": "Ids"
       },
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
      },
      {
       "name": "status",
@@ -21181,6 +21810,18 @@
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
+     },
+     {
       "name": "source_code",
       "in": "query",
       "required": false,
@@ -21381,6 +22022,18 @@
        "title": "Ids"
       },
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
      },
      {
       "name": "kind",
@@ -21696,6 +22349,18 @@
        "title": "Ids"
       },
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
      },
      {
       "name": "status",
@@ -22021,6 +22686,18 @@
        "title": "Ids"
       },
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
      },
      {
       "name": "competitor",
@@ -22355,6 +23032,18 @@
        "title": "Ids"
       },
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
      },
      {
       "name": "status",
@@ -22826,6 +23515,18 @@
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
+     },
+     {
       "name": "period",
       "in": "query",
       "required": false,
@@ -23151,6 +23852,18 @@
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
+     },
+     {
       "name": "membership_id",
       "in": "query",
       "required": false,
@@ -23451,6 +24164,18 @@
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
+     },
+     {
       "name": "membership_id",
       "in": "query",
       "required": false,
@@ -23683,6 +24408,18 @@
        "title": "Ids"
       },
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
      },
      {
       "name": "active",
@@ -23992,6 +24729,18 @@
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
+     },
+     {
       "name": "category",
       "in": "query",
       "required": false,
@@ -24299,6 +25048,18 @@
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
+     },
+     {
       "name": "kind",
       "in": "query",
       "required": false,
@@ -24604,6 +25365,18 @@
        "title": "Ids"
       },
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
      },
      {
       "name": "deal_id",
@@ -24958,6 +25731,18 @@
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
+     },
+     {
       "name": "direction",
       "in": "query",
       "required": false,
@@ -25177,6 +25962,18 @@
        "title": "Ids"
       },
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
      },
      {
       "name": "membership_id",
@@ -25515,6 +26312,18 @@
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
+     },
+     {
       "name": "platform",
       "in": "query",
       "required": false,
@@ -25828,6 +26637,18 @@
        "title": "Ids"
       },
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
      },
      {
       "name": "ad_account_id",
@@ -26152,6 +26973,18 @@
        "title": "Ids"
       },
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
      },
      {
       "name": "campaign_id",
@@ -26480,6 +27313,18 @@
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
+     },
+     {
       "name": "platform",
       "in": "query",
       "required": false,
@@ -26805,6 +27650,18 @@
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
+     },
+     {
       "name": "locale",
       "in": "query",
       "required": false,
@@ -27120,6 +27977,18 @@
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
      },
      {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
+     },
+     {
       "name": "contact_id",
       "in": "query",
       "required": false,
@@ -27340,6 +28209,18 @@
        "title": "Ids"
       },
       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
      },
      {
       "name": "trigger",
@@ -27853,6 +28734,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -28137,6 +29029,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -28417,6 +29320,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -28825,6 +29739,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -29477,6 +30402,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -29932,6 +30868,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -30118,6 +31065,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -30693,6 +31651,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -31221,6 +32190,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -31834,6 +32814,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -32069,6 +33060,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -32459,6 +33461,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -33400,6 +34413,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -34060,6 +35084,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -34469,6 +35504,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -34911,6 +35957,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -35259,6 +36316,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -35606,6 +36674,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -35991,6 +37070,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -37236,6 +38326,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -37549,6 +38650,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -38113,6 +39225,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -38279,6 +39402,11 @@
      "ad_spend": {
       "type": "string",
       "title": "Ad Spend"
+     },
+     "net_cash": {
+      "type": "string",
+      "title": "Net Cash",
+      "default": "0"
      },
      "new_customers": {
       "type": "integer",
@@ -38751,6 +39879,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -39502,6 +40641,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -39764,6 +40914,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -40228,6 +41389,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -40774,6 +41946,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -41051,6 +42234,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -41568,6 +42762,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -42007,6 +43212,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -42432,6 +43648,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -43214,6 +44441,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -43537,6 +44775,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -44173,6 +45422,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -44325,6 +45585,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -44648,6 +45919,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -44931,6 +46213,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -45390,6 +46683,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -45876,6 +47180,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -46420,6 +47735,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -46831,6 +48157,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -47192,6 +48529,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -47635,6 +48983,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -48089,6 +49448,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -48462,6 +49832,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -48765,6 +50146,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -49025,6 +50417,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -49060,6 +50463,11 @@
      "ad_spend": {
       "type": "string",
       "title": "Ad Spend"
+     },
+     "net_cash": {
+      "type": "string",
+      "title": "Net Cash",
+      "default": "0"
      },
      "new_customers": {
       "type": "integer",
@@ -49661,6 +51069,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -50411,6 +51830,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -51224,6 +52654,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -51451,6 +52892,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -51645,6 +53097,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -52071,6 +53534,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -52487,6 +53961,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -53005,6 +54490,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -53429,6 +54925,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -54192,6 +55699,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -54812,6 +56330,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -55517,6 +57046,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -55863,6 +57403,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -56247,6 +57798,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -56855,6 +58417,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -57116,6 +58689,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -57262,6 +58846,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -57504,6 +59099,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -57634,6 +59240,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -57786,6 +59403,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -58053,6 +59681,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -58182,6 +59821,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -58336,6 +59986,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -58575,6 +60236,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -58603,6 +60275,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",
@@ -58631,6 +60314,17 @@
        }
       ],
       "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
      }
     },
     "type": "object",

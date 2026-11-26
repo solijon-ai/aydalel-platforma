@@ -8,7 +8,10 @@ bo'yicha orqaga suriladi, shunda direktor ekrani, trend va kogortalar bo'sh ko'r
 
 from __future__ import annotations
 
-from datetime import UTC, datetime, timedelta
+import importlib
+import pkgutil
+import re
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -18,6 +21,7 @@ import yaml
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+import platform_core.services as services_package
 from platform_core import resources
 from platform_core.config import get_settings
 from platform_core.models import Account, Membership, Tenant
@@ -32,6 +36,18 @@ from platform_core.models.crm import (
 from platform_core.models.finance import FxRate, Payment
 from platform_core.rbac import Principal
 from platform_core.services import catalog, dashboard, deals, finance
+
+# Nisbiy sana: "+7d", "-3d", "+7d@10:00"
+_RELATIVE = re.compile(r"^([+-]\d+)d(?:@(\d{2}:\d{2}))?$")
+
+
+def load_all_resources() -> None:
+    """Resurslar servis modullari import qilinganda ro'yxatdan o'tadi. `seed-demo` buyrug'i API'siz
+    ishlaydi (hamma modul yuklanmagan), `records` bo'limi esa istalgan resursni ishlatadi —
+    shuning uchun hammasi oldindan yuklanadi.
+    """
+    for info in pkgutil.iter_modules(services_package.__path__):
+        importlib.import_module(f"{services_package.__name__}.{info.name}")
 
 
 def demo_path(template_key: str) -> Path:
@@ -57,6 +73,7 @@ class _Loader:
         self.products: dict[str, Product] = {}
         self.prices: dict[str, dict[str, Decimal]] = {}
         self.contacts: dict[str, Any] = {}
+        self.deals: dict[str, UUID] = {}
         self.campaigns: dict[str, UUID] = {}
         self.campaign_sources: dict[str, UUID] = {}
         self._members: dict[str, UUID] = {}
@@ -68,6 +85,36 @@ class _Loader:
         spec = resources.REGISTRY[key]
         payload = spec.create_schema.model_validate(data).model_dump()
         return await resources.create_item(self.session, self.principal, spec, payload)
+
+    def _resolve(self, value: Any) -> Any:
+        """`+7d` / `-3d` — bugundan nisbiy sana; `+7d@10:00` — sana-vaqt (UTC)."""
+        if isinstance(value, str):
+            match = _RELATIVE.match(value)
+            if match:
+                day = date.today() + timedelta(days=int(match.group(1)))
+                if match.group(2):
+                    hour, minute = (int(x) for x in match.group(2).split(":"))
+                    return datetime(
+                        day.year, day.month, day.day, hour, minute, tzinfo=UTC
+                    ).isoformat()
+                return day.isoformat()
+        return value
+
+    async def records(self, sections: dict[str, list[dict[str, Any]]]) -> None:
+        """Istalgan ro'yxatdan o'tgan resurs: `{resurs: [qatorlar]}`. `$contact: c01` va
+        `$deal: <sarlavha>` — oldin yaratilgan mijoz/bitimga havola; `$product: SKU`.
+        """
+        load_all_resources()
+        for key, rows in sections.items():
+            for row in rows:
+                data = {k: self._resolve(v) for k, v in row.items() if not k.startswith("$")}
+                if "$contact" in row:
+                    data["contact_id"] = self.contacts[row["$contact"]].id
+                if "$deal" in row:
+                    data["deal_id"] = self.deals[row["$deal"]]
+                if "$product" in row:
+                    data["product_id"] = self.products[row["$product"]].id
+                await self._create(key, data)
 
     async def member(self, short: str | None) -> UUID | None:
         if not short:
@@ -279,6 +326,7 @@ class _Loader:
                 },
             )
             deal_id = created.id
+            self.deals[row["title"]] = deal_id
             price_list = row.get("price_list") or self.default_price_list
             for index, item in enumerate(row.get("items", [])):
                 sku = item["sku"]
@@ -422,6 +470,7 @@ async def load(session: AsyncSession, principal: Principal, template_key: str) -
         ("expenses", loader.expenses),
         ("tasks", loader.tasks),
         ("kpi_plans", loader.kpi_plans),
+        ("records", loader.records),
     )
     done = 0
     for name, step in steps:

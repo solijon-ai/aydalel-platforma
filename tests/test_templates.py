@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import subprocess
+import sys
+
 import pytest
 
 from platform_core.modules import all_permissions
@@ -32,3 +35,26 @@ def test_admin_role_gets_everything_except_owner_secrets() -> None:
 def test_unknown_seed_section_is_rejected() -> None:
     with pytest.raises(ValueError, match="noma'lum"):
         template_data.validate_seed({"no_such_section": []})
+
+
+def test_demo_records_resolve_without_api() -> None:
+    """`seed-demo` buyrug'i API'siz ishlaydi: `records` bo'limidagi har bir resurs toza jarayonda
+    ham ro'yxatdan topilishi kerak (aks holda demo yuklash KeyError bilan to'xtaydi).
+    """
+    code = (
+        "import yaml\n"
+        "from platform_core import demo_data, resources\n"
+        "from platform_core.templates import available_templates\n"
+        "demo_data.load_all_resources()\n"
+        "for key in available_templates():\n"
+        "    path = demo_data.demo_path(key)\n"
+        "    if not path.exists():\n"
+        "        continue\n"
+        "    data = yaml.safe_load(path.read_text(encoding='utf-8')) or {}\n"
+        "    missing = [k for k in data.get('records', {}) if k not in resources.REGISTRY]\n"
+        "    assert not missing, (key, missing)\n"
+    )
+    result = subprocess.run(  # noqa: S603
+        [sys.executable, "-c", code], capture_output=True, text=True, check=False
+    )
+    assert result.returncode == 0, result.stderr

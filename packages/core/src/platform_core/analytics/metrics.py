@@ -175,6 +175,11 @@ class Report:
     def net_profit(self) -> Decimal:
         return q2(self.totals.profit - self.expenses - self.ad_spend)
 
+    @property
+    def net_cash(self) -> Decimal:
+        """Sof pul oqimi: kirim − qaytarilgan − xarajatlar − reklama xarajati (foyda emas)."""
+        return q2(self.cash_in - self.refunds - self.expenses - self.ad_spend)
+
 
 async def build(
     session: AsyncSession,
@@ -374,6 +379,7 @@ def report_out(
         "refunds": str(report.refunds),
         "expenses": str(q2(report.expenses)),
         "ad_spend": str(q2(report.ad_spend)),
+        "net_cash": str(report.net_cash),
         "new_customers": report.new_customers,
         "cac": _s(report.cac),
         "avg_first_response_seconds": report.avg_first_response_seconds,

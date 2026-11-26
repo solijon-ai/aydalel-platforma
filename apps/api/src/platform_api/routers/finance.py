@@ -108,10 +108,12 @@ class DebtsOut(BaseModel):
 
 
 @router.get("/debts", response_model=DebtsOut)
-async def list_debts(session: SessionDep, principal: CreditRead) -> Any:
-    """Qarzdorlar: muddat bo'yicha guruhlar (joriy, 0–30, 31–60, 60+)."""
+async def list_debts(
+    session: SessionDep, principal: CreditRead, contact_id: UUID | None = None
+) -> Any:
+    """Qarzdorlar: muddat bo'yicha guruhlar (joriy, 0–30, 31–60, 60+); `contact_id` — bitta mijoz."""
     tenant = await session.get(Tenant, principal.tenant_id)
-    rows = await finance.debtors(session, principal.tenant_id)
+    rows = await finance.debtors(session, principal.tenant_id, contact_id=contact_id)
     return DebtsOut(
         currency=tenant.base_currency if tenant else "",
         aging=finance.aging(rows),

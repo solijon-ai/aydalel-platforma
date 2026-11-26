@@ -131,3 +131,33 @@ kpi_plans:
   - {owner: menejer1, metric: leads, target: "30"}
   - {owner: menejer2, metric: revenue, target: "20000"}
   - {owner: menejer2, metric: leads, target: "25"}
+
+# Istalgan resurs (`records`): `$contact`, `$deal`, `$product` — yuqoridagi yozuvlarga havola;
+# "+7d" — bugundan nisbiy sana. Barcha nom va raqamlar to'qima.
+records:
+  site-objects:
+    - {name: "Karmana — yangi mahalla (demo)", lat: "40.1420", lng: "65.3610", address: "Karmana tumani", status: new}
+    - {name: "Navoiy — savdo majmuasi (demo)", lat: "40.0990", lng: "65.3790", address: "Navoiy sh.", status: visited, $contact: c03}
+    - {name: "Zarafshon — maktab hovlisi (demo)", lat: "41.5730", lng: "64.2010", address: "Zarafshon sh.", status: offer, $contact: c12}
+  appointments:
+    - {kind: showroom, scheduled_at: "+1d@11:00", status: scheduled, $deal: "Restoran terrasasi", $contact: c07}
+    - {kind: measurement, scheduled_at: "-2d@15:00", status: held, result: "O'lchov olindi, smeta yuboriladi", $deal: "Kottej pol va zinapoya", $contact: c02}
+    - {kind: meeting, scheduled_at: "-5d@10:00", status: no_show, $deal: "Hovli — narx so'rovi", $contact: c08}
+  partners:
+    - {kind: master, code: USTA-OTABEK, cashback_pct: "3", $contact: c06}
+    - {kind: designer, code: DIZ-DILNOZA, cashback_pct: "2", $contact: c02}
+  samples:
+    - {description: "Ko'k saroy 3 sm, 3 ta namuna (demo)", status: delivered, sent_on: "-12d", delivered_on: "-4d", carrier: "Yuk tashuvchi (demo)", cost: "45.00", currency: USD, $contact: c09, $product: KS-3-P}
+  events:
+    - {name: "Qurilish ko'rgazmasi (demo)", city: "Toshkent", country: UZ, starts_on: "+45d", ends_on: "+48d", registration_deadline: "+20d", status: planned, budget: "2500.00", currency: USD}
+    - {name: "Tosh ko'rgazmasi (demo)", city: "Izmir", country: TR, starts_on: "+110d", ends_on: "+113d", registration_deadline: "+60d", status: planned, budget: "6000.00", currency: USD}
+  competitor-prices:
+    - {competitor: "Raqobatchi A (demo)", product_ref: "Granit plitka 3 sm", price: "30.00", currency: USD, unit: m2, observed_on: "-9d", $product: KS-3-P}
+    - {competitor: "Raqobatchi B (demo)", product_ref: "Bruschatka 6 sm", price: "17.50", currency: USD, unit: m2, observed_on: "-9d", $product: BR-6}
+  tenders:
+    - {source_code: manual, external_id: DEMO-0001, title: "Maktab hovlisini obodonlashtirish — bruschatka (demo)", customer_name: "Tuman xalq ta'limi bo'limi (demo)", region: "Navoiy", quantity_text: "1 200 m²", amount: "320000000", currency: UZS, published_at: "-3d@09:00", deadline_at: "+6d@18:00"}
+    - {source_code: manual, external_id: DEMO-0002, title: "Xiyobon uchun granit bordyur (demo)", customer_name: "Shahar obodonlashtirish boshqarmasi (demo)", region: "Buxoro", quantity_text: "800 pog. m", amount: "96000000", currency: UZS, published_at: "-1d@09:00", deadline_at: "+12d@18:00"}
+  content-items:
+    - {platform: instagram, account_ref: "aydalel_demo", kind: before_after, hook_text: "Hovli 3 kunda qanday o'zgardi?", status: published, published_at: "-8d@18:00"}
+    - {platform: instagram, account_ref: "aydalel_demo", kind: expert, hook_text: "Granit qalinligini qanday tanlash kerak", status: planned, planned_on: "+3d"}
+

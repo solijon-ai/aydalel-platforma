@@ -21,7 +21,7 @@ from platform_core.errors import ValidationFailed
 from platform_core.rbac import Principal
 from platform_core.resources import ResourceSpec
 
-_RESERVED = {"cursor", "limit", "q", "ids"}
+_RESERVED = {"cursor", "limit", "q", "ids", "with_total"}
 _MAX_IDS = 200
 
 
@@ -86,6 +86,7 @@ def page_model(out: type[BaseModel]) -> type[BaseModel]:
         f"{out.__name__}Page",
         items=(list[out], ...),  # type: ignore[valid-type]
         next_cursor=(UUID | None, None),
+        total=(int | None, None),
     )
 
 
@@ -113,6 +114,9 @@ def crud_router(spec: ResourceSpec) -> APIRouter:
                 description="Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
             ),
         ] = None,
+        with_total: Annotated[
+            bool, Query(description="Javobga filtrga mos yozuvlar jami sonini qo'shish.")
+        ] = False,
     ) -> Any:
         extra = []
         if ids is not None:
@@ -132,7 +136,14 @@ def crud_router(spec: ResourceSpec) -> APIRouter:
             filters=filters,
             extra=extra,
         )
-        return Page(items=[Out.model_validate(i) for i in items], next_cursor=next_cursor)
+        total = (
+            await resources.count_items(session, principal, spec, q=q, filters=filters, extra=extra)
+            if with_total
+            else None
+        )
+        return Page(
+            items=[Out.model_validate(i) for i in items], next_cursor=next_cursor, total=total
+        )
 
     list_endpoint.__name__ = f"list_{name}"
     router.add_api_route(

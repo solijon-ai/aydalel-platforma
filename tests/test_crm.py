@@ -848,5 +848,17 @@ async def test_list_by_ids_and_unread_notification_count(client: httpx.AsyncClie
     bad = await client.get(f"{API}/contacts", headers=owner, params={"ids": "not-a-uuid"})
     assert bad.status_code == 422
 
+    # Jami soni faqat so'ralganda hisoblanadi va filtrga bo'ysunadi
+    plain = await client.get(f"{API}/contacts", headers=owner, params={"limit": 1})
+    assert plain.json().get("total") is None and len(plain.json()["items"]) == 1
+    counted = await client.get(
+        f"{API}/contacts", headers=owner, params={"limit": 1, "with_total": "true"}
+    )
+    assert counted.json()["total"] == 3 and len(counted.json()["items"]) == 1
+    searched = await client.get(
+        f"{API}/contacts", headers=owner, params={"q": "Mijoz 2", "with_total": "true"}
+    )
+    assert searched.json()["total"] == 1
+
     count = await client.get(f"{API}/notifications/unread-count", headers=owner)
     assert count.status_code == 200 and count.json()["count"] >= 0
