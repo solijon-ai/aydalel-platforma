@@ -2,8 +2,10 @@
  * Forma maydonlari va qiymatlarni API tanasiga o'girish (sof funksiyalar, test qilinadi).
  * Pul/miqdor qiymatlari satr bo'lib qoladi (float yo'q).
  */
+import type { Json } from "@/lib/jsonShape";
 import type { ListParams, ResourceKey } from "@/api/types";
-import { isDecimal } from "@/lib/decimal";
+import { normalizeDecimalInput } from "@/lib/decimal";
+import { getUiLang } from "@/lib/uiContext";
 import { isoToLocalInput, localInputToIso } from "@/lib/format";
 import type { MessageKey } from "@/i18n/messages";
 
@@ -56,6 +58,8 @@ export interface FormField {
   wide?: boolean;
   /** JSON maydon uchun bo'sh qiymat ([] yoki {}) */
   jsonEmpty?: "array" | "object";
+  /** json (ro'yxat): "Qo'shish" bosilganda yangi element shakli (bo'sh ro'yxat uchun) */
+  jsonTemplate?: Json;
 }
 
 export type FormValues = Record<string, unknown>;
@@ -150,9 +154,10 @@ export function toBody(
         break;
       }
       case "decimal": {
-        const s = asString(raw).trim().replace(",", ".").replace(/\s/g, "");
-        if (s === "") empty = true;
-        else if (!isDecimal(s)) errors[f.name] = "invalid_number";
+        const text = asString(raw).trim();
+        const s = normalizeDecimalInput(text, getUiLang());
+        if (text === "") empty = true;
+        else if (s === null) errors[f.name] = "invalid_number";
         else value = s;
         break;
       }

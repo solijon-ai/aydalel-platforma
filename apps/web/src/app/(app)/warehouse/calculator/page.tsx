@@ -17,7 +17,10 @@ import {
 } from "@/components/ui/misc";
 import { InlineError } from "@/components/ui/states";
 import { useI18n } from "@/i18n/I18nProvider";
-import { isDecimal } from "@/lib/decimal";
+import { isDecimal, normalizeDecimalInput } from "@/lib/decimal";
+import { getUiLang } from "@/lib/uiContext";
+
+const norm = (v: string) => normalizeDecimalInput(v, getUiLang()) ?? v.trim();
 
 export default function StoneCalculatorPage() {
   const { t, te } = useI18n();
@@ -33,9 +36,9 @@ export default function StoneCalculatorPage() {
       unwrap(
         api.POST("/api/v1/tools/stone-calculator", {
           body: {
-            area_m2: area.replace(",", "."),
-            thickness_cm: thickness.replace(",", "."),
-            density_t_m3: density ? density.replace(",", ".") : null,
+            area_m2: norm(area),
+            thickness_cm: norm(thickness),
+            density_t_m3: density ? norm(density) : null,
             sku: sku || null,
             export: isExport,
           },
@@ -46,9 +49,7 @@ export default function StoneCalculatorPage() {
   function submit(e: React.FormEvent) {
     e.preventDefault();
     const ok =
-      isDecimal(area.replace(",", ".")) &&
-      isDecimal(thickness.replace(",", ".")) &&
-      (!density || isDecimal(density.replace(",", ".")));
+      isDecimal(norm(area)) && isDecimal(norm(thickness)) && (!density || isDecimal(norm(density)));
     setInvalid(!ok);
     if (ok) calc.mutate();
   }

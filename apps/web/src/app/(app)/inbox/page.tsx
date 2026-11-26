@@ -298,7 +298,8 @@ function Thread({ conversation, onBack }: { conversation: Conversation; onBack: 
             onKeyDown={(e) => {
               if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && text.trim()) {
                 e.preventDefault();
-                send.mutate(text.trim());
+                // Yuborilayotganda qayta bosilsa mijozga ikki marta ketmasin
+                if (!send.isPending) send.mutate(text.trim());
               }
             }}
           />

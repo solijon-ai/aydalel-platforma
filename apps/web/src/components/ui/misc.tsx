@@ -1,3 +1,4 @@
+import { useI18n } from "@/i18n/I18nProvider";
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
@@ -22,21 +23,29 @@ export function Field({
   children: React.ReactNode;
   className?: string;
 }) {
+  const { t } = useI18n();
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
       <Label htmlFor={htmlFor}>
         {label}
         {required ? (
-          <span className="text-destructive" aria-hidden>
-            {" "}
-            *
-          </span>
+          <>
+            <span className="text-destructive" aria-hidden>
+              {" "}
+              *
+            </span>
+            <span className="sr-only"> ({t("form.required")})</span>
+          </>
         ) : null}
       </Label>
       {children}
       {hint && !error ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
       {error ? (
-        <p className="text-xs text-destructive" role="alert">
+        <p
+          id={htmlFor ? `${htmlFor}-error` : undefined}
+          className="text-xs text-destructive"
+          role="alert"
+        >
           {error}
         </p>
       ) : null}
@@ -102,6 +111,21 @@ export function PageHeader({
   description?: React.ReactNode;
   actions?: React.ReactNode;
 }) {
+  const { t } = useI18n();
+  // Brauzer yorlig'i: "Bitimlar · Biznes boshqaruv paneli" (bir nechta yorliq ochilganda farqlanadi)
+  const product = t("shell.product");
+  React.useEffect(() => {
+    if (typeof title !== "string" || !title) return;
+    const wanted = `${title} · ${product}`;
+    const apply = () => {
+      if (document.title !== wanted) document.title = wanted;
+    };
+    apply();
+    // Next sahifa almashganda umumiy sarlavhani qayta qo'yadi — shu sahifa ochiq ekan o'zimiznikini tutamiz
+    const observer = new MutationObserver(apply);
+    observer.observe(document.head, { childList: true, subtree: true, characterData: true });
+    return () => observer.disconnect();
+  }, [title, product]);
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">

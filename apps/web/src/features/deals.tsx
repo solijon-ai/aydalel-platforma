@@ -7,7 +7,7 @@ import { isApiError } from "@/api/http";
 import { useResourceAll } from "@/api/hooks";
 import type { S } from "@/api/types";
 import type { FormField } from "@/components/data/fields";
-import { FormDialog } from "@/components/data/Form";
+import { ConfirmDialog, FormDialog } from "@/components/data/Form";
 import { useErrorMessage } from "@/components/ui/states";
 import { useToast } from "@/components/ui/toast";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -48,7 +48,7 @@ export function useDealFields(options: { withStage?: boolean } = {}): FormField[
       { name: "source_id", kind: "ref", ref: { resource: "lead-sources" } },
       { name: "currency", kind: "currency" },
       { name: "market", kind: "select", options: ENUMS.market, enumGroup: "market" },
-      { name: "client_kind", kind: "text" },
+      { name: "client_kind", kind: "select", options: ENUMS.contactKind, enumGroup: "contactKind" },
       { name: "expected_close_on", kind: "date" },
       { name: "delivery_cost", kind: "decimal" },
       { name: "cashback_amount", kind: "decimal" },
@@ -93,10 +93,14 @@ export function useStageMove(onMoved?: () => void) {
   const [lost, setLost] = React.useState<{ dealId: string; stageId: string } | null>(null);
   const [credit, setCredit] = React.useState<{ dealId: string; message: string } | null>(null);
   const [moving, setMoving] = React.useState<string | null>(null);
+  const [won, setWon] = React.useState<{ dealId: string; stageId: string } | null>(null);
 
   const done = React.useCallback(async () => {
     await qc.invalidateQueries({ queryKey: ["deals"] });
     await qc.invalidateQueries({ queryKey: ["kanban"] });
+    // Bitim tarixi va mijoz vaqt chizig'i ham yangilansin
+    await qc.invalidateQueries({ queryKey: ["audit"] });
+    await qc.invalidateQueries({ queryKey: ["contacts", "timeline"] });
     onMoved?.();
   }, [qc, onMoved]);
 
@@ -111,15 +115,11 @@ export function useStageMove(onMoved?: () => void) {
     [],
   );
 
-  const move = React.useCallback(
-    async (dealId: string, stage: { id: string; kind?: string | null }) => {
-      if (stage.kind === "lost") {
-        setLost({ dealId, stageId: stage.id });
-        return;
-      }
+  const submit = React.useCallback(
+    async (dealId: string, stageId: string) => {
       setMoving(dealId);
       try {
-        await post(dealId, { stage_id: stage.id });
+        await post(dealId, { stage_id: stageId });
         toast.success(t("deals.moved"));
         await done();
       } catch (err) {
@@ -137,8 +137,38 @@ export function useStageMove(onMoved?: () => void) {
     [post, toast, t, done, errorMessage],
   );
 
+  /**
+   * `fromStageId` — bitimning hozirgi bosqichi: o'sha bosqichning o'ziga tashlansa so'rov ketmaydi.
+   * "Yo'qotildi" — sabab so'raladi; "yutildi" — tasdiq (bitim yopiladi, hisobotlarga tushadi).
+   */
+  const move = React.useCallback(
+    async (
+      dealId: string,
+      stage: { id: string; kind?: string | null },
+      fromStageId?: string | null,
+    ) => {
+      if (fromStageId && fromStageId === stage.id) return;
+      if (stage.kind === "lost") setLost({ dealId, stageId: stage.id });
+      else if (stage.kind === "won") setWon({ dealId, stageId: stage.id });
+      else await submit(dealId, stage.id);
+    },
+    [submit],
+  );
+
   const dialogs = (
     <>
+      <ConfirmDialog
+        open={Boolean(won)}
+        onOpenChange={(v) => !v && setWon(null)}
+        title={t("deals.wonConfirmTitle")}
+        description={t("deals.wonConfirmText")}
+        confirmLabel={t("deals.wonConfirm")}
+        onConfirm={async () => {
+          const target = won;
+          setWon(null);
+          if (target) await submit(target.dealId, target.stageId);
+        }}
+      />
       <FormDialog
         open={Boolean(lost)}
         onOpenChange={(v) => !v && setLost(null)}

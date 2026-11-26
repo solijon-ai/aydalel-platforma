@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  keepPreviousData,
   useInfiniteQuery,
   useMutation,
   useQuery,
@@ -16,6 +17,7 @@ import {
   updateResource,
 } from "./client";
 import type { CreateOf, ListParams, OutOf, PatchOf, ResourceKey } from "./types";
+import { createBatcher, type Batcher } from "@/lib/batcher";
 
 export const PAGE_SIZE = 50;
 
@@ -32,6 +34,8 @@ export function useResourceList<K extends ResourceKey>(
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (last) => last.next_cursor ?? undefined,
     enabled: options.enabled ?? true,
+    // Filtr o'zgarganda jadval yo'qolib spinner chiqmaydi — yangi javob kelguncha eskisi turadi
+    placeholderData: keepPreviousData,
   });
   const items: OutOf<K>[] = query.data?.pages.flatMap((p) => p.items) ?? [];
   return { ...query, items };
@@ -59,6 +63,38 @@ export function useResourceItem<K extends ResourceKey>(
   return useQuery({
     queryKey: [key, "item", id],
     queryFn: () => getResource(key, id as string),
+    enabled: Boolean(id) && (options.enabled ?? true),
+    staleTime: 30_000,
+  });
+}
+
+const batchers = new Map<string, Batcher<{ id: string }>>();
+
+function batcherFor<K extends ResourceKey>(key: K): Batcher<OutOf<K> & { id: string }> {
+  let batcher = batchers.get(key);
+  if (!batcher) {
+    batcher = createBatcher<{ id: string }>({
+      fetchMany: async (ids) =>
+        (await listResource(key, { ids: ids.join(","), limit: 200 })).items as { id: string }[],
+      fetchOne: (id) => getResource(key, id) as Promise<{ id: string }>,
+    });
+    batchers.set(key, batcher);
+  }
+  return batcher as Batcher<OutOf<K> & { id: string }>;
+}
+
+/**
+ * Bitta yozuv — nom ko'rsatish uchun (jadval kataklari). Yaqin vaqtda so'ralgan ID'lar bitta
+ * `?ids=` so'roviga birlashadi; kesh kaliti `useResourceItem` bilan umumiy.
+ */
+export function useResourceItemBatched<K extends ResourceKey>(
+  key: K,
+  id: string | null | undefined,
+  options: { enabled?: boolean } = {},
+) {
+  return useQuery({
+    queryKey: [key, "item", id],
+    queryFn: () => batcherFor(key).load(id as string) as Promise<OutOf<K>>,
     enabled: Boolean(id) && (options.enabled ?? true),
     staleTime: 30_000,
   });

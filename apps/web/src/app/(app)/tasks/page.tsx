@@ -28,9 +28,20 @@ export default function TasksPage() {
   const qc = useQueryClient();
   const [tab, setTab] = React.useState<Tab>("today");
   const [completing, setCompleting] = React.useState<string | null>(null);
-  // Vaqt chegaralari sahifa ochilganda bir marta hisoblanadi (so'rov kaliti barqaror bo'lsin).
-  const [now] = React.useState(() => new Date().toISOString());
-  const [endOfDay] = React.useState(endOfTodayIso);
+  // Vaqt chegaralari har 5 daqiqada yangilanadi (so'rov kaliti orada barqaror turadi);
+  // kun oxiri — tenant vaqt zonasida.
+  const [clock, setClock] = React.useState(() => ({
+    now: new Date().toISOString(),
+    endOfDay: endOfTodayIso(),
+  }));
+  React.useEffect(() => {
+    const timer = window.setInterval(
+      () => setClock({ now: new Date().toISOString(), endOfDay: endOfTodayIso() }),
+      5 * 60_000,
+    );
+    return () => window.clearInterval(timer);
+  }, []);
+  const { now, endOfDay } = clock;
 
   const params: ListParams = React.useMemo(() => {
     const mine = { assignee_id: me?.membership_id };

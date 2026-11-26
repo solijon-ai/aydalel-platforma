@@ -4,13 +4,16 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import * as React from "react";
 import { request } from "@/api/client";
 import { useAuth } from "@/auth/AuthProvider";
+import { JsonEditor } from "@/components/data/JsonEditor";
 import { Button } from "@/components/ui/button";
-import { Checkbox, Input, Textarea } from "@/components/ui/input";
+import { Checkbox, Input } from "@/components/ui/input";
 import { Card, CardContent, Field, PageHeader } from "@/components/ui/misc";
 import { ErrorState, InlineError, Spinner } from "@/components/ui/states";
 import { useToast } from "@/components/ui/toast";
 import { useI18n } from "@/i18n/I18nProvider";
 import { humanize } from "@/i18n/messages";
+import { normalizeDecimalInput } from "@/lib/decimal";
+import { getUiLang } from "@/lib/uiContext";
 
 type Settings = Record<string, unknown>;
 
@@ -32,8 +35,9 @@ function fromDraft(original: unknown, value: string | boolean): { ok: boolean; v
   if (typeof original === "boolean") return { ok: true, value: Boolean(value) };
   const text = String(value);
   if (typeof original === "number") {
-    const n = Number(text.replace(",", "."));
-    return Number.isFinite(n) && text.trim() !== "" ? { ok: true, value: n } : { ok: false };
+    const normalized = normalizeDecimalInput(text, getUiLang());
+    const n = Number(normalized);
+    return normalized !== null && Number.isFinite(n) ? { ok: true, value: n } : { ok: false };
   }
   if (typeof original === "string") return { ok: true, value: text };
   try {
@@ -121,18 +125,17 @@ function SettingsForm({ settings }: { settings: Settings }) {
             key={k}
             label={label}
             htmlFor={id}
-            hint={hint ?? t("settings.jsonHint")}
+            hint={hint}
             error={err}
             className="md:col-span-2"
           >
-            <Textarea
+            <JsonEditor
               id={id}
-              className="min-h-24 font-mono text-xs"
-              spellCheck={false}
               value={String(draft[k])}
+              emptyKind={Array.isArray(original) ? "array" : "object"}
               disabled={readOnly}
-              aria-invalid={Boolean(err) || undefined}
-              onChange={(e) => setDraft((d) => ({ ...d, [k]: e.target.value }))}
+              invalid={Boolean(err)}
+              onChange={(value) => setDraft((d) => ({ ...d, [k]: value }))}
             />
           </Field>
         );

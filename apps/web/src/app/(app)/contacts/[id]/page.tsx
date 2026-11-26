@@ -30,6 +30,7 @@ import { useToast } from "@/components/ui/toast";
 import { collectCustom, CF_PREFIX, spreadCustom } from "@/features/customFields";
 import { DuplicateLink, useContactFields } from "@/features/crm";
 import { DealCreateDialog } from "@/features/deals";
+import { LoadMoreRow } from "@/components/data/ListState";
 import { useI18n } from "@/i18n/I18nProvider";
 import { ENUMS } from "@/lib/enums";
 
@@ -86,6 +87,7 @@ export default function ContactDetailPage() {
   const [newDeal, setNewDeal] = React.useState(false);
   const [addIdentity, setAddIdentity] = React.useState(false);
   const [deleting, setDeleting] = React.useState(false);
+  const [identityToDelete, setIdentityToDelete] = React.useState<string | null>(null);
   const canManage = can("crm.manage");
 
   if (contact.isPending) return <Spinner />;
@@ -290,7 +292,7 @@ export default function ContactDetailPage() {
                         variant="ghost"
                         size="icon"
                         aria-label={t("common.delete")}
-                        onClick={() => removeIdentity.mutate(i.id)}
+                        onClick={() => setIdentityToDelete(i.id)}
                       >
                         <Trash2 className="text-destructive" />
                       </Button>
@@ -310,6 +312,12 @@ export default function ContactDetailPage() {
               </CardHeader>
               {deals.isPending ? (
                 <Spinner />
+              ) : deals.isError ? (
+                <ErrorState
+                  error={deals.error}
+                  onRetry={() => void deals.refetch()}
+                  className="py-6"
+                />
               ) : deals.items.length === 0 ? (
                 <EmptyState className="py-6" />
               ) : (
@@ -325,6 +333,7 @@ export default function ContactDetailPage() {
                   ]}
                 />
               )}
+              <LoadMoreRow list={deals} />
             </Card>
           ) : null}
           <Card>
@@ -411,6 +420,18 @@ export default function ContactDetailPage() {
           owner_id: c.owner_id ?? me?.membership_id,
         }}
         onCreated={(dealId) => router.push(`/deals/${dealId}`)}
+      />
+      <ConfirmDialog
+        open={Boolean(identityToDelete)}
+        onOpenChange={(v) => !v && setIdentityToDelete(null)}
+        title={t("common.deleteConfirmTitle")}
+        description={t("common.deleteConfirmText")}
+        confirmLabel={t("common.delete")}
+        destructive
+        onConfirm={async () => {
+          if (identityToDelete) await removeIdentity.mutateAsync(identityToDelete);
+          toast.success(t("common.deleted"));
+        }}
       />
       <ConfirmDialog
         open={deleting}

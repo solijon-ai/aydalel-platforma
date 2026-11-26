@@ -1,5 +1,7 @@
 /** API sxemasidagi enum qiymatlari (tarjimasi `enum.<group>.<value>` kalitlarida). */
 export const ENUMS = {
+  // Mijoz turlari (shablondan; tarjimasi `enum.contactKind.*`, noma'lum kod o'zicha ko'rinadi)
+  contactKind: ["private", "builder", "shop", "designer", "master", "importer", "distributor"],
   adPlatform: ["meta", "google", "tiktok", "yandex", "telegram", "other"],
   campaignStatus: ["active", "paused", "archived"],
   channelKind: ["telegram", "instagram", "facebook", "whatsapp", "site", "email"],

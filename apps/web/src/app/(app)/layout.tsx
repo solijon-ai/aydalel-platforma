@@ -1,10 +1,11 @@
 "use client";
 
 import * as Dialog from "@radix-ui/react-dialog";
-import { Menu, ShieldOff } from "lucide-react";
+import { Menu, ShieldOff, X } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import * as React from "react";
 import { useAuth } from "@/auth/AuthProvider";
+import { consumeManualLogout, consumeSessionExpired } from "@/auth/logoutIntent";
 import { LanguageSwitcher } from "@/components/shell/LanguageSwitcher";
 import { ThemeSwitcher } from "@/components/shell/ThemeSwitcher";
 import { NotificationsBell } from "@/components/shell/NotificationsBell";
@@ -42,7 +43,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   React.useEffect(() => {
     if (status === "anonymous" || status === "mfa_setup") {
-      router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+      // O'zi chiqqan bo'lsa `next` qo'yilmaydi; sessiya tugagan bo'lsa — qaytish manzili saqlanadi.
+      const expired = consumeSessionExpired() ? "&expired=1" : "";
+      router.replace(
+        consumeManualLogout() ? "/login" : `/login?next=${encodeURIComponent(pathname)}${expired}`,
+      );
     }
   }, [status, router, pathname]);
 
@@ -66,6 +71,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <Dialog.Title className="sr-only">{t("shell.mainNav")}</Dialog.Title>
             <Dialog.Description className="sr-only">{t("shell.mainNav")}</Dialog.Description>
             <SidebarNav onNavigate={() => setMenuOpen(false)} />
+            <Dialog.Close
+              aria-label={t("common.close")}
+              className="absolute right-2 top-3 rounded-md p-1.5 text-sidebar-foreground hover:bg-white/10 hover:text-white"
+            >
+              <X className="size-5" />
+            </Dialog.Close>
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>
@@ -81,13 +92,15 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <Menu />
           </Button>
           <div className="flex-1" />
-          <ThemeSwitcher className="hidden sm:inline-flex" />
+          <ThemeSwitcher />
           <LanguageSwitcher />
           <NotificationsBell />
           <UserMenu />
         </header>
         <main id="main" className="mx-auto w-full min-w-0 max-w-[1600px] flex-1 p-3 sm:p-6">
-          <RouteGuard>{children}</RouteGuard>
+          <RouteGuard>
+            <React.Suspense fallback={<Spinner />}>{children}</React.Suspense>
+          </RouteGuard>
         </main>
       </div>
     </div>

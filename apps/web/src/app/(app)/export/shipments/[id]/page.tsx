@@ -24,8 +24,14 @@ import {
 } from "@/components/ui/misc";
 import { EmptyState, ErrorState, Spinner, useErrorMessage } from "@/components/ui/states";
 import { useToast } from "@/components/ui/toast";
-import { openExportDocument, SHIPMENT_FIELDS, upperCountry } from "@/features/exportDocs";
+import {
+  exportDocumentPath,
+  openExportDocument,
+  SHIPMENT_FIELDS,
+  upperCountry,
+} from "@/features/exportDocs";
 import { useI18n } from "@/i18n/I18nProvider";
+import { openDocumentWindow } from "@/lib/documents";
 import { ENUMS } from "@/lib/enums";
 import { todayIso } from "@/lib/format";
 
@@ -42,6 +48,8 @@ function DocumentsCard({ shipment }: { shipment: Shipment }) {
 
   async function generate(kind: DocKind) {
     setBusy(kind);
+    // Oyna bosish paytida ochiladi — so'rovdan keyin ochilsa brauzer bloklaydi.
+    const win = openDocumentWindow();
     try {
       const doc = await unwrap(
         api.POST("/api/v1/export-shipments/{shipment_id}/documents", {
@@ -51,8 +59,9 @@ function DocumentsCard({ shipment }: { shipment: Shipment }) {
       );
       await qc.invalidateQueries({ queryKey: ["export-documents"] });
       toast.success(t("page.shipment.docCreated", { kind: te("exportDocKind", kind) }));
-      await openExportDocument(doc.id);
+      await win.show(exportDocumentPath(doc.id));
     } catch (err) {
+      win.close();
       toast.error(errorMessage(err));
     } finally {
       setBusy(null);

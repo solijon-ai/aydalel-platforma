@@ -2,7 +2,7 @@
 
 import type { FormField } from "@/components/data/fields";
 import { ENUMS } from "@/lib/enums";
-import { openHtmlDocument } from "./reports";
+import { openHtmlDocument } from "@/lib/documents";
 
 /** Eksport jo'natmasi formasi (yaratish/tahrirlash). */
 export const SHIPMENT_FIELDS: readonly FormField[] = [
@@ -40,8 +40,11 @@ export const SHIPMENT_FIELDS: readonly FormField[] = [
   { name: "currency", kind: "currency" },
 ];
 
+export const exportDocumentPath = (documentId: string) =>
+  `/export-documents/${documentId}/document`;
+
 export function openExportDocument(documentId: string): Promise<void> {
-  return openHtmlDocument(`/export-documents/${documentId}/document`);
+  return openHtmlDocument(exportDocumentPath(documentId));
 }
 
 /** Davlat kodi katta harflarda (ISO 3166-1 alpha-2). */

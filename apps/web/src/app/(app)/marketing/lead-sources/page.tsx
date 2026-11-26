@@ -9,7 +9,7 @@ export default function LeadSourcesPage() {
       resource="lead-sources"
       title="nav.leadSources"
       description="page.leadSources.description"
-      managePermission="crm.manage"
+      managePermission="crm.configure"
       search
       wideForm
       filters={[

@@ -39,6 +39,7 @@ function RoleDialog({
   const [nameRu, setNameRu] = React.useState(names.ru ?? "");
   const [nameEn, setNameEn] = React.useState(names.en ?? "");
   const [requires2fa, setRequires2fa] = React.useState(role?.requires_2fa ?? false);
+  const mfaLocked = Boolean(role?.is_system && role.requires_2fa);
   const [grants, setGrants] = React.useState<Record<string, Scope>>(() =>
     Object.fromEntries(
       (role?.grants ?? []).map((g) => [g.permission, (g.scope ?? "all") as Scope]),
@@ -63,7 +64,7 @@ function RoleDialog({
     setLocal(null);
     const body = {
       name: { uz: nameUz.trim(), ru: nameRu.trim(), en: nameEn.trim() },
-      requires_2fa: requires2fa,
+      ...(mfaLocked ? {} : { requires_2fa: requires2fa }),
       grants: Object.entries(grants).map(([permission, scope]) => ({ permission, scope })),
     };
     setBusy(true);
@@ -105,6 +106,9 @@ function RoleDialog({
             <Checkbox
               className="self-end"
               checked={requires2fa}
+              // Tizim rolida 2FA majburiy bo'lsa yumshatib bo'lmaydi (server ham rad etadi)
+              disabled={mfaLocked}
+              title={mfaLocked ? t("roles.mfaLockedHint") : undefined}
               onChange={(e) => setRequires2fa(e.target.checked)}
               label={t("roles.requires2fa")}
             />
@@ -244,7 +248,9 @@ export default function RolesPage() {
                     {r.is_system ? <Badge className="ml-2">{t("roles.system")}</Badge> : null}
                   </TD>
                   <TD className="font-mono text-xs">{r.code}</TD>
-                  <TD className="tabular-nums">{r.grants.length}</TD>
+                  <TD className="tabular-nums">
+                    {r.code === "owner" ? t("roles.allGrants") : r.grants.length}
+                  </TD>
                   <TD>{r.requires_2fa ? t("common.yes") : t("common.no")}</TD>
                   {canManage ? (
                     <TD className="whitespace-nowrap text-right">

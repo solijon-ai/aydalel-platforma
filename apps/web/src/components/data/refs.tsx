@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import * as React from "react";
 import { listResource, request } from "@/api/client";
-import { useResourceAll, useResourceItem } from "@/api/hooks";
+import { useResourceAll, useResourceItem, useResourceItemBatched } from "@/api/hooks";
 import type { ListParams, Member, Page, ResourceKey } from "@/api/types";
 import { useAuth } from "@/auth/AuthProvider";
 import { Input, Select } from "@/components/ui/input";
@@ -103,6 +103,34 @@ export function refLabel(resource: ResourceKey, row: unknown, lang: UiLang): str
   return spec ? spec.label(r, lang) || "—" : str(r.name) || str(r.id).slice(0, 8);
 }
 
+/**
+ * Obyektni o'qish uchun kerak ruxsat. Foydalanuvchida bo'lmasa so'rov umuman yuborilmaydi —
+ * sahifa ochiq turib ichidagi so'rovlar jim 403 qaytarmaydi (masalan, omborchi bitimdagi mijozni,
+ * marketolog tegishdagi bitimni ko'ra olmaydi: o'rnida "—").
+ */
+const READ_PERMISSION: Record<string, string> = {
+  contacts: "crm.read",
+  companies: "crm.read",
+  "lead-sources": "crm.read",
+  deals: "deals.read",
+  quotes: "deals.read",
+  contracts: "deals.read",
+  products: "catalog.read",
+  "price-lists": "catalog.read",
+  "stock-batches": "stock.read",
+  "ad-accounts": "ads.read",
+  "ad-campaigns": "ads.read",
+  integrations: "integrations.manage",
+  invoices: "finance.read",
+  partners: "partners.read",
+  tenders: "radar.read",
+};
+
+export function canReadRef(resource: string, can: (permission: string) => boolean): boolean {
+  const permission = READ_PERMISSION[resource];
+  return !permission || can(permission);
+}
+
 /** Bog'langan obyekt nomi (keshlangan GET /{resource}/{id}). */
 export function RefName({
   resource,
@@ -114,8 +142,10 @@ export function RefName({
   link?: boolean;
 }) {
   const { lang } = useI18n();
-  const query = useResourceItem(resource, id);
-  if (!id) return <>—</>;
+  const { can } = useAuth();
+  const allowed = canReadRef(resource, can);
+  const query = useResourceItemBatched(resource, id, { enabled: allowed });
+  if (!id || !allowed) return <>—</>;
   if (query.isPending) return <span className="text-muted-foreground">…</span>;
   if (query.isError)
     return <span className="font-mono text-xs text-muted-foreground">{id.slice(0, 8)}</span>;
@@ -162,14 +192,16 @@ function SelectPicker({
   className,
 }: EntityPickerProps) {
   const { lang, t } = useI18n();
-  const query = useResourceAll(resource, params);
+  const { can } = useAuth();
+  const allowed = canReadRef(resource, can);
+  const query = useResourceAll(resource, params, { enabled: allowed });
   const rows = (query.data ?? []) as Row[];
   return (
     <Select
       id={id}
       className={className}
       value={value ?? ""}
-      disabled={disabled || query.isPending}
+      disabled={disabled || !allowed || query.isPending}
       required={required}
       onChange={(e) => {
         const v = e.target.value || null;

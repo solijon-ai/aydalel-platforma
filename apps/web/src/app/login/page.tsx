@@ -14,7 +14,7 @@ import { Card, CardContent, Field } from "@/components/ui/misc";
 import { InlineError, Spinner, useErrorMessage } from "@/components/ui/states";
 import { useI18n } from "@/i18n/I18nProvider";
 import { NAV } from "@/nav/config";
-import { firstVisibleHref } from "@/nav/filter";
+import { landingHref } from "@/nav/filter";
 
 type Step = "credentials" | "totp" | "tenant";
 
@@ -36,10 +36,11 @@ function LoginInner() {
   const router = useRouter();
   const params = useSearchParams();
   const next = safeNext(params.get("next"));
+  const expired = params.get("expired") === "1";
 
   React.useEffect(() => {
     if (status === "authenticated") {
-      router.replace(next ?? firstVisibleHref(NAV, access) ?? "/profile");
+      router.replace(landingHref(next, NAV, access));
     }
   }, [status, next, access, router]);
 
@@ -51,8 +52,22 @@ function LoginInner() {
       </div>
       <Card className="w-full max-w-sm">
         <CardContent className="p-6">
+          <p className="mb-4 flex items-center gap-2 text-sm font-medium text-muted-foreground">
+            <span
+              aria-hidden
+              className="grid size-8 place-items-center rounded-lg bg-gradient-to-br from-primary to-[oklch(0.55_0.17_290)] text-sm font-bold text-white"
+            >
+              {t("shell.product").charAt(0)}
+            </span>
+            {t("shell.product")}
+          </p>
           <h1 className="mb-1 text-lg font-semibold">{t("login.title")}</h1>
           <p className="mb-5 text-sm text-muted-foreground">{t("login.subtitle")}</p>
+          {expired && status === "anonymous" ? (
+            <p role="status" className="mb-4 rounded-md bg-warning/15 px-3 py-2 text-sm">
+              {t("login.sessionExpired")}
+            </p>
+          ) : null}
           {status === "loading" ? (
             <Spinner />
           ) : status === "mfa_setup" ? (
@@ -204,6 +219,9 @@ function LoginForm({ onDone }: { onDone: ReturnType<typeof useAuth>["completeLog
       <Button type="submit" loading={busy}>
         {step === "totp" ? t("login.verify") : t("login.submit")}
       </Button>
+      {step === "credentials" ? (
+        <p className="text-center text-xs text-muted-foreground">{t("login.forgotHint")}</p>
+      ) : null}
       {step === "totp" ? (
         <Button
           variant="ghost"

@@ -9,7 +9,7 @@ import { api, unwrap, updateResource } from "@/api/client";
 import { useResourceItem } from "@/api/hooks";
 import type { S } from "@/api/types";
 import { useAuth } from "@/auth/AuthProvider";
-import { DateText, EnumBadge, Money } from "@/components/data/display";
+import { DateText, EnumBadge, Money, Num } from "@/components/data/display";
 import type { FormField } from "@/components/data/fields";
 import { FormDialog } from "@/components/data/Form";
 import { MemberName, RefName } from "@/components/data/refs";
@@ -142,7 +142,7 @@ export default function DealDetailPage() {
                     type="button"
                     disabled={current || moving === d.id}
                     aria-current={current ? "step" : undefined}
-                    onClick={() => void move(d.id, s)}
+                    onClick={() => void move(d.id, s, d.stage_id)}
                     className={cn(
                       "rounded-md border px-3 py-1.5 text-sm transition-colors disabled:cursor-default",
                       current && "border-primary bg-primary text-primary-foreground",
@@ -213,7 +213,7 @@ export default function DealDetailPage() {
                         },
                       ]
                     : []),
-                  { label: t("field.quantity_total"), value: d.quantity_total ?? "—" },
+                  { label: t("field.quantity_total"), value: <Num value={d.quantity_total} /> },
                 ]}
               />
             </CardContent>
@@ -239,7 +239,7 @@ export default function DealDetailPage() {
                     value: <RefName resource="lead-sources" id={d.source_id} link={false} />,
                   },
                   { label: t("field.market"), value: te("market", d.market) },
-                  { label: t("field.client_kind"), value: d.client_kind ?? "—" },
+                  { label: t("field.client_kind"), value: te("contactKind", d.client_kind) },
                   {
                     label: t("field.expected_close_on"),
                     value: <DateText value={d.expected_close_on} />,

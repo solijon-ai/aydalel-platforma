@@ -25,6 +25,7 @@ import {
 import { EmptyState, ErrorState, LoadMore, Spinner } from "@/components/ui/states";
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 import { useToast } from "@/components/ui/toast";
+import { LoadMoreRow } from "@/components/data/ListState";
 import { useI18n } from "@/i18n/I18nProvider";
 import { localized } from "@/lib/utils";
 
@@ -196,6 +197,7 @@ export default function ProductDetailPage() {
             <LoadMore {...history} />
           </>
         )}
+        <LoadMoreRow list={history} />
       </Card>
 
       {canViewMargin ? (
@@ -208,6 +210,8 @@ export default function ProductDetailPage() {
           </CardHeader>
           {costs.isPending ? (
             <Spinner />
+          ) : costs.isError ? (
+            <ErrorState error={costs.error} onRetry={() => void costs.refetch()} className="py-6" />
           ) : costs.items.length === 0 ? (
             <EmptyState />
           ) : (
@@ -221,6 +225,7 @@ export default function ProductDetailPage() {
               ]}
             />
           )}
+          <LoadMoreRow list={costs} />
         </Card>
       ) : null}
 
@@ -231,6 +236,8 @@ export default function ProductDetailPage() {
           </CardHeader>
           {stock.isPending ? (
             <Spinner />
+          ) : stock.isError ? (
+            <ErrorState error={stock.error} onRetry={() => void stock.refetch()} className="py-6" />
           ) : stock.items.length === 0 ? (
             <EmptyState />
           ) : (
@@ -246,6 +253,7 @@ export default function ProductDetailPage() {
               ]}
             />
           )}
+          <LoadMoreRow list={stock} />
         </Card>
       ) : null}
 

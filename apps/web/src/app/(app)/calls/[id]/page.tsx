@@ -21,6 +21,7 @@ import {
 import { EmptyState, ErrorState, Spinner } from "@/components/ui/states";
 import { Duration } from "@/features/calls";
 import { StepMarks } from "@/features/salesMethod";
+import { LoadMoreRow } from "@/components/data/ListState";
 import { useI18n } from "@/i18n/I18nProvider";
 
 export default function CallDetailPage() {
@@ -118,6 +119,7 @@ export default function CallDetailPage() {
               ]}
             />
           )}
+          <LoadMoreRow list={scores} />
         </Card>
       ) : null}
     </div>

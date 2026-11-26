@@ -130,11 +130,15 @@ function TrendChart({ days }: { days: number }) {
             dataKey="day"
             tickFormatter={(d: string) => formatDate(d, lang).slice(0, 5)}
             fontSize={11}
+            tick={{ fill: "var(--color-muted-foreground)" }}
+            stroke="var(--color-border)"
           />
           <YAxis
             yAxisId="money"
             fontSize={11}
             width={60}
+            tick={{ fill: "var(--color-muted-foreground)" }}
+            stroke="var(--color-border)"
             tickFormatter={(v: number) => formatNumber(v, lang, 0)}
           />
           <YAxis
@@ -142,9 +146,20 @@ function TrendChart({ days }: { days: number }) {
             orientation="right"
             fontSize={11}
             width={30}
+            tick={{ fill: "var(--color-muted-foreground)" }}
+            stroke="var(--color-border)"
             allowDecimals={false}
           />
           <Tooltip
+            contentStyle={{
+              background: "var(--color-card)",
+              border: "1px solid var(--color-border)",
+              borderRadius: 8,
+              color: "var(--color-foreground)",
+              fontSize: 12,
+            }}
+            labelStyle={{ color: "var(--color-muted-foreground)" }}
+            cursor={{ fill: "var(--color-muted)", opacity: 0.4 }}
             formatter={(value, name) =>
               name === t("dashboard.revenue") || name === t("dashboard.cashIn")
                 ? formatNumber(value as number, lang, 2)
@@ -251,7 +266,7 @@ function RecommendationItem({ rec, currency }: { rec: Recommendation; currency: 
 }
 
 export default function DashboardPage() {
-  const { t, lang } = useI18n();
+  const { t, te, lang } = useI18n();
   const { canViewMargin, hasModule, can } = useAuth();
   const [period, setPeriod] = React.useState<Period>("month");
   const query = useQuery({
@@ -379,7 +394,7 @@ export default function DashboardPage() {
             />
           </div>
 
-          <div className="grid gap-4 xl:grid-cols-3">
+          <div className="grid items-start gap-4 xl:grid-cols-3">
             <Card className="xl:col-span-2">
               <CardHeader>
                 <CardTitle>{t("dashboard.trend")}</CardTitle>
@@ -429,8 +444,12 @@ export default function DashboardPage() {
                   {d.by_source.map((s) => (
                     <TR key={s.source_id ?? "none"}>
                       <TD>
-                        <span className="font-medium">{s.name}</span>
-                        <span className="block text-xs text-muted-foreground">{s.channel}</span>
+                        <span className="font-medium">
+                          {s.name || te("sourceChannel", "unknown")}
+                        </span>
+                        <span className="block text-xs text-muted-foreground">
+                          {te("sourceChannel", s.channel)}
+                        </span>
                       </TD>
                       <BucketCells row={s} currency={cur} margin={Boolean(sourceMargin)} />
                       <TD className="text-right">
@@ -456,7 +475,7 @@ export default function DashboardPage() {
             )}
           </Card>
 
-          <div className="grid gap-4 xl:grid-cols-2">
+          <div className="grid items-start gap-4 2xl:grid-cols-2">
             <Card>
               <CardHeader>
                 <CardTitle>{t("dashboard.managers")}</CardTitle>

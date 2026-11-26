@@ -15,13 +15,68 @@ export function filterNav(groups: readonly NavGroup[], access: AccessInfo): NavG
     .filter((g) => g.items.length > 0);
 }
 
+/**
+ * Rolga mos bosh sahifa: ro'yxatdagi birinchi ochiq sahifa tanlanadi (menyu tartibi emas —
+ * ish mazmuni bo'yicha). Direktor — umumiy ekran; hisobot ko'ruvchi (savdo rahbari, marketolog,
+ * buxgalter) — ko'rsatkichlar; menejer — bugungi vazifalar; omborchi — yuk chiqarish.
+ */
+const HOME_ORDER = [
+  "dashboard",
+  "reports",
+  "tasks",
+  "inbox",
+  "deliveries",
+  "stock",
+  "payments",
+  "deals",
+] as const;
+
 /** Kirgandan keyin birinchi ochiladigan sahifa. */
 export function firstVisibleHref(groups: readonly NavGroup[], access: AccessInfo): string | null {
-  for (const g of filterNav(groups, access)) {
-    const first = g.items[0];
-    if (first) return first.href;
+  const visible = filterNav(groups, access).flatMap((g) => g.items);
+  for (const key of HOME_ORDER) {
+    const item = visible.find((i) => i.key === key);
+    if (item) return item.href;
   }
-  return null;
+  return visible[0]?.href ?? null;
+}
+
+/** Menyu qidiruvi: band nomi yoki guruh nomi bo'yicha (katta-kichik harf farqsiz). */
+export function searchNav(
+  groups: readonly NavGroup[],
+  query: string,
+  label: (key: NavItem["label"]) => string,
+): NavGroup[] {
+  const needle = query.trim().toLowerCase();
+  if (!needle) return [...groups];
+  return groups
+    .map((g) => {
+      const groupHit = label(g.label).toLowerCase().includes(needle);
+      return {
+        ...g,
+        items: groupHit
+          ? g.items
+          : g.items.filter((i) => label(i.label).toLowerCase().includes(needle)),
+      };
+    })
+    .filter((g) => g.items.length > 0);
+}
+
+/**
+ * Kirgandan keyingi manzil: `next` faqat shu foydalanuvchiga ochiq bo'lsa ishlatiladi,
+ * aks holda birinchi ochiq sahifa (boshqa rol "Ruxsat yo'q" ekraniga tushmasin).
+ */
+export function landingHref(
+  next: string | null,
+  groups: readonly NavGroup[],
+  access: AccessInfo,
+  fallback = "/profile",
+): string {
+  if (next) {
+    const item = findNavItem(groups, next.split(/[?#]/)[0] ?? next);
+    if (!item || isItemVisible(item, access)) return next;
+  }
+  return firstVisibleHref(groups, access) ?? fallback;
 }
 
 /** Joriy yo'l qaysi menyu elementiga tegishli (eng uzun mos prefiks). */

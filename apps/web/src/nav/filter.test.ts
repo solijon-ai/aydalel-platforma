@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { can, type AccessInfo } from "@/lib/permissions";
 import { NAV } from "./config";
-import { filterNav, findNavItem, firstVisibleHref, isItemVisible } from "./filter";
+import {
+  filterNav,
+  findNavItem,
+  firstVisibleHref,
+  isItemVisible,
+  landingHref,
+  searchNav,
+} from "./filter";
 
 function keys(access: AccessInfo): string[] {
   return filterNav(NAV, access).flatMap((g) => g.items.map((i) => i.key));
@@ -53,7 +60,8 @@ describe("permission-based navigation", () => {
     expect(groups.every((g) => g.items.length > 0)).toBe(true);
     expect(groups.map((g) => g.key)).not.toContain("warehouse");
     expect(groups.find((g) => g.key === "money")?.items.map((i) => i.key)).toEqual(["returns"]);
-    expect(firstVisibleHref(NAV, manager)).toBe("/inbox");
+    // Menejerning bosh sahifasi — bugungi vazifalar (menyu tartibi emas, ish mazmuni)
+    expect(firstVisibleHref(NAV, manager)).toBe("/tasks");
     expect(firstVisibleHref(NAV, { permissions: {}, enabledModules: [] })).toBeNull();
   });
 
@@ -80,7 +88,11 @@ describe("permission-based navigation", () => {
       enabledModules: [],
     };
     // KPI — asosiy modul (doim yoqilgan); qolganlari modul yoqilmaguncha yashirin.
-    expect(keys(access)).toEqual(["kpi-team", "kpi-plans"]);
+    // Rejalar sahifasi faqat reja belgilay oladiganlarga (kpi.manage)
+    expect(keys(access)).toEqual(["kpi-team"]);
+    expect(
+      keys({ ...access, permissions: { ...access.permissions, "kpi.manage": "all" } }),
+    ).toEqual(["kpi-team", "kpi-plans"]);
     const enabled = keys({ ...access, enabledModules: ["radar", "export", "telephony"] });
     expect(enabled).toContain("tenders");
     expect(enabled).toContain("export-calculator");
@@ -104,5 +116,73 @@ describe("permission-based navigation", () => {
     expect(can(access, "audit.read")).toBe(true);
     expect(can(access, "audit.read", "all")).toBe(false);
     expect(can(access, "audit.read", "team")).toBe(true);
+  });
+});
+
+describe("landing page after login", () => {
+  it("keeps `next` when the role can open it", () => {
+    expect(landingHref("/deals/list?status=open", NAV, manager)).toBe("/deals/list?status=open");
+  });
+
+  it("falls back to the first visible page when `next` is closed for the role", () => {
+    const first = firstVisibleHref(NAV, manager);
+    expect(first).not.toBeNull();
+    expect(landingHref("/money/payments", NAV, manager)).toBe(first);
+    expect(landingHref("/dashboard", NAV, manager)).toBe(first);
+  });
+
+  it("uses the first visible page without `next`, and the profile when nothing is visible", () => {
+    expect(landingHref(null, NAV, manager)).toBe(firstVisibleHref(NAV, manager));
+    expect(landingHref(null, NAV, { permissions: {}, enabledModules: [] })).toBe("/profile");
+    expect(landingHref("/profile", NAV, manager)).toBe("/profile");
+  });
+});
+
+describe("role home page and menu search", () => {
+  const all = ["crm", "inbox", "finance", "analytics", "warehouse", "kpi"];
+
+  it("opens the page that matches the role's job, not the first menu entry", () => {
+    const director: AccessInfo = {
+      permissions: { "analytics.director": "all", "analytics.read": "all", "tasks.read": "all" },
+      enabledModules: all,
+    };
+    expect(firstVisibleHref(NAV, director)).toBe("/dashboard");
+    const analyst: AccessInfo = {
+      permissions: { "analytics.read": "all", "crm.read": "all", "deals.read": "all" },
+      enabledModules: all,
+    };
+    expect(firstVisibleHref(NAV, analyst)).toBe("/reports");
+    expect(firstVisibleHref(NAV, manager)).toBe("/tasks");
+    const warehouse: AccessInfo = {
+      permissions: { "deals.read": "all", "stock.read": "all", "deliveries.manage": "all" },
+      enabledModules: all,
+    };
+    expect(firstVisibleHref(NAV, warehouse)).toBe("/warehouse/deliveries");
+  });
+
+  it("hides read-only settings from staff who cannot change them", () => {
+    const visible = keys({
+      permissions: { "tenant.read": "all", "members.read": "own", "radar.read": "all" },
+      enabledModules: [...all, "radar"],
+    });
+    for (const key of ["company", "tenant-settings", "pipelines", "units", "members"]) {
+      expect(visible).not.toContain(key);
+    }
+    expect(visible).not.toContain("tender-sources");
+  });
+
+  it("finds menu entries by item or group label", () => {
+    const groups = filterNav(NAV, {
+      permissions: { "deals.read": "all", "finance.read": "all", "credit.read": "all" },
+      enabledModules: all,
+    });
+    const label = (key: string) =>
+      ({ "nav.deals": "Bitimlar", "nav.group.money": "Pul" })[key] ?? key;
+    const byItem = searchNav(groups, "bitim", label);
+    expect(byItem.flatMap((g) => g.items.map((i) => i.key))).toEqual(["deals"]);
+    const byGroup = searchNav(groups, "pul", label);
+    expect(byGroup.map((g) => g.key)).toEqual(["money"]);
+    expect(byGroup[0]?.items.length).toBeGreaterThan(1);
+    expect(searchNav(groups, "  ", label)).toHaveLength(groups.length);
   });
 });

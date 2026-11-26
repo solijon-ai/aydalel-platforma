@@ -46,6 +46,11 @@ export default function PlaybooksPage() {
         {
           name: "steps",
           kind: "json",
+          jsonTemplate: {
+            code: "",
+            title: { uz: "", ru: "", en: "" },
+            hint: { uz: "", ru: "", en: "" },
+          },
           jsonEmpty: "array",
           required: true,
           hint: "page.playbooks.stepsHint",

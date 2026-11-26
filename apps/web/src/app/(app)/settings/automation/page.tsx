@@ -17,7 +17,7 @@ export default function AutomationRulesPage() {
       columns={[
         { key: "name" },
         { key: "code", kind: "mono" },
-        { key: "trigger", kind: "mono" },
+        { key: "trigger", kind: "enum", enumGroup: "event" },
         { key: "conditions", kind: "json" },
         { key: "actions", kind: "json" },
         { key: "active", kind: "bool" },
@@ -30,12 +30,19 @@ export default function AutomationRulesPage() {
           name: "conditions",
           kind: "json",
           jsonEmpty: "array",
+          jsonTemplate: { field: "", op: "eq", value: "" },
           hint: "page.automation.conditionsHint",
         },
         {
           name: "actions",
           kind: "json",
           jsonEmpty: "array",
+          jsonTemplate: {
+            type: "create_task",
+            title: { uz: "", ru: "", en: "" },
+            assignee: "owner",
+            due_in_minutes: 60,
+          },
           required: true,
           hint: "page.automation.actionsHint",
         },

@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/misc";
 import { ErrorState, InlineError, Spinner } from "@/components/ui/states";
 import { useToast } from "@/components/ui/toast";
+import { SiteContactsCard } from "@/features/siteContacts";
 import { useI18n } from "@/i18n/I18nProvider";
 import { ENUMS } from "@/lib/enums";
 
@@ -248,6 +249,17 @@ export default function CompanySettingsPage() {
           ) : (
             <TenantForm tenant={tenant.data} />
           )}
+        </CardContent>
+      </Card>
+      <Card id="site-contacts">
+        <CardHeader>
+          <div>
+            <CardTitle>{t("siteContacts.title")}</CardTitle>
+            <p className="mt-1 text-sm text-muted-foreground">{t("siteContacts.description")}</p>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <SiteContactsCard lang={tenant.data?.default_language ?? "uz"} />
         </CardContent>
       </Card>
       <Card>

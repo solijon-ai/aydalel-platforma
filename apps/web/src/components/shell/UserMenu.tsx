@@ -3,6 +3,7 @@
 import { ChevronDown, LogOut, UserRound } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/auth/AuthProvider";
+import { markManualLogout } from "@/auth/logoutIntent";
 import { Button } from "@/components/ui/button";
 import {
   Dropdown,
@@ -40,6 +41,7 @@ export function UserMenu() {
         </DropdownItem>
         <DropdownItem
           onSelect={() => {
+            markManualLogout();
             void logout().then(() => router.replace("/login"));
           }}
         >

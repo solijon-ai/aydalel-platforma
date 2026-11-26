@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { setApiLanguage } from "@/api/client";
+import { setUiLang } from "@/lib/uiContext";
 import type { UiLang } from "@/lib/money";
 import { detectUiLang } from "./detect";
 import { en } from "./en";
@@ -78,6 +79,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
 
   // Birinchi so'rovlardan oldin ham to'g'ri til yuborilsin.
   setApiLanguage(lang);
+  setUiLang(lang);
 
   React.useEffect(() => {
     document.documentElement.lang = lang;
@@ -86,6 +88,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   const setLang = React.useCallback((next: UiLang) => {
     setSessionLang(next);
     setApiLanguage(next);
+    setUiLang(next);
     try {
       window.localStorage.setItem(STORAGE_KEY, next);
     } catch {

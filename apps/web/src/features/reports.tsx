@@ -5,7 +5,6 @@ import { useAuth } from "@/auth/AuthProvider";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/misc";
 import { useI18n } from "@/i18n/I18nProvider";
-import { requestText } from "@/api/client";
 import { todayIso } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -105,16 +104,6 @@ export function MonthPicker({ value, onChange }: { value: string; onChange: (v: 
       />
     </label>
   );
-}
-
-/** HTML hujjatni Bearer bilan olib, yangi oynada ochadi (blob URL). */
-export async function openHtmlDocument(path: string): Promise<void> {
-  const win = window.open("", "_blank");
-  const html = await requestText(path);
-  const url = URL.createObjectURL(new Blob([html], { type: "text/html" }));
-  if (win) win.location.href = url;
-  else window.location.assign(url);
-  window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
 /** JSON faylni yuklab berish (brauzerda yaratiladi). */

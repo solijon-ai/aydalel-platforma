@@ -10,7 +10,7 @@ import { useResourceAll, useResourceList } from "@/api/hooks";
 import type { Deal, S } from "@/api/types";
 import { useAuth } from "@/auth/AuthProvider";
 import { DateText, Money } from "@/components/data/display";
-import { MemberName, RefName } from "@/components/data/refs";
+import { MemberName } from "@/components/data/refs";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/input";
 import { Badge, PageHeader } from "@/components/ui/misc";
@@ -40,6 +40,7 @@ function DealCard({
       draggable={canMove}
       onDragStart={(e) => {
         e.dataTransfer.setData("text/deal-id", deal.id);
+        e.dataTransfer.setData("text/deal-stage", deal.stage_id ?? "");
         e.dataTransfer.effectAllowed = "move";
       }}
       className={cn(
@@ -57,11 +58,7 @@ function DealCard({
           <Badge tone="warning">{t("deals.approvalPending")}</Badge>
         ) : null}
       </div>
-      {deal.contact_id ? (
-        <p className="mt-1 truncate text-xs">
-          <RefName resource="contacts" id={deal.contact_id} link={false} />
-        </p>
-      ) : null}
+      {deal.contact_name ? <p className="mt-1 truncate text-xs">{deal.contact_name}</p> : null}
       <p className="mt-1 truncate text-xs text-muted-foreground">
         <MemberName id={deal.owner_id} />
       </p>
@@ -126,7 +123,8 @@ function StageColumn({
         e.preventDefault();
         setOver(false);
         const id = e.dataTransfer.getData("text/deal-id");
-        if (id) onMove(id, stage);
+        // Karta o'z ustuniga tashlansa — hech narsa o'zgarmaydi
+        if (id && e.dataTransfer.getData("text/deal-stage") !== stage.id) onMove(id, stage);
       }}
       className={cn(
         "flex w-72 shrink-0 flex-col rounded-lg border bg-muted/50",

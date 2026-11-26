@@ -2,6 +2,7 @@
 
 import { Pencil, Plus, Search, Trash2 } from "lucide-react";
 import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
 import * as React from "react";
 import {
   useCreateResource,
@@ -254,12 +255,36 @@ export function FilterBar({
   );
 }
 
+/** URL'dan faqat shu sahifaning filtrlarini o'qiydi (begona parametrlar so'rovga qo'shilmaydi). */
+export function readUrlFilters(
+  searchParams: { forEach: (fn: (value: string, key: string) => void) => void },
+  filters: readonly { name: string; param?: string }[],
+): ListParams {
+  const known = new Set(filters.map((f) => f.param ?? f.name));
+  const out: ListParams = {};
+  searchParams.forEach((value, key) => {
+    if (value !== "" && (known.has(key) || known.has(key.split("__")[0] ?? key))) out[key] = value;
+  });
+  return out;
+}
+
+function useDebouncedValue<T>(value: T, ms: number): T {
+  const [debounced, setDebounced] = React.useState(value);
+  React.useEffect(() => {
+    const timer = window.setTimeout(() => setDebounced(value), ms);
+    return () => window.clearTimeout(timer);
+  }, [value, ms]);
+  return debounced;
+}
+
 export interface CrudPageProps<K extends ResourceKey> {
   resource: K;
   title: MessageKey;
   description?: MessageKey;
   /** Yozish ruxsati (yaratish/tahrirlash/o'chirish tugmalari) */
   managePermission: string;
+  /** Filtr va qidiruvni URL'da saqlash (bitta sahifada ikkita ro'yxat bo'lsa — o'chiriladi). */
+  urlState?: boolean;
   columns: readonly Column<OutOf<K> & Row>[];
   /** Yaratish/tahrirlash formasi maydonlari */
   fields?: readonly FormField[];
@@ -300,6 +325,7 @@ export function CrudPage<K extends ResourceKey>({
   canEdit = true,
   canDelete = true,
   defaultParams,
+  urlState = true,
   rowHref,
   extraActions,
   headerActions,
@@ -315,14 +341,35 @@ export function CrudPage<K extends ResourceKey>({
   const toast = useToast();
   const { can } = useAuth();
   const canManage = can(managePermission);
-  const [filterValues, setFilterValues] = React.useState<ListParams>({});
-  const [q, setQ] = React.useState("");
-  const [qApplied, setQApplied] = React.useState("");
+  // Filtr va qidiruv URL'da saqlanadi: kartadan qaytganda, sahifa yangilanganda yoki havola
+  // ulashilganda holat yo'qolmaydi. Faqat shu sahifaning filtr kalitlari o'qiladi.
+  const searchParams = useSearchParams();
+  const pathname = usePathname();
+  const [filterValues, setFilterValues] = React.useState<ListParams>(() =>
+    urlState ? readUrlFilters(searchParams, filters) : {},
+  );
+  const [q, setQ] = React.useState(() => (urlState ? (searchParams.get("q") ?? "") : ""));
+  const [qApplied, setQApplied] = React.useState(q);
+  // Matn yozilayotganda har harfda so'rov ketmaydi
+  const appliedFilters = useDebouncedValue(filterValues, 350);
+  React.useEffect(() => {
+    if (!urlState) return;
+    const next = new URLSearchParams();
+    for (const [key, value] of Object.entries(appliedFilters)) {
+      if (value !== undefined && value !== null && value !== "") next.set(key, String(value));
+    }
+    if (qApplied) next.set("q", qApplied);
+    const query = next.toString();
+    const url = query ? `${pathname}?${query}` : pathname;
+    if (url !== window.location.pathname + window.location.search) {
+      window.history.replaceState(window.history.state, "", url);
+    }
+  }, [appliedFilters, qApplied, pathname, urlState]);
   const [editing, setEditing] = React.useState<(OutOf<K> & Row) | null>(null);
   const [creating, setCreating] = React.useState(false);
   const [deleting, setDeleting] = React.useState<(OutOf<K> & Row) | null>(null);
 
-  const params = { ...defaultParams, ...filterValues, q: qApplied || undefined };
+  const params = { ...defaultParams, ...appliedFilters, q: qApplied || undefined };
   const list = useResourceList(resource, params);
   const create = useCreateResource(resource);
   const update = useUpdateResource(resource);
@@ -436,7 +483,7 @@ export function CrudPage<K extends ResourceKey>({
         <FormDialog
           open={creating}
           onOpenChange={setCreating}
-          title={t("common.add")}
+          title={`${t(title)} — ${t("common.add").toLowerCase()}`}
           wide={wideForm}
           fields={fields}
           source={createDefaults}
@@ -456,7 +503,7 @@ export function CrudPage<K extends ResourceKey>({
         <FormDialog
           open={Boolean(editing)}
           onOpenChange={(v) => !v && setEditing(null)}
-          title={t("common.edit")}
+          title={`${t(title)} — ${t("common.edit").toLowerCase()}`}
           wide={wideForm}
           fields={editFields ?? fields}
           source={toFormSource ? toFormSource(editing) : editing}

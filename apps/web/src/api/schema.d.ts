@@ -332,7 +332,7 @@ export interface paths {
         put?: never;
         /**
          * Deactivate Member
-         * @description Xodim ishdan ketdi: kirish bir amal bilan yopiladi, barcha sessiyalari bekor bo'ladi.
+         * @description Xodim ishdan ketdi: kirish bir amal bilan yopiladi, sessiyalari bekor bo'ladi; ishi o'tkaziladi.
          */
         post: operations["deactivate_member_api_v1_members__membership_id__deactivate_post"];
         delete?: never;
@@ -637,6 +637,26 @@ export interface paths {
          * @description O'z xabarnomalari (faqat o'ziga tegishli).
          */
         get: operations["list_notifications_api_v1_notifications_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/unread-count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Unread Notifications Count
+         * @description O'qilmagan xabarnomalar soni (qo'ng'iroqcha nishoni uchun).
+         */
+        get: operations["unread_notifications_count_api_v1_notifications_unread_count_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6865,6 +6885,14 @@ export interface components {
             /** Next Cursor */
             next_cursor?: string | null;
         };
+        /**
+         * DeactivateIn
+         * @description Bo'shatilayotgan xodimning mijozlari, ochiq bitimlari, vazifalari va suhbatlari kimga o'tadi.
+         */
+        DeactivateIn: {
+            /** Transfer To Id */
+            transfer_to_id?: string | null;
+        };
         /** DealIn */
         DealIn: {
             /** Title */
@@ -9214,7 +9242,7 @@ export interface components {
              * Code
              * @enum {string}
              */
-            code: "template" | "products" | "contacts_import" | "channels" | "team";
+            code: "template" | "products" | "contacts_import" | "channels" | "team" | "site_contacts";
             /** Done */
             done: boolean;
         };
@@ -13309,7 +13337,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DeactivateIn"] | null;
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -13845,6 +13877,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 price_list_id?: string;
                 product_id?: string;
                 currency?: string;
@@ -14007,6 +14041,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unread_notifications_count_api_v1_notifications_unread_count_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CountOut"];
                 };
             };
         };
@@ -14607,6 +14661,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 method?: string;
                 direction?: string;
                 status?: string;
@@ -15350,6 +15406,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 deal_id?: string;
                 contact_id?: string;
                 site_object_id?: string;
@@ -16367,6 +16425,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 status?: string;
                 kind?: string;
                 object_type?: string;
@@ -16438,6 +16498,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 entity?: string;
             };
             header?: never;
@@ -16600,6 +16662,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 kind?: string;
             };
             header?: never;
@@ -16762,6 +16826,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 kind?: string;
                 channel?: string;
                 market?: string;
@@ -16929,6 +16995,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 category?: string;
                 unit_code?: string;
                 is_public?: boolean;
@@ -17095,6 +17163,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 currency?: string;
                 is_public?: boolean;
                 active?: boolean;
@@ -17319,6 +17389,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 price_list_id?: string;
                 product_id?: string;
                 created_at__gte?: string;
@@ -17387,6 +17459,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 product_id?: string;
                 currency?: string;
                 valid_from__gte?: string;
@@ -17552,6 +17626,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 kind?: string;
                 owner_id?: string;
                 source_id?: string;
@@ -17721,6 +17797,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 kind?: string;
                 company_id?: string;
                 owner_id?: string;
@@ -17896,6 +17974,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 contact_id?: string;
                 channel?: string;
                 external_id?: string;
@@ -18060,6 +18140,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 status?: string;
                 kind?: string;
                 assignee_id?: string;
@@ -18232,6 +18314,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 kind?: string;
             };
             header?: never;
@@ -18394,6 +18478,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 pipeline_id?: string;
                 kind?: string;
             };
@@ -18557,6 +18643,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 category?: string;
                 active?: boolean;
             };
@@ -18720,6 +18808,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 pipeline_id?: string;
                 stage_id?: string;
                 stage_kind?: string;
@@ -18902,6 +18992,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 currency?: string;
                 source?: string;
                 day__gte?: string;
@@ -19067,6 +19159,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 kind?: string;
             };
             header?: never;
@@ -19229,6 +19323,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 category_code?: string;
                 currency?: string;
                 ad_campaign_id?: string;
@@ -19398,6 +19494,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 status?: string;
                 kind?: string;
                 deal_id?: string;
@@ -19600,6 +19698,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 contact_id?: string;
                 trust_level?: string;
                 blocked?: boolean;
@@ -19764,6 +19864,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 deal_id?: string;
                 status?: string;
             };
@@ -19927,6 +20029,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 deal_id?: string;
                 contact_id?: string;
                 status?: string;
@@ -20063,6 +20167,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 deal_id?: string;
                 status?: string;
                 signed_on__gte?: string;
@@ -20228,6 +20334,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 kind?: string;
                 status?: string;
             };
@@ -20391,6 +20499,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 kind?: string;
                 status?: string;
                 integration_id?: string;
@@ -20555,6 +20665,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 product_id?: string;
                 location?: string;
                 grade?: string;
@@ -20722,6 +20834,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 batch_id?: string;
                 product_id?: string;
                 deal_id?: string;
@@ -20790,6 +20904,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 deal_id?: string;
                 status?: string;
                 vehicle_type?: string;
@@ -20956,6 +21072,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 status?: string;
                 channel_id?: string;
                 contact_id?: string;
@@ -21065,6 +21183,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
             };
             header?: never;
             path?: never;
@@ -21226,6 +21346,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 platform?: string;
                 kind?: string;
                 status?: string;
@@ -21397,6 +21519,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 content_id?: string;
                 day__gte?: string;
                 day__lte?: string;
@@ -21561,6 +21685,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 kind?: string;
                 status?: string;
                 tags?: string;
@@ -21725,6 +21851,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 day__gte?: string;
                 day__lte?: string;
             };
@@ -21888,6 +22016,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 active?: boolean;
                 content_item_id?: string;
                 scope?: string;
@@ -22052,6 +22182,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 kind?: string;
                 level?: string;
                 active?: boolean;
@@ -22217,6 +22349,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 partner_id?: string;
                 deal_id?: string;
                 kind?: string;
@@ -22286,6 +22420,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 partner_id?: string;
                 deal_id?: string;
                 created_at__gte?: string;
@@ -22354,6 +22490,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 partner_id?: string;
                 direction?: string;
                 contact_id?: string;
@@ -22518,6 +22656,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 deal_id?: string;
                 status?: string;
                 destination_country?: string;
@@ -22689,6 +22829,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 contact_id?: string;
                 deal_id?: string;
                 status?: string;
@@ -22856,6 +22998,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 deal_id?: string;
                 shipment_id?: string;
                 kind?: string;
@@ -22923,6 +23067,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 active?: boolean;
                 market?: string;
             };
@@ -23086,6 +23232,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 active?: boolean;
             };
             header?: never;
@@ -23248,6 +23396,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 active?: boolean;
             };
             header?: never;
@@ -23410,6 +23560,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 status?: string;
                 source_code?: string;
                 region?: string;
@@ -23585,6 +23737,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 source_code?: string;
                 winner_inn?: string;
                 region?: string;
@@ -23655,6 +23809,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 kind?: string;
                 status?: string;
                 region?: string;
@@ -23819,6 +23975,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 status?: string;
                 country?: string;
                 starts_on__gte?: string;
@@ -23984,6 +24142,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 competitor?: string;
                 product_id?: string;
                 currency?: string;
@@ -24150,6 +24310,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 status?: string;
                 owner_id?: string;
                 contact_id?: string;
@@ -24410,6 +24572,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 period?: string;
                 membership_id?: string;
                 metric?: string;
@@ -24575,6 +24739,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 membership_id?: string;
             };
             header?: never;
@@ -24737,6 +24903,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 membership_id?: string;
                 period?: string;
                 status?: string;
@@ -24839,6 +25007,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 active?: boolean;
                 is_default?: boolean;
             };
@@ -25002,6 +25172,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 category?: string;
                 active?: boolean;
             };
@@ -25165,6 +25337,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 kind?: string;
                 active?: boolean;
             };
@@ -25328,6 +25502,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 deal_id?: string;
                 contact_id?: string;
                 owner_id?: string;
@@ -25496,6 +25672,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 direction?: string;
                 status?: string;
                 contact_id?: string;
@@ -25568,6 +25746,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 membership_id?: string;
                 call_id?: string;
                 conversation_id?: string;
@@ -25734,6 +25914,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 platform?: string;
                 market?: string;
                 active?: boolean;
@@ -25898,6 +26080,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 ad_account_id?: string;
                 platform?: string;
                 status?: string;
@@ -26063,6 +26247,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 campaign_id?: string;
                 currency?: string;
                 day__gte?: string;
@@ -26228,6 +26414,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 platform?: string;
                 account_ref?: string;
                 day__gte?: string;
@@ -26393,6 +26581,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 locale?: string;
                 published?: boolean;
                 key?: string;
@@ -26557,6 +26747,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 contact_id?: string;
                 deal_id?: string;
                 source_id?: string;
@@ -26629,6 +26821,8 @@ export interface operations {
                 cursor?: string | null;
                 limit?: number;
                 q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
                 trigger?: string;
                 active?: boolean;
             };

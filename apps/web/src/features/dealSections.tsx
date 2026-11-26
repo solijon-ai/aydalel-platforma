@@ -3,22 +3,25 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ExternalLink, Lock, Plus, Send, Unlock } from "lucide-react";
 import * as React from "react";
-import { api, request, requestText, unwrap } from "@/api/client";
+import { api, request, unwrap } from "@/api/client";
 import { useResourceList } from "@/api/hooks";
 import type { Deal, S } from "@/api/types";
 import { useAuth } from "@/auth/AuthProvider";
 import { DataTable } from "@/components/data/CrudPage";
 import { DateText } from "@/components/data/display";
 import type { FormField } from "@/components/data/fields";
-import { FormDialog } from "@/components/data/Form";
+import { ConfirmDialog, FormDialog } from "@/components/data/Form";
 import { MemberName } from "@/components/data/refs";
 import { Timeline } from "@/components/data/Timeline";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/misc";
 import { EmptyState, ErrorState, Spinner, useErrorMessage } from "@/components/ui/states";
 import { useToast } from "@/components/ui/toast";
+import { AuditChanges } from "@/features/auditChanges";
 import { PAYMENT_FIELDS } from "@/features/payments";
+import { LoadMoreRow } from "@/components/data/ListState";
 import { useI18n } from "@/i18n/I18nProvider";
+import { openDocumentWindow, openHtmlDocument } from "@/lib/documents";
 import { ENUMS } from "@/lib/enums";
 
 const QUOTE_FIELDS: readonly FormField[] = [
@@ -28,14 +31,11 @@ const QUOTE_FIELDS: readonly FormField[] = [
   { name: "note", kind: "textarea" },
 ];
 
-/** HTML hujjatni Bearer bilan olib, yangi oynada ochadi (blob URL). */
-export async function openQuoteDocument(quoteId: string): Promise<void> {
-  const win = window.open("", "_blank");
-  const html = await requestText(`/quotes/${quoteId}/document`);
-  const url = URL.createObjectURL(new Blob([html], { type: "text/html" }));
-  if (win) win.location.href = url;
-  else window.location.assign(url);
-  window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+const quoteDocumentPath = (quoteId: string) => `/quotes/${quoteId}/document`;
+
+/** Narx taklifi hujjatini yangi oynada ochadi (bosish paytida chaqiriladi). */
+export function openQuoteDocument(quoteId: string): Promise<void> {
+  return openHtmlDocument(quoteDocumentPath(quoteId));
 }
 
 export function QuotesCard({ deal }: { deal: Deal }) {
@@ -81,6 +81,8 @@ export function QuotesCard({ deal }: { deal: Deal }) {
       </CardHeader>
       {quotes.isPending ? (
         <Spinner />
+      ) : quotes.isError ? (
+        <ErrorState error={quotes.error} onRetry={() => void quotes.refetch()} className="py-6" />
       ) : quotes.items.length === 0 ? (
         <EmptyState className="py-6" />
       ) : (
@@ -117,6 +119,7 @@ export function QuotesCard({ deal }: { deal: Deal }) {
           )}
         />
       )}
+      <LoadMoreRow list={quotes} />
       <FormDialog
         open={creating}
         onOpenChange={setCreating}
@@ -124,15 +127,24 @@ export function QuotesCard({ deal }: { deal: Deal }) {
         fields={QUOTE_FIELDS}
         mode="create"
         onSubmit={async (body) => {
-          const quote = await unwrap(
-            api.POST("/api/v1/quotes/from-deal", {
-              body: { ...(body as Omit<S["QuoteCreateIn"], "deal_id">), deal_id: deal.id },
-            }),
-          );
+          // Oyna "Yaratish" bosilgan zahoti ochiladi — so'rovdan keyin ochilsa brauzer bloklaydi.
+          const doc = openDocumentWindow();
+          let quote: S["QuoteOut"];
+          try {
+            quote = await unwrap(
+              api.POST("/api/v1/quotes/from-deal", {
+                body: { ...(body as Omit<S["QuoteCreateIn"], "deal_id">), deal_id: deal.id },
+              }),
+            );
+          } catch (err) {
+            doc.close();
+            throw err;
+          }
           await qc.invalidateQueries({ queryKey: ["quotes"] });
           setCreating(false);
           toast.success(t("common.created"));
-          void open(quote.id);
+          // Taklif yaratildi; hujjat ochilmasa — ro'yxatdagi tugma bilan ochiladi.
+          doc.show(quoteDocumentPath(quote.id)).catch((err) => toast.error(errorMessage(err)));
         }}
       />
     </Card>
@@ -177,6 +189,7 @@ export function PaymentsCard({ deal }: { deal: Deal }) {
           ]}
         />
       )}
+      <LoadMoreRow list={payments} />
       <FormDialog
         open={creating}
         onOpenChange={setCreating}
@@ -216,26 +229,23 @@ export function ReservationsCard({ deal }: { deal: Deal }) {
   const { t } = useI18n();
   const { can, hasModule } = useAuth();
   const toast = useToast();
-  const errorMessage = useErrorMessage();
   const qc = useQueryClient();
   const enabled = hasModule("warehouse") && can("stock.read");
   const list = useResourceList("reservations", { deal_id: deal.id }, { enabled, limit: 20 });
   const [creating, setCreating] = React.useState(false);
+  const [releasing, setReleasing] = React.useState<string | null>(null);
   if (!enabled) return null;
   const canReserve = can("stock.reserve");
 
   async function release(id: string) {
-    try {
-      await unwrap(
-        api.POST("/api/v1/reservations/{reservation_id}/release", {
-          params: { path: { reservation_id: id } },
-        }),
-      );
-      await qc.invalidateQueries({ queryKey: ["reservations"] });
-      await qc.invalidateQueries({ queryKey: ["stock-batches"] });
-    } catch (err) {
-      toast.error(errorMessage(err));
-    }
+    await unwrap(
+      api.POST("/api/v1/reservations/{reservation_id}/release", {
+        params: { path: { reservation_id: id } },
+      }),
+    );
+    await qc.invalidateQueries({ queryKey: ["reservations"] });
+    await qc.invalidateQueries({ queryKey: ["stock-batches"] });
+    toast.success(t("page.reservations.released"));
   }
 
   return (
@@ -251,6 +261,8 @@ export function ReservationsCard({ deal }: { deal: Deal }) {
       </CardHeader>
       {list.isPending ? (
         <Spinner />
+      ) : list.isError ? (
+        <ErrorState error={list.error} onRetry={() => void list.refetch()} className="py-6" />
       ) : list.items.length === 0 ? (
         <EmptyState className="py-6" />
       ) : (
@@ -269,7 +281,7 @@ export function ReservationsCard({ deal }: { deal: Deal }) {
                 variant="ghost"
                 size="icon"
                 aria-label={t("page.reservations.release")}
-                onClick={() => void release(row.id)}
+                onClick={() => setReleasing(row.id)}
               >
                 <Unlock />
               </Button>
@@ -277,6 +289,18 @@ export function ReservationsCard({ deal }: { deal: Deal }) {
           }
         />
       )}
+      <LoadMoreRow list={list} />
+      <ConfirmDialog
+        open={Boolean(releasing)}
+        onOpenChange={(v) => !v && setReleasing(null)}
+        title={t("page.reservations.release")}
+        description={t("page.reservations.releaseConfirm")}
+        confirmLabel={t("page.reservations.release")}
+        destructive
+        onConfirm={async () => {
+          if (releasing) await release(releasing);
+        }}
+      />
       <FormDialog
         open={creating}
         onOpenChange={setCreating}
@@ -342,7 +366,7 @@ export function DealHistoryCard({ deal }: { deal: Deal }) {
           audit.isPending ? (
             <Spinner />
           ) : audit.isError ? (
-            <ErrorState error={audit.error} />
+            <ErrorState error={audit.error} onRetry={() => void audit.refetch()} />
           ) : audit.data.items.length === 0 ? (
             <EmptyState />
           ) : (
@@ -354,17 +378,7 @@ export function DealHistoryCard({ deal }: { deal: Deal }) {
                     <DateText value={row.created_at} time /> ·{" "}
                     <MemberName id={row.actor_membership_id} />
                   </p>
-                  {row.new_values ? (
-                    <p className="mt-1 break-all font-mono text-xs text-muted-foreground">
-                      {Object.entries(row.new_values)
-                        .slice(0, 6)
-                        .map(
-                          ([k, v]) =>
-                            `${k}: ${typeof v === "object" ? JSON.stringify(v) : String(v)}`,
-                        )
-                        .join(" · ")}
-                    </p>
-                  ) : null}
+                  <AuditChanges oldValues={row.old_values} newValues={row.new_values} />
                 </li>
               ))}
             </ol>
@@ -373,6 +387,8 @@ export function DealHistoryCard({ deal }: { deal: Deal }) {
           <EmptyState />
         ) : timeline.isPending ? (
           <Spinner />
+        ) : timeline.isError ? (
+          <ErrorState error={timeline.error} onRetry={() => void timeline.refetch()} />
         ) : (
           <Timeline
             entries={(timeline.data ?? []).filter(

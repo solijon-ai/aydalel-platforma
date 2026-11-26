@@ -19,10 +19,11 @@ import {
 import { InlineError } from "@/components/ui/states";
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 import { useI18n } from "@/i18n/I18nProvider";
-import { isDecimal } from "@/lib/decimal";
+import { isDecimal, normalizeDecimalInput } from "@/lib/decimal";
+import { getUiLang } from "@/lib/uiContext";
 
 const COUNTRY_RE = /^[A-Z]{2}$/;
-const norm = (v: string) => v.trim().replace(",", ".");
+const norm = (v: string) => normalizeDecimalInput(v, getUiLang()) ?? v.trim();
 
 export default function ExportCalculatorPage() {
   const { t, tx } = useI18n();

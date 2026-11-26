@@ -6,6 +6,8 @@ import { api, auth, unwrap } from "@/api/client";
 import type { TokenPayload } from "@/api/http";
 import type { Me } from "@/api/types";
 import { isUiLang, useI18n } from "@/i18n/I18nProvider";
+import { setTenantTimeZone } from "@/lib/uiContext";
+import { markSessionExpired } from "./logoutIntent";
 import {
   can as canFn,
   MARGIN_PERMISSION,
@@ -47,6 +49,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const applyMe = React.useCallback(
     (data: Me) => {
       setMe(data);
+      setTenantTimeZone(data.tenant.timezone);
       if (data.mfa_setup_required) {
         setStatus("mfa_setup");
         return;
@@ -88,7 +91,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   // Sessiya tugasa (refresh ham o'tmasa) — kirish sahifasiga.
   React.useEffect(() => {
-    auth.setSessionExpiredHandler(() => reset());
+    auth.setSessionExpiredHandler(() => {
+      markSessionExpired();
+      reset();
+    });
     return () => auth.setSessionExpiredHandler(undefined);
   }, [reset]);
 
@@ -103,7 +109,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         async () => {
           const ok = await auth.refresh();
           if (ok) schedule();
-          else reset();
+          else {
+            markSessionExpired();
+            reset();
+          }
         },
         Math.max(5_000, left - 60_000),
       );

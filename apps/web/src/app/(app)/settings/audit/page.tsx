@@ -6,10 +6,11 @@ import { api, unwrap } from "@/api/client";
 import { DateText } from "@/components/data/display";
 import { MemberName } from "@/components/data/refs";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Input, Select } from "@/components/ui/input";
 import { Card, PageHeader } from "@/components/ui/misc";
 import { EmptyState, ErrorState, LoadMore, Spinner } from "@/components/ui/states";
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
+import { uz } from "@/i18n/uz";
 import { useI18n } from "@/i18n/I18nProvider";
 
 interface Filters {
@@ -34,10 +35,18 @@ function Values({ value }: { value: Record<string, unknown> | null | undefined }
   );
 }
 
+/** Ma'lum amallar — tarjima kalitlaridan (`audit.<obyekt>.<amal>`): filtr uchun kod yozish shart emas. */
+const ACTIONS = (Object.keys(uz) as string[])
+  .filter((key) => /^audit\.[a-z_]+\.[a-z_]+$/.test(key))
+  .map((key) => key.slice("audit.".length))
+  .sort();
+const OBJECT_TYPES = [...new Set(ACTIONS.map((a) => a.split(".")[0] ?? a))].sort();
+
 export default function AuditPage() {
   const { t, tx } = useI18n();
   const [draft, setDraft] = React.useState<Filters>({ action: "", object_type: "", object_id: "" });
   const [applied, setApplied] = React.useState<Filters>(draft);
+  const badId = applied.object_id !== "" && !UUID_RE.test(applied.object_id);
 
   const query = useInfiniteQuery({
     queryKey: ["audit", applied],
@@ -71,18 +80,50 @@ export default function AuditPage() {
             setApplied(draft);
           }}
         >
-          {(["action", "object_type", "object_id"] as const).map((k) => (
-            <label key={k} className="flex min-w-44 flex-col gap-1 text-xs text-muted-foreground">
-              {t(`audit.${k}` as const)}
-              <Input
-                value={draft[k]}
-                onChange={(e) => setDraft((d) => ({ ...d, [k]: e.target.value }))}
-              />
-            </label>
-          ))}
+          <label className="flex min-w-52 flex-col gap-1 text-xs text-muted-foreground">
+            {t("audit.action")}
+            <Select
+              value={draft.action}
+              onChange={(e) => setDraft((d) => ({ ...d, action: e.target.value }))}
+            >
+              <option value="">{t("audit.allActions")}</option>
+              {ACTIONS.map((a) => (
+                <option key={a} value={a}>
+                  {tx(`audit.${a}`, undefined, a)}
+                </option>
+              ))}
+            </Select>
+          </label>
+          <label className="flex min-w-44 flex-col gap-1 text-xs text-muted-foreground">
+            {t("audit.object_type")}
+            <Select
+              value={draft.object_type}
+              onChange={(e) => setDraft((d) => ({ ...d, object_type: e.target.value }))}
+            >
+              <option value="">{t("audit.allObjects")}</option>
+              {OBJECT_TYPES.map((o) => (
+                <option key={o} value={o}>
+                  {o}
+                </option>
+              ))}
+            </Select>
+          </label>
+          <label className="flex min-w-44 flex-col gap-1 text-xs text-muted-foreground">
+            {t("audit.object_id")}
+            <Input
+              value={draft.object_id}
+              aria-invalid={badId || undefined}
+              onChange={(e) => setDraft((d) => ({ ...d, object_id: e.target.value.trim() }))}
+            />
+          </label>
           <Button type="submit" variant="outline">
             {t("common.apply")}
           </Button>
+          {badId ? (
+            <p role="alert" className="w-full text-xs text-destructive">
+              {t("audit.badObjectId")}
+            </p>
+          ) : null}
         </form>
         {query.isPending ? (
           <Spinner />

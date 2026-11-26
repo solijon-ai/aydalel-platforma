@@ -1,5 +1,6 @@
 "use client";
 
+import { JsonEditor } from "./JsonEditor";
 import * as React from "react";
 import { isApiError } from "@/api/http";
 import { Button } from "@/components/ui/button";
@@ -37,18 +38,25 @@ export function FieldInput({
 }) {
   const { t, te } = useI18n();
   const text = typeof value === "string" ? value : "";
-  const common = { id, "aria-invalid": invalid || undefined };
+  const common = {
+    id,
+    "aria-invalid": invalid || undefined,
+    "aria-required": field.required || undefined,
+    // Xato matni maydonga bog'lanadi (ekran o'quvchi o'qiydi)
+    "aria-describedby": invalid ? `${id}-error` : undefined,
+  };
   switch (field.kind) {
     case "textarea":
       return <Textarea {...common} value={text} onChange={(e) => onChange(e.target.value)} />;
     case "json":
       return (
-        <Textarea
-          {...common}
-          className="min-h-32 font-mono text-xs"
-          spellCheck={false}
+        <JsonEditor
+          id={id}
           value={text}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={onChange}
+          emptyKind={field.jsonEmpty}
+          itemTemplate={field.jsonTemplate}
+          invalid={invalid}
         />
       );
     case "bool":
@@ -178,6 +186,8 @@ export interface ResourceFormProps {
   extraFooter?: React.ReactNode;
   /** Server xatosiga qo'shimcha (masalan, dublikatga havola) */
   renderErrorExtra?: (error: unknown) => React.ReactNode;
+  /** Foydalanuvchi biror maydonni o'zgartirdimi (dialog yopilishini qo'riqlash uchun). */
+  onDirtyChange?: (dirty: boolean) => void;
 }
 
 /** Maydonlar ro'yxatidan forma (validatsiya + server xatolari). */
@@ -190,6 +200,7 @@ export function ResourceForm({
   onCancel,
   extraFooter,
   renderErrorExtra,
+  onDirtyChange,
 }: ResourceFormProps) {
   const { t, tf } = useI18n();
   const formId = React.useId();
@@ -199,6 +210,13 @@ export function ResourceForm({
   const [serverError, setServerError] = React.useState<unknown>(null);
   const [fieldServerErrors, setFieldServerErrors] = React.useState<Record<string, string>>({});
   const [busy, setBusy] = React.useState(false);
+  const dirty = React.useMemo(
+    () => JSON.stringify(values) !== JSON.stringify(initial),
+    [values, initial],
+  );
+  React.useEffect(() => {
+    onDirtyChange?.(dirty);
+  }, [dirty, onDirtyChange]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -246,7 +264,7 @@ export function ResourceForm({
               htmlFor={id}
               label={f.labelText ?? (f.label ? t(f.label) : tf(f.name))}
               required={f.required}
-              hint={f.hint ? t(f.hint) : undefined}
+              hint={f.hint ? t(f.hint) : f.kind === "tags" ? t("form.tagsHint") : undefined}
               error={err ? t(ERROR_KEYS[err]) : serverErr ? t("form.invalidValue") : null}
               className={cn(
                 (f.wide || f.kind === "localized" || f.kind === "json" || f.kind === "textarea") &&
@@ -282,7 +300,7 @@ export function ResourceForm({
   );
 }
 
-export function FormDialog({
+function FormDialogInner({
   open,
   onOpenChange,
   title,
@@ -295,15 +313,53 @@ export function FormDialog({
   wide?: boolean;
 }) {
   const { t } = useI18n();
+  const [dirty, setDirty] = React.useState(false);
+  const [confirmClose, setConfirmClose] = React.useState(false);
+  // Esc, tashqariga bosish, "×" yoki "Bekor qilish": o'zgarish bo'lsa avval so'raladi.
+  // Muvaffaqiyatli saqlangach chaqiruvchi `onOpenChange(false)` ni o'zi chaqiradi — so'ralmaydi.
+  const requestClose = (next: boolean) => {
+    if (!next && dirty) setConfirmClose(true);
+    else onOpenChange(next);
+  };
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={requestClose}>
       {open ? (
         <DialogContent title={title} closeLabel={t("common.close")} wide={wide}>
-          <ResourceForm {...form} onCancel={() => onOpenChange(false)} />
+          {confirmClose ? (
+            <div
+              role="alertdialog"
+              aria-label={t("form.unsavedTitle")}
+              className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-md border border-warning/50 bg-warning/10 px-3 py-2 text-sm"
+            >
+              <span>{t("form.unsavedTitle")}</span>
+              <span className="flex gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  autoFocus
+                  onClick={() => setConfirmClose(false)}
+                >
+                  {t("form.keepEditing")}
+                </Button>
+                <Button size="sm" variant="destructive" onClick={() => onOpenChange(false)}>
+                  {t("form.discard")}
+                </Button>
+              </span>
+            </div>
+          ) : null}
+          <ResourceForm {...form} onDirtyChange={setDirty} onCancel={() => requestClose(false)} />
         </DialogContent>
       ) : null}
     </Dialog>
   );
+}
+
+/**
+ * Forma dialogi. Har ochilganda yangidan yaratiladi (`key`) — "o'zgartirilgan" belgisi va
+ * yopish so'rovi oldingi ochilishdan qolib ketmaydi.
+ */
+export function FormDialog(props: React.ComponentProps<typeof FormDialogInner>) {
+  return <FormDialogInner key={props.open ? "open" : "closed"} {...props} />;
 }
 
 export function ConfirmDialog({
@@ -314,6 +370,7 @@ export function ConfirmDialog({
   confirmLabel,
   destructive,
   onConfirm,
+  children,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -322,6 +379,8 @@ export function ConfirmDialog({
   confirmLabel?: string;
   destructive?: boolean;
   onConfirm: () => Promise<unknown>;
+  /** Tasdiq matni ostida qo'shimcha maydon (masalan, kimga o'tkazish). */
+  children?: React.ReactNode;
 }) {
   const { t } = useI18n();
   const [busy, setBusy] = React.useState(false);
@@ -336,6 +395,7 @@ export function ConfirmDialog({
     >
       {open ? (
         <DialogContent title={title} description={description} closeLabel={t("common.close")}>
+          {children}
           <InlineError error={error} />
           <DialogFooter>
             <Button variant="outline" onClick={() => onOpenChange(false)}>

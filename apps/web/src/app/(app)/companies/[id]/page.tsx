@@ -26,6 +26,7 @@ import { useToast } from "@/components/ui/toast";
 import { CF_PREFIX, collectCustom, spreadCustom } from "@/features/customFields";
 import { DuplicateLink, useCompanyFields } from "@/features/crm";
 import { DealCreateDialog } from "@/features/deals";
+import { LoadMoreRow } from "@/components/data/ListState";
 import { useI18n } from "@/i18n/I18nProvider";
 
 export default function CompanyDetailPage() {
@@ -133,6 +134,12 @@ export default function CompanyDetailPage() {
             </CardHeader>
             {contacts.isPending ? (
               <Spinner />
+            ) : contacts.isError ? (
+              <ErrorState
+                error={contacts.error}
+                onRetry={() => void contacts.refetch()}
+                className="py-6"
+              />
             ) : contacts.items.length === 0 ? (
               <EmptyState className="py-6" />
             ) : (
@@ -147,6 +154,7 @@ export default function CompanyDetailPage() {
                 ]}
               />
             )}
+            <LoadMoreRow list={contacts} />
           </Card>
           {can("deals.read") ? (
             <Card>
@@ -155,6 +163,12 @@ export default function CompanyDetailPage() {
               </CardHeader>
               {deals.isPending ? (
                 <Spinner />
+              ) : deals.isError ? (
+                <ErrorState
+                  error={deals.error}
+                  onRetry={() => void deals.refetch()}
+                  className="py-6"
+                />
               ) : deals.items.length === 0 ? (
                 <EmptyState className="py-6" />
               ) : (
@@ -169,6 +183,7 @@ export default function CompanyDetailPage() {
                   ]}
                 />
               )}
+              <LoadMoreRow list={deals} />
             </Card>
           ) : null}
         </div>

@@ -11,7 +11,7 @@ import { ConfirmDialog } from "@/components/data/Form";
 import { MemberName, MemberPicker } from "@/components/data/refs";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
-import { Checkbox, Input } from "@/components/ui/input";
+import { Checkbox, Input, Select } from "@/components/ui/input";
 import { Card, Field, PageHeader } from "@/components/ui/misc";
 import { EmptyState, ErrorState, InlineError, LoadMore, Spinner } from "@/components/ui/states";
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
@@ -20,7 +20,13 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { localized } from "@/lib/utils";
 
 function useRoles() {
-  return useQuery({ queryKey: ["roles"], queryFn: () => unwrap(api.GET("/api/v1/roles")) });
+  const { can } = useAuth();
+  // Rollar ro'yxati faqat ruxsat bo'lsa so'raladi (aks holda jim 403)
+  return useQuery({
+    queryKey: ["roles"],
+    queryFn: () => unwrap(api.GET("/api/v1/roles")),
+    enabled: can("roles.read"),
+  });
 }
 
 function MemberDialog({
@@ -177,6 +183,38 @@ function MemberDialog({
   );
 }
 
+/** Bo'shatilayotgan xodimdan boshqa faol xodimlar ro'yxati ("o'tkazmaslik" ham mumkin). */
+function TransferPicker({
+  id,
+  exclude,
+  value,
+  onChange,
+}: {
+  id: string;
+  exclude: string | undefined;
+  value: string | null;
+  onChange: (value: string | null) => void;
+}) {
+  const { t } = useI18n();
+  const members = useQuery({
+    queryKey: ["members", "transfer-options"],
+    queryFn: () => request<Page<Member>>("GET", "/members", { query: { limit: 200 } }),
+  });
+  const options = (members.data?.items ?? []).filter(
+    (m) => m.status === "active" && m.id !== exclude,
+  );
+  return (
+    <Select id={id} value={value ?? ""} onChange={(e) => onChange(e.target.value || null)}>
+      <option value="">{t("members.transferNone")}</option>
+      {options.map((m) => (
+        <option key={m.id} value={m.id}>
+          {m.display_name}
+        </option>
+      ))}
+    </Select>
+  );
+}
+
 export default function MembersPage() {
   const { t, lang } = useI18n();
   const { can, me } = useAuth();
@@ -185,6 +223,7 @@ export default function MembersPage() {
   const roles = useRoles();
   const [editing, setEditing] = React.useState<Member | "new" | null>(null);
   const [deactivating, setDeactivating] = React.useState<Member | null>(null);
+  const [transferTo, setTransferTo] = React.useState<string | null>(null);
   const canManage = can("members.manage");
   const list = useInfiniteQuery({
     queryKey: ["members", "list"],
@@ -301,7 +340,12 @@ export default function MembersPage() {
       ) : null}
       <ConfirmDialog
         open={Boolean(deactivating)}
-        onOpenChange={(v) => !v && setDeactivating(null)}
+        onOpenChange={(v) => {
+          if (!v) {
+            setDeactivating(null);
+            setTransferTo(null);
+          }
+        }}
         title={t("members.deactivate")}
         description={t("members.deactivateText", { name: deactivating?.display_name ?? "" })}
         confirmLabel={t("members.deactivate")}
@@ -311,12 +355,30 @@ export default function MembersPage() {
           await unwrap(
             api.POST("/api/v1/members/{membership_id}/deactivate", {
               params: { path: { membership_id: deactivating.id } },
+              body: { transfer_to_id: transferTo },
             }),
           );
           await qc.invalidateQueries({ queryKey: ["members"] });
-          toast.success(t("members.deactivated"));
+          // O'tkazilgan mijoz, bitim va vazifalar ro'yxatlari ham yangilansin
+          if (transferTo) await qc.invalidateQueries();
+          toast.success(t(transferTo ? "members.transferred" : "members.deactivated"));
+          setTransferTo(null);
         }}
-      />
+      >
+        <Field
+          label={t("members.transferTo")}
+          htmlFor="transfer-to"
+          hint={t("members.transferHint")}
+          className="mb-2"
+        >
+          <TransferPicker
+            id="transfer-to"
+            exclude={deactivating?.id}
+            value={transferTo}
+            onChange={setTransferTo}
+          />
+        </Field>
+      </ConfirmDialog>
     </div>
   );
 }

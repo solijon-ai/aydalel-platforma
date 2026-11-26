@@ -11,7 +11,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { NAV } from "@/nav/config";
 import { findNavItem, isItemVisible } from "@/nav/filter";
 
-type StepCode = "template" | "products" | "contacts_import" | "channels" | "team";
+type StepCode = "template" | "products" | "contacts_import" | "channels" | "team" | "site_contacts";
 
 /** Har bir qadam uchun bo'lim (ruxsat bo'lsa — havola). */
 const STEP_HREF: Record<StepCode, string> = {
@@ -20,6 +20,7 @@ const STEP_HREF: Record<StepCode, string> = {
   contacts_import: "/import",
   channels: "/settings/channels",
   team: "/settings/members",
+  site_contacts: "/settings/company#site-contacts",
 };
 
 export default function OnboardingPage() {

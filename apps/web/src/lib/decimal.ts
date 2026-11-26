@@ -11,6 +11,47 @@ export interface Dec {
 
 const DECIMAL_RE = /^([+-])?(\d*)(?:\.(\d*))?$/;
 
+const GROUPED = /^\d{1,3}(?:[.,]\d{3})+$/;
+
+/**
+ * Foydalanuvchi kiritgan sonni API formatiga keltiradi ("1 234,5" → "1234.5"); tushunarsiz
+ * yozuvda `null`. Bo'shliq va apostrof — guruh ajratgich. Vergul ham, nuqta ham bo'lsa oxirgisi
+ * kasr ajratgich ("1,234.50", "1.234,50"). Bitta ajratgichda: inglizcha interfeysda "1,234" —
+ * minglik (1234), o'zbek/rus tilida vergul — kasr (1,234 = 1.234). Bir nechta bir xil ajratgich
+ * faqat to'g'ri uchliklar bo'lsa minglik deb olinadi ("1.234.567"), aks holda xato.
+ */
+export function normalizeDecimalInput(
+  value: string,
+  lang: "uz" | "ru" | "en" = "uz",
+): string | null {
+  let text = value.trim().replace(/[\s\u00a0\u202f']/g, "");
+  if (text === "") return null;
+  let sign = "";
+  if (text[0] === "-" || text[0] === "+") {
+    sign = text[0] === "-" ? "-" : "";
+    text = text.slice(1);
+  }
+  const commas = text.split(",").length - 1;
+  const dots = text.split(".").length - 1;
+  if (commas > 0 && dots > 0) {
+    const decimal = text.lastIndexOf(",") > text.lastIndexOf(".") ? "," : ".";
+    const group = decimal === "," ? "." : ",";
+    if (text.split(decimal).length !== 2) return null;
+    const [whole = "", frac = ""] = text.split(decimal);
+    if (!/^\d{1,3}(?:\d{3})*$/.test(whole.split(group).join("")) || !GROUPED.test(whole)) {
+      return null;
+    }
+    text = `${whole.split(group).join("")}.${frac}`;
+  } else if (commas + dots > 1) {
+    if (!GROUPED.test(text)) return null;
+    text = text.replace(/[.,]/g, "");
+  } else if (commas === 1) {
+    text = lang === "en" && GROUPED.test(text) ? text.replace(",", "") : text.replace(",", ".");
+  }
+  const normalized = sign + text;
+  return isDecimal(normalized) ? normalized : null;
+}
+
 export function isDecimal(value: string): boolean {
   const m = DECIMAL_RE.exec(value.trim());
   return m !== null && ((m[2] ?? "") !== "" || (m[3] ?? "") !== "");

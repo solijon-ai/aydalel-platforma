@@ -25,9 +25,10 @@ export function NotificationsBell() {
 
   const unread = useQuery({
     queryKey: UNREAD_KEY,
-    queryFn: () =>
-      unwrap(api.GET("/api/v1/notifications", { params: { query: { unread: true, limit: 50 } } })),
+    queryFn: () => unwrap(api.GET("/api/v1/notifications/unread-count")),
     refetchInterval: 60_000,
+    // Yashirin yorliqda so'ramaydi
+    refetchIntervalInBackground: false,
   });
 
   const recent = useQuery({
@@ -42,8 +43,8 @@ export function NotificationsBell() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["notifications"] }),
   });
 
-  const count = unread.data?.items.length ?? 0;
-  const label = count >= 50 ? "50+" : String(count);
+  const count = unread.data?.count ?? 0;
+  const label = count > 99 ? "99+" : String(count);
 
   function openItem(item: Notification) {
     if (!item.read_at) markRead.mutate([item.id]);
@@ -111,7 +112,9 @@ export function NotificationsBell() {
                         !item.read_at && "bg-accent/40",
                       )}
                     >
-                      <span className={cn(!item.read_at && "font-medium")}>{item.title}</span>
+                      <span className={cn("whitespace-pre-line", !item.read_at && "font-medium")}>
+                        {item.title}
+                      </span>
                       <span className="text-xs text-muted-foreground">
                         {formatDateTime(item.created_at, lang, me?.tenant.timezone)}
                       </span>

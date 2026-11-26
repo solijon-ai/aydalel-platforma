@@ -15,6 +15,7 @@ function StagesSection({ pipelineId }: { pipelineId: string }) {
   return (
     <div className="mt-8" id="stages">
       <CrudPage
+        urlState={false}
         key={pipelineId}
         resource="pipeline-stages"
         title="settings.stages"
@@ -63,6 +64,7 @@ export default function PipelinesPage() {
   return (
     <>
       <CrudPage
+        urlState={false}
         resource="pipelines"
         title="nav.pipelines"
         description="settings.pipelinesDescription"

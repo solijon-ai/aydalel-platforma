@@ -4,6 +4,7 @@ import { AlertTriangle, Inbox, Loader2 } from "lucide-react";
 import * as React from "react";
 import { isApiError } from "@/api/http";
 import { useI18n } from "@/i18n/I18nProvider";
+import { PopupBlockedError } from "@/lib/documents";
 import { cn } from "@/lib/utils";
 import { Button } from "./button";
 
@@ -55,6 +56,7 @@ export function useErrorMessage() {
   return React.useCallback(
     (error: unknown): string => {
       if (isApiError(error)) return error.message || t("error.generic");
+      if (error instanceof PopupBlockedError) return t("error.popupBlocked");
       if (error instanceof TypeError) return t("error.network");
       return t("error.generic");
     },

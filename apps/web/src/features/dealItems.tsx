@@ -8,25 +8,29 @@ import { useResourceAll } from "@/api/hooks";
 import type { Deal, DealItem, Product } from "@/api/types";
 import { useAuth } from "@/auth/AuthProvider";
 import { Money, Num } from "@/components/data/display";
+import { ConfirmDialog } from "@/components/data/Form";
 import { EntityPicker, RefName } from "@/components/data/refs";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import { Input, Textarea } from "@/components/ui/input";
 import { Card, CardHeader, CardTitle, Field } from "@/components/ui/misc";
-import {
-  EmptyState,
-  ErrorState,
-  InlineError,
-  Spinner,
-  useErrorMessage,
-} from "@/components/ui/states";
+import { EmptyState, ErrorState, InlineError, Spinner } from "@/components/ui/states";
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 import { useToast } from "@/components/ui/toast";
 import { useI18n } from "@/i18n/I18nProvider";
-import { isDecimal, multiplyStrings, parseDec, sub, toFixed } from "@/lib/decimal";
+import {
+  isDecimal,
+  multiplyStrings,
+  normalizeDecimalInput,
+  parseDec,
+  sub,
+  toFixed,
+} from "@/lib/decimal";
+import { getUiLang } from "@/lib/uiContext";
 import { localized } from "@/lib/utils";
 
-const norm = (v: string) => v.trim().replace(",", ".").replace(/\s/g, "");
+/** Kiritilgan son → API formati (tilga mos ajratgichlar); tushunarsiz bo'lsa — o'zi (xato chiqadi). */
+const norm = (v: string) => normalizeDecimalInput(v, getUiLang()) ?? v.trim();
 
 /** Qator jami (oldindan ko'rish): miqdor × narx − chegirma. Float ishlatilmaydi. */
 export function lineTotal(quantity: string, price: string, discount: string): string | null {
@@ -171,6 +175,7 @@ function ItemDialog({
       }
       await qc.invalidateQueries({ queryKey: ["deal-items", deal.id] });
       await qc.invalidateQueries({ queryKey: ["deals"] });
+      await qc.invalidateQueries({ queryKey: ["audit", "deal", deal.id] });
       onClose();
     } catch (err) {
       setError(err);
@@ -198,16 +203,19 @@ function ItemDialog({
               }}
             />
           </Field>
-          {draft.product_id ? (
-            <div className="sm:col-span-2">
-              <p className="mb-1 text-xs text-muted-foreground">{t("deals.items.pickPrice")}</p>
+          {/* Joy oldindan band: mahsulot tanlanganda pastdagi maydonlar siljimaydi */}
+          <div className="min-h-[4.5rem] sm:col-span-2">
+            <p className="mb-1 text-xs text-muted-foreground">
+              {draft.product_id ? t("deals.items.pickPrice") : t("deals.items.pickProductFirst")}
+            </p>
+            {draft.product_id ? (
               <ProductPrices
                 productId={draft.product_id}
                 currency={deal.currency}
                 onPick={(a) => set({ unit_price: a })}
               />
-            </div>
-          ) : null}
+            ) : null}
+          </div>
           <Field label={t("field.description")} htmlFor="item-desc" className="sm:col-span-2">
             <Textarea
               id="item-desc"
@@ -299,10 +307,10 @@ export function DealItemsCard({ deal }: { deal: Deal }) {
   const { t } = useI18n();
   const { can, canViewMargin } = useAuth();
   const toast = useToast();
-  const errorMessage = useErrorMessage();
   const qc = useQueryClient();
   const canManage = can("deals.manage") && deal.stage_kind === "open";
   const [editing, setEditing] = React.useState<DealItem | null | "new">(null);
+  const [deleting, setDeleting] = React.useState<DealItem | null>(null);
   const items = useQuery({
     queryKey: ["deal-items", deal.id],
     queryFn: () =>
@@ -310,17 +318,15 @@ export function DealItemsCard({ deal }: { deal: Deal }) {
   });
 
   async function remove(item: DealItem) {
-    try {
-      await unwrap(
-        api.DELETE("/api/v1/deals/{deal_id}/items/{item_id}", {
-          params: { path: { deal_id: deal.id, item_id: item.id } },
-        }),
-      );
-      await qc.invalidateQueries({ queryKey: ["deal-items", deal.id] });
-      await qc.invalidateQueries({ queryKey: ["deals"] });
-    } catch (err) {
-      toast.error(errorMessage(err));
-    }
+    await unwrap(
+      api.DELETE("/api/v1/deals/{deal_id}/items/{item_id}", {
+        params: { path: { deal_id: deal.id, item_id: item.id } },
+      }),
+    );
+    await qc.invalidateQueries({ queryKey: ["deal-items", deal.id] });
+    await qc.invalidateQueries({ queryKey: ["deals"] });
+    await qc.invalidateQueries({ queryKey: ["audit", "deal", deal.id] });
+    toast.success(t("common.deleted"));
   }
 
   const showCost = canViewMargin && (items.data ?? []).some((i) => i.cost_price !== undefined);
@@ -395,7 +401,7 @@ export function DealItemsCard({ deal }: { deal: Deal }) {
                       variant="ghost"
                       size="icon"
                       aria-label={t("common.delete")}
-                      onClick={() => void remove(item)}
+                      onClick={() => setDeleting(item)}
                     >
                       <Trash2 className="text-destructive" />
                     </Button>
@@ -406,6 +412,17 @@ export function DealItemsCard({ deal }: { deal: Deal }) {
           </TBody>
         </Table>
       )}
+      <ConfirmDialog
+        open={Boolean(deleting)}
+        onOpenChange={(v) => !v && setDeleting(null)}
+        title={t("common.deleteConfirmTitle")}
+        description={deleting?.description || t("common.deleteConfirmText")}
+        confirmLabel={t("common.delete")}
+        destructive
+        onConfirm={async () => {
+          if (deleting) await remove(deleting);
+        }}
+      />
       {editing ? (
         <ItemDialog
           deal={deal}

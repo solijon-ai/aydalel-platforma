@@ -14,7 +14,7 @@ export function useContactFields(): FormField[] {
   return React.useMemo<FormField[]>(
     () => [
       { name: "full_name", kind: "text", required: true },
-      { name: "kind", kind: "text", hint: "page.contacts.kindHint" },
+      { name: "kind", kind: "select", options: ENUMS.contactKind, enumGroup: "contactKind" },
       { name: "phone", kind: "tel" },
       { name: "phone2", kind: "tel" },
       { name: "email", kind: "email" },
@@ -41,7 +41,7 @@ export function useCompanyFields(): FormField[] {
   return React.useMemo<FormField[]>(
     () => [
       { name: "name", kind: "text", required: true },
-      { name: "kind", kind: "text", hint: "page.contacts.kindHint" },
+      { name: "kind", kind: "select", options: ENUMS.contactKind, enumGroup: "contactKind" },
       { name: "inn", kind: "text" },
       { name: "phone", kind: "tel" },
       { name: "email", kind: "email" },
