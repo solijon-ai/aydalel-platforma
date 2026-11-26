@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useList } from "../api/queries";
 import type { Contact } from "../api/types";
 import { useI18n } from "../i18n";
-import { Row, SearchInput, Spinner, useDebounced } from "./ui";
+import { ErrorBox, Row, SearchInput, Spinner, useDebounced } from "./ui";
 
 /** Mijozni qidirib tanlash (telefon yoki ism bo'yicha). */
 export function ContactPicker({
@@ -25,6 +25,15 @@ export function ContactPicker({
         autoFocus={autoFocus}
       />
       {res.isFetching && <Spinner />}
+      {res.error && <ErrorBox error={res.error} onRetry={() => void res.refetch()} />}
+      {q.trim().length > 0 && query.length < 2 && (
+        <p className="muted small">{t("contacts.picker_hint")}</p>
+      )}
+      {query.length >= 2 && !res.isFetching && res.data?.items.length === 0 && (
+        <p className="muted small" role="status">
+          {t("contacts.picker_empty")}
+        </p>
+      )}
       <div className="list">
         {(res.data?.items ?? []).map((c) => (
           <Row

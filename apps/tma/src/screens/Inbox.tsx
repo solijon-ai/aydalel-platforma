@@ -1,5 +1,4 @@
 import { sortConversations, useConversations } from "../api/inbox";
-import { useContact } from "../api/queries";
 import type { Conversation } from "../api/types";
 import { go, Screen } from "../components/nav";
 import { Badge, Empty, ErrorBox, Section, Spinner } from "../components/ui";
@@ -17,14 +16,17 @@ export function WaitBadge({ since }: { since: string | null | undefined }) {
 
 function ConversationRow({ c }: { c: Conversation }) {
   const { lang, t } = useI18n();
-  const contact = useContact(c.contact_id);
+  // Mijoz nomi ro'yxat javobida keladi (`contact_name`) — har qatorga alohida so'rov yo'q.
+  const name = c.contact_name?.trim() || "";
   const unread = c.unread_count ?? 0;
   return (
     <button type="button" className="row row-button" onClick={() => go(`/inbox/${c.id}`)}>
-      <span className="avatar">{(contact.data?.full_name ?? "?").slice(0, 1).toUpperCase()}</span>
+      <span className="avatar" aria-hidden="true">
+        {(name || "?").slice(0, 1).toUpperCase()}
+      </span>
       <span className="row-main">
         <span className={`row-title${unread ? " bold" : ""}`}>
-          {contact.data?.full_name ?? t("inbox.unknown_contact")}
+          {name || t("inbox.unknown_contact")}
         </span>
         <span className="row-sub">
           {formatDateTime(c.last_message_at, lang)}

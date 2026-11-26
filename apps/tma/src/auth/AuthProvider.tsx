@@ -15,7 +15,7 @@ import { useMe } from "../api/queries";
 import type { Me } from "../api/types";
 import { Button, Centered, ErrorBox, Spinner } from "../components/ui";
 import { useI18n } from "../i18n";
-import { haptic } from "../telegram/webapp";
+import { haptic, isInTelegram, webApp } from "../telegram/webapp";
 import { forgetTenant, type LoginResult, type TenantChoice } from "./login";
 import { clearSession, login, onSessionLost, storage, userKey } from "./session";
 
@@ -187,9 +187,18 @@ function AuthScreen({
           <div className="notice-icon">🔑</div>
           <h2>{t("auth.mfa_title")}</h2>
           <p className="muted">{t("auth.mfa_text")}</p>
-          {phase.invalid && <p className="error-text">{t("auth.mfa_invalid")}</p>}
+          {phase.invalid && (
+            <p className="error-text" role="alert">
+              {t("auth.mfa_invalid")}
+            </p>
+          )}
+          <label className="field-label" htmlFor="mfa-code">
+            {t("auth.mfa_code")}
+          </label>
           <input
+            id="mfa-code"
             className="input otp"
+            aria-invalid={phase.invalid ? true : undefined}
             inputMode="numeric"
             autoComplete="one-time-code"
             maxLength={6}
@@ -229,6 +238,18 @@ function AuthScreen({
         )}
         {!reopen && error.code !== "auth.no_membership" && (
           <Button onClick={() => void run({})}>{t("common.retry")}</Button>
+        )}
+        {/* "Ilovani qayta oching" holati tugmasiz qolmasin: Telegram'da — yopish, brauzerda — yangilash. */}
+        {reopen && error.code !== "tma.no_init_data" && (
+          <Button
+            onClick={() => {
+              const wa = webApp();
+              if (wa && isInTelegram()) wa.close();
+              else window.location.reload();
+            }}
+          >
+            {isInTelegram() ? t("auth.close_app") : t("common.retry")}
+          </Button>
         )}
       </div>
     </Centered>

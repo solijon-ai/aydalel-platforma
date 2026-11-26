@@ -86,6 +86,8 @@ export function apiUrl(path: string, query?: Query): string {
 interface RequestOptions {
   query?: Query;
   body?: unknown;
+  /** Fayl yuklash (multipart) — `body` o'rniga. */
+  form?: FormData;
   /** Javobni JSON emas, matn sifatida qaytarish (masalan, HTML hujjat). */
   text?: boolean;
   /** Token qo'shmaslik (kirish endpointi). */
@@ -103,7 +105,7 @@ async function send(method: string, path: string, opts: RequestOptions): Promise
     return await doFetch(apiUrl(path, opts.query), {
       method,
       headers,
-      body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+      body: opts.form ?? (opts.body !== undefined ? JSON.stringify(opts.body) : undefined),
       signal: opts.signal,
     });
   } catch (e) {
@@ -136,4 +138,5 @@ export const api = {
   patch: <T>(path: string, body: unknown) => request<T>("PATCH", path, { body }),
   del: <T>(path: string) => request<T>("DELETE", path),
   text: (path: string) => request<string>("GET", path, { text: true }),
+  upload: <T>(path: string, form: FormData) => request<T>("POST", path, { form }),
 };

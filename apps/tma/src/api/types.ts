@@ -22,6 +22,7 @@ export type Price = S["_PriceFieldsOut"];
 export type PriceList = S["PriceListOut"];
 export type StockBatch = S["StockBatchOut"];
 export type Reservation = S["_ReservationFieldsOut"];
+export type Delivery = S["DeliveryOut"];
 export type StoneCalcIn = S["StoneCalcIn"];
 export type StoneCalcOut = S["StoneCalcOut"];
 export type Quote = S["QuoteOut"];
@@ -32,6 +33,11 @@ export type Notification = S["NotificationOut"];
 export type CustomField = S["CustomFieldOut"];
 export type Pipeline = S["PipelineOut"];
 export type Unit = S["UnitOut"];
+export type Objection = S["ObjectionOut"];
+export type RouteStop = S["RouteStopOut"];
+export type Debts = S["DebtsOut"];
+export type Debt = S["DebtOut"];
+export type ContactPatch = S["ContactInPatch"];
 
 /** Tarjima qilinadigan nom: `{"uz": ..., "ru": ..., "en": ...}`. */
 export type LocalizedText = Record<string, string | undefined> | null | undefined;

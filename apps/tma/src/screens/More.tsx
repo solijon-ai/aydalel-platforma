@@ -1,5 +1,5 @@
 import { useList } from "../api/queries";
-import type { Notification } from "../api/types";
+import type { Approval, Notification } from "../api/types";
 import { useAuth } from "../auth/AuthProvider";
 import { Icon, type IconName } from "../components/icons";
 import { go, Screen } from "../components/nav";
@@ -16,7 +16,7 @@ const LANGS: { code: Lang; label: string }[] = [
 ];
 
 export default function More() {
-  const { t, lang, setLang } = useI18n();
+  const { t, tc, lang, setLang } = useI18n();
   const { me, can, hasModule, switchCompany } = useAuth();
   const unread = useList<Notification>(
     "notifications",
@@ -24,6 +24,13 @@ export default function More() {
     { refetchInterval: 60_000 },
   );
   const queue = useVisitQueue();
+  // Qaror qiluvchi uchun: kutayotgan so'rovlar soni (Tasdiqlar ekrani bilan bitta kesh).
+  const canDecide = can("approvals.decide") && can("approvals.read");
+  const toDecide = useList<Approval>(
+    "approvals",
+    { status: "pending", limit: 50 },
+    { enabled: canDecide, refetchInterval: 60_000 },
+  );
   const unreadCount = unread.data?.items.length ?? 0;
 
   const items: { to: string; icon: IconName; label: MessageKey; show: boolean; badge?: number }[] =
@@ -55,7 +62,19 @@ export default function More() {
         show: true,
         badge: unreadCount,
       },
-      { to: "/more/approvals", icon: "seal", label: "more.approvals", show: can("approvals.read") },
+      {
+        to: "/more/objections",
+        icon: "chat",
+        label: "more.objections",
+        show: hasModule("sales_method") && can("sales_method.read"),
+      },
+      {
+        to: "/more/approvals",
+        icon: "seal",
+        label: canDecide ? "more.approvals_decide" : "more.approvals",
+        show: can("approvals.read"),
+        badge: canDecide ? (toDecide.data?.items.length ?? 0) : undefined,
+      },
     ];
 
   return (
@@ -97,7 +116,11 @@ export default function More() {
           }
         />
       </Section>
-      <div className="footer-note muted small">SIFATDEV · {me.roles.join(", ")}</div>
+      <div className="footer-note muted small">
+        SIFATDEV
+        {me.roles.length > 0 &&
+          ` · ${t("more.roles", { roles: me.roles.map((r) => tc("role", r)).join(", ") })}`}
+      </div>
     </Screen>
   );
 }

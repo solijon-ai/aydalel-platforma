@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   addDecimal,
+  compareDecimal,
+  mulDecimal,
+  percentOf,
+  shareOf,
   divPow10,
   formatMoney,
   formatMoneyShort,
@@ -92,5 +96,34 @@ describe("decimal yordamchilar", () => {
     expect(divPow10("24000", 3)).toBe("24.000");
     expect(divPow10("480.5", 3)).toBe("0.4805");
     expect(formatNumber(divPow10("24000", 3), "uz")).toBe("24");
+  });
+});
+
+describe("mulDecimal / percentOf / compareDecimal / shareOf", () => {
+  it("aniq ko'paytiradi va yaxlitlaydi", () => {
+    expect(mulDecimal("300.000", "5.50")).toBe("1650.00");
+    expect(mulDecimal("0.1", "0.2", 2)).toBe("0.02");
+    expect(mulDecimal("1.005", "1", 2)).toBe("1.01");
+    expect(mulDecimal("3", "7", 0)).toBe("21");
+    expect(percentOf("1500.00", "10")).toBe("150.00");
+    expect(percentOf("1234.56", 5)).toBe("61.73");
+    expect(percentOf("999.99", "0")).toBe("0.00");
+    expect(percentOf(null, 10)).toBe("0.00");
+  });
+
+  it("solishtiradi", () => {
+    expect(compareDecimal("150.00", "150")).toBe(0);
+    expect(compareDecimal("150.01", "150")).toBe(1);
+    expect(compareDecimal("99.99", "100")).toBe(-1);
+    expect(compareDecimal(null, "0")).toBe(0);
+  });
+
+  it("ulushni foizda hisoblaydi", () => {
+    expect(shareOf("150", "1500.00")).toBe("10");
+    expect(shareOf("1", "3")).toBe("33.3");
+    expect(shareOf("61.73", "1234.56")).toBe("5");
+    expect(shareOf("0", "100")).toBe("0");
+    expect(shareOf("5", "0")).toBeNull();
+    expect(shareOf(null, "10")).toBeNull();
   });
 });

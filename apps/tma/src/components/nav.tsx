@@ -4,7 +4,7 @@ import { navigate as hashNavigate } from "wouter/use-hash-location";
 import { useInboxUnread } from "../api/inbox";
 import { useAuth } from "../auth/AuthProvider";
 import { useI18n, type MessageKey } from "../i18n";
-import { haptic, isInTelegram, webApp } from "../telegram/webapp";
+import { haptic, isInTelegram, pushBackHandler } from "../telegram/webapp";
 import { Icon, type IconName } from "./icons";
 
 // Ilova ichidagi chuqurlik: "orqaga" tarixda ilova sahifasi bo'lsa history.back(),
@@ -46,14 +46,9 @@ export function useBackButton(fallback: string | undefined): (() => void) | unde
     if (fallback) goBack(fallback);
   }, [fallback]);
   useEffect(() => {
-    const bb = webApp()?.BackButton;
-    if (!fallback || !bb || !isInTelegram()) return;
-    bb.show();
-    bb.onClick(cb);
-    return () => {
-      bb.offClick(cb);
-      bb.hide();
-    };
+    if (!fallback) return;
+    // Umumiy navbat orqali: ustida pastki oyna ochiq bo'lsa "orqaga" avval uni yopadi.
+    return pushBackHandler(cb);
   }, [fallback, cb]);
   return fallback ? cb : undefined;
 }
@@ -72,6 +67,7 @@ export function Screen({
   children: ReactNode;
   tabs?: boolean;
 }) {
+  const { t } = useI18n();
   const onBack = useBackButton(back);
   const showArrow = onBack && !isInTelegram();
   useEffect(() => {
@@ -81,7 +77,12 @@ export function Screen({
     <div className={`screen${tabs ? " with-tabs" : ""}`}>
       <header className="header">
         {showArrow && (
-          <button type="button" className="header-back" onClick={onBack} aria-label="back">
+          <button
+            type="button"
+            className="header-back"
+            onClick={onBack}
+            aria-label={t("common.back")}
+          >
             ‹
           </button>
         )}
@@ -91,6 +92,16 @@ export function Screen({
       <main className="content">{children}</main>
       {tabs && <TabBar />}
     </div>
+  );
+}
+
+/** Ombor bo'limi kimga ko'rinadi: modul yoqilgan va yuk chiqarish/qoldiqni boshqara oladi. */
+export function warehouseVisible(
+  can: (permission: string) => boolean,
+  hasModule: (module: string) => boolean,
+): boolean {
+  return (
+    hasModule("warehouse") && can("stock.read") && (can("deliveries.manage") || can("stock.manage"))
   );
 }
 
@@ -118,6 +129,13 @@ export function TabBar() {
       label: "tab.inbox",
       visible: inboxVisible,
       badge: inboxBadge,
+    },
+    {
+      path: "/warehouse",
+      icon: "box",
+      label: "tab.warehouse",
+      // Ombor xodimi uchun (yuk chiqarish yoki qoldiqni yurituvchi); menejerda narx/qoldiq bor.
+      visible: warehouseVisible(can, hasModule),
     },
     { path: "/more", icon: "more", label: "tab.more", visible: true },
   ];

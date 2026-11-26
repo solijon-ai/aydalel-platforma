@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useLocation } from "wouter";
 import { api } from "../api/client";
-import { useContact, useList, useStages } from "../api/queries";
+import { useList, useStages } from "../api/queries";
 import type { Deal, Kanban, Stage } from "../api/types";
 import { useAuth } from "../auth/AuthProvider";
 import { Icon } from "../components/icons";
@@ -25,7 +25,8 @@ import { formatDate } from "../lib/time";
 
 function DealCard({ deal }: { deal: Deal }) {
   const { lang, t } = useI18n();
-  const contact = useContact(deal.contact_id);
+  // Mijoz nomi ro'yxat javobida keladi (`contact_name`) — har qatorga alohida so'rov yo'q.
+  const contactName = deal.contact_name ?? "";
   const overdue = isPast(deal.next_step_at, useNow());
   return (
     <button
@@ -36,15 +37,15 @@ function DealCard({ deal }: { deal: Deal }) {
       <span className="row-main">
         <span className="row-title">{deal.title}</span>
         <span className="row-sub">
-          {contact.data?.full_name ?? ""}
+          {contactName}
           {deal.next_step_at ? (
             <span className={overdue ? "danger-text" : ""}>
-              {contact.data?.full_name ? " · " : ""}
+              {contactName ? " · " : ""}
               {formatDate(deal.next_step_at, lang)}
             </span>
           ) : (
             <span className="warn-text">
-              {contact.data?.full_name ? " · " : ""}
+              {contactName ? " · " : ""}
               {t("deals.no_next_step")}
             </span>
           )}
@@ -103,7 +104,12 @@ export default function Deals() {
       title={t("tab.deals")}
       actions={
         can("deals.manage") && (
-          <button type="button" className="icon-btn accent" onClick={() => go("/deals/new")}>
+          <button
+            type="button"
+            className="icon-btn accent"
+            aria-label={t("deals.new_aria")}
+            onClick={() => go("/deals/new")}
+          >
             <Icon name="plus" />
           </button>
         )
@@ -127,6 +133,16 @@ export default function Deals() {
       )}
       <SearchInput value={q} onChange={setQ} placeholder={t("deals.search")} />
 
+      {/* Bosqichlar/kanban yuklanmasa ro'yxat "Bosqichsiz" bo'lib ko'rinardi — sababi aytiladi. */}
+      {(stages.error || kanban.error) && (
+        <ErrorBox
+          error={stages.error ?? kanban.error}
+          onRetry={() => {
+            void stages.refetch();
+            void kanban.refetch();
+          }}
+        />
+      )}
       {deals.isLoading && <Spinner />}
       {deals.error && <ErrorBox error={deals.error} onRetry={() => void deals.refetch()} />}
       {deals.data && groups.length === 0 && <Empty text={t("deals.empty")} />}

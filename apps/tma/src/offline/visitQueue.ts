@@ -4,6 +4,10 @@
 // kalit bo'yicha takrorni tashlab yuboradi, shuning uchun qayta yuborish xavfsiz.
 // Tarmoq/5xx/404 (endpoint hali yo'q) — keyinroq qayta urinish (eksponensial kutish);
 // 400/403/422 — "xato" holatiga o'tadi, foydalanuvchi qayta urinishi yoki o'chirishi mumkin.
+//
+// Rasmlar: formada qurilmaga saqlanadi (`local/...`). Yuborishdan oldin har biri serverga
+// yuklanadi va kaliti almashtiriladi; har yuklashdan keyin navbat yozuvi yangilanadi —
+// uzilib qolsa keyingi urinish qolgan rasmdan davom etadi (takror yuklash yo'q).
 
 import { ApiError } from "../api/client";
 import type { VisitIn } from "../api/types";
@@ -68,6 +72,19 @@ export class IdbStore implements QueueStore {
 
 export type SendVisit = (payload: VisitIn) => Promise<unknown>;
 
+/** Mahalliy rasmlar bilan ishlash (IndexedDB + `/files`); testda soxta bilan almashtiriladi. */
+export interface PhotoSync {
+  /** Serverdagi kalit; qurilmada nusxa qolmagan bo'lsa `null`. */
+  upload(localKey: string): Promise<string | null>;
+  remove(localKey: string): Promise<void>;
+}
+
+const NO_PHOTOS: PhotoSync = { upload: async () => null, remove: async () => undefined };
+
+export function isLocalPhoto(key: string): boolean {
+  return key.startsWith("local/");
+}
+
 export interface SyncResult {
   sent: number;
   failed: number;
@@ -98,6 +115,7 @@ export class VisitQueue {
     private readonly store: QueueStore,
     private readonly send: SendVisit,
     private readonly now: () => number = Date.now,
+    private readonly photos: PhotoSync = NO_PHOTOS,
   ) {}
 
   subscribe(listener: () => void): () => void {
@@ -151,10 +169,13 @@ export class VisitQueue {
       if (item.status !== "pending") continue;
       if (!force && item.next_attempt_at > this.now()) continue;
       try {
-        await this.send(item.payload);
+        const payload = await this.uploadPhotos(item);
+        await this.send(payload);
         await this.store.delete(item.client_ref);
         sent += 1;
       } catch (e) {
+        // Yuklangan rasmlar kaliti navbatda yangilangan — eski nusxa ustidan yozilmasin.
+        const current = (await this.store.get(item.client_ref)) ?? item;
         if (e instanceof ApiError && e.status === 409) {
           // Server bu client_ref'ni allaqachon qabul qilgan.
           await this.store.delete(item.client_ref);
@@ -163,9 +184,9 @@ export class VisitQueue {
         }
         const code = e instanceof ApiError ? e.code : "network";
         if (isRetriable(e)) {
-          const attempts = item.attempts + 1;
+          const attempts = current.attempts + 1;
           await this.store.put({
-            ...item,
+            ...current,
             attempts,
             next_attempt_at: this.now() + backoffMs(attempts),
             last_error: code,
@@ -173,7 +194,7 @@ export class VisitQueue {
           // Tarmoq yo'q — qolganlarini ham hozir yuborib bo'lmaydi.
           if (e instanceof ApiError ? e.isNetwork : true) break;
         } else {
-          await this.store.put({ ...item, status: "failed", last_error: code });
+          await this.store.put({ ...current, status: "failed", last_error: code });
           failed += 1;
         }
       }
@@ -181,6 +202,24 @@ export class VisitQueue {
     const remaining = (await this.store.all()).length;
     if (sent || failed || items.length) this.emit();
     return { sent, failed, remaining };
+  }
+
+  /** Mahalliy rasmlarni serverga yuklab, kalitlarini almashtiradi (har qadam saqlanadi). */
+  private async uploadPhotos(item: QueuedVisit): Promise<VisitIn> {
+    let payload = item.payload;
+    for (const key of payload.photo_keys ?? []) {
+      if (!isLocalPhoto(key)) continue;
+      const remote = await this.photos.upload(key);
+      payload = {
+        ...payload,
+        photo_keys: (payload.photo_keys ?? []).flatMap((k) =>
+          k === key ? (remote ? [remote] : []) : [k],
+        ),
+      };
+      await this.store.put({ ...item, payload });
+      await this.photos.remove(key).catch(() => undefined);
+    }
+    return payload;
   }
 
   async retry(ref: string): Promise<void> {
@@ -191,7 +230,12 @@ export class VisitQueue {
   }
 
   async discard(ref: string): Promise<void> {
+    const item = await this.store.get(ref);
     await this.store.delete(ref);
+    // Yuborilmagan tashrifning rasmlari qurilmada qolib ketmasin.
+    for (const key of item?.payload.photo_keys ?? []) {
+      if (isLocalPhoto(key)) await this.photos.remove(key).catch(() => undefined);
+    }
     this.emit();
   }
 }

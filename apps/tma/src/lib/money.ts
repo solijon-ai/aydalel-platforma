@@ -187,3 +187,63 @@ export function divPow10(value: string | null | undefined, n: number): string | 
   const frac = digits.slice(point);
   return (p.negative ? "-" : "") + int + (frac ? "." + frac : "");
 }
+
+/** Aniq ko'paytirish (BigInt); natija `digits` kasr xonasigacha yaxlitlanadi (yarmidan yuqoriga). */
+export function mulDecimal(
+  a: string | null | undefined,
+  b: string | null | undefined,
+  digits = 2,
+): string {
+  const pa = parseDecimal(a ?? "0");
+  const pb = parseDecimal(b ?? "0");
+  if (!pa || !pb) return roundedString({ negative: false, int: "0", frac: "" }, digits);
+  const scale = pa.frac.length + pb.frac.length;
+  const product = (BigInt(pa.int + pa.frac) * BigInt(pb.int + pb.frac))
+    .toString()
+    .padStart(scale + 1, "0");
+  const int = scale ? product.slice(0, -scale) : product;
+  const frac = scale ? product.slice(-scale) : "";
+  return roundedString({ negative: pa.negative !== pb.negative, int, frac }, digits);
+}
+
+function roundedString(p: ParsedDecimal, digits: number): string {
+  const r = roundFrac(p, digits);
+  return (r.negative ? "-" : "") + (r.int || "0") + (r.frac ? "." + r.frac : "");
+}
+
+/** Summaning foizi: `percentOf("1500.00", "10")` → `"150.00"`. */
+export function percentOf(amount: string | null | undefined, percent: string | number): string {
+  return mulDecimal(amount, divPow10(String(percent), 2) ?? "0", 2);
+}
+
+/** Ikki o'nlik satrni solishtirish: a < b → -1, teng → 0, a > b → 1. */
+export function compareDecimal(
+  a: string | null | undefined,
+  b: string | null | undefined,
+): -1 | 0 | 1 {
+  const diff = parseDecimal(addDecimal(a, negate(b ?? "0")));
+  if (!diff || !/[1-9]/.test(diff.int + diff.frac)) return 0;
+  return diff.negative ? -1 : 1;
+}
+
+/**
+ * Ulush foizda, bitta kasr xonasi bilan: `shareOf("150", "1500")` → `"10"`,
+ * `shareOf("1", "3")` → `"33.3"`. Maxraj nol yoki noto'g'ri bo'lsa — null.
+ */
+export function shareOf(
+  part: string | null | undefined,
+  whole: string | null | undefined,
+): string | null {
+  const pp = parseDecimal(part ?? "");
+  const pw = parseDecimal(whole ?? "");
+  if (!pp || !pw || pp.negative || pw.negative) return null;
+  const scale = Math.max(pp.frac.length, pw.frac.length);
+  const n = BigInt(pp.int + pp.frac.padEnd(scale, "0"));
+  const d = BigInt(pw.int + pw.frac.padEnd(scale, "0"));
+  if (d === 0n) return null;
+  // foiz × 10 (bitta kasr xonasi), yarmidan yuqoriga yaxlitlash
+  const tenths = (n * 2000n + d) / (2n * d);
+  const s = tenths.toString().padStart(2, "0");
+  const frac = s.slice(-1);
+  return s.slice(0, -1) + (frac === "0" ? "" : "." + frac);
+}

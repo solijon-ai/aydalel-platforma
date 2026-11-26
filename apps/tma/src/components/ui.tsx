@@ -1,8 +1,15 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ApiError } from "../api/client";
-import { useI18n } from "../i18n";
+import { currentLang, translate, useI18n } from "../i18n";
+import { errorMessage } from "../lib/errors";
 import { formatMoney, formatMoneyShort } from "../lib/money";
-import { haptic, isInTelegram, webApp } from "../telegram/webapp";
+import {
+  haptic,
+  holdClosingConfirmation,
+  isInTelegram,
+  pushBackHandler,
+  webApp,
+} from "../telegram/webapp";
 
 export function Centered({ children }: { children: ReactNode }) {
   return <div className="centered">{children}</div>;
@@ -49,9 +56,9 @@ export function Button({
   );
 }
 
+/** Xato matni (toast uchun): tarmoq yo'q bo'lsa — "Internet aloqasi yo'q", aks holda server xabari. */
 export function errorText(error: unknown, fallback: string): string {
-  if (error instanceof ApiError) return error.message || fallback;
-  return fallback;
+  return errorMessage(error, fallback, translate(currentLang.value, "error.network"));
 }
 
 export function ErrorBox({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
@@ -165,16 +172,20 @@ export function Chip({
   active,
   onClick,
   tone,
+  disabled,
 }: {
   children: ReactNode;
   active?: boolean;
   onClick?: () => void;
   tone?: "won" | "lost" | "open";
+  disabled?: boolean;
 }) {
   return (
     <button
       type="button"
       className={`chip${active ? " chip-active" : ""}${tone ? ` chip-${tone}` : ""}`}
+      aria-pressed={active ?? undefined}
+      disabled={disabled}
       onClick={() => {
         haptic.select();
         onClick?.();
@@ -213,19 +224,28 @@ export function SearchInput({
   placeholder: string;
   autoFocus?: boolean;
 }) {
+  const { t } = useI18n();
   return (
     <div className="search">
-      <span className="search-icon">⌕</span>
+      <span className="search-icon" aria-hidden="true">
+        ⌕
+      </span>
       <input
         className="search-input"
         type="search"
         value={value}
         placeholder={placeholder}
+        aria-label={placeholder}
         autoFocus={autoFocus}
         onChange={(e) => onChange(e.target.value)}
       />
       {value && (
-        <button type="button" className="search-clear" onClick={() => onChange("")}>
+        <button
+          type="button"
+          className="search-clear"
+          aria-label={t("common.clear")}
+          onClick={() => onChange("")}
+        >
           ×
         </button>
       )}
@@ -248,28 +268,77 @@ export function Sheet({
   onClose,
   title,
   children,
+  dirty,
 }: {
   open: boolean;
   onClose: () => void;
   title?: ReactNode;
   children: ReactNode;
+  /** Ichida yozilgan, saqlanmagan ma'lumot bor: Telegram ilovani yopishdan oldin so'raydi. */
+  dirty?: boolean;
 }) {
+  const titleId = useId();
+  const close = useRef(onClose);
+  useEffect(() => {
+    close.current = onClose;
+  }, [onClose]);
+
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close.current();
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+    // Telegram "orqaga" (Android'da tizim tugmasi ham) oynani yopadi, ekrandan chiqmaydi.
+    const releaseBack = pushBackHandler(() => close.current());
+    const releaseScroll = lockBodyScroll();
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      releaseBack();
+      releaseScroll();
+    };
+  }, [open]);
+
+  useUnsavedGuard(open && Boolean(dirty));
+
   if (!open) return null;
   return (
     <div className="sheet-backdrop" onClick={onClose}>
-      <div className="sheet" role="dialog" onClick={(e) => e.stopPropagation()}>
-        <div className="sheet-handle" />
-        {title && <div className="sheet-title">{title}</div>}
+      <div
+        className="sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={title ? titleId : undefined}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="sheet-handle" aria-hidden="true" />
+        {title && (
+          <div className="sheet-title" id={titleId}>
+            {title}
+          </div>
+        )}
         <div className="sheet-body">{children}</div>
       </div>
     </div>
   );
+}
+
+// Ustma-ust oynalar uchun hisoblagich: oxirgisi yopilgandagina sahifa yana aylanadi.
+let scrollLocks = 0;
+
+function lockBodyScroll(): () => void {
+  scrollLocks += 1;
+  if (scrollLocks === 1) document.body.classList.add("scroll-locked");
+  return () => {
+    scrollLocks -= 1;
+    if (scrollLocks === 0) document.body.classList.remove("scroll-locked");
+  };
+}
+
+/** Saqlanmagan ma'lumot bor paytda Telegram ilovani yopishdan oldin tasdiq so'raydi. */
+export function useUnsavedGuard(active: boolean): void {
+  useEffect(() => {
+    if (!active) return;
+    return holdClosingConfirmation();
+  }, [active]);
 }
 
 /**
@@ -335,6 +404,22 @@ export function Field({ label, children }: { label: string; children: ReactNode 
       <span className="field-label">{label}</span>
       {children}
     </label>
+  );
+}
+
+/**
+ * Bir nechta boshqaruv elementi (chiplar + maydon) uchun umumiy sarlavha. `<label>` emas:
+ * aks holda sarlavhani bosish ichidagi birinchi tugmani (chipni) bosgan bo'lardi.
+ */
+export function FieldGroup({ label, children }: { label: string; children: ReactNode }) {
+  const id = useId();
+  return (
+    <div className="field" role="group" aria-labelledby={id}>
+      <span className="field-label" id={id}>
+        {label}
+      </span>
+      {children}
+    </div>
   );
 }
 

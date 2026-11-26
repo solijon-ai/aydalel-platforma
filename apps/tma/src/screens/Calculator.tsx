@@ -3,7 +3,7 @@ import { useState } from "react";
 import { api } from "../api/client";
 import type { StoneCalcOut } from "../api/types";
 import { Screen } from "../components/nav";
-import { Chip, ErrorBox, Field, MainButton, Money, Section } from "../components/ui";
+import { Chip, ErrorBox, Field, FieldGroup, MainButton, Money, Section } from "../components/ui";
 import { useI18n } from "../i18n";
 import { divPow10, formatNumber, isPositive, normalizeDecimalInput } from "../lib/money";
 
@@ -11,7 +11,7 @@ const THICKNESS = ["1.8", "2", "3", "4", "5", "6", "8"];
 
 /** Og'irlik va mashina kalkulyatori (7.9): m² × qalinlik → kg, paddon, mashina, konteyner. */
 export default function Calculator() {
-  const { t, lang } = useI18n();
+  const { t, tc, lang } = useI18n();
   const [area, setArea] = useState("");
   const [thickness, setThickness] = useState("3");
   const [exportMode, setExportMode] = useState(false);
@@ -22,7 +22,14 @@ export default function Calculator() {
   const a = normalizeDecimalInput(area);
   const th = normalizeDecimalInput(thickness);
   const valid = Boolean(a && th && isPositive(a) && isPositive(th));
-  const r = calc.data;
+  // Natija faqat o'zi hisoblangan kiritmalar uchun ko'rsatiladi: maydon o'zgarsa eski natija
+  // (boshqa m² uchun) ekranda qolib, chalg'itmaydi.
+  const current =
+    calc.variables !== undefined &&
+    calc.variables.area_m2 === a &&
+    calc.variables.thickness_cm === th &&
+    calc.variables.export === exportMode;
+  const r = current ? calc.data : undefined;
   const price = (r?.price ?? {}) as Record<string, unknown>;
   const priceAmount = typeof price.amount === "string" ? price.amount : null;
   const priceCurrency = typeof price.currency === "string" ? price.currency : null;
@@ -39,7 +46,7 @@ export default function Calculator() {
           onChange={(e) => setArea(e.target.value)}
         />
       </Field>
-      <Field label={t("calc.thickness")}>
+      <FieldGroup label={t("calc.thickness")}>
         <div className="chips wrap">
           {THICKNESS.map((v) => (
             <Chip key={v} active={thickness === v} onClick={() => setThickness(v)}>
@@ -50,10 +57,11 @@ export default function Calculator() {
         <input
           className="input"
           inputMode="decimal"
+          aria-label={t("calc.thickness")}
           value={thickness}
           onChange={(e) => setThickness(e.target.value)}
         />
-      </Field>
+      </FieldGroup>
       <div className="chips">
         <Chip active={!exportMode} onClick={() => setExportMode(false)}>
           {t("calc.domestic")}
@@ -63,18 +71,18 @@ export default function Calculator() {
         </Chip>
       </div>
 
-      {calc.error && <ErrorBox error={calc.error} />}
+      {current && calc.error && <ErrorBox error={calc.error} />}
       {r && (
         <Section title={t("calc.result")}>
           <div className="kv">
             <span className="muted">{t("calc.kg_per_m2")}</span>
-            <span>{formatNumber(r.kg_per_m2, lang)} kg</span>
+            <span>{t("unit.kg", { n: formatNumber(r.kg_per_m2, lang) })}</span>
           </div>
           <div className="kv">
             <span className="muted">{t("calc.weight")}</span>
             <span className="bold">
-              {formatNumber(r.weight_kg, lang, 0)} kg (
-              {formatNumber(divPow10(r.weight_kg, 3), lang, 2)} t)
+              {t("unit.kg", { n: formatNumber(r.weight_kg, lang, 0) })} (
+              {t("unit.t", { n: formatNumber(divPow10(r.weight_kg, 3), lang, 2) })})
             </span>
           </div>
           <div className="kv">
@@ -85,7 +93,10 @@ export default function Calculator() {
             <div className="kv">
               <span className="muted">{t("calc.vehicle")}</span>
               <span>
-                {r.vehicle} × {r.vehicles_needed}
+                {t("calc.vehicle_count", {
+                  name: tc("vehicle", r.vehicle),
+                  count: r.vehicles_needed,
+                })}
               </span>
             </div>
           )}

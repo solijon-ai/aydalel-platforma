@@ -2,6 +2,7 @@ import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { api } from "../api/client";
 import type { Visit, VisitIn } from "../api/types";
 import { idbAvailable } from "./idb";
+import { deletePhoto, uploadPhoto } from "./photos";
 import { IdbStore, MemoryStore, VisitQueue, type QueuedVisit } from "./visitQueue";
 
 const sendVisit = (payload: VisitIn) => api.post<Visit>("/visits", payload);
@@ -9,6 +10,8 @@ const sendVisit = (payload: VisitIn) => api.post<Visit>("/visits", payload);
 export const visitQueue = new VisitQueue(
   idbAvailable() ? new IdbStore() : new MemoryStore(),
   sendVisit,
+  Date.now,
+  { upload: uploadPhoto, remove: deletePhoto },
 );
 
 // useSyncExternalStore uchun barqaror snapshot.

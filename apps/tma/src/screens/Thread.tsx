@@ -2,19 +2,28 @@ import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-q
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "wouter";
 import { api } from "../api/client";
-import { invalidateLists, useContact, useItem, useReplyTemplates } from "../api/queries";
+import { invalidateLists, useItem, useReplyTemplates } from "../api/queries";
 import type { Conversation, Message, Page } from "../api/types";
 import { useAuth } from "../auth/AuthProvider";
 import { go, Screen } from "../components/nav";
 import { useToast } from "../components/toast";
-import { Button, Chip, ErrorBox, errorText, Sheet, Spinner } from "../components/ui";
+import { Button, Chip, Empty, ErrorBox, errorText, Sheet, Spinner } from "../components/ui";
 import { useI18n } from "../i18n";
 import { formatDateTime } from "../lib/time";
 import { haptic } from "../telegram/webapp";
 import { WaitBadge } from "./Inbox";
 
-function Bubble({ m, showOriginal }: { m: Message; showOriginal: boolean }) {
-  const { lang } = useI18n();
+function Bubble({
+  m,
+  showOriginal,
+  onResend,
+}: {
+  m: Message;
+  showOriginal: boolean;
+  /** Yuborilmagan chiquvchi xabarni qayta yuborish (ruxsat bo'lsa). */
+  onResend?: () => void;
+}) {
+  const { lang, t } = useI18n();
   const translations = (m.translations ?? {}) as Record<string, string>;
   const translated = translations[lang];
   const outbound = m.direction === "outbound" || m.direction === "out";
@@ -26,10 +35,19 @@ function Bubble({ m, showOriginal }: { m: Message; showOriginal: boolean }) {
         <div className="bubble-original">{m.body}</div>
       )}
       <div className="bubble-meta">
-        {m.author_kind === "ai" ? "AI · " : ""}
+        {m.author_kind === "ai" ? `${t("inbox.ai_author")} · ` : ""}
         {formatDateTime(m.sent_at ?? m.created_at, lang)}
-        {m.status === "failed" ? " · ⚠" : ""}
       </div>
+      {m.status === "failed" && (
+        <div className="bubble-failed" role="status">
+          <span>⚠ {t("inbox.failed")}</span>
+          {outbound && onResend && (
+            <button type="button" className="bubble-resend" onClick={onResend}>
+              {t("inbox.resend")}
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -47,7 +65,6 @@ export default function Thread() {
   const bottom = useRef<HTMLDivElement>(null);
 
   const conv = useItem<Conversation>("conversations", id);
-  const contact = useContact(conv.data?.contact_id);
   const canReply = can("inbox.reply");
   const tpl = useReplyTemplates(templates);
 
@@ -74,15 +91,20 @@ export default function Thread() {
   const unread = conv.data?.unread_count ?? 0;
   useEffect(() => {
     if (!unread) return;
-    void api.post(`/conversations/${id}/read`).then(() => invalidateLists(qc, "conversations"));
+    // O'qildi belgisi muhim emas: tarmoq xatosi ekranni buzmasin, keyingi ochilishda qayta uriniladi.
+    api
+      .post(`/conversations/${id}/read`)
+      .then(() => invalidateLists(qc, "conversations"))
+      .catch(() => undefined);
   }, [id, unread, qc]);
 
   const send = useMutation({
-    mutationFn: (body: string) =>
-      api.post<Message>(`/conversations/${id}/messages`, { text: body, translate }),
-    onSuccess: () => {
+    mutationFn: (v: { body: string; resend?: boolean }) =>
+      api.post<Message>(`/conversations/${id}/messages`, { text: v.body, translate }),
+    onSuccess: (_message, v) => {
       haptic.success();
-      setText("");
+      // Qayta yuborishda yozilayotgan qoralama o'chib ketmasin.
+      if (!v.resend) setText("");
       void qc.invalidateQueries({ queryKey: messagesKey });
       void invalidateLists(qc, "conversations");
     },
@@ -91,10 +113,11 @@ export default function Thread() {
 
   const submit = () => {
     const body = text.trim();
-    if (body && !send.isPending) send.mutate(body);
+    if (body && !send.isPending) send.mutate({ body });
   };
 
-  const title = contact.data?.full_name ?? t("inbox.unknown_contact");
+  // Mijoz nomi suhbat javobida keladi (`contact_name`) — alohida so'rov shart emas.
+  const title = conv.data?.contact_name?.trim() || t("inbox.unknown_contact");
 
   return (
     <Screen
@@ -135,13 +158,23 @@ export default function Thread() {
           {t("inbox.older")}
         </Button>
       )}
+      {conv.error && <ErrorBox error={conv.error} onRetry={() => void conv.refetch()} />}
       {messages.isLoading && <Spinner />}
       {messages.error && (
         <ErrorBox error={messages.error} onRetry={() => void messages.refetch()} />
       )}
       <div className="thread">
         {ordered.map((m) => (
-          <Bubble key={m.id} m={m} showOriginal={showOriginal} />
+          <Bubble
+            key={m.id}
+            m={m}
+            showOriginal={showOriginal}
+            onResend={
+              canReply && !send.isPending
+                ? () => send.mutate({ body: m.body, resend: true })
+                : undefined
+            }
+          />
         ))}
         <div ref={bottom} />
       </div>
@@ -184,6 +217,8 @@ export default function Thread() {
       {templates && (
         <Sheet open onClose={() => setTemplates(false)} title={t("inbox.templates")}>
           {tpl.isLoading && <Spinner />}
+          {tpl.error && <ErrorBox error={tpl.error} onRetry={() => void tpl.refetch()} />}
+          {tpl.data?.items.length === 0 && <Empty icon="📝" text={t("inbox.templates_empty")} />}
           <div className="list">
             {(tpl.data?.items ?? []).map((tp) => (
               <button

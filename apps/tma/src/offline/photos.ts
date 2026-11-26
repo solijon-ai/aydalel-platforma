@@ -1,6 +1,8 @@
-// Tashrif rasmlari hozircha qurilmada saqlanadi (yuklash endpointi hali yo'q).
-// API'ga `photo_keys` sifatida mahalliy kalitlar ("local/<uuid>.jpg") yuboriladi.
+// Tashrif rasmlari avval qurilmada saqlanadi (oflayn ham ishlaydi): "local/<uuid>.jpg".
+// Navbat sinxronlanganda har biri `/files` ga yuklanadi va tashrifga serverdagi kalit
+// yoziladi (`visitQueue.ts`); yuklangach mahalliy nusxa o'chiriladi.
 
+import { api } from "../api/client";
 import { uuid } from "../lib/uuid";
 import { idbAvailable, PHOTOS_STORE, tx } from "./idb";
 
@@ -41,4 +43,18 @@ export async function loadPhoto(key: string): Promise<Blob | undefined> {
 export async function deletePhoto(key: string): Promise<void> {
   if (!idbAvailable()) return;
   await tx(PHOTOS_STORE, "readwrite", (s) => s.delete(key));
+}
+
+/**
+ * Mahalliy rasmni serverga yuklaydi va serverdagi kalitni qaytaradi.
+ * Qurilmada nusxa qolmagan bo'lsa (xotira tozalangan) — `null`: tashrif rasmsiz yuboriladi.
+ */
+export async function uploadPhoto(key: string): Promise<string | null> {
+  const blob = await loadPhoto(key);
+  if (!blob) return null;
+  const form = new FormData();
+  form.append("purpose", "visit_photo");
+  form.append("file", blob, key.slice(key.lastIndexOf("/") + 1));
+  const stored = await api.upload<{ key: string }>("/files", form);
+  return stored.key;
 }

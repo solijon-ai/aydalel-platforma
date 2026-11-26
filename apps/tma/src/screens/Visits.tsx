@@ -1,8 +1,8 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "../api/client";
 import { invalidateLists, useList } from "../api/queries";
-import type { SiteObject, SiteObjectStatus, Visit } from "../api/types";
+import type { RouteStop, SiteObject, SiteObjectStatus, Visit } from "../api/types";
 import { useAuth } from "../auth/AuthProvider";
 import { Icon } from "../components/icons";
 import { go, Screen } from "../components/nav";
@@ -20,12 +20,13 @@ import {
   SoonOrError,
   Spinner,
 } from "../components/ui";
-import { useI18n, type MessageKey } from "../i18n";
-import { distanceMeters, mapLink, routeLink, type LatLng } from "../lib/geo";
-import { formatNumber } from "../lib/money";
-import { addDays, formatDateTime } from "../lib/time";
+import { useI18n, type MessageKey, type Params } from "../i18n";
+import { distanceMeters, mapLink, routeLink, routeLinkVia, type LatLng } from "../lib/geo";
+import { queueErrorKey } from "../lib/labels";
+import { formatNumber, type Lang } from "../lib/money";
+import { addDays, formatDateTime, toLocalInput } from "../lib/time";
 import { useVisitQueue } from "../offline/useVisitQueue";
-import { getPosition, openExternal } from "../telegram/webapp";
+import { confirmAction, getPosition, haptic, openExternal } from "../telegram/webapp";
 
 const STATUS_TONE: Record<SiteObjectStatus, "default" | "accent" | "warn" | "ok"> = {
   new: "default",
@@ -58,8 +59,15 @@ export function useMyPosition(auto = true) {
   return { pos, error, loading, locate };
 }
 
-export function formatDistance(m: number, lang: "uz" | "ru" | "en"): string {
-  return m < 1000 ? `${Math.round(m)} m` : `${formatNumber((m / 1000).toFixed(1), lang, 1)} km`;
+/** Masofa: "350 m" / "1,2 km" — birlik tarjima qilinadi (ru: "м", "км"). */
+export function formatDistance(
+  m: number,
+  lang: Lang,
+  t: (key: MessageKey, params?: Params) => string,
+): string {
+  return m < 1000
+    ? t("unit.m", { n: Math.round(m) })
+    : t("unit.km", { n: formatNumber((m / 1000).toFixed(1), lang, 1) });
 }
 
 function NewSiteObjectSheet({ onClose, pos }: { onClose: () => void; pos: LatLng | null }) {
@@ -84,7 +92,12 @@ function NewSiteObjectSheet({ onClose, pos }: { onClose: () => void; pos: LatLng
     onError: (e) => toast.show(errorText(e, t("error.generic")), "error"),
   });
   return (
-    <Sheet open onClose={onClose} title={t("visits.new_object")}>
+    <Sheet
+      open
+      onClose={onClose}
+      title={t("visits.new_object")}
+      dirty={Boolean(name.trim() || address.trim())}
+    >
       {!pos && <p className="warn-text">{t("visits.no_gps")}</p>}
       <Field label={t("visits.object_name")}>
         <input className="input" autoFocus value={name} onChange={(e) => setName(e.target.value)} />
@@ -100,6 +113,77 @@ function NewSiteObjectSheet({ onClose, pos }: { onClose: () => void; pos: LatLng
         {t("common.create")}
       </Button>
     </Sheet>
+  );
+}
+
+/**
+ * Obyekt qatori. Ichida uchta mustaqil bosiladigan joy: tashrif yozish (chap qism), yo'l va
+ * xarita (o'ng tugmalar) — yo'l/xaritani bosish tashrif formasini ochib yubormaydi.
+ */
+function ObjectRow({
+  object: o,
+  detail,
+  canLog,
+  order,
+  planned,
+}: {
+  object: Pick<SiteObject, "id" | "name" | "lat" | "lng"> & { status: string };
+  detail: string;
+  canLog: boolean;
+  /** Marshrutdagi tartib raqami. */
+  order?: number;
+  /** Shu kunga "tashrif" vazifasi bor. */
+  planned?: boolean;
+}) {
+  const { t } = useI18n();
+  const tone = STATUS_TONE[o.status as SiteObjectStatus] ?? "default";
+  const body = (
+    <>
+      <span className="row-title">
+        {order !== undefined && <span className="muted">{order}. </span>}
+        {o.name}
+      </span>
+      {detail && <span className="row-sub">{detail}</span>}
+      <span className="obj-badges">
+        <Badge tone={tone}>{t(`site.status.${o.status}` as MessageKey)}</Badge>
+        {planned && <Badge tone="accent">{t("visits.planned")}</Badge>}
+      </span>
+    </>
+  );
+  return (
+    <div className="row obj-row">
+      {canLog ? (
+        <button
+          type="button"
+          className="row-main row-main-button"
+          aria-label={`${o.name}. ${t("visits.log_here")}`}
+          onClick={() => {
+            haptic.select();
+            go("/more/visits/new", { site_object_id: o.id });
+          }}
+        >
+          {body}
+        </button>
+      ) : (
+        <span className="row-main">{body}</span>
+      )}
+      <span className="obj-actions">
+        <button
+          type="button"
+          className="obj-action"
+          onClick={() => openExternal(routeLink(o.lat, o.lng))}
+        >
+          {t("visits.route")}
+        </button>
+        <button
+          type="button"
+          className="obj-action"
+          onClick={() => openExternal(mapLink(o.lat, o.lng))}
+        >
+          {t("visits.map")}
+        </button>
+      </span>
+    </div>
   );
 }
 
@@ -120,6 +204,21 @@ export default function Visits() {
     { retry: false },
   );
 
+  // Kunlik marshrut (7.10): bugungi "tashrif" vazifalari va o'z obyektlarim, eng yaqin qo'shni
+  // tartibida. Joylashuv ~100 m gacha yaxlitlanadi — har GPS tebranishida qayta so'ralmaydi.
+  const today = toLocalInput(new Date()).slice(0, 10);
+  const startLat = pos ? pos.lat.toFixed(3) : undefined;
+  const startLng = pos ? pos.lng.toFixed(3) : undefined;
+  const route = useQuery({
+    queryKey: ["visits", "route", today, startLat ?? null, startLng ?? null],
+    queryFn: ({ signal }) =>
+      api.get<RouteStop[]>("/visits/route", { day: today, lat: startLat, lng: startLng }, signal),
+    enabled: can("visits.read"),
+    retry: false,
+    staleTime: 5 * 60_000,
+  });
+  const stops = route.data ?? [];
+
   const sorted = useMemo(() => {
     const items = (objects.data?.items ?? []).filter((o) => !status || o.status === status);
     if (!pos) return items.map((o) => ({ o, d: null as number | null }));
@@ -139,7 +238,23 @@ export default function Visits() {
     }
   };
 
+  /** Navbatdagi tashrifni o'chirish: tasdiq bilan; rasmlari ham qurilmadan o'chadi. */
+  const discard = async (ref: string, photoCount: number) => {
+    const message = photoCount
+      ? t("visits.discard_confirm_photos", { count: photoCount })
+      : t("visits.discard_confirm");
+    if (!(await confirmAction(message))) return;
+    await queue.discard(ref);
+    toast.show(t("visits.discarded"), "info");
+  };
+
+  const errorKey = (code: string | null) => {
+    const key = queueErrorKey(code);
+    return key ? t(key) : null;
+  };
+
   const statuses: SiteObjectStatus[] = ["new", "visited", "offer", "contract"];
+  const canLog = can("visits.manage");
 
   return (
     <Screen
@@ -147,7 +262,12 @@ export default function Visits() {
       back="/more"
       actions={
         can("visits.manage") && (
-          <button type="button" className="icon-btn accent" onClick={() => go("/more/visits/new")}>
+          <button
+            type="button"
+            className="icon-btn accent"
+            aria-label={t("visits.new_aria")}
+            onClick={() => go("/more/visits/new")}
+          >
             <Icon name="plus" />
           </button>
         )
@@ -172,9 +292,15 @@ export default function Visits() {
               key={q.client_ref}
               left={<Icon name={q.status === "failed" ? "bell" : "refresh"} size={18} />}
               title={t(`visit.result.${q.payload.result}` as MessageKey)}
-              subtitle={`${formatDateTime(q.payload.visited_at, lang)}${
-                q.last_error ? ` · ${q.last_error}` : ""
-              }`}
+              subtitle={[
+                formatDateTime(q.payload.visited_at, lang),
+                q.payload.photo_keys.length
+                  ? t("visits.photos_count", { count: q.payload.photo_keys.length })
+                  : null,
+                errorKey(q.last_error),
+              ]
+                .filter(Boolean)
+                .join(" · ")}
               right={
                 q.status === "failed" ? (
                   <span className="row-actions-inline">
@@ -187,8 +313,9 @@ export default function Visits() {
                     </button>
                     <button
                       type="button"
-                      className="link-btn danger-text"
-                      onClick={() => void queue.discard(q.client_ref)}
+                      className="icon-btn danger"
+                      aria-label={t("visits.discard")}
+                      onClick={() => void discard(q.client_ref, q.payload.photo_keys.length)}
                     >
                       ×
                     </button>
@@ -206,6 +333,36 @@ export default function Visits() {
         <Button onClick={() => go("/more/visits/new")}>
           <Icon name="pin" size={18} /> {t("today.log_visit")}
         </Button>
+      )}
+
+      {stops.length > 0 && (
+        <Section
+          title={t("visits.today_route", { count: stops.length })}
+          action={
+            stops.length > 1 ? (
+              <button
+                type="button"
+                className="link-btn"
+                onClick={() => openExternal(routeLinkVia(stops))}
+              >
+                {t("visits.route_all")}
+              </button>
+            ) : undefined
+          }
+        >
+          {stops.map((stop, index) => (
+            <ObjectRow
+              key={stop.site_object_id}
+              object={{ ...stop, id: stop.site_object_id }}
+              detail={
+                stop.distance_km > 0 ? `+${formatDistance(stop.distance_km * 1000, lang, t)}` : ""
+              }
+              canLog={canLog}
+              order={index + 1}
+              planned={Boolean(stop.task_id)}
+            />
+          ))}
+        </Section>
       )}
 
       <Section
@@ -239,40 +396,13 @@ export default function Visits() {
         )}
         {objects.data && sorted.length === 0 && <Empty icon="🏗" text={t("visits.no_objects")} />}
         {sorted.map(({ o, d }) => (
-          <Row
+          <ObjectRow
             key={o.id}
-            title={o.name}
-            subtitle={[o.address, d !== null ? formatDistance(d, lang) : null]
+            object={o}
+            detail={[o.address, d !== null ? formatDistance(d, lang, t) : null]
               .filter(Boolean)
               .join(" · ")}
-            right={
-              <span className="stack-right">
-                <Badge tone={STATUS_TONE[o.status] ?? "default"}>
-                  {t(`site.status.${o.status}` as MessageKey)}
-                </Badge>
-                <span className="row-actions-inline">
-                  <button
-                    type="button"
-                    className="link-btn"
-                    onClick={() => openExternal(routeLink(o.lat, o.lng))}
-                  >
-                    {t("visits.route")}
-                  </button>
-                  <button
-                    type="button"
-                    className="link-btn"
-                    onClick={() => openExternal(mapLink(o.lat, o.lng))}
-                  >
-                    {t("visits.map")}
-                  </button>
-                </span>
-              </span>
-            }
-            onClick={
-              can("visits.manage")
-                ? () => go("/more/visits/new", { site_object_id: o.id })
-                : undefined
-            }
+            canLog={canLog}
           />
         ))}
       </Section>

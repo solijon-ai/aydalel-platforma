@@ -5,7 +5,9 @@ import { useAuth } from "../auth/AuthProvider";
 import { Screen } from "../components/nav";
 import { Money, Progress, Section, SoonOrError, Spinner } from "../components/ui";
 import { useI18n, type MessageKey } from "../i18n";
+import { bonusRows } from "../lib/labels";
 import { formatMoney, formatNumber, toPercent } from "../lib/money";
+import { formatPeriod } from "../lib/time";
 
 const METRICS: (keyof KpiValues)[] = ["leads", "contracts", "quantity", "revenue"];
 
@@ -34,7 +36,7 @@ export default function Kpi() {
       {k && (
         <>
           <div className="hero">
-            <div className="muted">{k.period}</div>
+            <div className="muted">{formatPeriod(k.period, lang)}</div>
             {k.rank !== null && <div className="hero-title">{t("kpi.rank", { rank: k.rank })}</div>}
           </div>
           <Section title={t("kpi.plan_fact")}>
@@ -70,14 +72,26 @@ export default function Kpi() {
                 <span className="muted">{t("kpi.bonus_amount")}</span>
                 <Money value={k.bonus.amount} currency={k.bonus.currency} />
               </div>
-              {Object.entries(k.bonus.details ?? {})
-                .filter(([, v]) => typeof v !== "object")
-                .map(([key, v]) => (
-                  <div key={key} className="kv">
-                    <span className="muted">{key}</span>
-                    <span>{String(v)}</span>
+              {bonusRows(k.bonus.details).map((row) =>
+                row.kind === "flag" ? (
+                  <div key={row.key} className="hint warn-text pad">
+                    {t(row.label)}
                   </div>
-                ))}
+                ) : (
+                  <div key={row.key} className="kv">
+                    <span className="muted">{row.label ? t(row.label) : row.title}</span>
+                    <span>
+                      {row.kind === "base" && t(`kpi.bonus.base.${row.value}`)}
+                      {row.kind === "percent" && `${formatNumber(row.value, lang)}%`}
+                      {row.kind === "count" && formatNumber(row.value, lang, 0)}
+                      {row.kind === "money" && (
+                        <Money value={row.value} currency={k.bonus.currency} />
+                      )}
+                      {row.kind === "text" && row.value}
+                    </span>
+                  </div>
+                ),
+              )}
             </Section>
           )}
         </>

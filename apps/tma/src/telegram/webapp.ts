@@ -66,6 +66,7 @@ interface TgWebApp {
   showConfirm?(message: string, cb: (ok: boolean) => void): void;
   disableVerticalSwipes?(): void;
   enableClosingConfirmation?(): void;
+  disableClosingConfirmation?(): void;
   onEvent(event: string, cb: () => void): void;
   offEvent(event: string, cb: () => void): void;
 }
@@ -208,4 +209,57 @@ export async function getPosition(timeoutMs = 15000): Promise<Position> {
       { enableHighAccuracy: true, timeout: timeoutMs, maximumAge: 60000 },
     );
   });
+}
+
+// --- "Orqaga" tugmasi: ustma-ust ishlovchilar ---
+// Ekran va uning ustida ochilgan pastki oyna ikkalasi ham Telegram BackButton'ni tinglaydi.
+// Faqat eng ustkisi ishlaydi: oyna ochiq bo'lsa "orqaga" uni yopadi, ekrandan chiqib ketmaydi.
+const backHandlers: (() => void)[] = [];
+let backAttached = false;
+
+function dispatchBack(): void {
+  backHandlers[backHandlers.length - 1]?.();
+}
+
+function syncBackButton(): void {
+  const bb = webApp()?.BackButton;
+  if (!bb || !isInTelegram()) return;
+  if (backHandlers.length > 0 && !backAttached) {
+    bb.onClick(dispatchBack);
+    bb.show();
+    backAttached = true;
+  } else if (backHandlers.length === 0 && backAttached) {
+    bb.offClick(dispatchBack);
+    bb.hide();
+    backAttached = false;
+  }
+}
+
+/** "Orqaga" ishlovchisini qo'shadi; qaytgan funksiya uni olib tashlaydi. */
+export function pushBackHandler(handler: () => void): () => void {
+  backHandlers.push(handler);
+  syncBackButton();
+  return () => {
+    const index = backHandlers.lastIndexOf(handler);
+    if (index >= 0) backHandlers.splice(index, 1);
+    syncBackButton();
+  };
+}
+
+// --- Yopishdan oldin tasdiq ---
+// Yozilgan, lekin saqlanmagan ma'lumot bor paytda Telegram ilovani yopishdan oldin so'raydi.
+let unsavedHolders = 0;
+
+/** Saqlanmagan ma'lumot borligini bildiradi; qaytgan funksiya belgini olib tashlaydi. */
+export function holdClosingConfirmation(): () => void {
+  const wa = webApp();
+  unsavedHolders += 1;
+  if (unsavedHolders === 1 && wa && isInTelegram()) wa.enableClosingConfirmation?.();
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    unsavedHolders -= 1;
+    if (unsavedHolders === 0 && wa && isInTelegram()) wa.disableClosingConfirmation?.();
+  };
 }

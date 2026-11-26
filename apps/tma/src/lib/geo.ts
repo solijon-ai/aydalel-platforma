@@ -22,3 +22,9 @@ export function mapLink(lat: number, lng: number): string {
 export function routeLink(lat: number, lng: number): string {
   return `https://yandex.uz/maps/?rtext=~${lat},${lng}&rtt=auto`;
 }
+
+/** Bir nechta nuqta orqali marshrut (joriy joydan boshlab, berilgan tartibda). */
+export function routeLinkVia(points: LatLng[]): string {
+  const stops = points.map((p) => `${p.lat},${p.lng}`).join("~");
+  return `https://yandex.uz/maps/?rtext=~${stops}&rtt=auto`;
+}

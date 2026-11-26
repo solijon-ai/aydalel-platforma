@@ -61,7 +61,10 @@ export default function QuoteView() {
   };
 
   return (
-    <Screen title={q?.number ? `${t("quote.title")} ${q.number}` : t("quote.title")} back="/deals">
+    <Screen
+      title={q?.number ? `${t("quote.title")} ${q.number}` : t("quote.title")}
+      back={q?.deal_id ? `/deals/${q.deal_id}` : "/deals"}
+    >
       {q && (
         <div className="hero">
           <div className="hero-amount">
@@ -89,7 +92,7 @@ export default function QuoteView() {
             )}
           </div>
           {/* sandbox="" — hujjat ichidagi skriptlar ishlamaydi */}
-          <iframe className="doc-frame" title="quote" sandbox="" srcDoc={doc.data} />
+          <iframe className="doc-frame" title={t("quote.title")} sandbox="" srcDoc={doc.data} />
         </>
       )}
     </Screen>

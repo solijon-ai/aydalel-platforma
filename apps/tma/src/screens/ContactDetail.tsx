@@ -1,17 +1,33 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useParams } from "wouter";
-import { api } from "../api/client";
-import { keys, useContact, useList } from "../api/queries";
-import type { Conversation, Deal, TimelineEntry } from "../api/types";
+import { api, ApiError } from "../api/client";
+import { invalidateLists, keys, useContact, useList, useTenantSettings } from "../api/queries";
+import type { Contact, ContactPatch, Conversation, Deal, Debts, TimelineEntry } from "../api/types";
 import { useAuth } from "../auth/AuthProvider";
+import { useUnitLabel } from "../components/catalog";
 import { Icon, type IconName } from "../components/icons";
 import { go, Screen } from "../components/nav";
 import { QuickDealSheet } from "../components/QuickDeal";
 import { useToast } from "../components/toast";
-import { Badge, Empty, ErrorBox, Money, Row, Section, Spinner } from "../components/ui";
+import {
+  Badge,
+  Button,
+  Empty,
+  ErrorBox,
+  errorText,
+  Field,
+  Money,
+  Row,
+  Section,
+  Sheet,
+  Spinner,
+} from "../components/ui";
 import { useI18n } from "../i18n";
-import { formatDateTime } from "../lib/time";
+import { memoryView, type MemoryView } from "../lib/labels";
+import { formatMoney, formatNumber, isPositive } from "../lib/money";
+import { cleanCountryCode, normalizePhone } from "../lib/phone";
+import { formatDateTime, formatDay } from "../lib/time";
 import { haptic } from "../telegram/webapp";
 
 const TIMELINE_ICON: Record<string, IconName> = {
@@ -24,20 +40,200 @@ const TIMELINE_ICON: Record<string, IconName> = {
   quote: "doc",
 };
 
-function memoryLines(memory: Record<string, unknown> | null | undefined): [string, string][] {
-  if (!memory) return [];
-  return Object.entries(memory)
-    .filter(([, v]) => v !== null && v !== "" && typeof v !== "object")
-    .slice(0, 6)
-    .map(([k, v]) => [k, String(v)]);
+/** Mijoz xotirasi (7.16): oxirgi buyurtma, odatdagi mahsulot, to'lov odati, obyekt bosqichi. */
+function MemorySection({ memory }: { memory: MemoryView }) {
+  const { t, tc, lang } = useI18n();
+  const unit = useUnitLabel();
+  const order = memory.lastOrder;
+  return (
+    <Section title={t("contacts.memory")}>
+      {order && (
+        <div className="kv kv-wrap">
+          <span className="muted">{t("contacts.memory.last_order")}</span>
+          <span className="kv-value">
+            {[formatDay(order.date, lang), formatMoney(order.amount, order.currency, lang)]
+              .filter(Boolean)
+              .join(" · ")}
+            {order.items.slice(0, 3).map((it) => (
+              <span key={it.description} className="row-sub">
+                {it.description}
+                {it.quantity ? ` — ${formatNumber(it.quantity, lang)} ${unit(it.unit)}` : ""}
+              </span>
+            ))}
+          </span>
+        </div>
+      )}
+      {memory.usualProducts.length > 0 && (
+        <div className="kv kv-wrap">
+          <span className="muted">{t("contacts.memory.usual")}</span>
+          <span className="kv-value">{memory.usualProducts.join(", ")}</span>
+        </div>
+      )}
+      {memory.paymentHabit && (
+        <div className="kv">
+          <span className="muted">{t("contacts.memory.payment")}</span>
+          <span>{tc("payment_habit", memory.paymentHabit)}</span>
+        </div>
+      )}
+      {memory.objectStage && (
+        <div className="kv">
+          <span className="muted">{t("contacts.memory.stage")}</span>
+          <span>{tc("object_stage", memory.objectStage)}</span>
+        </div>
+      )}
+    </Section>
+  );
+}
+
+/** Mijoz qarzi (7.11): jami va muddati o'tgan. Faqat `credit.read` ruxsati bilan ko'rinadi. */
+function DebtSection({ contactId }: { contactId: string }) {
+  const { t } = useI18n();
+  const debts = useQuery({
+    queryKey: ["debts"],
+    queryFn: ({ signal }) => api.get<Debts>("/debts", undefined, signal),
+    staleTime: 60_000,
+  });
+  const debt = debts.data?.items.find((d) => d.contact_id === contactId);
+  const currency = debts.data?.currency;
+  const overdue = isPositive(debt?.overdue_base);
+  return (
+    <Section title={t("contacts.debt")}>
+      {debts.isLoading && <Spinner />}
+      {debts.error && <ErrorBox error={debts.error} onRetry={() => void debts.refetch()} />}
+      {debts.data && !debt && <div className="kv muted">{t("contacts.debt_none")}</div>}
+      {debt && (
+        <>
+          <div className="kv">
+            <span className="muted">{t("contacts.debt_outstanding")}</span>
+            <span className="bold">
+              <Money value={debt.outstanding_base} currency={currency} />
+            </span>
+          </div>
+          {overdue && (
+            <div className="kv">
+              <span className="muted">
+                {t("contacts.debt_overdue")}
+                {debt.max_days_overdue > 0 &&
+                  ` · ${t("contacts.debt_days", { days: debt.max_days_overdue })}`}
+              </span>
+              <span className="danger-text bold">
+                <Money value={debt.overdue_base} currency={currency} />
+              </span>
+            </div>
+          )}
+        </>
+      )}
+    </Section>
+  );
+}
+
+/** Asosiy maydonlarni tahrirlash: ism, telefon, shahar, izoh (`crm.manage`). */
+function EditContactSheet({ contact, onClose }: { contact: Contact; onClose: () => void }) {
+  const { t } = useI18n();
+  const { can } = useAuth();
+  const qc = useQueryClient();
+  const toast = useToast();
+  const [name, setName] = useState(contact.full_name ?? "");
+  const [phone, setPhone] = useState(contact.phone ?? "");
+  const [city, setCity] = useState(contact.city ?? "");
+  const [notes, setNotes] = useState(contact.notes ?? "");
+  const [phoneTouched, setPhoneTouched] = useState(false);
+  const settings = useTenantSettings(can("tenant.read"));
+  const countryCode = cleanCountryCode(settings.data?.phone_country_code);
+  const phoneChanged = phone.trim() !== (contact.phone ?? "");
+  // O'zgartirilmagan telefon qayta tekshirilmaydi (eski yozuvlar boshqa formatda bo'lishi mumkin).
+  const checked = phoneChanged
+    ? normalizePhone(phone, countryCode)
+    : ({ ok: true, value: contact.phone ?? null } as const);
+  const phoneError = phoneTouched && !checked.ok ? checked.error : null;
+
+  const patch: ContactPatch = {};
+  if (name.trim() !== (contact.full_name ?? "")) patch.full_name = name.trim();
+  if (phoneChanged && checked.ok) patch.phone = checked.value;
+  if (city.trim() !== (contact.city ?? "")) patch.city = city.trim() || null;
+  if (notes.trim() !== (contact.notes ?? "")) patch.notes = notes.trim() || null;
+  const dirty = Object.keys(patch).length > 0 || (phoneChanged && !checked.ok);
+
+  const save = useMutation({
+    mutationFn: (body: ContactPatch) => api.patch<Contact>(`/contacts/${contact.id}`, body),
+    onSuccess: (next) => {
+      qc.setQueryData(keys.item("contacts", contact.id), next);
+      void invalidateLists(qc, "contacts", "deals", "conversations");
+      toast.show(t("contacts.updated"));
+      onClose();
+    },
+    onError: (e) =>
+      toast.show(
+        e instanceof ApiError && e.code === "crm.duplicate_phone"
+          ? e.message || t("contacts.duplicate")
+          : errorText(e, t("error.generic")),
+        "error",
+      ),
+  });
+
+  const submit = () => {
+    if (!name.trim() || save.isPending) return;
+    if (!checked.ok) {
+      setPhoneTouched(true);
+      haptic.error();
+      return;
+    }
+    if (Object.keys(patch).length === 0) return onClose();
+    save.mutate(patch);
+  };
+
+  return (
+    <Sheet open onClose={onClose} title={t("contacts.edit_title")} dirty={dirty}>
+      <Field label={t("contacts.name")}>
+        <input className="input" value={name} onChange={(e) => setName(e.target.value)} />
+      </Field>
+      <Field label={t("contacts.phone")}>
+        <input
+          className="input"
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          value={phone}
+          placeholder={countryCode ? `+${countryCode}` : "+"}
+          aria-invalid={phoneError ? true : undefined}
+          onChange={(e) => setPhone(e.target.value)}
+          onBlur={() => setPhoneTouched(true)}
+        />
+      </Field>
+      {phoneError && (
+        <p className="field-error" role="alert">
+          {t(`contacts.phone_error.${phoneError}`)}
+        </p>
+      )}
+      <Field label={t("contacts.city")}>
+        <input className="input" value={city} onChange={(e) => setCity(e.target.value)} />
+      </Field>
+      <Field label={t("contacts.notes")}>
+        <textarea
+          className="input"
+          rows={3}
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+        />
+      </Field>
+      <Button
+        busy={save.isPending}
+        disabled={!name.trim() || (phoneChanged && settings.isLoading)}
+        onClick={submit}
+      >
+        {t("common.save")}
+      </Button>
+    </Sheet>
+  );
 }
 
 export default function ContactDetail() {
   const { id = "" } = useParams<{ id: string }>();
-  const { t, lang } = useI18n();
+  const { t, tc, lang } = useI18n();
   const { can, hasModule } = useAuth();
   const toast = useToast();
   const [newDeal, setNewDeal] = useState(false);
+  const [editing, setEditing] = useState(false);
   const contact = useContact(id);
   const deals = useList<Deal>(
     "deals",
@@ -72,14 +268,30 @@ export default function ContactDetail() {
   }
   const open = (deals.data?.items ?? []).filter((d) => d.stage_kind === "open");
   const closed = (deals.data?.items ?? []).filter((d) => d.stage_kind !== "open");
-  const memory = memoryLines(c.memory as Record<string, unknown> | null);
+  const memory = memoryView(c.memory);
 
   return (
-    <Screen title={c.full_name ?? ""} back="/contacts">
+    <Screen
+      title={c.full_name ?? ""}
+      back="/contacts"
+      actions={
+        can("crm.manage") && (
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label={t("contacts.edit")}
+            onClick={() => setEditing(true)}
+          >
+            <Icon name="edit" size={20} />
+          </button>
+        )
+      }
+    >
       <div className="hero">
         <div className="muted">{[c.phone, c.city].filter(Boolean).join(" · ")}</div>
+        {c.notes && <div className="contact-notes">{c.notes}</div>}
         <div className="hero-badges">
-          {c.kind && <Badge>{c.kind}</Badge>}
+          {c.kind && <Badge>{tc("contact.kind", c.kind)}</Badge>}
           {c.retention_status === "at_risk" && <Badge tone="warn">{t("contacts.at_risk")}</Badge>}
           {(c.purchase_count ?? 0) > 0 && (
             <Badge tone="ok">{t("contacts.purchases", { count: c.purchase_count ?? 0 })}</Badge>
@@ -125,16 +337,9 @@ export default function ContactDetail() {
         )}
       </div>
 
-      {memory.length > 0 && (
-        <Section title={t("contacts.memory")}>
-          {memory.map(([k, v]) => (
-            <div className="kv" key={k}>
-              <span className="muted">{k}</span>
-              <span>{v}</span>
-            </div>
-          ))}
-        </Section>
-      )}
+      {hasModule("credit") && can("credit.read") && <DebtSection contactId={c.id} />}
+
+      {memory && <MemorySection memory={memory} />}
 
       {open.length > 0 && (
         <Section title={t("contacts.open_deals", { count: open.length })}>
@@ -195,6 +400,7 @@ export default function ContactDetail() {
         ))}
       </Section>
       {newDeal && <QuickDealSheet open contact={c} onClose={() => setNewDeal(false)} />}
+      {editing && <EditContactSheet contact={c} onClose={() => setEditing(false)} />}
     </Screen>
   );
 }

@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { api, ApiError } from "../api/client";
-import { invalidateLists, useInfiniteList } from "../api/queries";
+import { invalidateLists, useInfiniteList, useTenantSettings } from "../api/queries";
 import type { Contact, ContactIn } from "../api/types";
 import { useAuth } from "../auth/AuthProvider";
 import { Icon } from "../components/icons";
@@ -22,6 +22,8 @@ import {
   useDebounced,
 } from "../components/ui";
 import { useI18n } from "../i18n";
+import { cleanCountryCode, normalizePhone } from "../lib/phone";
+import { haptic } from "../telegram/webapp";
 
 function CreateContactSheet({
   onClose,
@@ -31,11 +33,18 @@ function CreateContactSheet({
   initialQuery: string;
 }) {
   const { t } = useI18n();
+  const { can } = useAuth();
   const qc = useQueryClient();
   const toast = useToast();
   const looksLikePhone = /^[+\d\s()-]{5,}$/.test(initialQuery);
   const [name, setName] = useState(looksLikePhone ? "" : initialQuery);
-  const [phone, setPhone] = useState(looksLikePhone ? initialQuery : "+998");
+  const [phone, setPhone] = useState(looksLikePhone ? initialQuery : "");
+  const [phoneTouched, setPhoneTouched] = useState(false);
+  // Mamlakat kodi kompaniya sozlamasidan (Aydalel: 998) — kodga yozilmaydi. Sozlamani o'qishga
+  // ruxsat bo'lmasa mahalliy raqamga kod qo'shilmaydi: to'liq raqam so'raladi.
+  const settings = useTenantSettings(can("tenant.read"));
+  const countryCode = cleanCountryCode(settings.data?.phone_country_code);
+  const checked = normalizePhone(phone, countryCode);
 
   const create = useMutation({
     mutationFn: (body: ContactIn) => api.post<Contact>("/contacts", body),
@@ -57,14 +66,25 @@ function CreateContactSheet({
     },
   });
 
-  const phoneValue = phone.replace(/[^\d+]/g, "");
   const submit = () => {
-    if (!name.trim()) return;
-    create.mutate({ full_name: name.trim(), phone: phoneValue.length > 4 ? phoneValue : null });
+    if (!name.trim() || create.isPending) return;
+    if (!checked.ok) {
+      // Noto'g'ri raqam jim tashlab yuborilmaydi — maydon ostida sababi ko'rsatiladi.
+      setPhoneTouched(true);
+      haptic.error();
+      return;
+    }
+    create.mutate({ full_name: name.trim(), phone: checked.value });
   };
+  const phoneError = phoneTouched && !checked.ok ? checked.error : null;
 
   return (
-    <Sheet open onClose={onClose} title={t("contacts.new")}>
+    <Sheet
+      open
+      onClose={onClose}
+      title={t("contacts.new")}
+      dirty={Boolean(name.trim() || phone.trim())}
+    >
       <Field label={t("contacts.name")}>
         <input className="input" autoFocus value={name} onChange={(e) => setName(e.target.value)} />
       </Field>
@@ -73,12 +93,32 @@ function CreateContactSheet({
           className="input"
           type="tel"
           inputMode="tel"
+          autoComplete="tel"
           value={phone}
+          placeholder={countryCode ? `+${countryCode}` : "+"}
+          aria-invalid={phoneError ? true : undefined}
+          aria-describedby="new-contact-phone-note"
           onChange={(e) => setPhone(e.target.value)}
+          onBlur={() => setPhoneTouched(true)}
           onKeyDown={(e) => e.key === "Enter" && submit()}
         />
       </Field>
-      <Button busy={create.isPending} disabled={!name.trim()} onClick={submit}>
+      <div id="new-contact-phone-note" className="field-notes" aria-live="polite">
+        {phoneError ? (
+          <p className="field-error">{t(`contacts.phone_error.${phoneError}`)}</p>
+        ) : (
+          checked.ok &&
+          checked.value &&
+          checked.value !== phone.trim() && (
+            <p className="field-note">{t("contacts.phone_saved_as", { phone: checked.value })}</p>
+          )
+        )}
+      </div>
+      <Button
+        busy={create.isPending}
+        disabled={!name.trim() || settings.isLoading}
+        onClick={submit}
+      >
         {t("common.create")}
       </Button>
     </Sheet>
@@ -99,7 +139,12 @@ export default function Contacts() {
       title={t("tab.contacts")}
       actions={
         can("crm.manage") && (
-          <button type="button" className="icon-btn accent" onClick={() => setCreating(true)}>
+          <button
+            type="button"
+            className="icon-btn accent"
+            aria-label={t("contacts.new")}
+            onClick={() => setCreating(true)}
+          >
             <Icon name="plus" />
           </button>
         )

@@ -1,21 +1,73 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useContact, useItem, useList } from "../api/queries";
 import type { Deal, SiteObject, VisitResult } from "../api/types";
 import { Icon } from "../components/icons";
 import { goBack, Screen, useNavState } from "../components/nav";
 import { useToast } from "../components/toast";
-import { Badge, Button, Chip, Field, MainButton, Section } from "../components/ui";
+import { Button, Chip, Field, MainButton, Section, useUnsavedGuard } from "../components/ui";
 import { useI18n, type MessageKey } from "../i18n";
 import { distanceMeters } from "../lib/geo";
+import { useOnline } from "../lib/online";
 import { fromLocalInput, toLocalInput, tomorrowAt10 } from "../lib/time";
 import { uuid } from "../lib/uuid";
-import { deletePhoto, savePhoto } from "../offline/photos";
+import { deletePhoto, loadPhoto, savePhoto } from "../offline/photos";
 import { visitQueue } from "../offline/useVisitQueue";
 import { haptic } from "../telegram/webapp";
 import { formatDistance, useMyPosition } from "./Visits";
 
 const RESULTS: VisitResult[] = ["met", "not_met", "offer", "contract", "other"];
 const NEAR_METERS = 500;
+const MAX_PHOTOS = 5;
+
+/** Biriktirilgan rasmning kichik ko'rinishi (qurilmadagi nusxadan) va olib tashlash tugmasi. */
+function PhotoThumb({
+  photoKey,
+  index,
+  onRemove,
+}: {
+  photoKey: string;
+  index: number;
+  onRemove: () => void;
+}) {
+  const { t } = useI18n();
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    let objectUrl: string | null = null;
+    void loadPhoto(photoKey)
+      .then((blob) => {
+        if (!alive || !blob) return;
+        objectUrl = URL.createObjectURL(blob);
+        setUrl(objectUrl);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+      // Xotira to'lib qolmasin (arzon telefon): rasm havolasi darhol bo'shatiladi.
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [photoKey]);
+  const label = t("visits.photo_alt", { n: index + 1 });
+  return (
+    <div className="photo-thumb">
+      {url ? (
+        <img src={url} alt={label} />
+      ) : (
+        <span className="photo-thumb-empty" role="img" aria-label={label}>
+          <Icon name="image" />
+        </span>
+      )}
+      <button
+        type="button"
+        className="photo-remove"
+        aria-label={`${t("visits.photo_remove")}: ${label}`}
+        onClick={onRemove}
+      >
+        ×
+      </button>
+    </div>
+  );
+}
 
 interface VisitContext extends Record<string, unknown> {
   deal_id: string | null;
@@ -38,7 +90,13 @@ export default function VisitForm() {
   const [photos, setPhotos] = useState<string[]>([]);
   const [siteId, setSiteId] = useState<string | null>(ctx.site_object_id ?? null);
   const [saving, setSaving] = useState(false);
-  const fileRef = useRef<HTMLInputElement>(null);
+  const cameraRef = useRef<HTMLInputElement>(null);
+  const galleryRef = useRef<HTMLInputElement>(null);
+  const online = useOnline();
+  // Yozilgan tashrif saqlanmasdan ilova yopilsa — Telegram avval so'raydi.
+  useUnsavedGuard(
+    !saving && Boolean(result || notes.trim() || nextStep.trim() || photos.length > 0),
+  );
 
   const deal = useItem<Deal>("deals", ctx.deal_id);
   const contact = useContact(ctx.contact_id ?? deal.data?.contact_id);
@@ -56,7 +114,9 @@ export default function VisitForm() {
   const addPhoto = async (files: FileList | null) => {
     if (!files) return;
     const keys: string[] = [];
-    for (const f of Array.from(files).slice(0, 5 - photos.length)) keys.push(await savePhoto(f));
+    for (const f of Array.from(files).slice(0, MAX_PHOTOS - photos.length)) {
+      keys.push(await savePhoto(f));
+    }
     setPhotos((p) => [...p, ...keys]);
   };
 
@@ -112,7 +172,9 @@ export default function VisitForm() {
             <span className="row-sub">
               {pos
                 ? `${pos.lat.toFixed(5)}, ${pos.lng.toFixed(5)}${
-                    pos.accuracy !== null ? ` · ±${Math.round(pos.accuracy)} m` : ""
+                    pos.accuracy !== null
+                      ? ` · ±${t("unit.m", { n: Math.round(pos.accuracy) })}`
+                      : ""
                   }`
                 : gpsError === "denied"
                   ? t("visits.gps_denied")
@@ -137,7 +199,7 @@ export default function VisitForm() {
                 onClick={() => setSiteId(siteId === o.id ? null : o.id)}
               >
                 {o.name}
-                {"d" in o ? ` · ${formatDistance(o.d as number, lang)}` : ""}
+                {"d" in o ? ` · ${formatDistance(o.d as number, lang, t)}` : ""}
               </Chip>
             ))}
           </div>
@@ -171,37 +233,41 @@ export default function VisitForm() {
         />
       </Field>
       {nextStep.trim() && (
-        <input
-          className="input"
-          type="datetime-local"
-          value={nextAt}
-          onChange={(e) => setNextAt(e.target.value)}
-        />
+        <Field label={t("visits.next_step_at")}>
+          <input
+            className="input"
+            type="datetime-local"
+            value={nextAt}
+            onChange={(e) => setNextAt(e.target.value)}
+          />
+        </Field>
       )}
 
       <div className="photos">
-        {photos.map((k) => (
-          <Badge key={k}>
-            <Icon name="camera" size={14} /> {k.slice(6, 12)}
-            <button
-              type="button"
-              className="link-btn"
-              onClick={() => {
-                void deletePhoto(k);
-                setPhotos((p) => p.filter((x) => x !== k));
-              }}
-            >
-              ×
-            </button>
-          </Badge>
+        {photos.map((k, index) => (
+          <PhotoThumb
+            key={k}
+            photoKey={k}
+            index={index}
+            onRemove={() => {
+              void deletePhoto(k);
+              setPhotos((p) => p.filter((x) => x !== k));
+            }}
+          />
         ))}
-        {photos.length < 5 && (
-          <Button variant="secondary" small onClick={() => fileRef.current?.click()}>
-            <Icon name="camera" size={16} /> {t("visits.photo")}
-          </Button>
+        {photos.length < MAX_PHOTOS && (
+          <>
+            <Button variant="secondary" small onClick={() => cameraRef.current?.click()}>
+              <Icon name="camera" size={16} /> {t("visits.photo_camera")}
+            </Button>
+            <Button variant="secondary" small onClick={() => galleryRef.current?.click()}>
+              <Icon name="image" size={16} /> {t("visits.photo_gallery")}
+            </Button>
+          </>
         )}
+        {/* Ikki yo'l: kamera (darhol suratga olish) va galereya (oldin olingan rasmlar). */}
         <input
-          ref={fileRef}
+          ref={cameraRef}
           type="file"
           accept="image/*"
           capture="environment"
@@ -211,8 +277,23 @@ export default function VisitForm() {
             e.target.value = "";
           }}
         />
+        <input
+          ref={galleryRef}
+          type="file"
+          accept="image/*"
+          multiple
+          hidden
+          onChange={(e) => {
+            void addPhoto(e.target.files);
+            e.target.value = "";
+          }}
+        />
       </div>
-      {!navigator.onLine && <div className="hint warn-text">{t("visits.offline_hint")}</div>}
+      {!online && (
+        <div className="hint warn-text" role="status">
+          {t("visits.offline_hint")}
+        </div>
+      )}
 
       <MainButton
         text={t("common.save")}

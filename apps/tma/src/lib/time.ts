@@ -8,6 +8,70 @@ const MONTHS: Record<Lang, readonly string[]> = {
   en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
 };
 
+const MONTHS_FULL: Record<Lang, readonly string[]> = {
+  uz: [
+    "Yanvar",
+    "Fevral",
+    "Mart",
+    "Aprel",
+    "May",
+    "Iyun",
+    "Iyul",
+    "Avgust",
+    "Sentabr",
+    "Oktabr",
+    "Noyabr",
+    "Dekabr",
+  ],
+  ru: [
+    "Январь",
+    "Февраль",
+    "Март",
+    "Апрель",
+    "Май",
+    "Июнь",
+    "Июль",
+    "Август",
+    "Сентябрь",
+    "Октябрь",
+    "Ноябрь",
+    "Декабрь",
+  ],
+  en: [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+  ],
+};
+
+/** Hisobot davri ("2026-11" yoki "2026-11-01") → "Noyabr 2026". Tanilmasa — o'zi qaytadi. */
+export function formatPeriod(period: string | null | undefined, lang: Lang): string {
+  if (!period) return "";
+  const m = /^(\d{4})-(\d{2})(?:-\d{2})?$/.exec(period.trim());
+  const month = m ? MONTHS_FULL[lang][Number(m[2]) - 1] : undefined;
+  return m && month ? `${month} ${m[1]}` : period;
+}
+
+/** Kalendar sana ("2026-11-25", vaqt zonasiz) → "25 noy" (joriy yildan boshqa bo'lsa yil bilan). */
+export function formatDay(day: string | null | undefined, lang: Lang, now = new Date()): string {
+  if (!day) return "";
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(day.trim());
+  const month = m ? MONTHS[lang][Number(m[2]) - 1] : undefined;
+  if (!m || !month) return day;
+  const d = Number(m[3]);
+  const base = lang === "en" ? `${month} ${d}` : `${d} ${month}`;
+  return Number(m[1]) === now.getFullYear() ? base : `${base} ${m[1]}`;
+}
+
 export function endOfToday(now = new Date()): Date {
   const d = new Date(now);
   d.setHours(23, 59, 59, 999);

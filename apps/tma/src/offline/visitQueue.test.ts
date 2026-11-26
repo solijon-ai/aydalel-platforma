@@ -8,6 +8,7 @@ import {
   IdbStore,
   MemoryStore,
   VisitQueue,
+  type PhotoSync,
   type QueueStore,
   type VisitDraft,
 } from "./visitQueue";
@@ -199,6 +200,105 @@ describe.each(stores)("VisitQueue (%s)", (_name, makeStore) => {
     await q.discard(item.client_ref);
     expect(await q.list()).toHaveLength(0);
     expect(listener).toHaveBeenCalledTimes(2);
+  });
+});
+
+/** Soxta rasm ombori: qurilmadagi nusxalar va serverga yuklanganlar. */
+function fakePhotos(local: string[]) {
+  const onDevice = new Set(local);
+  const uploaded: string[] = [];
+  const sync: PhotoSync = {
+    upload: vi.fn(async (key: string) => {
+      if (!onDevice.has(key)) return null;
+      uploaded.push(key);
+      return `tenants/t1/visit_photo/${key.slice(6)}`;
+    }),
+    remove: vi.fn(async (key: string) => {
+      onDevice.delete(key);
+    }),
+  };
+  return { onDevice, uploaded, sync };
+}
+
+describe.each(stores)("VisitQueue rasmlari (%s)", (_name, makeStore) => {
+  it("mahalliy rasmlar yuklanadi va tashrifga serverdagi kalit ketadi", async () => {
+    const server = fakeServer();
+    const photos = fakePhotos(["local/a.jpg", "local/b.jpg"]);
+    const queue = new VisitQueue(makeStore(), server.send, Date.now, photos.sync);
+    const item = await queue.enqueue(draft({ photo_keys: ["local/a.jpg", "local/b.jpg"] }));
+    expect(await queue.sync()).toMatchObject({ sent: 1, remaining: 0 });
+    expect(server.saved.get(item.client_ref)?.photo_keys).toEqual([
+      "tenants/t1/visit_photo/a.jpg",
+      "tenants/t1/visit_photo/b.jpg",
+    ]);
+    // Yuklangach qurilmada nusxa qolmaydi.
+    expect(photos.onDevice.size).toBe(0);
+  });
+
+  it("yuklash uzilsa — yuklangan rasm qayta yuklanmaydi, tashrif keyin to'liq ketadi", async () => {
+    const server = fakeServer();
+    const photos = fakePhotos(["local/a.jpg", "local/b.jpg"]);
+    let offline = true;
+    const upload = vi.fn(async (key: string) => {
+      if (key === "local/b.jpg" && offline) throw new ApiError(0, "network", "");
+      return photos.sync.upload(key);
+    });
+    let now = 1_000;
+    const queue = new VisitQueue(makeStore(), server.send, () => now, {
+      upload,
+      remove: photos.sync.remove,
+    });
+    const item = await queue.enqueue(draft({ photo_keys: ["local/a.jpg", "local/b.jpg"] }));
+    expect(await queue.sync()).toMatchObject({ sent: 0, remaining: 1 });
+    expect(server.send).not.toHaveBeenCalled();
+    const [queued] = await queue.list();
+    expect(queued?.payload.photo_keys).toEqual(["tenants/t1/visit_photo/a.jpg", "local/b.jpg"]);
+    expect(queued?.attempts).toBe(1);
+
+    offline = false;
+    now += backoffMs(1) + 1;
+    expect(await queue.sync()).toMatchObject({ sent: 1, remaining: 0 });
+    expect(photos.uploaded).toEqual(["local/a.jpg", "local/b.jpg"]);
+    expect(server.saved.get(item.client_ref)?.photo_keys).toEqual([
+      "tenants/t1/visit_photo/a.jpg",
+      "tenants/t1/visit_photo/b.jpg",
+    ]);
+  });
+
+  it("qurilmada nusxasi qolmagan rasm tashlab ketiladi — mahalliy kalit serverga ketmaydi", async () => {
+    const server = fakeServer();
+    const photos = fakePhotos(["local/a.jpg"]);
+    const queue = new VisitQueue(makeStore(), server.send, Date.now, photos.sync);
+    const item = await queue.enqueue(draft({ photo_keys: ["local/a.jpg", "local/lost.jpg"] }));
+    await queue.sync();
+    expect(server.saved.get(item.client_ref)?.photo_keys).toEqual(["tenants/t1/visit_photo/a.jpg"]);
+  });
+
+  it("rasm turi rad etilsa (422) tashrif 'failed' bo'ladi, rasm qurilmada qoladi", async () => {
+    const server = fakeServer();
+    const photos = fakePhotos(["local/a.jpg"]);
+    const queue = new VisitQueue(makeStore(), server.send, Date.now, {
+      upload: async () => {
+        throw new ApiError(422, "files.bad_type", "");
+      },
+      remove: photos.sync.remove,
+    });
+    await queue.enqueue(draft({ photo_keys: ["local/a.jpg"] }));
+    expect(await queue.sync()).toMatchObject({ sent: 0, failed: 1 });
+    const [queued] = await queue.list();
+    expect(queued).toMatchObject({ status: "failed", last_error: "files.bad_type" });
+    expect(photos.onDevice.has("local/a.jpg")).toBe(true);
+  });
+
+  it("discard yuborilmagan tashrifning mahalliy rasmlarini ham o'chiradi", async () => {
+    const photos = fakePhotos(["local/a.jpg"]);
+    const queue = new VisitQueue(makeStore(), fakeServer().send, Date.now, photos.sync);
+    const item = await queue.enqueue(
+      draft({ photo_keys: ["local/a.jpg", "tenants/t1/visit_photo/x.jpg"] }),
+    );
+    await queue.discard(item.client_ref);
+    expect(photos.onDevice.size).toBe(0);
+    expect(photos.sync.remove).toHaveBeenCalledTimes(1);
   });
 });
 

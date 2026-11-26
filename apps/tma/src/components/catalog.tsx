@@ -17,9 +17,16 @@ export function useUnitLabel(): (code: string | null | undefined) => string {
 }
 
 function optionLabel(field: CustomField, value: unknown, pick: (v: never) => string): string {
-  const options = (field.options ?? []) as { value?: unknown; label?: Record<string, string> }[];
-  const opt = options.find((o) => o.value === value);
-  return opt?.label ? pick(opt.label as never) : String(value);
+  // Variantlar shablonda `{code, label}` ko'rinishida (eski yozuvlarda `value` bo'lishi mumkin).
+  const options = (field.options ?? []) as {
+    code?: unknown;
+    value?: unknown;
+    label?: Record<string, string>;
+  }[];
+  const opt = options.find((o) => (o.code ?? o.value) === value);
+  if (opt?.label) return pick(opt.label as never) || String(value);
+  if (typeof value === "boolean") return value ? "✓" : "—";
+  return String(value);
 }
 
 /** Mahsulot atributlari qisqa satrda: "Qalinlik: 3 · Nav: A" (yorliqlar custom-fields'dan). */

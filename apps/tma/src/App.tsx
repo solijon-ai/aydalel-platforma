@@ -1,29 +1,65 @@
 import { lazy, Suspense, useEffect, type ComponentType } from "react";
 import { Route, Router, Switch } from "wouter";
 import { useHashLocation } from "wouter/use-hash-location";
-import { go } from "./components/nav";
+import { ErrorBoundary } from "./components/ErrorBoundary";
+import { go, goTab } from "./components/nav";
 import { Centered, Spinner } from "./components/ui";
 import { useI18n } from "./i18n";
 import { startVisitSync } from "./offline/useVisitQueue";
+import More from "./screens/More";
 import { Today } from "./screens/Today";
+import VisitForm from "./screens/VisitForm";
+import Visits from "./screens/Visits";
 import { getInitData, webApp } from "./telegram/webapp";
 
 // Ekranlar alohida bo'laklarda (code-split): birinchi ochilish tez bo'lsin.
-const Deals = lazy(() => import("./screens/Deals"));
-const DealDetail = lazy(() => import("./screens/DealDetail"));
-const Contacts = lazy(() => import("./screens/Contacts"));
-const ContactDetail = lazy(() => import("./screens/ContactDetail"));
-const Inbox = lazy(() => import("./screens/Inbox"));
-const Thread = lazy(() => import("./screens/Thread"));
-const More = lazy(() => import("./screens/More"));
-const PriceLookup = lazy(() => import("./screens/PriceLookup"));
-const Calculator = lazy(() => import("./screens/Calculator"));
-const Visits = lazy(() => import("./screens/Visits"));
-const VisitForm = lazy(() => import("./screens/VisitForm"));
-const Kpi = lazy(() => import("./screens/Kpi"));
-const Notifications = lazy(() => import("./screens/Notifications"));
-const Approvals = lazy(() => import("./screens/Approvals"));
-const QuoteView = lazy(() => import("./screens/QuoteView"));
+// Istisno — dala tashriflari (va ularga olib boradigan "Yana"): ilova ochiq turganda internet
+// uzilsa ham ishlashi shart (7.10), shuning uchun asosiy bo'lakka kiradi.
+const LOADERS = {
+  Deals: () => import("./screens/Deals"),
+  DealDetail: () => import("./screens/DealDetail"),
+  Contacts: () => import("./screens/Contacts"),
+  ContactDetail: () => import("./screens/ContactDetail"),
+  Inbox: () => import("./screens/Inbox"),
+  Thread: () => import("./screens/Thread"),
+  Warehouse: () => import("./screens/Warehouse"),
+  PriceLookup: () => import("./screens/PriceLookup"),
+  Calculator: () => import("./screens/Calculator"),
+  Kpi: () => import("./screens/Kpi"),
+  Notifications: () => import("./screens/Notifications"),
+  Approvals: () => import("./screens/Approvals"),
+  QuoteView: () => import("./screens/QuoteView"),
+  Objections: () => import("./screens/Objections"),
+};
+
+const Deals = lazy(LOADERS.Deals);
+const DealDetail = lazy(LOADERS.DealDetail);
+const Contacts = lazy(LOADERS.Contacts);
+const ContactDetail = lazy(LOADERS.ContactDetail);
+const Inbox = lazy(LOADERS.Inbox);
+const Thread = lazy(LOADERS.Thread);
+const Warehouse = lazy(LOADERS.Warehouse);
+const PriceLookup = lazy(LOADERS.PriceLookup);
+const Calculator = lazy(LOADERS.Calculator);
+const Kpi = lazy(LOADERS.Kpi);
+const Notifications = lazy(LOADERS.Notifications);
+const Approvals = lazy(LOADERS.Approvals);
+const QuoteView = lazy(LOADERS.QuoteView);
+const Objections = lazy(LOADERS.Objections);
+
+/**
+ * Birinchi ekran chizilgach qolgan bo'laklar fonda yuklab qo'yiladi: keyin internet uzilsa ham
+ * ekranlar orasida o'tish ishlaydi. Yuklanmasa — jim (ochilganda ErrorBoundary qayta urinadi).
+ */
+function usePreloadScreens() {
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (navigator.onLine === false) return;
+      for (const load of Object.values(LOADERS)) void load().catch(() => undefined);
+    }, 4000);
+    return () => clearTimeout(timer);
+  }, []);
+}
 
 const ROUTES: [string, ComponentType][] = [
   ["/deals", Deals],
@@ -34,6 +70,7 @@ const ROUTES: [string, ComponentType][] = [
   ["/inbox", Inbox],
   ["/inbox/:id", Thread],
   ["/quotes/:id", QuoteView],
+  ["/warehouse", Warehouse],
   ["/more", More],
   ["/more/prices", PriceLookup],
   ["/more/calculator", Calculator],
@@ -42,6 +79,7 @@ const ROUTES: [string, ComponentType][] = [
   ["/more/kpi", Kpi],
   ["/more/notifications", Notifications],
   ["/more/approvals", Approvals],
+  ["/more/objections", Objections],
 ];
 
 /** Bot havolasidan ochish: `startapp=deal_<id>` | `contact_<id>` | `conv_<id>` | `visit`. */
@@ -66,27 +104,30 @@ function DevBanner() {
 export function App() {
   const { t } = useI18n();
   useStartParam();
+  usePreloadScreens();
   useEffect(() => startVisitSync(), []);
   return (
     <Router hook={useHashLocation}>
       <DevBanner />
-      <Suspense
-        fallback={
-          <Centered>
-            <Spinner label={t("common.loading")} />
-          </Centered>
-        }
-      >
-        <Switch>
-          <Route path="/" component={Today} />
-          {ROUTES.map(([path, Component]) => (
-            <Route key={path} path={path} component={Component} />
-          ))}
-          <Route>
-            <Today />
-          </Route>
-        </Switch>
-      </Suspense>
+      <ErrorBoundary onHome={() => goTab("/")}>
+        <Suspense
+          fallback={
+            <Centered>
+              <Spinner label={t("common.loading")} />
+            </Centered>
+          }
+        >
+          <Switch>
+            <Route path="/" component={Today} />
+            {ROUTES.map(([path, Component]) => (
+              <Route key={path} path={path} component={Component} />
+            ))}
+            <Route>
+              <Today />
+            </Route>
+          </Switch>
+        </Suspense>
+      </ErrorBoundary>
     </Router>
   );
 }

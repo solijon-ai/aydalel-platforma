@@ -50,11 +50,12 @@ export function QuickDealSheet({
   };
 
   return (
-    <Sheet open={open} onClose={onClose} title={t("deals.new")}>
+    <Sheet open={open} onClose={onClose} title={t("deals.new")} dirty={Boolean(title.trim())}>
       <input
         className="input"
         autoFocus
         placeholder={t("deals.title_placeholder")}
+        aria-label={t("deals.new")}
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         onKeyDown={(e) => e.key === "Enter" && submit()}

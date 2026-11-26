@@ -97,6 +97,20 @@ export function useContact(id: string | null | undefined) {
   });
 }
 
+/**
+ * Kompaniya sozlamalari (`tenant.read` ruxsati kerak) — masalan `phone_country_code`.
+ * Ruxsat bo'lmasa so'rov yuborilmaydi; chaqiruvchi zaxira yo'lni o'zi tanlaydi.
+ */
+export function useTenantSettings(enabled: boolean) {
+  return useQuery({
+    queryKey: ["tenant", "settings"] as const,
+    queryFn: ({ signal }) =>
+      api.get<Record<string, unknown>>("/tenant/settings", undefined, signal),
+    enabled,
+    staleTime: 10 * 60_000,
+  });
+}
+
 export function invalidateLists(qc: QueryClient, ...resources: string[]): Promise<void> {
   return qc.invalidateQueries({
     predicate: (q) => {

@@ -2,7 +2,15 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useParams } from "wouter";
 import { api, ApiError } from "../api/client";
-import { invalidateLists, keys, useContact, useItem, useList, useStages } from "../api/queries";
+import {
+  invalidateLists,
+  keys,
+  useContact,
+  useItem,
+  useList,
+  useStages,
+  useTenantSettings,
+} from "../api/queries";
 import type {
   Conversation,
   Deal,
@@ -31,13 +39,14 @@ import {
   Spinner,
 } from "../components/ui";
 import { useI18n } from "../i18n";
-import { addDecimal, formatNumber } from "../lib/money";
+import { addDecimal, formatMoney, formatNumber, isPositive } from "../lib/money";
 import { isPast, useNow } from "../lib/clock";
 import { formatDateTime } from "../lib/time";
 import { confirmAction, haptic } from "../telegram/webapp";
 import {
   AddItemSheet,
   CreditRequestSheet,
+  DiscountSheet,
   LostReasonSheet,
   NextStepSheet,
   ReserveSheet,
@@ -48,6 +57,7 @@ type SheetState =
   | { kind: "credit"; stage: Stage; message: string }
   | { kind: "next" }
   | { kind: "item" }
+  | { kind: "discount"; item: DealItem; title: string }
   | { kind: "reserve"; item: DealItem; unitCode: string | null | undefined }
   | null;
 
@@ -59,6 +69,7 @@ function ItemRow({
   canReserve,
   reserved,
   onReserve,
+  onDiscount,
   onDelete,
 }: {
   item: DealItem;
@@ -66,48 +77,73 @@ function ItemRow({
   canReserve: boolean;
   reserved: string | null;
   onReserve: (unitCode: string | null | undefined) => void;
+  onDiscount?: (title: string) => void;
   onDelete?: () => void;
 }) {
   const { pick, lang, t } = useI18n();
   const product = useItem<Product>("products", item.product_id);
   const unit = useUnitLabel();
+  const title = pick(product.data?.name) || item.description || "—";
+  const hasDiscount = isPositive(item.discount_amount);
+  const showReserve = !reserved && canReserve && Boolean(item.product_id);
+  const hasActions = showReserve || Boolean(onDiscount) || Boolean(onDelete);
   return (
-    <div className="row">
-      <span className="row-main">
-        <span className="row-title">{pick(product.data?.name) || item.description || "—"}</span>
-        <span className="row-sub">
-          {formatNumber(item.quantity, lang)} {unit(item.unit_code)} ×{" "}
-          <Money value={item.unit_price} currency={currency} />
-        </span>
-      </span>
-      <span className="row-right stack-right">
-        <Money value={item.total} currency={currency} />
-        <span className="row-actions-inline">
-          {reserved ? (
+    <div className="row item-row">
+      <div className="item-line">
+        <span className="row-main">
+          <span className="row-title">{title}</span>
+          <span className="row-sub">
+            {formatNumber(item.quantity, lang)} {unit(item.unit_code)} ×{" "}
+            <Money value={item.unit_price} currency={currency} />
+          </span>
+          {hasDiscount && (
+            <span className="row-sub warn-text">
+              {t("deals.discount_sub", {
+                amount: formatMoney(item.discount_amount, currency, lang),
+              })}
+            </span>
+          )}
+          {reserved && (
             <span className="row-sub">
               {t("deals.reserved_qty", {
                 qty: `${formatNumber(reserved, lang)} ${unit(item.unit_code)}`,
               })}
             </span>
-          ) : (
-            canReserve &&
-            item.product_id && (
-              <button
-                type="button"
-                className="link-btn"
-                onClick={() => onReserve(product.data?.unit_code ?? item.unit_code)}
-              >
-                {t("deals.reserve")}
-              </button>
-            )
+          )}
+        </span>
+        <span className="row-right">
+          <Money value={item.total} currency={currency} />
+        </span>
+      </div>
+      {hasActions && (
+        // Har amal alohida, 44 px bosish maydoni bilan (bitta qatorga siqilmaydi).
+        <div className="item-actions">
+          {showReserve && (
+            <button
+              type="button"
+              className="link-btn"
+              onClick={() => onReserve(product.data?.unit_code ?? item.unit_code)}
+            >
+              {t("deals.reserve")}
+            </button>
+          )}
+          {onDiscount && (
+            <button type="button" className="link-btn" onClick={() => onDiscount(title)}>
+              {t("deals.discount")}
+            </button>
           )}
           {onDelete && (
-            <button type="button" className="link-btn danger-text" onClick={onDelete}>
+            <button
+              type="button"
+              className="icon-btn danger"
+              aria-label={t("deals.delete_item")}
+              onClick={onDelete}
+            >
               ×
             </button>
           )}
-        </span>
-      </span>
+        </div>
+      )}
     </div>
   );
 }
@@ -172,6 +208,13 @@ function ScriptChecklist({ dealId, canEdit }: { dealId: string; canEdit: boolean
       ))}
     </Section>
   );
+}
+
+/** Sozlamadagi son (10, "10", "7.5") → o'nlik satr; yaroqsiz bo'lsa null. */
+function decimalSetting(value: unknown): string | null {
+  if (typeof value === "number" && Number.isFinite(value) && value >= 0) return String(value);
+  if (typeof value === "string" && /^\d+(\.\d+)?$/.test(value.trim())) return value.trim();
+  return null;
 }
 
 export default function DealDetail() {
@@ -293,6 +336,30 @@ export default function DealDetail() {
       ),
   });
 
+  // Chegirma: alohida so'rov endpointi yo'q — pozitsiya chegirmasi saqlanadi, chegaradan oshsa
+  // backend o'zi rahbarga tasdiq so'rovi ochadi (bitim `approval_status = pending`).
+  const settings = useTenantSettings(can("tenant.read") && canManage);
+  const maxDiscountPct = decimalSetting(settings.data?.max_discount_pct);
+  const discount = useMutation({
+    mutationFn: async (v: { itemId: string; amount: string }) => {
+      await api.patch<DealItem>(`/deals/${id}/items/${v.itemId}`, { discount_amount: v.amount });
+      // Tasdiq kerak bo'lgan-bo'lmaganini bitimning yangi holatidan bilamiz.
+      return api.get<Deal>(`/deals/${id}`).catch(() => null);
+    },
+    onSuccess: (next) => {
+      setSheet(null);
+      void qc.invalidateQueries({ queryKey: itemsKey });
+      void invalidateLists(qc, "approvals");
+      refreshDeal(next ?? undefined);
+      const pending = next?.approval_status === "pending";
+      toast.show(
+        t(pending ? "deals.discount_sent" : "deals.discount_saved"),
+        pending ? "info" : "ok",
+      );
+    },
+    onError,
+  });
+
   const deleteItem = useMutation({
     mutationFn: (itemId: string) => api.del(`/deals/${id}/items/${itemId}`),
     onSuccess: () => {
@@ -326,14 +393,32 @@ export default function DealDetail() {
     onError,
   });
 
+  // Mavjud narx takliflari (qayta ochish uchun). Yangisi faqat aniq tasdiq bilan yaratiladi.
+  const quotes = useList<Quote>("quotes", { deal_id: id, limit: 50 }, { enabled: Boolean(id) });
+  const quoteList = useMemo(
+    () =>
+      (quotes.data?.items ?? []).slice().sort((a, b) => b.created_at.localeCompare(a.created_at)),
+    [quotes.data],
+  );
   const quote = useMutation({
     mutationFn: () => api.post<Quote>("/quotes/from-deal", { deal_id: id, lang }),
-    onSuccess: (q) => go(`/quotes/${q.id}`),
+    onSuccess: (q) => {
+      void invalidateLists(qc, "quotes");
+      toast.show(t("deals.quote_created"));
+      go(`/quotes/${q.id}`);
+    },
     onError,
   });
+  const newQuote = async () => {
+    if (quote.isPending) return;
+    const message = quoteList.length
+      ? t("deals.quote_new_confirm_more", { count: quoteList.length })
+      : t("deals.quote_new_confirm");
+    if (await confirmAction(message)) quote.mutate();
+  };
 
   const pickStage = async (stage: Stage) => {
-    if (!d || stage.id === d.stage_id || !canManage) return;
+    if (!d || stage.id === d.stage_id || !canManage || move.isPending) return;
     if (stage.kind === "lost") return setSheet({ kind: "lost", stage });
     if (stage.kind === "won" && !(await confirmAction(t("deals.confirm_won")))) return;
     move.mutate({ stage });
@@ -360,6 +445,7 @@ export default function DealDetail() {
   }
 
   const phone = contact.data?.phone;
+  const hasItems = (items.data?.length ?? 0) > 0;
 
   return (
     <Screen title={d.title} back="/deals">
@@ -439,6 +525,8 @@ export default function DealDetail() {
               key={s.id}
               active={s.id === d.stage_id}
               tone={s.kind === "won" ? "won" : s.kind === "lost" ? "lost" : "open"}
+              // Bosqich almashayotganda ikkinchi bosish ikkinchi so'rov yubormasin.
+              disabled={move.isPending || (!canManage && s.id !== d.stage_id)}
               onClick={() => void pickStage(s)}
             >
               {pick(s.name)}
@@ -476,6 +564,7 @@ export default function DealDetail() {
         }
       >
         {items.isLoading && <Spinner />}
+        {items.error && <ErrorBox error={items.error} onRetry={() => void items.refetch()} />}
         {items.data?.length === 0 && <Empty icon="🧱" text={t("deals.no_items")} />}
         {(items.data ?? []).map((it) => (
           <ItemRow
@@ -485,6 +574,11 @@ export default function DealDetail() {
             canReserve={canReserve}
             reserved={it.product_id ? (reservedByProduct.get(it.product_id) ?? null) : null}
             onReserve={(unitCode) => setSheet({ kind: "reserve", item: it, unitCode })}
+            onDiscount={
+              canManage && isOpen
+                ? (title) => setSheet({ kind: "discount", item: it, title })
+                : undefined
+            }
             onDelete={
               canManage && isOpen
                 ? () =>
@@ -506,13 +600,47 @@ export default function DealDetail() {
       </Section>
 
       {hasModule("sales_method") && can("sales_method.read") && (
-        <ScriptChecklist dealId={d.id} canEdit={canManage} />
+        <>
+          <ScriptChecklist dealId={d.id} canEdit={canManage} />
+          <Section>
+            <Row
+              left={<Icon name="help" />}
+              title={t("more.objections")}
+              onClick={() => go("/more/objections")}
+              chevron
+            />
+          </Section>
+        </>
       )}
 
-      {(items.data?.length ?? 0) > 0 && (
+      <Section title={t("deals.quotes")}>
+        {quotes.isLoading && <Spinner />}
+        {quotes.error && <ErrorBox error={quotes.error} onRetry={() => void quotes.refetch()} />}
+        {quotes.data && quoteList.length === 0 && (
+          <Empty
+            icon="📄"
+            text={hasItems ? t("deals.quotes_empty") : t("deals.quote_needs_items")}
+          />
+        )}
+        {quoteList.map((q) => (
+          <Row
+            key={q.id}
+            left={<Icon name="doc" size={18} />}
+            title={q.number ? t("deals.quote_number", { number: q.number }) : t("quote.title")}
+            subtitle={[
+              formatDateTime(q.created_at, lang),
+              t(`quote.status.${q.status ?? "draft"}`),
+            ].join(" · ")}
+            right={<Money value={q.total} currency={q.currency} />}
+            onClick={() => go(`/quotes/${q.id}`)}
+            chevron
+          />
+        ))}
+      </Section>
+      {canManage && hasItems && (
         <div className="stack">
-          <Button variant="secondary" busy={quote.isPending} onClick={() => quote.mutate()}>
-            <Icon name="doc" size={18} /> {t("deals.make_quote")}
+          <Button variant="secondary" busy={quote.isPending} onClick={() => void newQuote()}>
+            <Icon name="doc" size={18} /> {t("deals.quote_new")}
           </Button>
         </div>
       )}
@@ -534,6 +662,20 @@ export default function DealDetail() {
           onClose={() => setSheet(null)}
           busy={credit.isPending}
           onSubmit={(reason) => credit.mutate(reason)}
+        />
+      )}
+      {sheet?.kind === "discount" && (
+        <DiscountSheet
+          open
+          onClose={() => setSheet(null)}
+          item={sheet.item}
+          title={sheet.title}
+          currency={d.currency}
+          dealGross={d.gross_amount}
+          dealDiscount={d.discount_amount}
+          maxPct={maxDiscountPct}
+          busy={discount.isPending}
+          onSubmit={(amount) => discount.mutate({ itemId: sheet.item.id, amount })}
         />
       )}
       {sheet?.kind === "next" && (

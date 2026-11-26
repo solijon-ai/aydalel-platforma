@@ -140,10 +140,17 @@ h2 {
   text-overflow: ellipsis;
 }
 .header-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin: -4px 0 -4px -10px;
+  padding-bottom: 4px;
   font-size: 30px;
   line-height: 1;
   color: var(--link);
-  padding: 0 6px 4px 0;
+  flex-shrink: 0;
 }
 .header-actions {
   display: flex;
@@ -542,8 +549,9 @@ h2 {
 .scroll-x {
   overflow-x: auto;
   scrollbar-width: none;
-  margin: 0 -12px;
-  padding: 0 12px;
+  /* vertikal zaxira: chiplarning 44 px bosish maydoni kesilmasin */
+  margin: -6px -12px;
+  padding: 6px 12px;
 }
 .scroll-x::-webkit-scrollbar {
   display: none;
@@ -658,7 +666,8 @@ h2 {
 }
 .search-input {
   width: 100%;
-  padding: 10px 36px;
+  min-height: 44px;
+  padding: 10px 44px 10px 36px;
   border-radius: var(--radius);
   border: 0;
   background: var(--card);
@@ -670,9 +679,11 @@ h2 {
 }
 .search-clear {
   position: absolute;
-  right: 8px;
-  width: 28px;
-  height: 28px;
+  right: 0;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  transform: translateY(-50%);
   font-size: 20px;
   color: var(--hint);
   text-align: center;
@@ -957,9 +968,12 @@ h2 {
   display: flex;
   gap: 6px;
 }
+.composer-tools {
+  padding: 2px 0;
+}
 .composer-tools .chip {
-  padding: 4px 10px;
-  font-size: 12px;
+  padding: 8px 12px;
+  font-size: 13px;
 }
 .composer-row {
   display: flex;
@@ -1008,4 +1022,322 @@ h2 {
 .stage-chips .chip {
   font-size: 13px;
   padding: 6px 12px;
+}
+
+/* Ombor: yuk chiqarish va bron qatorlari (matn + holat + amal tugmasi) */
+.wh-row {
+  align-items: center;
+  gap: 10px;
+}
+.wh-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+.wh-row .btn-small {
+  min-height: 44px;
+  padding-inline: 14px;
+}
+.wh-qty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  white-space: nowrap;
+}
+.wh-qty small {
+  color: var(--hint);
+  font-size: 12px;
+}
+.text-danger {
+  color: var(--danger);
+}
+
+/* --- Bosish maydoni: ko'rinish ixcham, bosiladigan joy kamida 44×44 px --- */
+.check,
+.icon-btn,
+.link-btn,
+.btn-small,
+.chip {
+  position: relative;
+}
+.check::after,
+.icon-btn::after,
+.link-btn::after,
+.btn-small::after,
+.chip::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+.icon-btn.danger {
+  width: 44px;
+  height: 44px;
+  margin: -6px -8px -6px 0;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--danger);
+}
+.section-head .link-btn,
+.header-actions .link-btn {
+  padding: 6px 0;
+}
+
+/* --- Klaviatura fokusi --- */
+button:focus-visible,
+a:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.row-button:focus-visible,
+.tab:focus-visible {
+  outline-offset: -2px;
+}
+
+/* --- Animatsiyani kamaytirish (tizim sozlamasi) --- */
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .sheet-backdrop,
+  .toast {
+    animation: none;
+  }
+  .btn:active:not(:disabled) {
+    transform: none;
+  }
+  .progress-bar {
+    transition: none;
+  }
+  .spinner {
+    animation-duration: 1.6s;
+  }
+}
+
+/* Qurilish obyekti qatori: tashrif yozish (chap) va yo'l/xarita (o'ng) — alohida tugmalar */
+.obj-row {
+  align-items: stretch;
+  gap: 4px;
+  padding-right: 4px;
+}
+.obj-row .row-main {
+  gap: 3px;
+  justify-content: center;
+  min-height: 44px;
+}
+.obj-actions {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.obj-action {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 8px;
+  color: var(--link);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: center;
+}
+
+/* Uzun qiymatli kalit–qiymat qatori (mijoz xotirasi): qiymat o'ngda, bir necha qatorga sig'adi */
+.kv-wrap {
+  align-items: flex-start;
+}
+.kv-value {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  min-width: 0;
+  text-align: right;
+}
+.kv-value .row-sub {
+  white-space: normal;
+}
+
+/* Maydon ostidagi xato va izoh */
+.field-error,
+.field-note {
+  margin: -6px 4px 0;
+  font-size: 13px;
+}
+.field-error {
+  color: var(--danger);
+}
+.field-note {
+  color: var(--hint);
+}
+.input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+.field-notes:empty {
+  display: none;
+}
+
+/* Pastki oyna ochiq: orqadagi sahifa aylanmaydi */
+body.scroll-locked {
+  overflow: hidden;
+}
+.sheet {
+  overscroll-behavior: contain;
+}
+
+/* Bitim pozitsiyasi: yuqorida nom va summa, pastda amallar qatori */
+.item-row {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+}
+.item-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.item-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 20px;
+  min-height: 32px;
+}
+.item-actions .icon-btn.danger {
+  margin: -6px -8px -6px -8px;
+}
+
+/* Tasdiq so'rovi (qaror qiluvchi uchun): matn ustida, ikkita teng tugma ostida */
+.approval-row {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+.approval-row .row-main {
+  gap: 2px;
+}
+.approval-facts {
+  white-space: normal;
+  color: var(--text);
+}
+.approval-actions {
+  display: flex;
+  gap: 8px;
+}
+.approval-actions .btn-small {
+  flex: 1;
+  min-height: 44px;
+}
+
+/* E'tirozlar kutubxonasi: sarlavha oddiy registrda, javob bir necha qatorli */
+.objection-title {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 15px;
+  color: var(--text);
+}
+.objection-answer {
+  display: block;
+  white-space: normal;
+  line-height: 1.45;
+}
+
+.contact-notes {
+  white-space: pre-wrap;
+  font-size: 14px;
+}
+
+/* Tashrif rasmlari: kichik ko'rinish va olib tashlash tugmasi (44 px bosish maydoni) */
+.photo-thumb {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  border-radius: 10px;
+  overflow: visible;
+  background: var(--card);
+  flex-shrink: 0;
+}
+.photo-thumb img,
+.photo-thumb-empty {
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  object-fit: cover;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--hint);
+}
+.photo-remove {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 8px 12px 0 0;
+  isolation: isolate;
+  color: #fff;
+  font-size: 16px;
+  line-height: 1;
+}
+.photo-remove::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 4px;
+  right: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+}
+.photos {
+  gap: 14px 12px;
+  padding-top: 6px;
+}
+
+.notification-title {
+  white-space: normal;
+}
+
+/* Yuborilmagan xabar: sababi ko'rinadi, qayta yuborish tugmasi 44 px */
+.bubble-failed {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.bubble-in .bubble-failed {
+  color: var(--danger);
+}
+.bubble-resend {
+  min-height: 44px;
+  padding: 0 4px;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.obj-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Ro'yxat ichidagi chiplar qatori (filtrlar): manfiy chetlarsiz, o'z ichki bo'shlig'i bilan */
+.list > .chips.scroll-x {
+  margin: 0;
+  padding: 8px 12px;
+}
+/* Bo'lim sarlavhasidagi amal: bosish maydoni asosan yuqoriga kengayadi, birinchi qatorni yopmaydi */
+.section-head .link-btn::after {
+  top: calc(50% - 6px);
 }

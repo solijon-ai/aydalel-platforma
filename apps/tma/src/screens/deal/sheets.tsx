@@ -1,18 +1,28 @@
-// Bitim kartasidagi pastki oynalar: yo'qotish sababi, qarz so'rovi, keyingi qadam,
-// mahsulot qo'shish, bron.
+// Bitim kartasidagi pastki oynalar: yo'qotish sababi, qarz so'rovi, chegirma (tasdiq so'rovi),
+// keyingi qadam, mahsulot qo'shish, bron.
 
 import { useMemo, useState } from "react";
 import { useList, useLostReasons } from "../../api/queries";
-import type { Product, StockBatch } from "../../api/types";
+import type { DealItem, Product, StockBatch } from "../../api/types";
 import {
   batchFree,
   ProductSearch,
   useAttributesText,
   useUnitLabel,
 } from "../../components/catalog";
-import { Button, Chip, Empty, Field, Money, Sheet, Spinner } from "../../components/ui";
+import { Button, Chip, Empty, ErrorBox, Field, Money, Sheet, Spinner } from "../../components/ui";
 import { useI18n, type MessageKey } from "../../i18n";
-import { formatNumber, isPositive, normalizeDecimalInput } from "../../lib/money";
+import {
+  addDecimal,
+  compareDecimal,
+  formatNumber,
+  isPositive,
+  mulDecimal,
+  negate,
+  normalizeDecimalInput,
+  percentOf,
+  shareOf,
+} from "../../lib/money";
 import { addDays, fromLocalInput, toLocalInput, tomorrowAt10 } from "../../lib/time";
 
 const CATEGORY_LABEL: Record<string, MessageKey> = {
@@ -49,8 +59,25 @@ export function LostReasonSheet({
   }, [reasons.data, pick]);
 
   return (
-    <Sheet open={open} onClose={onClose} title={t("deals.lost_reason")}>
+    <Sheet
+      open={open}
+      onClose={onClose}
+      title={t("deals.lost_reason")}
+      dirty={Boolean(reason || note.trim())}
+    >
       {reasons.isLoading && <Spinner />}
+      {/* Sabablar bo'lmasa tugma abadiy o'chiq qolardi — nega ekani va chiqish yo'li aytiladi. */}
+      {reasons.error && (
+        <>
+          <p className="warn-text">{t("deals.lost_reasons_error")}</p>
+          <ErrorBox error={reasons.error} onRetry={() => void reasons.refetch()} />
+        </>
+      )}
+      {reasons.data && grouped.length === 0 && (
+        <p className="warn-text" role="status">
+          {t("deals.lost_reasons_empty")}
+        </p>
+      )}
       {grouped.map(([cat, items]) => (
         <div key={cat} className="group">
           <div className="group-label">{t(CATEGORY_LABEL[cat] ?? "lost.category.other")}</div>
@@ -67,6 +94,7 @@ export function LostReasonSheet({
         className="input"
         rows={2}
         placeholder={t("deals.lost_note")}
+        aria-label={t("deals.lost_note")}
         value={note}
         onChange={(e) => setNote(e.target.value)}
       />
@@ -78,6 +106,9 @@ export function LostReasonSheet({
       >
         {t("deals.mark_lost")}
       </Button>
+      {!reason && grouped.length > 0 && (
+        <p className="muted small">{t("deals.lost_pick_reason")}</p>
+      )}
     </Sheet>
   );
 }
@@ -98,12 +129,18 @@ export function CreditRequestSheet({
   const { t } = useI18n();
   const [reason, setReason] = useState("");
   return (
-    <Sheet open={open} onClose={onClose} title={t("deals.credit_blocked")}>
+    <Sheet
+      open={open}
+      onClose={onClose}
+      title={t("deals.credit_blocked")}
+      dirty={Boolean(reason.trim())}
+    >
       <p className="muted">{message}</p>
       <textarea
         className="input"
         rows={3}
         placeholder={t("deals.credit_reason")}
+        aria-label={t("deals.credit_reason")}
         value={reason}
         onChange={(e) => setReason(e.target.value)}
       />
@@ -147,7 +184,7 @@ export function NextStepSheet({
   const [quickDates] = useState(quickDateOptions);
   const kindTitle = (k: StepKind) => t(`step.${k}` as MessageKey);
   return (
-    <Sheet open={open} onClose={onClose} title={t("deals.next_step")}>
+    <Sheet open={open} onClose={onClose} title={t("deals.next_step")} dirty={Boolean(title.trim())}>
       <div className="chips wrap">
         {STEP_KINDS.map((k) => (
           <Chip key={k} active={kind === k} onClick={() => setKind(k)}>
@@ -158,6 +195,7 @@ export function NextStepSheet({
       <input
         className="input"
         placeholder={kindTitle(kind)}
+        aria-label={t("deals.next_step_title")}
         value={title}
         onChange={(e) => setTitle(e.target.value)}
       />
@@ -171,6 +209,7 @@ export function NextStepSheet({
       <input
         className="input"
         type="datetime-local"
+        aria-label={t("deals.next_step_at")}
         value={due}
         onChange={(e) => setDue(e.target.value)}
       />
@@ -408,4 +447,132 @@ export function ReserveSheet({
 
 function trimDecimal(value: string): string {
   return value.includes(".") ? value.replace(/\.?0+$/, "") : value;
+}
+
+const DISCOUNT_PERCENTS = [3, 5, 10, 15];
+
+/**
+ * Pozitsiyaga chegirma. Alohida "so'rov" endpointi yo'q: chegirma saqlanadi, bitim bo'yicha
+ * chegirma kompaniya chegarasidan (`max_discount_pct`) oshsa yoki narx minimaldan past bo'lsa,
+ * backend o'zi rahbarga tasdiq so'rovi ochadi (bitim "Tasdiq kutilmoqda" holatiga o'tadi).
+ */
+export function DiscountSheet({
+  open,
+  onClose,
+  item,
+  title,
+  currency,
+  dealGross,
+  dealDiscount,
+  maxPct,
+  busy,
+  onSubmit,
+}: {
+  open: boolean;
+  onClose: () => void;
+  item: DealItem;
+  title: string;
+  currency: string | null | undefined;
+  /** Bitimning chegirmasiz summasi va joriy chegirmasi — chegara bitim bo'yicha hisoblanadi. */
+  dealGross: string | null | undefined;
+  dealDiscount: string | null | undefined;
+  /** Kompaniya chegarasi (%); sozlamani o'qishga ruxsat bo'lmasa null. */
+  maxPct: string | null;
+  busy?: boolean;
+  onSubmit: (discountAmount: string) => void;
+}) {
+  const { t, lang } = useI18n();
+  const gross = mulDecimal(item.quantity, item.unit_price, 2);
+  const [value, setValue] = useState(() =>
+    isPositive(item.discount_amount) ? trimDecimal(item.discount_amount) : "",
+  );
+  const normalized = value.trim() === "" ? "0" : normalizeDecimalInput(value);
+  const tooBig = normalized !== null && compareDecimal(normalized, gross) > 0;
+  const valid = normalized !== null && !tooBig;
+  const unchanged = valid && compareDecimal(normalized, item.discount_amount) === 0;
+  const itemShare = valid ? shareOf(normalized, gross) : null;
+  // Bitim bo'yicha jami chegirma ulushi: boshqa pozitsiyalar chegirmasi + shu pozitsiyaniki.
+  const dealShare = valid
+    ? shareOf(
+        addDecimal(addDecimal(dealDiscount ?? "0", negate(item.discount_amount)), normalized),
+        dealGross,
+      )
+    : null;
+  const overLimit = maxPct !== null && dealShare !== null && compareDecimal(dealShare, maxPct) > 0;
+  return (
+    <Sheet open={open} onClose={onClose} title={t("deals.discount")} dirty={!unchanged}>
+      <p className="muted">{title}</p>
+      <div className="offer">
+        <div className="kv">
+          <span className="muted">{t("deals.discount_gross")}</span>
+          <Money value={gross} currency={currency} />
+        </div>
+        <div className="kv">
+          <span className="muted">{t("deals.discount_after")}</span>
+          <span className="bold">
+            <Money
+              value={valid ? addDecimal(gross, negate(normalized)) : gross}
+              currency={currency}
+            />
+            {itemShare && isPositive(itemShare) && (
+              <span className="muted small"> · −{formatNumber(itemShare, lang, 1)}%</span>
+            )}
+          </span>
+        </div>
+      </div>
+      <div className="chips wrap">
+        <Chip active={normalized === "0"} onClick={() => setValue("")}>
+          {t("deals.discount_none")}
+        </Chip>
+        {DISCOUNT_PERCENTS.map((pct) => {
+          const amount = percentOf(gross, pct);
+          return (
+            <Chip
+              key={pct}
+              active={valid && isPositive(normalized) && compareDecimal(normalized, amount) === 0}
+              onClick={() => setValue(trimDecimal(amount))}
+            >
+              {pct}%
+            </Chip>
+          );
+        })}
+      </div>
+      <Field label={t("deals.discount_amount", { currency: currency ?? "" })}>
+        <input
+          className="input"
+          inputMode="decimal"
+          placeholder="0"
+          value={value}
+          aria-invalid={!valid ? true : undefined}
+          onChange={(e) => setValue(e.target.value)}
+        />
+      </Field>
+      {!valid && (
+        <p className="field-error" role="alert">
+          {t(tooBig ? "deals.discount_too_big" : "deals.discount_invalid")}
+        </p>
+      )}
+      {valid && overLimit && dealShare && maxPct ? (
+        <p className="hint warn-text" role="status">
+          {t("deals.discount_over_limit", {
+            pct: formatNumber(dealShare, lang, 1),
+            max: formatNumber(maxPct, lang, 1),
+          })}
+        </p>
+      ) : (
+        <p className="hint muted">
+          {maxPct !== null
+            ? t("deals.discount_hint_limit", { max: formatNumber(maxPct, lang, 1) })
+            : t("deals.discount_hint")}
+        </p>
+      )}
+      <Button
+        busy={busy}
+        disabled={!valid || unchanged}
+        onClick={() => valid && onSubmit(normalized)}
+      >
+        {overLimit ? t("deals.discount_request") : t("common.save")}
+      </Button>
+    </Sheet>
+  );
 }

@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import type { LocalizedText } from "../api/types";
+import { humanizeCode } from "../lib/labels";
 import type { Lang } from "../lib/money";
 import { en } from "./en";
 import { ru } from "./ru";
@@ -50,6 +51,30 @@ export function pickText(value: LocalizedText, lang: Lang): string {
   );
 }
 
+/** Tilga bog'liq ro'yxat (`{"uz": [...], "ru": [...]}`): joriy til, bo'lmasa uz → ru → en → istalgani. */
+export function pickList(
+  value: Record<string, string[] | undefined> | null | undefined,
+  lang: Lang,
+): string[] {
+  if (!value) return [];
+  for (const key of [lang, "uz", "ru", "en", ...Object.keys(value)]) {
+    const list = value[key];
+    const filled = Array.isArray(list) ? list.filter((v) => typeof v === "string" && v.trim()) : [];
+    if (filled.length) return filled;
+  }
+  return [];
+}
+
+/**
+ * Ichki kod (rol, mijoz turi, mashina...) yorlig'i: lug'atda `<prefix>.<code>` bo'lsa tarjimasi,
+ * bo'lmasa kodning o'qiladigan ko'rinishi ("sales_head" → "Sales head").
+ */
+export function codeLabel(lang: Lang, prefix: string, code: string | null | undefined): string {
+  if (!code) return "";
+  const key = `${prefix}.${code}`;
+  return Object.hasOwn(uz, key) ? translate(lang, key as MessageKey) : humanizeCode(code);
+}
+
 function readOverride(): Lang | null {
   try {
     const v = localStorage.getItem(OVERRIDE_KEY);
@@ -63,6 +88,8 @@ interface I18nValue {
   lang: Lang;
   t: (key: MessageKey, params?: Params) => string;
   pick: (value: LocalizedText) => string;
+  /** Ichki kod yorlig'i (`tc("role", "manager")`): tarjima bo'lmasa — o'qiladigan kod. */
+  tc: (prefix: string, code: string | null | undefined) => string;
   /** Foydalanuvchi tanlovi (eslab qolinadi). */
   setLang: (lang: Lang) => void;
   /** Serverdagi `me.locale` — faqat foydalanuvchi o'zi tanlamagan bo'lsa qo'llanadi. */
@@ -99,12 +126,15 @@ export function I18nProvider({ initial, children }: { initial: Lang; children: R
 
   useLayoutEffect(() => {
     currentLang.value = lang;
+    // <html lang> ilova tiliga ergashadi (ekran o'quvchi, defis, shrift tanlovi).
+    document.documentElement.lang = lang;
   }, [lang]);
   const value = useMemo<I18nValue>(
     () => ({
       lang,
       t: (key, params) => translate(lang, key, params),
       pick: (v) => pickText(v, lang),
+      tc: (prefix, code) => codeLabel(lang, prefix, code),
       setLang,
       applyServerLocale,
     }),

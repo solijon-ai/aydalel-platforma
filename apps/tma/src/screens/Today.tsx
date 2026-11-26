@@ -6,7 +6,7 @@ import { invalidateLists, useList } from "../api/queries";
 import type { Deal, Task } from "../api/types";
 import { useAuth } from "../auth/AuthProvider";
 import { Icon, type IconName } from "../components/icons";
-import { go, Screen } from "../components/nav";
+import { Screen, go, goTab, warehouseVisible } from "../components/nav";
 import { useToast } from "../components/toast";
 import {
   Badge,
@@ -19,6 +19,7 @@ import {
   Sheet,
   Spinner,
 } from "../components/ui";
+import { useOpenDeliveries } from "../api/warehouse";
 import { useI18n, type MessageKey } from "../i18n";
 import { useNow } from "../lib/clock";
 import { addDays, endOfToday, formatDateTime, formatTime } from "../lib/time";
@@ -41,8 +42,12 @@ export function Today() {
   const [resultFor, setResultFor] = useState<Task | null>(null);
   const [resultText, setResultText] = useState("");
 
-  const dayEnd = useMemo(() => endOfToday().toISOString(), []);
-  const weekEnd = useMemo(() => addDays(endOfToday(), 7).toISOString(), []);
+  // Kun chegarasi soat bilan birga yangilanadi: ilova tun bo'yi ochiq qolsa ham ertalab
+  // "bugun" kechagi sana bo'lib qolmaydi (kun almashganda qiymat o'zgaradi va so'rov yangilanadi).
+  const now = useNow();
+  const dayKey = new Date(now).setHours(0, 0, 0, 0);
+  const dayEnd = useMemo(() => endOfToday(new Date(dayKey)).toISOString(), [dayKey]);
+  const weekEnd = useMemo(() => addDays(endOfToday(new Date(dayKey)), 7).toISOString(), [dayKey]);
   const tasks = useList<Task>(
     "tasks",
     { status: "open", due_at__lte: dayEnd, limit: 100 },
@@ -56,6 +61,8 @@ export function Today() {
   const inboxOn = hasModule("inbox") && can("inbox.read");
   const convs = useConversations(inboxOn);
   const queue = useVisitQueue();
+  const warehouseOn = warehouseVisible(can, hasModule);
+  const shipments = useOpenDeliveries(warehouseOn);
 
   const complete = useMutation({
     mutationFn: ({ id, result }: { id: string; result?: string }) =>
@@ -71,7 +78,6 @@ export function Today() {
     onSettled: () => invalidateLists(qc, "tasks"),
   });
 
-  const now = useNow();
   const all = tasks.data?.items ?? [];
   const sorted = [...all].sort((a, b) => (a.due_at ?? "").localeCompare(b.due_at ?? ""));
   const overdue = sorted.filter((task) => task.due_at && new Date(task.due_at).getTime() < now);
@@ -143,6 +149,7 @@ export function Today() {
       show: hasModule("stone_tools") && can("stone_tools.use"),
     },
     { icon: "tag", label: "more.prices", to: "/more/prices", show: can("catalog.read") },
+    { icon: "box", label: "tab.warehouse", to: "/warehouse", show: warehouseOn },
   ];
 
   return (
@@ -165,6 +172,29 @@ export function Today() {
             </button>
           ))}
       </div>
+
+      {warehouseOn && (
+        <Section>
+          <Row
+            left={<Icon name="box" />}
+            title={t("today.shipments", { count: shipments.items.length })}
+            subtitle={
+              shipments.error
+                ? errorText(shipments.error, t("error.generic"))
+                : shipments.items.length
+                  ? t("today.shipments_hint")
+                  : t("wh.deliveries.empty")
+            }
+            right={
+              shipments.items.length ? (
+                <Badge tone="warn">{shipments.items.length}</Badge>
+              ) : undefined
+            }
+            onClick={() => goTab("/warehouse")}
+            chevron
+          />
+        </Section>
+      )}
 
       {inboxOn && (unread > 0 || waiting > 0) && (
         <Section>
@@ -215,6 +245,11 @@ export function Today() {
         </>
       )}
 
+      {nextSteps.error && (
+        <Section title={t("today.next_steps")}>
+          <ErrorBox error={nextSteps.error} onRetry={() => void nextSteps.refetch()} />
+        </Section>
+      )}
       {(nextSteps.data?.items.length ?? 0) > 0 && (
         <Section title={t("today.next_steps")}>
           {nextSteps
@@ -232,12 +267,18 @@ export function Today() {
         </Section>
       )}
 
-      <Sheet open={resultFor !== null} onClose={() => setResultFor(null)} title={resultFor?.title}>
+      <Sheet
+        open={resultFor !== null}
+        onClose={() => setResultFor(null)}
+        title={resultFor?.title}
+        dirty={Boolean(resultText.trim())}
+      >
         {resultFor?.description && <p className="muted">{resultFor.description}</p>}
         <textarea
           className="input"
           rows={3}
           placeholder={t("today.result_placeholder")}
+          aria-label={t("today.result_label")}
           value={resultText}
           onChange={(e) => setResultText(e.target.value)}
         />
