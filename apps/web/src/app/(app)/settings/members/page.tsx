@@ -7,7 +7,7 @@ import { api, request, unwrap } from "@/api/client";
 import type { Member, Page, Role } from "@/api/types";
 import { useAuth } from "@/auth/AuthProvider";
 import { DateText, EnumBadge } from "@/components/data/display";
-import { ConfirmDialog } from "@/components/data/Form";
+import { ConfirmDialog, useUnsavedGuard } from "@/components/data/Form";
 import { MemberName, MemberPicker } from "@/components/data/refs";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
@@ -49,6 +49,11 @@ function MemberDialog({
   );
   const [selected, setSelected] = React.useState<string[]>(member?.roles ?? []);
   const [reportsTo, setReportsTo] = React.useState<string | null>(member?.reports_to_id ?? null);
+  // Saqlanmagan o'zgarish bilan yopishda so'raladi (Esc, ×, tashqariga bosish, "Bekor qilish")
+  const snapshot = JSON.stringify({ name, email, phone, telegram, selected, reportsTo });
+  const [initialSnapshot] = React.useState(snapshot);
+  const { requestClose, bar } = useUnsavedGuard(snapshot !== initialSnapshot, onClose);
+
   const [error, setError] = React.useState<unknown>(null);
   const [local, setLocal] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
@@ -96,12 +101,13 @@ function MemberDialog({
   }
 
   return (
-    <Dialog open onOpenChange={(v) => !v && onClose()}>
+    <Dialog open onOpenChange={(v) => !v && requestClose()}>
       <DialogContent
         title={member ? t("common.edit") : t("members.invite")}
         closeLabel={t("common.close")}
         wide
       >
+        {bar}
         <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2" noValidate>
           <Field label={t("field.display_name")} htmlFor="m-name" required>
             <Input id="m-name" value={name} onChange={(e) => setName(e.target.value)} />
@@ -169,7 +175,7 @@ function MemberDialog({
           <div className="sm:col-span-2">
             <InlineError error={error} />
             <DialogFooter>
-              <Button variant="outline" onClick={onClose}>
+              <Button variant="outline" onClick={requestClose}>
                 {t("common.cancel")}
               </Button>
               <Button type="submit" loading={busy}>

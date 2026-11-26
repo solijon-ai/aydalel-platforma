@@ -45,7 +45,7 @@ export default function ExpensesPage() {
           required: true,
         },
         { name: "amount", kind: "decimal", required: true },
-        { name: "currency", kind: "currency", required: true, default: "UZS" },
+        { name: "currency", kind: "currency", required: true },
         { name: "spent_on", kind: "date", required: true },
         {
           name: "method",

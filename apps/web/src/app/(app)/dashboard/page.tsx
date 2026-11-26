@@ -32,6 +32,7 @@ import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 import { AgingCards } from "@/features/AgingCards";
 import { formatRecParams } from "@/features/recommendations";
+import { StatCard } from "@/features/reports";
 import { useI18n } from "@/i18n/I18nProvider";
 import type { MessageKey } from "@/i18n/messages";
 import { cmp, parseDec } from "@/lib/decimal";
@@ -87,16 +88,12 @@ function Kpi({
   hint?: React.ReactNode;
 }) {
   return (
-    <Card>
-      <CardContent className="flex flex-col gap-1 p-4">
-        <p className="text-xs text-muted-foreground">{label}</p>
-        <p className="text-xl font-semibold tabular-nums">{value}</p>
-        <div className="flex flex-wrap items-center gap-2">
-          {delta !== undefined ? <Delta value={delta} /> : null}
-          {hint ? <span className="text-xs text-muted-foreground">{hint}</span> : null}
-        </div>
-      </CardContent>
-    </Card>
+    <StatCard
+      label={label}
+      value={value}
+      hint={hint}
+      extra={delta !== undefined ? <Delta value={delta} /> : undefined}
+    />
   );
 }
 
@@ -497,7 +494,7 @@ export default function DashboardPage() {
                   <TBody>
                     {d.by_owner.map((o) => (
                       <TR key={o.owner_id ?? "none"}>
-                        <TD className="font-medium">{o.name ?? "—"}</TD>
+                        <TD className="whitespace-nowrap font-medium">{o.name ?? "—"}</TD>
                         <BucketCells row={o} currency={cur} margin={Boolean(margin)} />
                       </TR>
                     ))}

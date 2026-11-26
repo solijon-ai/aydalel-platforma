@@ -7,6 +7,7 @@ import * as React from "react";
 import { useAuth } from "@/auth/AuthProvider";
 import { CrudPage } from "@/components/data/CrudPage";
 import { Button } from "@/components/ui/button";
+import { Money } from "@/components/data/display";
 import { DealCreateDialog } from "@/features/deals";
 import { useI18n } from "@/i18n/I18nProvider";
 import { ENUMS } from "@/lib/enums";
@@ -59,13 +60,24 @@ export default function DealsListPage() {
         columns={[
           { key: "title" },
           { key: "stage_id", kind: "ref", ref: "pipeline-stages" },
-          { key: "stage_kind", kind: "enum", enumGroup: "stageKind" },
           { key: "contact_id", kind: "ref", ref: "contacts" },
           { key: "owner_id", kind: "member" },
-          { key: "source_id", kind: "ref", ref: "lead-sources" },
           { key: "amount", kind: "money", currencyKey: "currency" },
           { key: "paid_amount", kind: "money", currencyKey: "currency" },
-          { key: "profit_amount", kind: "money", currencyKey: "currency", margin: true },
+          {
+            key: "profit_amount",
+            kind: "money",
+            currencyKey: "currency",
+            margin: true,
+            sortable: true,
+            // Yo'qotilgan bitimda foyda yo'q — manfiy tannarx chalg'itmasin
+            render: (row) =>
+              row.stage_kind === "lost" ? (
+                <span className="text-muted-foreground">—</span>
+              ) : (
+                <Money value={row.profit_amount} currency={row.currency} />
+              ),
+          },
           { key: "next_step_at", kind: "datetime" },
           { key: "created_at", kind: "date" },
         ]}

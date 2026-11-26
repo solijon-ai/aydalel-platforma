@@ -14,6 +14,17 @@ export function getUiLang(): "uz" | "ru" | "en" {
   return uiLang;
 }
 
+let tenantCurrency: string | undefined;
+
+export function setTenantCurrency(currency: string | null | undefined): void {
+  tenantCurrency = currency || undefined;
+}
+
+/** Kompaniyaning asosiy valyutasi (forma standartlari uchun). */
+export function getTenantCurrency(): string | undefined {
+  return tenantCurrency;
+}
+
 export function setTenantTimeZone(timeZone: string | null | undefined): void {
   tenantTimeZone = timeZone || undefined;
 }

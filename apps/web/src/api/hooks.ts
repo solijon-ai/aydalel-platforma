@@ -25,12 +25,20 @@ export const PAGE_SIZE = 50;
 export function useResourceList<K extends ResourceKey>(
   key: K,
   params: ListParams = {},
-  options: { enabled?: boolean; limit?: number } = {},
+  options: { enabled?: boolean; limit?: number; withTotal?: boolean } = {},
 ) {
   const limit = options.limit ?? PAGE_SIZE;
+  const withTotal = options.withTotal ?? false;
   const query = useInfiniteQuery({
-    queryKey: [key, "list", params, limit],
-    queryFn: ({ pageParam }) => listResource(key, { ...params, limit, cursor: pageParam }),
+    queryKey: [key, "list", params, limit, withTotal],
+    queryFn: ({ pageParam }) =>
+      listResource(key, {
+        ...params,
+        limit,
+        cursor: pageParam,
+        // Jami soni faqat birinchi sahifada so'raladi (keyingilarida o'zgarmaydi)
+        ...(withTotal && !pageParam ? { with_total: true } : {}),
+      }),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (last) => last.next_cursor ?? undefined,
     enabled: options.enabled ?? true,
@@ -38,7 +46,8 @@ export function useResourceList<K extends ResourceKey>(
     placeholderData: keepPreviousData,
   });
   const items: OutOf<K>[] = query.data?.pages.flatMap((p) => p.items) ?? [];
-  return { ...query, items };
+  const total = query.data?.pages[0]?.total ?? null;
+  return { ...query, items, total };
 }
 
 /** Kichik ma'lumotnoma — barcha sahifalar birdaniga. */

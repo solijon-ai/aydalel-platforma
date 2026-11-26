@@ -23,7 +23,7 @@ export default function ProductCostsPage() {
       fields={[
         { name: "product_id", kind: "ref", ref: { resource: "products" }, required: true },
         { name: "cost_price", kind: "decimal", required: true },
-        { name: "currency", kind: "currency", required: true, default: "USD" },
+        { name: "currency", kind: "currency", required: true },
         { name: "valid_from", kind: "date", required: true },
         { name: "source", kind: "text" },
         { name: "batch_ref", kind: "text" },

@@ -17,11 +17,12 @@ export function filterNav(groups: readonly NavGroup[], access: AccessInfo): NavG
 
 /**
  * Rolga mos bosh sahifa: ro'yxatdagi birinchi ochiq sahifa tanlanadi (menyu tartibi emas —
- * ish mazmuni bo'yicha). Direktor — umumiy ekran; hisobot ko'ruvchi (savdo rahbari, marketolog,
- * buxgalter) — ko'rsatkichlar; menejer — bugungi vazifalar; omborchi — yuk chiqarish.
+ * ish mazmuni bo'yicha). Direktor — umumiy ekran; buxgalter — pul oqimi; hisobot ko'ruvchi
+ * (savdo rahbari, marketolog) — ko'rsatkichlar; menejer — bugungi vazifalar; omborchi — yuk chiqarish.
  */
 const HOME_ORDER = [
   "dashboard",
+  "cashflow",
   "reports",
   "tasks",
   "inbox",

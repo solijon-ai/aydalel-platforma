@@ -5,6 +5,12 @@ import type { NavGroup } from "./types";
  * va `src/app/(app)/...` da sahifa yarating.
  * Sahifa ham shu konfiguratsiya bo'yicha himoyalanadi (`RouteGuard`).
  */
+/**
+ * Bitim bo'limlari (bitimlar, takliflar, shartnomalar) — mijozlar bilan ishlaydiganlarga.
+ * Omborchi bitimni faqat ma'lumot sifatida o'qiydi (yuk chiqarish uchun), menyusida ko'rinmaydi.
+ */
+const SALES_WORK = ["crm.read", "deals.manage"] as const;
+
 export const NAV: readonly NavGroup[] = [
   {
     key: "main",
@@ -62,7 +68,8 @@ export const NAV: readonly NavGroup[] = [
         label: "nav.deals",
         icon: "kanban",
         module: "crm",
-        anyOf: ["deals.read"],
+        allOf: ["deals.read"],
+        anyOf: SALES_WORK,
       },
       {
         key: "contacts",
@@ -86,7 +93,8 @@ export const NAV: readonly NavGroup[] = [
         label: "nav.quotes",
         icon: "file",
         module: "crm",
-        anyOf: ["deals.read"],
+        allOf: ["deals.read"],
+        anyOf: SALES_WORK,
       },
       {
         key: "contracts",
@@ -94,7 +102,8 @@ export const NAV: readonly NavGroup[] = [
         label: "nav.contracts",
         icon: "signature",
         module: "crm",
-        anyOf: ["deals.read"],
+        allOf: ["deals.read"],
+        anyOf: SALES_WORK,
       },
       {
         key: "import",
@@ -124,7 +133,8 @@ export const NAV: readonly NavGroup[] = [
         label: "nav.appointments",
         icon: "calendarClock",
         module: "crm",
-        anyOf: ["deals.read"],
+        allOf: ["deals.read"],
+        anyOf: SALES_WORK,
       },
       {
         key: "playbooks",
@@ -148,7 +158,8 @@ export const NAV: readonly NavGroup[] = [
         label: "nav.offers",
         icon: "gift",
         module: "sales_method",
-        anyOf: ["deals.read"],
+        allOf: ["deals.read"],
+        anyOf: SALES_WORK,
       },
       {
         key: "call-scores",
@@ -270,6 +281,14 @@ export const NAV: readonly NavGroup[] = [
     key: "money",
     label: "nav.group.money",
     items: [
+      {
+        key: "cashflow",
+        href: "/money/overview",
+        label: "nav.cashflow",
+        icon: "trend",
+        module: "finance",
+        allOf: ["finance.read", "analytics.read"],
+      },
       {
         key: "payments",
         href: "/money/payments",

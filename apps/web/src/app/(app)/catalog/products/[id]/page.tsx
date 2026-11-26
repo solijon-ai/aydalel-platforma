@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Tag } from "lucide-react";
+import { Tag } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import * as React from "react";
@@ -15,6 +15,7 @@ import type { FormField } from "@/components/data/fields";
 import { FormDialog } from "@/components/data/Form";
 import { Button } from "@/components/ui/button";
 import {
+  BackLink,
   Card,
   CardContent,
   CardHeader,
@@ -76,13 +77,7 @@ export default function ProductDetailPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <Link
-        href="/catalog/products"
-        className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="size-4" />
-        {t("nav.products")}
-      </Link>
+      <BackLink href="/catalog/products" label={t("nav.products")} />
       <PageHeader title={localized(p.name, lang)} description={p.sku ?? undefined} />
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-1">

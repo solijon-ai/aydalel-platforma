@@ -33,7 +33,7 @@ export default function ReturnsPage() {
         { name: "product_id", kind: "ref", ref: { resource: "products" } },
         { name: "quantity", kind: "decimal", required: true },
         { name: "amount", kind: "decimal", required: true },
-        { name: "currency", kind: "currency", required: true, default: "USD" },
+        { name: "currency", kind: "currency", required: true },
         { name: "reason", kind: "textarea", required: true },
       ]}
     />

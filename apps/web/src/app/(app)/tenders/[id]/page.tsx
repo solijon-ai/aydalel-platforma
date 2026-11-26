@@ -1,8 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Check, ExternalLink, Flag, Pencil, X } from "lucide-react";
-import Link from "next/link";
+import { Check, ExternalLink, Flag, Pencil, X } from "lucide-react";
 import { useParams } from "next/navigation";
 import * as React from "react";
 import { api, unwrap, updateResource } from "@/api/client";
@@ -197,6 +196,7 @@ export default function TenderDetailPage() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader
+        back={{ href: "/tenders", label: t("nav.tenders") }}
         title={d.title ?? "—"}
         description={
           <span className="inline-flex flex-wrap items-center gap-2">
@@ -207,12 +207,6 @@ export default function TenderDetailPage() {
         }
         actions={
           <>
-            <Button variant="outline" asChild>
-              <Link href="/tenders">
-                <ArrowLeft />
-                {t("common.back")}
-              </Link>
-            </Button>
             {safeHref(d.url) ? (
               <Button variant="outline" asChild>
                 <a href={safeHref(d.url)} target="_blank" rel="noopener noreferrer">

@@ -6,7 +6,7 @@ import * as React from "react";
 import { api, unwrap } from "@/api/client";
 import type { Role, S } from "@/api/types";
 import { useAuth } from "@/auth/AuthProvider";
-import { ConfirmDialog } from "@/components/data/Form";
+import { ConfirmDialog, useUnsavedGuard } from "@/components/data/Form";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import { Checkbox, Input, Select } from "@/components/ui/input";
@@ -40,11 +40,16 @@ function RoleDialog({
   const [nameEn, setNameEn] = React.useState(names.en ?? "");
   const [requires2fa, setRequires2fa] = React.useState(role?.requires_2fa ?? false);
   const mfaLocked = Boolean(role?.is_system && role.requires_2fa);
+
   const [grants, setGrants] = React.useState<Record<string, Scope>>(() =>
     Object.fromEntries(
       (role?.grants ?? []).map((g) => [g.permission, (g.scope ?? "all") as Scope]),
     ),
   );
+  // Saqlanmagan o'zgarish bilan yopishda so'raladi (Esc, ×, tashqariga bosish, "Bekor qilish")
+  const snapshot = JSON.stringify({ code, nameUz, nameRu, nameEn, requires2fa, grants });
+  const [initialSnapshot] = React.useState(snapshot);
+  const { requestClose, bar } = useUnsavedGuard(snapshot !== initialSnapshot, onClose);
   const [error, setError] = React.useState<unknown>(null);
   const [local, setLocal] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
@@ -87,12 +92,13 @@ function RoleDialog({
   }
 
   return (
-    <Dialog open onOpenChange={(v) => !v && onClose()}>
+    <Dialog open onOpenChange={(v) => !v && requestClose()}>
       <DialogContent
         title={role ? t("roles.edit") : t("roles.create")}
         closeLabel={t("common.close")}
         wide
       >
+        {bar}
         <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label={t("field.code")} htmlFor="r-code" required>
@@ -182,7 +188,7 @@ function RoleDialog({
           ) : null}
           <InlineError error={error} />
           <DialogFooter>
-            <Button variant="outline" onClick={onClose}>
+            <Button variant="outline" onClick={requestClose}>
               {t("common.cancel")}
             </Button>
             <Button type="submit" loading={busy}>

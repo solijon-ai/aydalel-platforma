@@ -1,15 +1,12 @@
 "use client";
 
 import { AudioFile } from "@/features/files";
-import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useResourceItem, useResourceList } from "@/api/hooks";
 import { useAuth } from "@/auth/AuthProvider";
 import { DataTable } from "@/components/data/CrudPage";
 import { DateText, EnumBadge } from "@/components/data/display";
 import { MemberName, RefName } from "@/components/data/refs";
-import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -38,15 +35,8 @@ export default function CallDetailPage() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader
+        back={{ href: "/calls", label: t("nav.calls") }}
         title={`${t("nav.calls")}: ${[c.from_phone, c.to_phone].filter(Boolean).join(" → ")}`}
-        actions={
-          <Button variant="outline" asChild>
-            <Link href="/calls">
-              <ArrowLeft />
-              {t("common.back")}
-            </Link>
-          </Button>
-        }
       />
       <div className="grid gap-4 lg:grid-cols-3">
         <Card>

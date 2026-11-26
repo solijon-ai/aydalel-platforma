@@ -18,7 +18,7 @@ export const PAYMENT_FIELDS: readonly FormField[] = [
     required: true,
   },
   { name: "amount", kind: "decimal", required: true },
-  { name: "currency", kind: "currency", required: true, default: "USD" },
+  { name: "currency", kind: "currency", required: true },
   { name: "contact_id", kind: "ref", ref: { resource: "contacts" } },
   { name: "company_id", kind: "ref", ref: { resource: "companies" } },
   { name: "deal_id", kind: "ref", ref: { resource: "deals" } },

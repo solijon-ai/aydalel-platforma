@@ -1,8 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, ArrowLeft, ExternalLink, FilePlus2, Pencil } from "lucide-react";
-import Link from "next/link";
+import { AlertTriangle, ExternalLink, FilePlus2, Pencil } from "lucide-react";
 import { useParams } from "next/navigation";
 import * as React from "react";
 import { api, unwrap, updateResource } from "@/api/client";
@@ -145,16 +144,11 @@ export default function ShipmentDetailPage() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader
+        back={{ href: "/export/shipments", label: t("nav.exportShipments") }}
         title={`${t("nav.exportShipments")}: ${[s.destination_country, s.destination_port].filter(Boolean).join(" · ")}`}
         description={<EnumBadge group="shipmentStatus" value={s.status} />}
         actions={
           <>
-            <Button variant="outline" asChild>
-              <Link href="/export/shipments">
-                <ArrowLeft />
-                {t("common.back")}
-              </Link>
-            </Button>
             {can("export.manage") ? (
               <Button variant="outline" onClick={() => setEditing(true)}>
                 <Pencil />

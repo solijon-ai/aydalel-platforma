@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useAuth } from "@/auth/AuthProvider";
+import { DateInput } from "@/components/ui/date-input";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/misc";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -14,11 +15,17 @@ export function StatCard({
   value,
   hint,
   tone,
+  extra,
+  compact,
 }: {
   label: string;
   value: React.ReactNode;
   hint?: React.ReactNode;
   tone?: "danger" | "success" | "warning";
+  /** Izoh oldidan chiqadigan belgi (masalan, oldingi davrga nisbatan o'zgarish) */
+  extra?: React.ReactNode;
+  /** Kichik karta (bir qatorda ko'p ko'rsatkich bo'lganda) */
+  compact?: boolean;
 }) {
   return (
     <Card
@@ -28,10 +35,22 @@ export function StatCard({
         tone === "success" && "border-success/40",
       )}
     >
-      <CardContent className="flex flex-col gap-1 p-4">
+      <CardContent className={cn("flex flex-col gap-1", compact ? "p-3" : "p-4")}>
         <p className="text-xs text-muted-foreground">{label}</p>
-        <p className="text-xl font-semibold tabular-nums">{value}</p>
-        {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
+        <p
+          className={cn(
+            "whitespace-nowrap font-semibold tabular-nums",
+            compact ? "text-base" : "text-xl",
+          )}
+        >
+          {value}
+        </p>
+        {extra || hint ? (
+          <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+            {extra}
+            {hint ? <span>{hint}</span> : null}
+          </div>
+        ) : null}
       </CardContent>
     </Card>
   );
@@ -65,20 +84,20 @@ export function DateRangePicker({
     <div className="flex flex-wrap items-end gap-2">
       <label className="flex flex-col gap-1 text-xs text-muted-foreground">
         {t("common.dateFrom")}
-        <Input
-          type="date"
+        <DateInput
           value={value.start}
           max={value.end}
-          onChange={(e) => e.target.value && onChange({ ...value, start: e.target.value })}
+          className="w-36"
+          onChange={(v) => v && onChange({ ...value, start: v })}
         />
       </label>
       <label className="flex flex-col gap-1 text-xs text-muted-foreground">
         {t("common.dateTo")}
-        <Input
-          type="date"
+        <DateInput
           value={value.end}
           min={value.start}
-          onChange={(e) => e.target.value && onChange({ ...value, end: e.target.value })}
+          className="w-36"
+          onChange={(v) => v && onChange({ ...value, end: v })}
         />
       </label>
     </div>

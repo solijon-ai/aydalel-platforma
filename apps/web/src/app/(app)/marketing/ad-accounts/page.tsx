@@ -34,7 +34,7 @@ export default function AdAccountsPage() {
         },
         { name: "external_id", kind: "text", required: true },
         { name: "name", kind: "text", required: true },
-        { name: "currency", kind: "currency", required: true, default: "USD" },
+        { name: "currency", kind: "currency", required: true },
         { name: "market", kind: "select", options: ENUMS.market, enumGroup: "market" },
         { name: "integration_id", kind: "ref", ref: { resource: "integrations" } },
         { name: "active", kind: "bool", default: true },

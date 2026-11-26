@@ -1,8 +1,7 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, GitMerge, Pencil, Plus, Trash2 } from "lucide-react";
-import Link from "next/link";
+import { GitMerge, Pencil, Plus, Trash2 } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import * as React from "react";
 import { api, createResource, unwrap, updateResource } from "@/api/client";
@@ -17,6 +16,7 @@ import { MemberName, RefName } from "@/components/data/refs";
 import { Timeline } from "@/components/data/Timeline";
 import { Button } from "@/components/ui/button";
 import {
+  BackLink,
   Badge,
   Card,
   CardContent,
@@ -99,13 +99,7 @@ export default function ContactDetailPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <Link
-        href="/contacts"
-        className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="size-4" />
-        {t("nav.contacts")}
-      </Link>
+      <BackLink href="/contacts" label={t("nav.contacts")} />
       {c.merged_into_id ? (
         <p className="rounded-md bg-warning/15 px-3 py-2 text-sm">
           {t("page.contact.mergedInto")} <RefName resource="contacts" id={c.merged_into_id} />

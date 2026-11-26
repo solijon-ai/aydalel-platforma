@@ -27,7 +27,12 @@ import { ENUMS } from "@/lib/enums";
 const QUOTE_FIELDS: readonly FormField[] = [
   { name: "valid_days", kind: "int", default: "14" },
   { name: "lang", kind: "select", options: ENUMS.contentLang, enumGroup: "lang", default: "uz" },
-  { name: "offer_codes", kind: "tags", hint: "deals.quotes.offerHint" },
+  {
+    name: "offer_codes",
+    kind: "tags",
+    wide: true,
+    ref: { resource: "offers", valueKey: "code", params: { active: true } },
+  },
   { name: "note", kind: "textarea" },
 ];
 

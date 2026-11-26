@@ -1777,4 +1777,37 @@ export const uz = {
   "login.forgotHint":
     "Parolni unutdingizmi? Kompaniyangiz administratoriga murojaat qiling — u yangi parol o'rnatadi.",
   "deals.items.pickProductFirst": "Mahsulot tanlang — narx turlari shu yerda chiqadi",
+  "form.advanced": "Qo'shimcha maydonlar ({count})",
+  "common.datePlaceholder": "kk.oo.yyyy",
+  "common.pickDate": "Taqvimdan tanlash",
+  "list.total": "Jami: {count}",
+  "list.shown": "{shown} / {total} ko'rsatilmoqda",
+  "list.sortBy": "{column} bo'yicha saralash",
+  "list.sortLoadedOnly":
+    "Saralash faqat yuklangan qatorlarga tegishli — qolganini «Yana yuklash» ochadi",
+  "list.selected": "{count} ta tanlandi",
+  "list.selectAll": "Hammasini belgilash",
+  "list.selectRow": "Qatorni belgilash",
+  "list.deleteSelected": "Tanlanganlarni o'chirish",
+  "list.clearSelection": "Tanlovni bekor qilish",
+  "list.bulkDeleteTitle": "{count} ta yozuv o'chirilsinmi?",
+  "list.bulkDeleteText": "Tanlangan yozuvlar o'chiriladi. Har biri audit jurnaliga yoziladi.",
+  "list.bulkDeleted": "{count} ta yozuv o'chirildi",
+  "list.bulkFailed": "{count} ta yozuv o'chirilmadi (ruxsat yo'q yoki bog'langan ma'lumot bor)",
+  "nav.cashflow": "Pul oqimi",
+  "page.cashflow.description":
+    "Tanlangan davrda pul qayerdan keldi va qayerga ketdi; qarzlar holati.",
+  "page.cashflow.net": "Sof pul oqimi",
+  "page.cashflow.netHint": "kirim − qaytarilgan − xarajat − reklama",
+  "page.cashflow.refunds": "Qaytarilgan",
+  "page.cashflow.overdue": "Muddati o'tgan qarz",
+  "page.cashflow.recentPayments": "Oxirgi to'lovlar",
+  "page.cashflow.recentExpenses": "Oxirgi xarajatlar",
+  "page.cashflow.debts": "Qarzdorlik muddat bo'yicha",
+  "page.cashflow.adviceNegative":
+    "Bu davrda chiqim kirimdan ko'p. Muddati o'tgan qarzlarni undiring va yirik xarajatlarni tekshiring.",
+  "page.cashflow.adviceOverdue":
+    "Muddati o'tgan qarz bor — qarzdorlarga eslatma yuboring, yangi yuk berishdan oldin limitni tekshiring.",
+  "page.cashflow.adviceOk": "Kirim chiqimdan ko'p, muddati o'tgan qarz yo'q.",
+  "page.cashflow.fxMissing": "Kurs topilmagan valyutalar hisobga kirmadi: {list}",
 } as const;

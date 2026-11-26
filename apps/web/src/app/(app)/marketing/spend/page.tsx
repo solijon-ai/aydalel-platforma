@@ -26,7 +26,7 @@ export default function AdSpendPage() {
         { name: "campaign_id", kind: "ref", ref: { resource: "ad-campaigns" }, required: true },
         { name: "day", kind: "date", required: true },
         { name: "spend", kind: "decimal", required: true },
-        { name: "currency", kind: "currency", required: true, default: "USD" },
+        { name: "currency", kind: "currency", required: true },
         { name: "impressions", kind: "int" },
         { name: "clicks", kind: "int" },
         { name: "platform_leads", kind: "int" },

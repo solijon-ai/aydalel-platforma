@@ -1,3 +1,5 @@
+import { ArrowLeft } from "lucide-react";
+import Link from "next/link";
 import { useI18n } from "@/i18n/I18nProvider";
 import * as React from "react";
 import { cn } from "@/lib/utils";
@@ -102,14 +104,30 @@ export function Badge({
   );
 }
 
+/** Kartadan ro'yxatga qaytish — hamma sahifada bir xil ko'rinish (sarlavha ustida). */
+export function BackLink({ href, label }: { href: string; label: string }) {
+  return (
+    <Link
+      href={href}
+      className="inline-flex w-fit items-center gap-1 rounded text-sm text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+    >
+      <ArrowLeft className="size-4" aria-hidden />
+      {label}
+    </Link>
+  );
+}
+
 export function PageHeader({
   title,
   description,
   actions,
+  back,
 }: {
   title: React.ReactNode;
   description?: React.ReactNode;
   actions?: React.ReactNode;
+  /** Ro'yxatga qaytish havolasi (sarlavha ustida) */
+  back?: { href: string; label: string };
 }) {
   const { t } = useI18n();
   // Brauzer yorlig'i: "Bitimlar · Biznes boshqaruv paneli" (bir nechta yorliq ochilganda farqlanadi)
@@ -129,6 +147,11 @@ export function PageHeader({
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
+        {back ? (
+          <div className="mb-2">
+            <BackLink href={back.href} label={back.label} />
+          </div>
+        ) : null}
         <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
         {description ? <p className="mt-1 text-sm text-muted-foreground">{description}</p> : null}
       </div>

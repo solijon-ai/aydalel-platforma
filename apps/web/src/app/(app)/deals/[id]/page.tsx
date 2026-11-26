@@ -1,8 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, CalendarClock, Hourglass, Pencil } from "lucide-react";
-import Link from "next/link";
+import { CalendarClock, Hourglass, Pencil } from "lucide-react";
 import { useParams } from "next/navigation";
 import * as React from "react";
 import { api, unwrap, updateResource } from "@/api/client";
@@ -15,6 +14,7 @@ import { FormDialog } from "@/components/data/Form";
 import { MemberName, RefName } from "@/components/data/refs";
 import { Button } from "@/components/ui/button";
 import {
+  BackLink,
   Badge,
   Card,
   CardContent,
@@ -81,13 +81,7 @@ export default function DealDetailPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <Link
-        href="/deals"
-        className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="size-4" />
-        {t("nav.deals")}
-      </Link>
+      <BackLink href="/deals" label={t("nav.deals")} />
       <PageHeader
         title={d.title}
         description={

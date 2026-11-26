@@ -32,7 +32,7 @@ export default function DebtLimitsPage() {
           createOnly: true,
         },
         { name: "limit_amount", kind: "decimal", required: true },
-        { name: "currency", kind: "currency", required: true, default: "USD" },
+        { name: "currency", kind: "currency", required: true },
         { name: "term_days", kind: "int" },
         { name: "trust_level", kind: "select", options: ENUMS.trustLevel, enumGroup: "trustLevel" },
         { name: "blocked", kind: "bool" },

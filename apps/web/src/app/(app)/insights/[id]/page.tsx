@@ -1,9 +1,6 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import { Card, PageHeader } from "@/components/ui/misc";
 import { EmptyState, ErrorState, Spinner } from "@/components/ui/states";
 import { useQuery } from "@tanstack/react-query";
@@ -24,15 +21,8 @@ export default function InsightDetailPage() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader
+        back={{ href: "/insights", label: t("nav.insights") }}
         title={t("nav.insights")}
-        actions={
-          <Button variant="outline" asChild>
-            <Link href="/insights">
-              <ArrowLeft />
-              {t("common.back")}
-            </Link>
-          </Button>
-        }
       />
       {insights.isPending ? (
         <Spinner />

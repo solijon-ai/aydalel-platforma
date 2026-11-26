@@ -38,7 +38,7 @@ export default function ShootingDaysPage() {
       fields={[
         { name: "day", kind: "date", required: true },
         { name: "location", kind: "text" },
-        { name: "script_ids", kind: "tags", wide: true, hint: "page.shootingDays.scriptsHint" },
+        { name: "script_ids", kind: "tags", wide: true, ref: { resource: "content-scripts" } },
         { name: "notes", kind: "textarea" },
       ]}
     />

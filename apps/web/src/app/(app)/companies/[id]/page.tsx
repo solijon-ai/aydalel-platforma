@@ -1,8 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Pencil, Plus } from "lucide-react";
-import Link from "next/link";
+import { Pencil, Plus } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import * as React from "react";
 import { updateResource } from "@/api/client";
@@ -14,6 +13,7 @@ import { FormDialog } from "@/components/data/Form";
 import { MemberName, RefName } from "@/components/data/refs";
 import { Button } from "@/components/ui/button";
 import {
+  BackLink,
   Card,
   CardContent,
   CardHeader,
@@ -54,13 +54,7 @@ export default function CompanyDetailPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <Link
-        href="/companies"
-        className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="size-4" />
-        {t("nav.companies")}
-      </Link>
+      <BackLink href="/companies" label={t("nav.companies")} />
       <PageHeader
         title={c.name}
         description={c.inn ? `${t("field.inn")}: ${c.inn}` : undefined}

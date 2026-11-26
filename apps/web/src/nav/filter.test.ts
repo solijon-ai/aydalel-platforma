@@ -158,6 +158,24 @@ describe("role home page and menu search", () => {
       enabledModules: all,
     };
     expect(firstVisibleHref(NAV, warehouse)).toBe("/warehouse/deliveries");
+    // Omborchi bitimni faqat ma'lumot sifatida o'qiydi — savdo bo'limlari menyusida yo'q
+    const warehouseKeys = keys(warehouse);
+    for (const key of ["deals", "quotes", "contracts", "appointments"]) {
+      expect(warehouseKeys).not.toContain(key);
+    }
+    const accountant: AccessInfo = {
+      permissions: {
+        "analytics.read": "all",
+        "finance.read": "all",
+        "crm.read": "all",
+        "deals.read": "all",
+      },
+      enabledModules: all,
+    };
+    expect(firstVisibleHref(NAV, accountant)).toBe("/money/overview");
+    expect(keys(accountant)).toContain("deals");
+    // Moliyani ko'rmaydigan hisobot o'quvchi (marketolog) pul oqimini ochmaydi
+    expect(keys(analyst)).not.toContain("cashflow");
   });
 
   it("hides read-only settings from staff who cannot change them", () => {
@@ -173,7 +191,12 @@ describe("role home page and menu search", () => {
 
   it("finds menu entries by item or group label", () => {
     const groups = filterNav(NAV, {
-      permissions: { "deals.read": "all", "finance.read": "all", "credit.read": "all" },
+      permissions: {
+        "deals.read": "all",
+        "deals.manage": "all",
+        "finance.read": "all",
+        "credit.read": "all",
+      },
       enabledModules: all,
     });
     const label = (key: string) =>

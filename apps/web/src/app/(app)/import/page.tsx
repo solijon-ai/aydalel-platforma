@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/misc";
 import { InlineError } from "@/components/ui/states";
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
+import { StatCard } from "@/features/reports";
 import { useI18n } from "@/i18n/I18nProvider";
 import { ENUMS } from "@/lib/enums";
 
@@ -278,12 +279,7 @@ export default function ImportPage() {
               { label: t("import.updated"), value: result.updated_count },
               { label: t("import.skipped"), value: result.skipped_count },
             ].map((x) => (
-              <Card key={x.label}>
-                <CardContent className="p-3">
-                  <p className="text-xs text-muted-foreground">{x.label}</p>
-                  <p className="text-xl font-semibold tabular-nums">{x.value}</p>
-                </CardContent>
-              </Card>
+              <StatCard key={x.label} label={x.label} value={x.value} />
             ))}
           </div>
           {result.errors.length > 0 ? (

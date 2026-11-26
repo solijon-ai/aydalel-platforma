@@ -6,7 +6,7 @@ import { api, auth, unwrap } from "@/api/client";
 import type { TokenPayload } from "@/api/http";
 import type { Me } from "@/api/types";
 import { isUiLang, useI18n } from "@/i18n/I18nProvider";
-import { setTenantTimeZone } from "@/lib/uiContext";
+import { setTenantCurrency, setTenantTimeZone } from "@/lib/uiContext";
 import { markSessionExpired } from "./logoutIntent";
 import {
   can as canFn,
@@ -50,6 +50,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     (data: Me) => {
       setMe(data);
       setTenantTimeZone(data.tenant.timezone);
+      setTenantCurrency(data.tenant.base_currency);
       if (data.mfa_setup_required) {
         setStatus("mfa_setup");
         return;

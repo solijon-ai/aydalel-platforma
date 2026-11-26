@@ -1,6 +1,7 @@
 "use client";
 
-import { Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { ArrowDown, ArrowUp, ArrowUpDown, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import * as React from "react";
@@ -10,9 +11,11 @@ import {
   useResourceList,
   useUpdateResource,
 } from "@/api/hooks";
+import { deleteResource } from "@/api/client";
 import type { CreateOf, ListParams, OutOf, PatchOf, ResourceKey } from "@/api/types";
 import { useAuth } from "@/auth/AuthProvider";
 import { Button } from "@/components/ui/button";
+import { DateInput } from "@/components/ui/date-input";
 import { Checkbox, Input, Select } from "@/components/ui/input";
 import { Card, PageHeader } from "@/components/ui/misc";
 import { EmptyState, ErrorState, LoadMore, Spinner } from "@/components/ui/states";
@@ -20,6 +23,7 @@ import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 import { useToast } from "@/components/ui/toast";
 import { useI18n } from "@/i18n/I18nProvider";
 import type { MessageKey } from "@/i18n/messages";
+import { isSortableKind, nextSort, sortRows, type SortState } from "@/lib/tableSort";
 import { cn } from "@/lib/utils";
 import {
   BoolText,
@@ -65,6 +69,8 @@ export interface Column<T> {
   className?: string;
   /** Faqat `finance.view_margin` bo'lsa ko'rinadi */
   margin?: boolean;
+  /** Saralashni majburan yoqish/o'chirish (standart: oddiy qiymatli ustunlar saralanadi) */
+  sortable?: boolean;
 }
 
 export interface FilterDef {
@@ -124,39 +130,127 @@ export function CellValue<T extends Row>({ column, row }: { column: Column<T>; r
   }
 }
 
+const CHECKBOX_CLASS = "size-4 cursor-pointer rounded border-input accent-primary";
+
 export function DataTable<T extends Row>({
   columns,
   rows,
   rowHref,
   actions,
   rowKey = (r) => String(r.id),
+  sortable = false,
+  onSortChange,
+  selected,
+  onSelectedChange,
 }: {
   columns: readonly Column<T>[];
   rows: readonly T[];
   rowHref?: (row: T) => string | null;
   actions?: (row: T) => React.ReactNode;
   rowKey?: (row: T) => string;
+  /** Ustun sarlavhasini bosib saralash — faqat yuklangan qatorlar ichida */
+  sortable?: boolean;
+  onSortChange?: (sort: SortState | null) => void;
+  /** Belgilangan qatorlar (ommaviy amallar uchun); berilmasa belgi ustuni chiqmaydi */
+  selected?: ReadonlySet<string>;
+  onSelectedChange?: (next: Set<string>) => void;
 }) {
   const { t, tf } = useI18n();
   const { canViewMargin } = useAuth();
   const visible = columns.filter((c) => !c.margin || canViewMargin);
+  const [sort, setSort] = React.useState<SortState | null>(null);
+  const sortKind = sort ? visible.find((c) => c.key === sort.key)?.kind : undefined;
+  const ordered = sort ? sortRows(rows, sort.key, sortKind, sort.dir) : rows;
+  const changeSort = (next: SortState | null) => {
+    setSort(next);
+    onSortChange?.(next);
+  };
+  const selectable = Boolean(selected && onSelectedChange);
+  const keys = ordered.map(rowKey);
+  const picked = keys.filter((k) => selected?.has(k)).length;
+  const allPicked = keys.length > 0 && picked === keys.length;
   return (
     <Table>
       <THead>
         <tr>
-          {visible.map((c) => (
-            <TH key={c.key} className={c.className}>
-              {c.label ? t(c.label) : tf(c.key)}
+          {selectable ? (
+            <TH className="w-px pr-0">
+              <input
+                type="checkbox"
+                className={CHECKBOX_CLASS}
+                aria-label={t("list.selectAll")}
+                checked={allPicked}
+                ref={(el) => {
+                  if (el) el.indeterminate = picked > 0 && !allPicked;
+                }}
+                onChange={() => onSelectedChange?.(allPicked ? new Set() : new Set(keys))}
+              />
             </TH>
-          ))}
+          ) : null}
+          {visible.map((c) => {
+            const label = c.label ? t(c.label) : tf(c.key);
+            const canSort = sortable && (c.sortable ?? (!c.render && isSortableKind(c.kind)));
+            const dir = sort?.key === c.key ? sort.dir : null;
+            return (
+              <TH
+                key={c.key}
+                className={c.className}
+                aria-sort={dir ? (dir === "asc" ? "ascending" : "descending") : undefined}
+              >
+                {canSort ? (
+                  <button
+                    type="button"
+                    title={t("list.sortBy", { column: label })}
+                    className={cn(
+                      "group -mx-1 inline-flex items-center gap-1 rounded px-1 uppercase tracking-wide hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
+                      dir && "text-foreground",
+                    )}
+                    onClick={() => changeSort(nextSort(sort, c.key))}
+                  >
+                    {label}
+                    {dir === "asc" ? (
+                      <ArrowUp className="size-3.5" aria-hidden />
+                    ) : dir === "desc" ? (
+                      <ArrowDown className="size-3.5" aria-hidden />
+                    ) : (
+                      <ArrowUpDown
+                        className="size-3.5 opacity-30 group-hover:opacity-100"
+                        aria-hidden
+                      />
+                    )}
+                  </button>
+                ) : (
+                  label
+                )}
+              </TH>
+            );
+          })}
           {actions ? <TH className="w-px text-right">{t("common.actions")}</TH> : null}
         </tr>
       </THead>
       <TBody>
-        {rows.map((row) => {
+        {ordered.map((row) => {
           const href = rowHref?.(row) ?? null;
+          const key = rowKey(row);
+          const isPicked = Boolean(selected?.has(key));
           return (
-            <TR key={rowKey(row)}>
+            <TR key={key} className={isPicked ? "bg-primary/5" : undefined}>
+              {selectable ? (
+                <TD className="w-px pr-0">
+                  <input
+                    type="checkbox"
+                    className={CHECKBOX_CLASS}
+                    aria-label={t("list.selectRow")}
+                    checked={isPicked}
+                    onChange={() => {
+                      const next = new Set(selected);
+                      if (isPicked) next.delete(key);
+                      else next.add(key);
+                      onSelectedChange?.(next);
+                    }}
+                  />
+                </TD>
+              ) : null}
               {visible.map((c, i) => (
                 <TD key={c.key} className={c.className}>
                   {i === 0 && href ? (
@@ -244,9 +338,7 @@ export function FilterBar({
           case "member":
             return wrap(<MemberPicker value={text || null} onChange={(v) => set(key, v)} />);
           case "date":
-            return wrap(
-              <Input type="date" value={text} onChange={(e) => set(key, e.target.value || null)} />,
-            );
+            return wrap(<DateInput value={text} onChange={(v) => set(key, v || null)} />);
           default:
             return wrap(<Input value={text} onChange={(e) => set(key, e.target.value || null)} />);
         }
@@ -368,15 +460,22 @@ export function CrudPage<K extends ResourceKey>({
   const [editing, setEditing] = React.useState<(OutOf<K> & Row) | null>(null);
   const [creating, setCreating] = React.useState(false);
   const [deleting, setDeleting] = React.useState<(OutOf<K> & Row) | null>(null);
+  const [picked, setPicked] = React.useState<ReadonlySet<string>>(() => new Set());
+  const [bulkDeleting, setBulkDeleting] = React.useState(false);
+  const [sorted, setSorted] = React.useState(false);
+  const queryClient = useQueryClient();
 
   const params = { ...defaultParams, ...appliedFilters, q: qApplied || undefined };
-  const list = useResourceList(resource, params);
+  const list = useResourceList(resource, params, { withTotal: true });
   const create = useCreateResource(resource);
   const update = useUpdateResource(resource);
   const remove = useDeleteResource(resource);
   const rows = list.items as (OutOf<K> & Row)[];
 
   const showActions = canManage && ((canEdit && fields) || canDelete || extraActions);
+  // Ommaviy o'chirish: faqat hozir ko'rinib turgan qatorlar (filtr o'zgarsa, yashiringanlari tushib qoladi)
+  const canBulkDelete = canManage && canDelete;
+  const pickedIds = rows.map((r) => String(r.id)).filter((id) => picked.has(id));
 
   return (
     <div>
@@ -436,10 +535,31 @@ export function CrudPage<K extends ResourceKey>({
           <EmptyState />
         ) : (
           <>
+            {pickedIds.length > 0 ? (
+              <div
+                role="status"
+                className="flex flex-wrap items-center gap-2 border-b bg-primary/5 px-3 py-2 text-sm"
+              >
+                <span className="font-medium">
+                  {t("list.selected", { count: pickedIds.length })}
+                </span>
+                <Button variant="destructive" size="sm" onClick={() => setBulkDeleting(true)}>
+                  <Trash2 />
+                  {t("list.deleteSelected")}
+                </Button>
+                <Button variant="ghost" size="sm" onClick={() => setPicked(new Set())}>
+                  {t("list.clearSelection")}
+                </Button>
+              </div>
+            ) : null}
             <DataTable
               columns={columns}
               rows={rows}
               rowHref={rowHref}
+              sortable
+              onSortChange={(next) => setSorted(next !== null)}
+              selected={canBulkDelete ? picked : undefined}
+              onSelectedChange={canBulkDelete ? setPicked : undefined}
               actions={
                 showActions
                   ? (row) => (
@@ -470,6 +590,16 @@ export function CrudPage<K extends ResourceKey>({
                   : extraActions
               }
             />
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t px-3 py-2 text-xs text-muted-foreground">
+              <span>
+                {list.total === null
+                  ? null
+                  : rows.length < list.total
+                    ? t("list.shown", { shown: rows.length, total: list.total })
+                    : t("list.total", { count: list.total })}
+              </span>
+              {sorted && list.hasNextPage ? <span>{t("list.sortLoadedOnly")}</span> : null}
+            </div>
             <LoadMore
               hasNextPage={list.hasNextPage}
               isFetchingNextPage={list.isFetchingNextPage}
@@ -529,6 +659,30 @@ export function CrudPage<K extends ResourceKey>({
         onConfirm={async () => {
           if (deleting) await remove.mutateAsync(String(deleting.id));
           toast.success(t("common.deleted"));
+        }}
+      />
+      <ConfirmDialog
+        open={bulkDeleting}
+        onOpenChange={setBulkDeleting}
+        title={t("list.bulkDeleteTitle", { count: pickedIds.length })}
+        description={t("list.bulkDeleteText")}
+        confirmLabel={t("common.delete")}
+        destructive
+        onConfirm={async () => {
+          // Har bir yozuv alohida o'chiriladi: ruxsat va audit har biri uchun ishlaydi
+          let failed = 0;
+          for (const id of pickedIds) {
+            try {
+              await deleteResource(resource, id);
+            } catch {
+              failed += 1;
+            }
+          }
+          await queryClient.invalidateQueries({ queryKey: [resource] });
+          setPicked(new Set());
+          const done = pickedIds.length - failed;
+          if (done > 0) toast.success(t("list.bulkDeleted", { count: done }));
+          if (failed > 0) toast.error(t("list.bulkFailed", { count: failed }));
         }}
       />
     </div>

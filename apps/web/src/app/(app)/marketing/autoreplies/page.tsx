@@ -62,7 +62,8 @@ export default function AutorepliesPage() {
           name: "channels",
           kind: "tags",
           wide: true,
-          hint: "page.autoreplies.channelsHint",
+          options: ENUMS.autoreplyChannel,
+          enumGroup: "channelKind",
         },
         { name: "reply_text", kind: "localized", required: true },
         {

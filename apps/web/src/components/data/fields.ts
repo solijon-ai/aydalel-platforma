@@ -5,7 +5,7 @@
 import type { Json } from "@/lib/jsonShape";
 import type { ListParams, ResourceKey } from "@/api/types";
 import { normalizeDecimalInput } from "@/lib/decimal";
-import { getUiLang } from "@/lib/uiContext";
+import { getTenantCurrency, getUiLang } from "@/lib/uiContext";
 import { isoToLocalInput, localInputToIso } from "@/lib/format";
 import type { MessageKey } from "@/i18n/messages";
 
@@ -56,6 +56,8 @@ export interface FormField {
   hint?: MessageKey;
   /** To'liq kenglik (grid'da 2 ustun) */
   wide?: boolean;
+  /** Kam ishlatiladigan maydon: "Qo'shimcha maydonlar" bo'limida (yopiq) turadi */
+  advanced?: boolean;
   /** JSON maydon uchun bo'sh qiymat ([] yoki {}) */
   jsonEmpty?: "array" | "object";
   /** json (ro'yxat): "Qo'shish" bosilganda yangi element shakli (bo'sh ro'yxat uchun) */
@@ -81,7 +83,9 @@ export function initialValues(
   const out: FormValues = {};
   for (const f of fields) {
     const raw = source ? source[f.name] : undefined;
-    const v = raw === undefined || raw === null ? f.default : raw;
+    // Valyuta maydoni: standart — kompaniyaning asosiy valyutasi (kodga yozilmaydi)
+    const fallback = f.default ?? (f.kind === "currency" ? getTenantCurrency() : undefined);
+    const v = raw === undefined || raw === null ? fallback : raw;
     switch (f.kind) {
       case "bool":
         out[f.name] = Boolean(v);

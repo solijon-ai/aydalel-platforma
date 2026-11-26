@@ -234,6 +234,8 @@ export type PatchOf<K extends ResourceKey> = ResourceTypes[K]["patch"];
 export interface Page<T> {
   items: T[];
   next_cursor?: string | null;
+  /** Filtrga mos yozuvlar jami soni — faqat `with_total=true` so'ralganda */
+  total?: number | null;
 }
 
 export type QueryValue = string | number | boolean | null | undefined;

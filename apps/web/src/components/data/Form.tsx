@@ -1,6 +1,8 @@
 "use client";
 
+import { DateInput } from "@/components/ui/date-input";
 import { JsonEditor } from "./JsonEditor";
+import { MultiChoice } from "./MultiChoice";
 import * as React from "react";
 import { isApiError } from "@/api/http";
 import { Button } from "@/components/ui/button";
@@ -145,22 +147,47 @@ export function FieldInput({
           onChange={(e) => onChange(e.target.value.toUpperCase())}
         />
       );
+    case "date":
+      return (
+        <DateInput
+          id={id}
+          value={text}
+          onChange={onChange}
+          invalid={invalid}
+          describedBy={common["aria-describedby"]}
+        />
+      );
+    case "tags":
+      // Variantlar berilgan bo'lsa — ro'yxatdan tanlanadi (kod/ID qo'lda yozilmaydi)
+      if (field.options || field.ref) {
+        return (
+          <MultiChoice
+            id={id}
+            value={text}
+            onChange={onChange}
+            options={field.options}
+            enumGroup={field.enumGroup}
+            resource={field.ref?.resource}
+            valueKey={field.ref?.valueKey}
+            params={field.ref?.params}
+          />
+        );
+      }
+      return <Input {...common} value={text} onChange={(e) => onChange(e.target.value)} />;
     default:
       return (
         <Input
           {...common}
           type={
-            field.kind === "date"
-              ? "date"
-              : field.kind === "datetime"
-                ? "datetime-local"
-                : field.kind === "email"
-                  ? "email"
-                  : field.kind === "tel"
-                    ? "tel"
-                    : field.kind === "url"
-                      ? "url"
-                      : "text"
+            field.kind === "datetime"
+              ? "datetime-local"
+              : field.kind === "email"
+                ? "email"
+                : field.kind === "tel"
+                  ? "tel"
+                  : field.kind === "url"
+                    ? "url"
+                    : "text"
           }
           value={text}
           onChange={(e) => onChange(e.target.value)}
@@ -250,39 +277,69 @@ export function ResourceForm({
   const visible = fields.filter(
     (f) => (!f.visible || f.visible(values)) && !(mode === "patch" && f.createOnly),
   );
+  const main = visible.filter((f) => !f.advanced);
+  const advanced = visible.filter((f) => f.advanced);
+  // Qo'shimcha bo'lim: unda xato yoki to'ldirilgan qiymat bo'lsa ochiq turadi
+  const advancedHasData = advanced.some((f) => {
+    const v = initial[f.name];
+    return (
+      errors[f.name] || fieldServerErrors[f.name] || (typeof v === "string" ? v !== "" : Boolean(v))
+    );
+  });
+  const [advancedToggled, setAdvancedOpen] = React.useState<boolean | null>(null);
+  const advancedOpen = advancedToggled ?? advancedHasData;
+
+  const renderField = (f: FormField) => {
+    const id = `${formId}-${f.name}`;
+    const err = errors[f.name];
+    const serverErr = fieldServerErrors[f.name];
+    return (
+      <Field
+        key={f.name}
+        htmlFor={id}
+        label={f.labelText ?? (f.label ? t(f.label) : tf(f.name))}
+        required={f.required}
+        hint={
+          f.hint
+            ? t(f.hint)
+            : // Ro'yxatdan tanlanadigan teglarda "vergul bilan" eslatmasi kerak emas
+              f.kind === "tags" && !f.options && !f.ref
+              ? t("form.tagsHint")
+              : undefined
+        }
+        error={err ? t(ERROR_KEYS[err]) : serverErr ? t("form.invalidValue") : null}
+        className={cn(
+          (f.wide || f.kind === "localized" || f.kind === "json" || f.kind === "textarea") &&
+            "sm:col-span-2",
+        )}
+      >
+        <FieldInput
+          field={f}
+          id={id}
+          value={values[f.name]}
+          values={values}
+          invalid={Boolean(err || serverErr)}
+          onChange={(v) => setValues((prev) => ({ ...prev, [f.name]: v }))}
+        />
+      </Field>
+    );
+  };
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-      <div className="grid gap-4 sm:grid-cols-2">
-        {visible.map((f) => {
-          const id = `${formId}-${f.name}`;
-          const err = errors[f.name];
-          const serverErr = fieldServerErrors[f.name];
-          return (
-            <Field
-              key={f.name}
-              htmlFor={id}
-              label={f.labelText ?? (f.label ? t(f.label) : tf(f.name))}
-              required={f.required}
-              hint={f.hint ? t(f.hint) : f.kind === "tags" ? t("form.tagsHint") : undefined}
-              error={err ? t(ERROR_KEYS[err]) : serverErr ? t("form.invalidValue") : null}
-              className={cn(
-                (f.wide || f.kind === "localized" || f.kind === "json" || f.kind === "textarea") &&
-                  "sm:col-span-2",
-              )}
-            >
-              <FieldInput
-                field={f}
-                id={id}
-                value={values[f.name]}
-                values={values}
-                invalid={Boolean(err || serverErr)}
-                onChange={(v) => setValues((prev) => ({ ...prev, [f.name]: v }))}
-              />
-            </Field>
-          );
-        })}
-      </div>
+      <div className="grid gap-4 sm:grid-cols-2">{main.map(renderField)}</div>
+      {advanced.length > 0 ? (
+        <details
+          open={advancedOpen}
+          onToggle={(e) => setAdvancedOpen(e.currentTarget.open)}
+          className="rounded-md border"
+        >
+          <summary className="cursor-pointer select-none px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground">
+            {t("form.advanced", { count: advanced.length })}
+          </summary>
+          <div className="grid gap-4 border-t p-3 sm:grid-cols-2">{advanced.map(renderField)}</div>
+        </details>
+      ) : null}
       <InlineError error={serverError} />
       {serverError && renderErrorExtra ? renderErrorExtra(serverError) : null}
       <div className="flex flex-wrap justify-end gap-2">
@@ -298,6 +355,37 @@ export function ResourceForm({
       </div>
     </form>
   );
+}
+
+/**
+ * Saqlanmagan o'zgarish bilan yopishni qo'riqlash (qo'lda yozilgan dialoglar uchun):
+ * `requestClose` — Esc/×/"Bekor qilish" uchun; `bar` — "saqlanmagan" so'rovi (dialog tepasida).
+ */
+export function useUnsavedGuard(dirty: boolean, close: () => void) {
+  const { t } = useI18n();
+  const [asking, setAsking] = React.useState(false);
+  const requestClose = () => {
+    if (dirty) setAsking(true);
+    else close();
+  };
+  const bar = asking ? (
+    <div
+      role="alertdialog"
+      aria-label={t("form.unsavedTitle")}
+      className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-md border border-warning/50 bg-warning/10 px-3 py-2 text-sm"
+    >
+      <span>{t("form.unsavedTitle")}</span>
+      <span className="flex gap-2">
+        <Button size="sm" variant="outline" autoFocus onClick={() => setAsking(false)}>
+          {t("form.keepEditing")}
+        </Button>
+        <Button size="sm" variant="destructive" onClick={close}>
+          {t("form.discard")}
+        </Button>
+      </span>
+    </div>
+  ) : null;
+  return { requestClose, bar };
 }
 
 function FormDialogInner({
