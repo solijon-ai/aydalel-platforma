@@ -87,10 +87,25 @@ export function isInTelegram(): boolean {
   return Boolean(wa && wa.initData && wa.platform !== "unknown");
 }
 
+/**
+ * Telegram ishga tushirish parametrlarini manzil hash'ida ham beradi (`#tgWebAppData=...`).
+ * SDK skripti yuklanmasa (internet yo'q, kesh ham yo'q) shu nusxadan olinadi. Modul yuklanganda
+ * o'qiladi — `main.tsx` hash'ni tozalashidan oldin. Imzoni baribir server tekshiradi.
+ */
+const LAUNCH_INIT_DATA = ((): string => {
+  try {
+    if (typeof window === "undefined") return "";
+    return new URLSearchParams(window.location.hash.slice(1)).get("tgWebAppData") ?? "";
+  } catch {
+    return "";
+  }
+})();
+
 /** Kirish uchun initData: Telegram'dan, bo'lmasa dev rejimida `VITE_DEV_INIT_DATA`. */
 export function getInitData(): { initData: string; dev: boolean } {
   const wa = webApp();
   if (wa?.initData) return { initData: wa.initData, dev: false };
+  if (LAUNCH_INIT_DATA) return { initData: LAUNCH_INIT_DATA, dev: false };
   const dev = import.meta.env.VITE_DEV_INIT_DATA ?? "";
   return { initData: dev, dev: true };
 }

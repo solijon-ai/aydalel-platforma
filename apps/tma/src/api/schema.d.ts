@@ -1028,7 +1028,7 @@ export interface paths {
         };
         /**
          * List Debts
-         * @description Qarzdorlar: muddat bo'yicha guruhlar (joriy, 0–30, 31–60, 60+).
+         * @description Qarzdorlar: muddat bo'yicha guruhlar (joriy, 0–30, 31–60, 60+); `contact_id` — bitta mijoz.
          */
         get: operations["list_debts_api_v1_debts_get"];
         put?: never;
@@ -4873,6 +4873,8 @@ export interface components {
             items: components["schemas"]["AdAccountOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** AdCampaignIn */
         AdCampaignIn: {
@@ -4949,6 +4951,8 @@ export interface components {
             items: components["schemas"]["AdCampaignOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /**
          * AdSpendIn
@@ -5035,6 +5039,8 @@ export interface components {
             items: components["schemas"]["AdSpendOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** AllocationIn */
         AllocationIn: {
@@ -5127,6 +5133,8 @@ export interface components {
             items: components["schemas"]["AppointmentOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** ApprovalDecisionIn */
         ApprovalDecisionIn: {
@@ -5310,6 +5318,8 @@ export interface components {
             items: components["schemas"]["AutomationRuleOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** AutoreplyIn */
         AutoreplyIn: {
@@ -5420,6 +5430,8 @@ export interface components {
             items: components["schemas"]["AutoreplyOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** AwardFieldsOut */
         AwardFieldsOut: {
@@ -5464,6 +5476,8 @@ export interface components {
             items: components["schemas"]["AwardFieldsOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /**
          * BillingOut
@@ -5615,6 +5629,8 @@ export interface components {
             items: components["schemas"]["CallScoreOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** CatalogAttributeOut */
         CatalogAttributeOut: {
@@ -5749,6 +5765,8 @@ export interface components {
             items: components["schemas"]["ChannelOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** ChecklistIn */
         ChecklistIn: {
@@ -5876,6 +5894,8 @@ export interface components {
             items: components["schemas"]["CompanyOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** CompensationIn */
         CompensationIn: {
@@ -5949,6 +5969,8 @@ export interface components {
             items: components["schemas"]["CompensationOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** CompetitorPriceIn */
         CompetitorPriceIn: {
@@ -6036,6 +6058,8 @@ export interface components {
             items: components["schemas"]["CompetitorPriceOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** CompetitorRowOut */
         CompetitorRowOut: {
@@ -6248,6 +6272,8 @@ export interface components {
             items: components["schemas"]["ContactOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** ContentAnalysisOut */
         ContentAnalysisOut: {
@@ -6380,6 +6406,8 @@ export interface components {
             items: components["schemas"]["ContentItemOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** ContentKindStatsOut */
         ContentKindStatsOut: {
@@ -6498,6 +6526,8 @@ export interface components {
             items: components["schemas"]["ContentScriptOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** ContentStatsIn */
         ContentStatsIn: {
@@ -6626,6 +6656,8 @@ export interface components {
             items: components["schemas"]["ContentStatsOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** ContractIn */
         ContractIn: {
@@ -6711,6 +6743,8 @@ export interface components {
             items: components["schemas"]["ContractOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** ConversationInPatch */
         ConversationInPatch: {
@@ -6782,6 +6816,8 @@ export interface components {
             items: components["schemas"]["ConversationOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** CountOut */
         CountOut: {
@@ -6884,6 +6920,8 @@ export interface components {
             items: components["schemas"]["CustomFieldOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /**
          * DeactivateIn
@@ -7154,6 +7192,8 @@ export interface components {
             items: components["schemas"]["DealOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** DebtLimitIn */
         DebtLimitIn: {
@@ -7237,6 +7277,8 @@ export interface components {
             items: components["schemas"]["DebtLimitOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** DebtOut */
         DebtOut: {
@@ -7372,6 +7414,8 @@ export interface components {
             items: components["schemas"]["DeliveryOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /**
          * DirectorCompareOut
@@ -7430,6 +7474,11 @@ export interface components {
             expenses: string;
             /** Ad Spend */
             ad_spend: string;
+            /**
+             * Net Cash
+             * @default 0
+             */
+            net_cash?: string;
             /** New Customers */
             new_customers: number;
             /** Cac */
@@ -7545,6 +7594,8 @@ export interface components {
             items: components["schemas"]["EmailSequenceOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** EnrollIn */
         EnrollIn: {
@@ -7733,6 +7784,8 @@ export interface components {
             items: components["schemas"]["EventOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** ExpenseCategoryIn */
         ExpenseCategoryIn: {
@@ -7798,6 +7851,8 @@ export interface components {
             items: components["schemas"]["ExpenseCategoryOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** ExpenseIn */
         ExpenseIn: {
@@ -7899,6 +7954,8 @@ export interface components {
             items: components["schemas"]["ExpenseOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** ExportDocumentIn */
         ExportDocumentIn: {
@@ -8071,6 +8128,8 @@ export interface components {
             items: components["schemas"]["FxRateOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** GrantModel */
         GrantModel: {
@@ -8147,6 +8206,8 @@ export interface components {
             items: components["schemas"]["IdentityOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** ImportCommitIn */
         ImportCommitIn: {
@@ -8304,6 +8365,8 @@ export interface components {
             items: components["schemas"]["IntegrationOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** InvoiceIn */
         InvoiceIn: {
@@ -8398,6 +8461,8 @@ export interface components {
             items: components["schemas"]["InvoiceOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         JsonValue: unknown;
         /** KanbanOut */
@@ -8522,6 +8587,8 @@ export interface components {
             items: components["schemas"]["KpiPlanOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /**
          * KpiTeamRowOut
@@ -8717,6 +8784,8 @@ export interface components {
             items: components["schemas"]["LeadSourceOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** LeaderboardRowOut */
         LeaderboardRowOut: {
@@ -8809,6 +8878,8 @@ export interface components {
             items: components["schemas"]["LostReasonOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** MarkReadIn */
         MarkReadIn: {
@@ -9006,6 +9077,8 @@ export interface components {
             items: components["schemas"]["MessageOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** ModuleOut */
         ModuleOut: {
@@ -9065,6 +9138,8 @@ export interface components {
             items: components["schemas"]["NotificationOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** ObjectionIn */
         ObjectionIn: {
@@ -9150,6 +9225,8 @@ export interface components {
             items: components["schemas"]["ObjectionOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** OfferIn */
         OfferIn: {
@@ -9226,6 +9303,8 @@ export interface components {
             items: components["schemas"]["OfferOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** OnboardingOut */
         OnboardingOut: {
@@ -9338,6 +9417,8 @@ export interface components {
             items: components["schemas"]["OpportunityOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** OwnerBucketOut */
         OwnerBucketOut: {
@@ -9452,6 +9533,8 @@ export interface components {
             items: components["schemas"]["PartnerOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** PasswordChangeIn */
         PasswordChangeIn: {
@@ -9596,6 +9679,8 @@ export interface components {
             items: components["schemas"]["PipelineOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** PlanOut */
         PlanOut: {
@@ -9710,6 +9795,8 @@ export interface components {
             items: components["schemas"]["PlaybookOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** PlaybookStep */
         PlaybookStep: {
@@ -9816,6 +9903,8 @@ export interface components {
             items: components["schemas"]["PriceListOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** PriceOut */
         PriceOut: {
@@ -9947,6 +10036,8 @@ export interface components {
             items: components["schemas"]["ProductCostOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** ProductIn */
         ProductIn: {
@@ -10061,6 +10152,8 @@ export interface components {
             items: components["schemas"]["ProductOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** ProductRecommendationOut */
         ProductRecommendationOut: {
@@ -10159,6 +10252,8 @@ export interface components {
             items: components["schemas"]["QuoteOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** RecommendationOut */
         RecommendationOut: {
@@ -10239,6 +10334,8 @@ export interface components {
             items: components["schemas"]["ReferralOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** ReplyTemplateIn */
         ReplyTemplateIn: {
@@ -10305,6 +10402,8 @@ export interface components {
             items: components["schemas"]["ReplyTemplateOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** ReportOut */
         ReportOut: {
@@ -10320,6 +10419,11 @@ export interface components {
             expenses: string;
             /** Ad Spend */
             ad_spend: string;
+            /**
+             * Net Cash
+             * @default 0
+             */
+            net_cash?: string;
             /** New Customers */
             new_customers: number;
             /** Cac */
@@ -10483,6 +10587,8 @@ export interface components {
             items: components["schemas"]["ReturnOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** RoleCreateIn */
         RoleCreateIn: {
@@ -10683,6 +10789,8 @@ export interface components {
             items: components["schemas"]["SampleOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** ScriptOut */
         ScriptOut: {
@@ -10871,6 +10979,8 @@ export interface components {
             items: components["schemas"]["ShipmentOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** ShootingDayIn */
         ShootingDayIn: {
@@ -10928,6 +11038,8 @@ export interface components {
             items: components["schemas"]["ShootingDayOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** SiteContentIn */
         SiteContentIn: {
@@ -10990,6 +11102,8 @@ export interface components {
             items: components["schemas"]["SiteContentOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** SiteObjectIn */
         SiteObjectIn: {
@@ -11078,6 +11192,8 @@ export interface components {
             items: components["schemas"]["SiteObjectOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** SiteProfileOut */
         SiteProfileOut: {
@@ -11212,6 +11328,8 @@ export interface components {
             items: components["schemas"]["SocialStatsOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** SourceBucketOut */
         SourceBucketOut: {
@@ -11345,6 +11463,8 @@ export interface components {
             items: components["schemas"]["StageOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** StockBatchIn */
         StockBatchIn: {
@@ -11436,6 +11556,8 @@ export interface components {
             items: components["schemas"]["StockBatchOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** StoneCalcIn */
         StoneCalcIn: {
@@ -11602,6 +11724,8 @@ export interface components {
             items: components["schemas"]["TaskOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /**
          * TelegramLinkOut
@@ -11753,6 +11877,8 @@ export interface components {
             items: components["schemas"]["TenderFilterOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /**
          * TenderIn
@@ -11904,6 +12030,8 @@ export interface components {
             items: components["schemas"]["TenderOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** TenderResultIn */
         TenderResultIn: {
@@ -12000,6 +12128,8 @@ export interface components {
             items: components["schemas"]["TenderSourceOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** TimelineEntry */
         TimelineEntry: {
@@ -12131,6 +12261,8 @@ export interface components {
             items: components["schemas"]["UnitOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** ValidationError */
         ValidationError: {
@@ -12261,6 +12393,8 @@ export interface components {
             items: components["schemas"]["VisitOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** WeakCtaFinding */
         WeakCtaFinding: {
@@ -12344,6 +12478,8 @@ export interface components {
             items: components["schemas"]["_ApprovalFieldsOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** _BonusFieldsOut */
         _BonusFieldsOut: {
@@ -12382,6 +12518,8 @@ export interface components {
             items: components["schemas"]["_BonusFieldsOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** _BonusFieldsPatch */
         _BonusFieldsPatch: {
@@ -12437,6 +12575,8 @@ export interface components {
             items: components["schemas"]["_CallFieldsOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** _DocFieldsOut */
         _DocFieldsOut: {
@@ -12473,6 +12613,8 @@ export interface components {
             items: components["schemas"]["_DocFieldsOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** _HistoryFieldsOut */
         _HistoryFieldsOut: {
@@ -12511,6 +12653,8 @@ export interface components {
             items: components["schemas"]["_HistoryFieldsOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** _PaymentFieldsOut */
         _PaymentFieldsOut: {
@@ -12567,6 +12711,8 @@ export interface components {
             items: components["schemas"]["_PaymentFieldsOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** _PriceFieldsOut */
         _PriceFieldsOut: {
@@ -12601,6 +12747,8 @@ export interface components {
             items: components["schemas"]["_PriceFieldsOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** _ReservationFieldsOut */
         _ReservationFieldsOut: {
@@ -12639,6 +12787,8 @@ export interface components {
             items: components["schemas"]["_ReservationFieldsOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** _TouchFieldsOut */
         _TouchFieldsOut: {
@@ -12693,6 +12843,8 @@ export interface components {
             items: components["schemas"]["_TouchFieldsOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** _LedgerFieldsOutPage */
         platform_api__crud___LedgerFieldsOutPage__1: {
@@ -12700,6 +12852,8 @@ export interface components {
             items: components["schemas"]["platform_core__resources___LedgerFieldsOut__1"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** _LedgerFieldsOutPage */
         platform_api__crud___LedgerFieldsOutPage__2: {
@@ -12707,6 +12861,8 @@ export interface components {
             items: components["schemas"]["platform_core__resources___LedgerFieldsOut__2"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** _LedgerFieldsOut */
         platform_core__resources___LedgerFieldsOut__1: {
@@ -13879,6 +14035,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 price_list_id?: string;
                 product_id?: string;
                 currency?: string;
@@ -14663,6 +14821,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 method?: string;
                 direction?: string;
                 status?: string;
@@ -14769,7 +14929,9 @@ export interface operations {
     };
     list_debts_api_v1_debts_get: {
         parameters: {
-            query?: never;
+            query?: {
+                contact_id?: string | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -14783,6 +14945,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DebtsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -15408,6 +15579,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 deal_id?: string;
                 contact_id?: string;
                 site_object_id?: string;
@@ -16427,6 +16600,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 status?: string;
                 kind?: string;
                 object_type?: string;
@@ -16500,6 +16675,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 entity?: string;
             };
             header?: never;
@@ -16664,6 +16841,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 kind?: string;
             };
             header?: never;
@@ -16828,6 +17007,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 kind?: string;
                 channel?: string;
                 market?: string;
@@ -16997,6 +17178,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 category?: string;
                 unit_code?: string;
                 is_public?: boolean;
@@ -17165,6 +17348,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 currency?: string;
                 is_public?: boolean;
                 active?: boolean;
@@ -17391,6 +17576,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 price_list_id?: string;
                 product_id?: string;
                 created_at__gte?: string;
@@ -17461,6 +17648,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 product_id?: string;
                 currency?: string;
                 valid_from__gte?: string;
@@ -17628,6 +17817,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 kind?: string;
                 owner_id?: string;
                 source_id?: string;
@@ -17799,6 +17990,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 kind?: string;
                 company_id?: string;
                 owner_id?: string;
@@ -17976,6 +18169,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 contact_id?: string;
                 channel?: string;
                 external_id?: string;
@@ -18142,6 +18337,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 status?: string;
                 kind?: string;
                 assignee_id?: string;
@@ -18316,6 +18513,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 kind?: string;
             };
             header?: never;
@@ -18480,6 +18679,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 pipeline_id?: string;
                 kind?: string;
             };
@@ -18645,6 +18846,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 category?: string;
                 active?: boolean;
             };
@@ -18810,6 +19013,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 pipeline_id?: string;
                 stage_id?: string;
                 stage_kind?: string;
@@ -18994,6 +19199,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 currency?: string;
                 source?: string;
                 day__gte?: string;
@@ -19161,6 +19368,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 kind?: string;
             };
             header?: never;
@@ -19325,6 +19534,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 category_code?: string;
                 currency?: string;
                 ad_campaign_id?: string;
@@ -19496,6 +19707,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 status?: string;
                 kind?: string;
                 deal_id?: string;
@@ -19700,6 +19913,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 contact_id?: string;
                 trust_level?: string;
                 blocked?: boolean;
@@ -19866,6 +20081,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 deal_id?: string;
                 status?: string;
             };
@@ -20031,6 +20248,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 deal_id?: string;
                 contact_id?: string;
                 status?: string;
@@ -20169,6 +20388,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 deal_id?: string;
                 status?: string;
                 signed_on__gte?: string;
@@ -20336,6 +20557,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 kind?: string;
                 status?: string;
             };
@@ -20501,6 +20724,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 kind?: string;
                 status?: string;
                 integration_id?: string;
@@ -20667,6 +20892,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 product_id?: string;
                 location?: string;
                 grade?: string;
@@ -20836,6 +21063,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 batch_id?: string;
                 product_id?: string;
                 deal_id?: string;
@@ -20906,6 +21135,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 deal_id?: string;
                 status?: string;
                 vehicle_type?: string;
@@ -21074,6 +21305,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 status?: string;
                 channel_id?: string;
                 contact_id?: string;
@@ -21185,6 +21418,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
             };
             header?: never;
             path?: never;
@@ -21348,6 +21583,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 platform?: string;
                 kind?: string;
                 status?: string;
@@ -21521,6 +21758,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 content_id?: string;
                 day__gte?: string;
                 day__lte?: string;
@@ -21687,6 +21926,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 kind?: string;
                 status?: string;
                 tags?: string;
@@ -21853,6 +22094,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 day__gte?: string;
                 day__lte?: string;
             };
@@ -22018,6 +22261,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 active?: boolean;
                 content_item_id?: string;
                 scope?: string;
@@ -22184,6 +22429,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 kind?: string;
                 level?: string;
                 active?: boolean;
@@ -22351,6 +22598,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 partner_id?: string;
                 deal_id?: string;
                 kind?: string;
@@ -22422,6 +22671,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 partner_id?: string;
                 deal_id?: string;
                 created_at__gte?: string;
@@ -22492,6 +22743,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 partner_id?: string;
                 direction?: string;
                 contact_id?: string;
@@ -22658,6 +22911,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 deal_id?: string;
                 status?: string;
                 destination_country?: string;
@@ -22831,6 +23086,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 contact_id?: string;
                 deal_id?: string;
                 status?: string;
@@ -23000,6 +23257,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 deal_id?: string;
                 shipment_id?: string;
                 kind?: string;
@@ -23069,6 +23328,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 active?: boolean;
                 market?: string;
             };
@@ -23234,6 +23495,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 active?: boolean;
             };
             header?: never;
@@ -23398,6 +23661,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 active?: boolean;
             };
             header?: never;
@@ -23562,6 +23827,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 status?: string;
                 source_code?: string;
                 region?: string;
@@ -23739,6 +24006,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 source_code?: string;
                 winner_inn?: string;
                 region?: string;
@@ -23811,6 +24080,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 kind?: string;
                 status?: string;
                 region?: string;
@@ -23977,6 +24248,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 status?: string;
                 country?: string;
                 starts_on__gte?: string;
@@ -24144,6 +24417,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 competitor?: string;
                 product_id?: string;
                 currency?: string;
@@ -24312,6 +24587,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 status?: string;
                 owner_id?: string;
                 contact_id?: string;
@@ -24574,6 +24851,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 period?: string;
                 membership_id?: string;
                 metric?: string;
@@ -24741,6 +25020,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 membership_id?: string;
             };
             header?: never;
@@ -24905,6 +25186,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 membership_id?: string;
                 period?: string;
                 status?: string;
@@ -25009,6 +25292,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 active?: boolean;
                 is_default?: boolean;
             };
@@ -25174,6 +25459,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 category?: string;
                 active?: boolean;
             };
@@ -25339,6 +25626,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 kind?: string;
                 active?: boolean;
             };
@@ -25504,6 +25793,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 deal_id?: string;
                 contact_id?: string;
                 owner_id?: string;
@@ -25674,6 +25965,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 direction?: string;
                 status?: string;
                 contact_id?: string;
@@ -25748,6 +26041,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 membership_id?: string;
                 call_id?: string;
                 conversation_id?: string;
@@ -25916,6 +26211,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 platform?: string;
                 market?: string;
                 active?: boolean;
@@ -26082,6 +26379,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 ad_account_id?: string;
                 platform?: string;
                 status?: string;
@@ -26249,6 +26548,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 campaign_id?: string;
                 currency?: string;
                 day__gte?: string;
@@ -26416,6 +26717,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 platform?: string;
                 account_ref?: string;
                 day__gte?: string;
@@ -26583,6 +26886,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 locale?: string;
                 published?: boolean;
                 key?: string;
@@ -26749,6 +27054,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 contact_id?: string;
                 deal_id?: string;
                 source_id?: string;
@@ -26823,6 +27130,8 @@ export interface operations {
                 q?: string | null;
                 /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
                 ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
                 trigger?: string;
                 active?: boolean;
             };

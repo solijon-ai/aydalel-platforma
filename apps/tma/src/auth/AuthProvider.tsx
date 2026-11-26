@@ -11,12 +11,13 @@ import {
   type ReactNode,
 } from "react";
 import { ApiError } from "../api/client";
-import { useMe } from "../api/queries";
+import { keys, useMe } from "../api/queries";
 import type { Me } from "../api/types";
 import { Button, Centered, ErrorBox, Spinner } from "../components/ui";
 import { useI18n } from "../i18n";
 import { haptic, isInTelegram, webApp } from "../telegram/webapp";
 import { forgetTenant, type LoginResult, type TenantChoice } from "./login";
+import { forgetMe, recallMe } from "./offlineMe";
 import { clearSession, login, onSessionLost, storage, userKey } from "./session";
 
 type Phase =
@@ -24,7 +25,8 @@ type Phase =
   | { kind: "select_tenant"; tenants: TenantChoice[] }
   | { kind: "mfa"; tenantId: string | null; invalid: boolean }
   | { kind: "error"; error: ApiError }
-  | { kind: "ready" };
+  // `offline` — internet yo'q paytda saqlangan profil bilan ochilgan (token yo'q)
+  | { kind: "ready"; offline?: boolean };
 
 interface AuthValue {
   me: Me;
@@ -57,6 +59,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setPhase({ kind: "loading" });
       const result = await login(params);
       if (result.kind === "ok") qc.clear();
+      // Internet yo'q: oxirgi saqlangan profil bilan ochiladi — ilova qobig'i va tashrif navbati
+      // ishlaydi, server ma'lumoti esa aloqa tiklangach (qayta kirishdan keyin) keladi.
+      if (isOfflineFailure(result)) {
+        const cached = recallMe(storage, userKey());
+        if (cached) {
+          qc.setQueryData(keys.me, cached);
+          setPhase({ kind: "ready", offline: true });
+          return;
+        }
+      }
       setPhase(phaseFrom(result));
     },
     [qc],
@@ -70,19 +82,65 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     void run({});
   }, [run]);
 
+  // Aloqa tiklanganda jim qayta kirish: ekran almashmaydi, to'ldirilayotgan forma yo'qolmaydi
+  const offline = phase.kind === "ready" && phase.offline === true;
+  useEffect(() => {
+    if (!offline) return;
+    let cancelled = false;
+    const retry = () => {
+      void login({}).then((result) => {
+        if (cancelled || isOfflineFailure(result)) return;
+        if (result.kind === "ok") {
+          setPhase({ kind: "ready" });
+          void qc.invalidateQueries();
+        } else {
+          setPhase(phaseFrom(result));
+        }
+      });
+    };
+    window.addEventListener("online", retry);
+    // `online` hodisasi har doim ham kelmaydi (WebView) — vaqti-vaqti bilan ham urinadi
+    const timer = window.setInterval(retry, 30_000);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("online", retry);
+      window.clearInterval(timer);
+    };
+  }, [offline, qc]);
+
   const switchCompany = useCallback(() => {
     forgetTenant(storage, userKey());
+    forgetMe(storage, userKey());
     clearSession();
     void run({});
   }, [run]);
 
   if (phase.kind === "ready") {
-    return <Ready switchCompany={switchCompany}>{children}</Ready>;
+    return (
+      <Ready switchCompany={switchCompany} offline={offline}>
+        {children}
+      </Ready>
+    );
   }
   return <AuthScreen phase={phase} run={run} />;
 }
 
-function Ready({ children, switchCompany }: { children: ReactNode; switchCompany: () => void }) {
+/** Tarmoq xatosi (server javob bermadi); `initData` yo'qligi bunga kirmaydi. */
+function isOfflineFailure(result: LoginResult): boolean {
+  return (
+    result.kind === "error" && result.error.isNetwork && result.error.code !== "tma.no_init_data"
+  );
+}
+
+function Ready({
+  children,
+  switchCompany,
+  offline,
+}: {
+  children: ReactNode;
+  switchCompany: () => void;
+  offline: boolean;
+}) {
   const me = useMe();
   const { applyServerLocale, t } = useI18n();
   useEffect(() => applyServerLocale(me.data?.locale), [me.data?.locale, applyServerLocale]);
@@ -101,8 +159,9 @@ function Ready({ children, switchCompany }: { children: ReactNode; switchCompany
     };
   }, [me.data, switchCompany]);
 
-  if (me.error) {
-    const err = me.error instanceof ApiError ? me.error : null;
+  const err = me.error instanceof ApiError ? me.error : null;
+  // Saqlangan profil bor va xato faqat tarmoqda — ilova ishlashda davom etadi
+  if (me.error && !(me.data && err?.isNetwork)) {
     if (err?.code === "auth.mfa_setup_required") return <MfaSetupNotice />;
     return (
       <Centered>
@@ -118,7 +177,16 @@ function Ready({ children, switchCompany }: { children: ReactNode; switchCompany
     );
   }
   if (value.me.mfa_setup_required) return <MfaSetupNotice />;
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      {offline && (
+        <div className="offline-banner" role="status">
+          {t("auth.offline_banner")}
+        </div>
+      )}
+      {children}
+    </AuthContext.Provider>
+  );
 }
 
 function MfaSetupNotice() {

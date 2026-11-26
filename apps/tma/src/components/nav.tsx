@@ -121,7 +121,13 @@ export function TabBar() {
   const inboxBadge = useInboxUnread(inboxVisible);
   const tabs: Tab[] = [
     { path: "/", icon: "today", label: "tab.today", visible: true },
-    { path: "/deals", icon: "deals", label: "tab.deals", visible: can("deals.read") },
+    {
+      path: "/deals",
+      icon: "deals",
+      label: "tab.deals",
+      // Savdo bilan ishlaydiganlarga; omborchi bitimni faqat ma'lumot sifatida o'qiydi
+      visible: can("deals.read") && (can("crm.read") || can("deals.manage")),
+    },
     { path: "/contacts", icon: "contacts", label: "tab.contacts", visible: can("crm.read") },
     {
       path: "/inbox",

@@ -16,6 +16,8 @@ import type {
   Stage,
   Unit,
 } from "./types";
+import { rememberMe } from "../auth/offlineMe";
+import { storage, userKey } from "../auth/session";
 
 export const keys = {
   me: ["me"] as const,
@@ -25,7 +27,16 @@ export const keys = {
 };
 
 export function useMe() {
-  return useQuery({ queryKey: keys.me, queryFn: () => api.get<Me>("/me"), staleTime: 5 * 60_000 });
+  return useQuery({
+    queryKey: keys.me,
+    queryFn: async () => {
+      const me = await api.get<Me>("/me");
+      // Oflayn sovuq ochilish uchun (token emas, faqat profil)
+      rememberMe(storage, userKey(), me);
+      return me;
+    },
+    staleTime: 5 * 60_000,
+  });
 }
 
 type ListOptions<T> = Omit<UseQueryOptions<Page<T>, Error, Page<T>>, "queryKey" | "queryFn">;

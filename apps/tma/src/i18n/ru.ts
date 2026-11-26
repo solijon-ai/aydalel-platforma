@@ -449,4 +449,6 @@ export const ru: Record<MessageKey, string> = {
   "visits.today_route": "Маршрут на сегодня · {count}",
   "visits.route_all": "Весь маршрут",
   "visits.planned": "В плане",
+  "auth.offline_banner":
+    "Нет интернета — открыто с сохранённым профилем. Выезды сохраняются в телефоне, остальные данные появятся после восстановления связи.",
 };

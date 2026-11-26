@@ -8,9 +8,11 @@ import { AuthProvider } from "./auth/AuthProvider";
 import { ToastProvider } from "./components/toast";
 import { I18nProvider, normalizeLang } from "./i18n";
 import "./styles.css";
+import { registerServiceWorker } from "./offline/serviceWorker";
 import { initTelegram, telegramLanguage } from "./telegram/webapp";
 
 initTelegram();
+registerServiceWorker();
 
 // Telegram boshlang'ich parametrlarni hash'da beradi (#tgWebAppData=...). SDK ularni
 // allaqachon o'qib oldi — marshrutlash uchun hash'ni tozalaymiz.

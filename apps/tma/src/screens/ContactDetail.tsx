@@ -89,8 +89,9 @@ function MemorySection({ memory }: { memory: MemoryView }) {
 function DebtSection({ contactId }: { contactId: string }) {
   const { t } = useI18n();
   const debts = useQuery({
-    queryKey: ["debts"],
-    queryFn: ({ signal }) => api.get<Debts>("/debts", undefined, signal),
+    // Faqat shu mijoz so'raladi — butun qarzdorlar ro'yxati telefonga tortilmaydi
+    queryKey: ["debts", contactId],
+    queryFn: ({ signal }) => api.get<Debts>("/debts", { contact_id: contactId }, signal),
     staleTime: 60_000,
   });
   const debt = debts.data?.items.find((d) => d.contact_id === contactId);

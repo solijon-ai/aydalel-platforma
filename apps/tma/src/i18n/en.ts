@@ -450,4 +450,6 @@ export const en: Record<MessageKey, string> = {
   "visits.today_route": "Today's route · {count}",
   "visits.route_all": "Whole route",
   "visits.planned": "Planned",
+  "auth.offline_banner":
+    "No internet — opened with the saved profile. Visits are stored on the phone; other data loads once you are back online.",
 };

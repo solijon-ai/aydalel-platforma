@@ -449,6 +449,8 @@ export const uz = {
   "visits.today_route": "Bugungi marshrut · {count}",
   "visits.route_all": "Butun marshrut",
   "visits.planned": "Rejada",
+  "auth.offline_banner":
+    "Internet yo'q — saqlangan profil bilan ochildi. Tashriflar telefonda saqlanadi, qolgan ma'lumot aloqa tiklangach keladi.",
 } as const;
 
 export type MessageKey = keyof typeof uz;
