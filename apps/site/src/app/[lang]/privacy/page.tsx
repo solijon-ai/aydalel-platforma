@@ -6,7 +6,7 @@ import { getProfile } from "@/lib/api";
 import { parseSiteSettings, privacyBlock, telLink } from "@/lib/content";
 import { getDictionary } from "@/lib/i18n";
 import { isLocale } from "@/lib/i18n/locales";
-import { alternates } from "@/lib/seo";
+import { alternates, social } from "@/lib/seo";
 import { siteName } from "@/lib/site";
 
 export const revalidate = 300;
@@ -16,9 +16,18 @@ type Params = { params: Promise<{ lang: string }> };
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { lang } = await params;
   if (!isLocale(lang)) return {};
+  const dict = getDictionary(lang);
+  const profile = await getProfile(lang);
+  const name = siteName(profile);
+  const block = privacyBlock(profile?.content, lang, dict);
+  const title = block.title;
+  // Tavsif — siyosat bo'limlari sarlavhalari (nima yig'iladi · nima uchun · cookie · ...)
+  const description = block.sections.map((section) => section.title).join(" · ");
   return {
-    title: getDictionary(lang).privacy.title,
+    title,
+    description,
     alternates: alternates(lang, "/privacy"),
+    ...social(lang, "/privacy", `${title} — ${name}`, description, name),
   };
 }
 

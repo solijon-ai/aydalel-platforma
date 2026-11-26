@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   ATTRIBUTION_MAX_AGE_SECONDS,
+  attributionNeedsConsent,
   cookieString,
   externalReferrer,
   generateVisitorId,
@@ -229,5 +230,24 @@ describe("generateVisitorId / visitKey", () => {
       visitKey({ gclid: "b", utm_source: "a" }),
     );
     expect(visitKey({ utm_source: "a" })).not.toBe(visitKey({ utm_source: "b" }));
+  });
+});
+
+describe("so'rov manbasini saqlash uchun rozilik", () => {
+  it("Yevropa vaqt zonalarida kerak", () => {
+    for (const zone of ["Europe/Berlin", "Europe/Istanbul", "Atlantic/Canary", "Asia/Nicosia"]) {
+      expect(attributionNeedsConsent(zone)).toBe(true);
+    }
+  });
+
+  it("O'zbekiston va boshqa hududlarda kerak emas (birinchi tomon cookie'si)", () => {
+    for (const zone of ["Asia/Tashkent", "Asia/Shanghai", "Asia/Dubai", "America/New_York"]) {
+      expect(attributionNeedsConsent(zone)).toBe(false);
+    }
+  });
+
+  it("hudud aniqlanmasa — ehtiyotkor variant", () => {
+    expect(attributionNeedsConsent(null)).toBe(true);
+    expect(attributionNeedsConsent("")).toBe(true);
   });
 });

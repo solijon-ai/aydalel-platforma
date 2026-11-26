@@ -5,12 +5,13 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { formatNumber, type Option, type ViewerVariant } from "@/lib/content";
 import type { Dictionary } from "@/lib/i18n";
-import { canRender3d, isLowPower, noopSubscribe } from "@/lib/motion";
+import { autoLoad3d, canRender3d, isLowPower, noopSubscribe } from "@/lib/motion";
 import { graniteLook } from "@/lib/stone";
 
 import { SLAB_EDGE, TextureSlab } from "./TextureSlab";
 
-// Three.js faqat kerak bo'lganda yuklanadi (alohida chunk, SSR'siz)
+// Three.js faqat kerak bo'lganda yuklanadi (alohida chunk, SSR'siz): kuchli qurilmada bo'lim
+// yaqinlashganda, kuchsiz qurilmada (telefon, kam xotira, sekin tarmoq) — faqat tugma bosilganda
 const TileScene = dynamic(() => import("./TileScene"), { ssr: false });
 
 const FILTER_BY_FINISH: Record<string, string> = {
@@ -35,6 +36,9 @@ export function TileViewer({
 }) {
   const capable = useSyncExternalStore(noopSubscribe, canRender3d, () => false);
   const lowPower = useSyncExternalStore(noopSubscribe, isLowPower, () => false);
+  // Kuchsiz qurilmada 3D o'zi yuklanmaydi: rasm + "3D ko'rinishni ochish" tugmasi (TZ 9.4)
+  const auto = useSyncExternalStore(noopSubscribe, autoLoad3d, () => false);
+  const [requested, setRequested] = useState(false);
   const [visible, setVisible] = useState(false);
   const [onScreen, setOnScreen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -59,6 +63,8 @@ export function TileViewer({
   }, [capable]);
 
   if (!variant) return null;
+  const show3d = capable && visible && (auto || requested);
+  const offerLoad = capable && !auto && !requested;
   const look = graniteLook(variant.color);
   const surface = {
     kind: look.texture,
@@ -73,7 +79,7 @@ export function TileViewer({
         ref={ref}
         className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-[radial-gradient(120%_90%_at_50%_20%,var(--color-surface)_0%,var(--color-cream)_55%,var(--color-travertine)_100%)]"
       >
-        {capable && visible ? (
+        {show3d ? (
           <TileScene
             color={variant.color}
             finish={finish}
@@ -98,6 +104,18 @@ export function TileViewer({
                 />
               </div>
             </div>
+            {offerLoad ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setVisible(true);
+                  setRequested(true);
+                }}
+                className="btn-primary absolute bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap px-5 py-2.5 text-sm shadow-lg"
+              >
+                {labels.load}
+              </button>
+            ) : null}
             {!capable ? (
               <p className="absolute inset-x-4 bottom-3 text-center text-xs text-stone-mid">
                 {labels.fallback}
@@ -137,7 +155,7 @@ export function TileViewer({
                 type="button"
                 aria-pressed={f.code === finish}
                 onClick={() => setFinish(f.code)}
-                className="rounded-lg border border-stone-mid/30 px-3 py-2 text-sm aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-white"
+                className="rounded-lg border border-stone-mid/30 px-3 py-2 text-sm aria-pressed:border-bronze aria-pressed:bg-bronze aria-pressed:text-white"
               >
                 {f.label}
               </button>
@@ -155,7 +173,7 @@ export function TileViewer({
                 type="button"
                 aria-pressed={t === thickness}
                 onClick={() => setThickness(t)}
-                className="min-w-12 rounded-lg border border-stone-mid/30 px-3 py-2 text-sm aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-white"
+                className="min-w-12 rounded-lg border border-stone-mid/30 px-3 py-2 text-sm aria-pressed:border-bronze aria-pressed:bg-bronze aria-pressed:text-white"
               >
                 {formatNumber(t, intlLocale)}
               </button>

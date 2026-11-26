@@ -1,3 +1,4 @@
+import { ERROR_LABELS } from "./errors";
 import type { Dictionary } from "./uz";
 
 const zh: Dictionary = {
@@ -123,6 +124,11 @@ const zh: Dictionary = {
     priceNote: "最终价格由销售经理确认。",
     sendTitle: "发送计算结果 — 我们将告知准确价格和交货时间",
     error: "无法计算。请检查数值或联系我们。",
+    areaInvalid: "请输入大于零的面积数值，例如 120 或 85.5。",
+    priceChooseProduct: "请选择产品以查看预估价格。",
+    priceOnRequest: "该产品价格需询价 — 请发送计算结果，销售经理将为您报价。",
+    priceMissing: "未计算",
+    vehicleNames: { isuzu: "五十铃轻型卡车", kamaz: "卡玛斯卡车", fura: "半挂车" },
     messageTemplate:
       "计算器：{area} 平方米，{thickness} 厘米，表面：{finish}。重量：{weight} 公斤，托盘：{pallets}，运输：{vehicles} × {vehicle}，集装箱：{containers}。预估价格：{price}。",
   },
@@ -236,7 +242,8 @@ const zh: Dictionary = {
     phone: "电话",
     email: "电子邮件",
     company: "公司",
-    country: "国家（例如：TR、DE、CN）",
+    country: "国家",
+    countryPlaceholder: "请选择国家",
     city: "城市",
     message: "备注",
     quantity: "数量（平方米）",
@@ -245,10 +252,19 @@ const zh: Dictionary = {
     success: "谢谢！您的请求已收到。编号：{ref}。我们会尽快联系您。",
     nameRequired: "请输入您的姓名。",
     contactRequired: "请输入电话或电子邮件。",
+    phoneRequired: "请输入您的电话号码。",
+    phoneInvalid: "请填写带国家区号的完整号码：+86 …",
+    emailInvalid: "请检查电子邮件地址，格式应为 name@example.com。",
+    consentRequired: "请勾选同意后再提交。",
+    fixErrors: "请修改标出的字段。",
+    required: "必填",
+    requiredNote: "带 * 的为必填项。",
+    contactHint: "电话或电子邮件 — 至少填写一项。",
+    phoneHint: "请包含国家区号：+86 …",
     rateLimited: "请求过多。请一分钟后再试。",
     invalid: "请检查您填写的信息。",
     error: "发送失败。请检查网络或致电我们。",
-    privacy: "提交即表示您同意处理您的个人数据：",
+    privacy: "我同意处理我的个人数据：",
     privacyLink: "隐私政策",
     kind: "请求类型",
     honeypot: "请勿填写此字段",
@@ -264,6 +280,7 @@ const zh: Dictionary = {
     accept: "同意",
     decline: "仅必要",
     more: "了解更多",
+    label: "Cookie 同意",
   },
   privacy: {
     title: "隐私政策",
@@ -278,7 +295,7 @@ const zh: Dictionary = {
       },
       {
         title: "Cookie",
-        text: "必要 Cookie：语言、同意状态和来源（90 天）。广告 Cookie（Meta Pixel、Google Tag）仅在您同意后启用，可随时关闭。",
+        text: "必要 Cookie：语言和同意状态。来源信息（您通过哪条广告或链接访问）保存 90 天；在欧洲仅在您同意后保存，否则只保留到本次访问结束。广告 Cookie（Meta Pixel、Google Tag）仅在您同意后启用，可随时关闭。",
       },
       {
         title: "存储",
@@ -302,7 +319,13 @@ const zh: Dictionary = {
     catalogTitle: "产品目录",
   },
   footer: { rights: "版权所有。", privacy: "隐私政策" },
-  common: { close: "关闭", home: "首页" },
+  errors: ERROR_LABELS.zh,
+  common: {
+    close: "关闭",
+    home: "首页",
+    skipToContent: "跳到主要内容",
+    breadcrumb: "面包屑导航",
+  },
 };
 
 export default zh;

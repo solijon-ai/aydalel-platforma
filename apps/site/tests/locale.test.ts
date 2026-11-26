@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   localizePath,
+  localizeUrl,
   negotiateLocale,
   regionalLocale,
   parseAcceptLanguage,
@@ -69,5 +70,16 @@ describe("yo'llar", () => {
     expect(localizePath("/ru/products/x", "zh")).toBe("/zh/products/x");
     expect(localizePath("/en", "tr")).toBe("/tr");
     expect(localizePath("/", "ru")).toBe("/ru");
+  });
+  it("localizeUrl: til almashganda so'rov satri (UTM) va #bo'lim saqlanadi", () => {
+    expect(localizeUrl("/uz", "ru", "?utm_source=instagram&src=qr1", "#calculator")).toBe(
+      "/ru?utm_source=instagram&src=qr1#calculator",
+    );
+    expect(localizeUrl("/ru/products/x", "en", "?gclid=abc", "")).toBe("/en/products/x?gclid=abc");
+    expect(localizeUrl("/en/privacy", "tr", "", "#cookies")).toBe("/tr/privacy#cookies");
+    // Belgisiz berilsa ham, bo'sh bo'lsa ham to'g'ri yig'iladi
+    expect(localizeUrl("/uz", "zh", "a=1", "faq")).toBe("/zh?a=1#faq");
+    expect(localizeUrl("/uz", "zh", "?", "#")).toBe("/zh");
+    expect(localizeUrl("/uz/products", "ru")).toBe("/ru/products");
   });
 });

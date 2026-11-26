@@ -231,25 +231,6 @@ export interface Step {
   text: string;
 }
 
-export function stepsBlock(
-  content: unknown,
-  lang: Locale,
-  dict: Dictionary,
-): { title: string; items: Step[] } {
-  const b = block(content, "home.steps");
-  const items = list(b.items)
-    .map((item) => ({
-      title: localizedText(item.title, lang) ?? "",
-      text: localizedText(item.text, lang) ?? "",
-    }))
-    .filter((s) => s.title)
-    .slice(0, 8);
-  return {
-    title: text(b, "title", lang, dict.steps.title),
-    items: items.length ? items : dict.steps.items,
-  };
-}
-
 export interface StoryBlock {
   eyebrow: string;
   title: string;

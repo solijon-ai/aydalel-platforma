@@ -8,10 +8,6 @@ yoki obyektini hujjat sifatida ko'rsatmaydi, shuning uchun ularga "bizning obyek
 
 Canva AI (Magic Media) bilan yaratilgan, kompaniya Canva hisobida:
 
-- hero-granite — sayqallangan granit makro
-- quarry — granit koni (dron)
-- cutting — blokni arra bilan kesish
-- courtyard — granit plitka yotqizilgan hovli
 - pedestal — arkadagi postamentda granit plita
 
 ## story/ — Google Gemini (Nano Banana) bilan yaratilgan
@@ -20,10 +16,12 @@ Canva AI (Magic Media) bilan yaratilgan, kompaniya Canva hisobida:
 - pedestal-paving — arkada bruschatka va bordyur
 - pedestal-flamed, pedestal-b — termo ishlovli va B navli plita
 - pedestal-strip, pedestal-curb, pedestal-block — polosa, bordyur, shlakoblok
-- finishes — bir granitning uch ishlovi (sayqallangan, termo, matlangan)
-- house — granit bloklardan modulli uy ("Lego uylar" bo'limi)
 - export — portda granit paddonlari konteynerga yuklanmoqda
 - craftsman — usta granit plitka yotqizmoqda (hamkorlar bo'limi)
+
+Olib tashlangan (2026-11-26, saytda ishlatilmagan; git tarixida qoladi): hero-granite, quarry,
+cutting, courtyard (Canva AI), finishes, house (Gemini) — o'rnini bosh sahifa va "Blokdan
+uygacha" filmlari egalladi.
 
 ## tex/ — PBR teksturalar (CC0, Poly Haven, https://polyhaven.com)
 
@@ -51,6 +49,14 @@ almashtirilgan — plitalar kadr ichida sekin bitta plitaga yig'iladi.
 Kadrlar sun'iy intellekt bilan yaratilgan; ular kompaniyaning haqiqiy mahsuloti, zavodi yoki
 obyekti emas.
 
+## Ulashish rasmi (`og-default.jpg`)
+
+Ijtimoiy tarmoqlarda havola ulashilganda chiqadigan standart rasm (Open Graph / Twitter,
+1200×630, JPEG). Bosh sahifa filmining yakuniy kadridan (`film/float/1280/291.webp` — granit hovli
+va uy) kichraytirib, markazidan qirqib olingan; matnsiz, barcha tillar uchun bitta fayl.
+Mahsulot sahifalari o'z suratini ishlatadi (surat bo'lmasa — shu rasm). Film yangilansa, rasm ham
+shu kadrdan qayta olinadi.
+
 ## "Blokdan uygacha" filmi (`film/house/`)
 
 Modulli uy qurilishi: suzuvchi yer bo'lagi ustida poydevor → bloklar uchib kelib devor bo'ladi →
@@ -60,12 +66,16 @@ armatura → beton belbog' → tom → suvoq, derazalar, chiroqlar va bog'. 6 ta
 Kadrlar sun'iy intellekt bilan yaratilgan; ular kompaniyaning haqiqiy uyi yoki qurilish
 jarayonining surati emas.
 
-## Oldingi film (`film/stone/`) — hozir faqat reel kompozitsiyasida
+## Oldingi film (`film/stone/1280/`) — sayt ishlatmaydi, faqat reel kompozitsiyasida
 
-`marketing/reels/compositions/kondan-obyektgacha.html` shu kadrlardan foydalanadi.
+`marketing/reels/compositions/kondan-obyektgacha.html` shu papkadagi 1280 px kadrlardan
+foydalanadi, shuning uchun u qoldirilgan (≈15 MB). Saytning o'zi bu kadrlarga murojaat qilmaydi —
+reel kompozitsiyasi boshqa manbaga ko'chirilsa, papkani `public/` dan olib tashlash mumkin.
+960 px nusxasi, `hero.mp4` va `hero.webp` hech qayerda ishlatilmagani uchun olib tashlangan
+(2026-11-26; git tarixida qoladi).
 
 Scroll bilan boshqariladigan film — 4 ta AI video klip, Google Flow (Veo 3.1 Lite) da yaratilgan
 (2026-11-25). Har klip oldingisining oxirgi kadridan boshlangan, ffmpeg bilan bitta uzluksiz
-kadrga ulanib, 10 kadr/s WebP ketma-ketlikka ajratilgan (960 va 1280 px kenglikda):
+kadrga ulanib, 10 kadr/s WebP ketma-ketlikka ajratilgan (1280 px kenglikda):
 sayqallangan granit ustida suv → tosh zavodi va olmos arra → granit hovli → oqshomdagi uy.
 Kadrlar sun'iy intellekt bilan yaratilgan; ular kompaniyaning haqiqiy zavodi yoki obyekti emas.

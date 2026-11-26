@@ -13,8 +13,9 @@ import {
   type PartnersBlock,
   type SiteSettings,
 } from "@/lib/content";
+import { countryOptions } from "@/lib/countries";
 import { format, type Dictionary } from "@/lib/i18n";
-import type { Locale } from "@/lib/i18n/locales";
+import { INTL_LOCALE, type Locale } from "@/lib/i18n/locales";
 import { photoSrc, photoSrcSet, photoWidth, type StoryPhoto } from "@/lib/media";
 
 import { HouseStory } from "./home/HouseStory";
@@ -95,6 +96,8 @@ export function SectionPhoto({
  * Hero matni (sarlavha serverda — LCP). Fon yo'q: u sayohat sahnasining ustida turadi.
  * Sarlavha (`z-10`) 3D tosh qatlami (`z-20`) ORTIDA qoladi — tosh harflarni to'sib, chuqurlik
  * beradi; qolgan matn va tugmalar (`z-30`) tosh ustida.
+ * Telefonda (tik ekran, < 640 px) tugmalar sarlavhadan keyin, uzun matndan OLDIN turadi va
+ * birinchi ekranga sig'adi (`.hero-copy` — globals.css); DOM tartibi va desktop o'zgarmaydi.
  */
 export function HeroCopy({
   hero,
@@ -112,7 +115,7 @@ export function HeroCopy({
   const wa = whatsappLink(settings.whatsapp);
   return (
     <section id="hero" aria-labelledby="hero-title" className="relative text-white">
-      <div className="mx-auto flex min-h-[calc(100svh-4rem)] max-w-6xl flex-col justify-end px-4 pb-12 pt-[50svh] sm:px-6 sm:pb-16 [@media(min-aspect-ratio:6/5)]:pt-24">
+      <div className="hero-copy mx-auto flex min-h-[calc(100svh-4rem)] max-w-6xl flex-col justify-end px-4 pb-12 pt-[50svh] sm:px-6 sm:pb-16 [@media(min-aspect-ratio:6/5)]:pt-24">
         <p data-hero-item className="eyebrow relative z-30 text-accent-light">
           {eyebrow}
         </p>
@@ -125,11 +128,12 @@ export function HeroCopy({
         </h1>
         <p
           data-hero-item
+          data-hero-sub
           className="relative z-30 mt-6 max-w-xl text-lg leading-relaxed text-white/80 [text-shadow:0_2px_18px_rgb(0_0_0/0.55)] sm:text-xl"
         >
           {hero.subtitle}
         </p>
-        <div data-hero-item className="relative z-30 mt-9 flex flex-wrap gap-3">
+        <div data-hero-item data-hero-cta className="relative z-30 mt-9 flex flex-wrap gap-3">
           <a href={priceHref} className="btn-primary">
             {hero.ctaPrice}
           </a>
@@ -141,6 +145,7 @@ export function HeroCopy({
         </div>
         <div
           data-hero-item
+          data-hero-foot
           className="relative z-30 mt-12 flex flex-wrap items-end justify-between gap-8 border-t border-white/15 pt-6"
         >
           {settings.trust.length ? (
@@ -474,6 +479,8 @@ export function Export({
               { kind: "export_inquiry", label: dict.export.inquiry },
             ]}
             fields={["email", "company", "country", "quantity", "message"]}
+            // Davlat nomlari serverda sahifa tilida tuziladi (brauzerlarda `uz` nomlari to'liq emas)
+            countries={countryOptions(INTL_LOCALE[lang])}
           />
         </div>
       </div>

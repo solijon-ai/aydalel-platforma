@@ -49,6 +49,8 @@ export function ConfiguratorBar(props: Props) {
     key: number;
     initial: Partial<CalculatorValues>;
     result?: CalcResult;
+    /** Maydon noto'g'ri kiritilgan — panel shu maydon xatosi bilan ochiladi. */
+    areaInvalid?: boolean;
   } | null>(null);
 
   useEffect(() => {
@@ -110,6 +112,7 @@ export function ConfiguratorBar(props: Props) {
       key: Date.now(),
       initial: initialValues(),
       ...(response.status === "ok" ? { result: response.result } : {}),
+      ...(response.status === "invalid_area" ? { areaInvalid: true } : {}),
     });
   }
 
@@ -143,6 +146,7 @@ export function ConfiguratorBar(props: Props) {
         {/* Planshet/desktop: "pill" konfigurator */}
         <form
           onSubmit={onSubmit}
+          noValidate
           aria-label={barLabels.label}
           className="hidden items-stretch gap-1 rounded-full bg-ink/92 p-1.5 text-white shadow-[0_18px_40px_-12px_rgb(0_0_0/0.6)] ring-1 ring-white/10 backdrop-blur md:flex"
         >
@@ -256,6 +260,12 @@ export function ConfiguratorBar(props: Props) {
               products={props.products}
               initial={sheet.initial}
               {...(sheet.result ? { initialResult: sheet.result } : {})}
+              {...(sheet.areaInvalid ? { initialAreaInvalid: true } : {})}
+              // API kalkulyatorni bermadi (404): bo'sh panel qolmaydi — yopiladi va tugma yashirinadi
+              onHidden={() => {
+                close();
+                setDisabled(true);
+              }}
             />
           </div>
         ) : null}

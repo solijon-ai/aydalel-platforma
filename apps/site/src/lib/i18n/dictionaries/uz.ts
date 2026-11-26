@@ -1,3 +1,5 @@
+import { ERROR_LABELS } from "./errors";
+
 /** O'zbekcha matnlar — asosiy lug'at (boshqa tillar shu tuzilishga mos bo'lishi shart). */
 const uz = {
   meta: {
@@ -133,6 +135,12 @@ const uz = {
     priceNote: "Aniq narxni menejer tasdiqlaydi.",
     sendTitle: "Hisob-kitobni yuboring — aniq narx va yetkazish muddatini aytamiz",
     error: "Hisoblab bo'lmadi. Qiymatlarni tekshiring yoki bizga yozing.",
+    areaInvalid: "Maydonni noldan katta son bilan kiriting, masalan 120 yoki 85,5.",
+    priceChooseProduct: "Taxminiy narxni ko'rish uchun mahsulotni tanlang.",
+    priceOnRequest:
+      "Bu mahsulot narxi so'rov bo'yicha — hisob-kitobni yuboring, menejer narxni aytadi.",
+    priceMissing: "hisoblanmadi",
+    vehicleNames: { isuzu: "Isuzu (kichik yuk mashinasi)", kamaz: "KamAZ", fura: "Fura" },
     messageTemplate:
       "Kalkulyator: {area} m², {thickness} sm, ishlov: {finish}. Og'irlik: {weight} kg, paddonlar: {pallets}, transport: {vehicles} × {vehicle}, konteynerlar: {containers}. Taxminiy narx: {price}.",
   },
@@ -274,7 +282,8 @@ const uz = {
     phone: "Telefon",
     email: "Email",
     company: "Kompaniya",
-    country: "Davlat (masalan: TR, DE, CN)",
+    country: "Davlat",
+    countryPlaceholder: "Davlatni tanlang",
     city: "Shahar",
     message: "Izoh",
     quantity: "Hajm (m²)",
@@ -283,10 +292,19 @@ const uz = {
     success: "Rahmat! So'rovingiz qabul qilindi. Raqam: {ref}. Tez orada bog'lanamiz.",
     nameRequired: "Ismingizni yozing.",
     contactRequired: "Telefon yoki emailni kiriting.",
+    phoneRequired: "Telefon raqamingizni kiriting.",
+    phoneInvalid: "Raqamni to'liq, mamlakat kodi bilan yozing: +998 …",
+    emailInvalid: "Email manzilini tekshiring: name@example.com ko'rinishida bo'lishi kerak.",
+    consentRequired: "Yuborish uchun rozilik belgisini qo'ying.",
+    fixErrors: "Belgilangan maydonlarni to'g'rilang.",
+    required: "majburiy",
+    requiredNote: "* bilan belgilangan maydonlar majburiy.",
+    contactHint: "Telefon yoki email — kamida bittasini kiriting.",
+    phoneHint: "Mamlakat kodi bilan: +998 …",
     rateLimited: "So'rovlar juda ko'p. Bir daqiqadan keyin qayta urinib ko'ring.",
     invalid: "Ma'lumotlarni tekshiring.",
     error: "Yuborib bo'lmadi. Internetni tekshiring yoki bizga qo'ng'iroq qiling.",
-    privacy: "Yuborish orqali siz shaxsiy ma'lumotlarni qayta ishlashga rozilik bildirasiz:",
+    privacy: "Shaxsiy ma'lumotlarimni qayta ishlashga roziman:",
     privacyLink: "maxfiylik siyosati",
     kind: "So'rov turi",
     honeypot: "Bu maydonni to'ldirmang",
@@ -302,6 +320,7 @@ const uz = {
     accept: "Roziman",
     decline: "Faqat zarurlari",
     more: "Batafsil",
+    label: "Cookie roziligi",
   },
   privacy: {
     title: "Maxfiylik siyosati",
@@ -316,7 +335,7 @@ const uz = {
       },
       {
         title: "Cookie'lar",
-        text: "Zarur cookie'lar: til tanlovi, rozilik holati va so'rov manbasi (90 kun). Reklama cookie'lari (Meta Pixel, Google Tag) faqat roziligingizdan keyin yoqiladi va istalgan payt o'chirilishi mumkin.",
+        text: "Zarur cookie'lar: til tanlovi va rozilik holati. So'rov manbasi (qaysi reklama yoki havoladan kelganingiz) 90 kun saqlanadi; Yevropada — faqat roziligingizdan keyin, usiz joriy tashrif tugaguncha. Reklama cookie'lari (Meta Pixel, Google Tag) faqat roziligingizdan keyin yoqiladi va istalgan payt o'chirilishi mumkin.",
       },
       {
         title: "Saqlash",
@@ -343,9 +362,12 @@ const uz = {
     rights: "Barcha huquqlar himoyalangan.",
     privacy: "Maxfiylik siyosati",
   },
+  errors: ERROR_LABELS.uz,
   common: {
     close: "Yopish",
     home: "Bosh sahifa",
+    skipToContent: "Asosiy mazmunga o'tish",
+    breadcrumb: "Sahifa yo'li",
   },
 };
 

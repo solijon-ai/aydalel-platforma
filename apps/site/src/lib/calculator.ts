@@ -25,17 +25,47 @@ export interface CalcInput {
 }
 
 export type CalcResponse =
-  { status: "ok"; result: CalcResult } | { status: "hidden" } | { status: "error" };
+  | { status: "ok"; result: CalcResult }
+  | { status: "hidden" }
+  /** Maydon son emas, nol yoki chegaradan katta — so'rov yuborilmaydi. */
+  | { status: "invalid_area" }
+  | { status: "error" };
 
-/** "12,5" → "12.5"; noto'g'ri yoki nol bo'lsa `null` (float'ga o'girilmaydi — satr ketadi). */
+/** API chegarasi (`StoneCalcIn.area_m2 <= 1 000 000`). */
+export const MAX_AREA_M2 = 1_000_000;
+
+/**
+ * "12,5" → "12.5", "1 200" → "1200"; son emas, nol yoki chegaradan katta bo'lsa `null`
+ * (float'ga o'girilmaydi — API'ga satr ketadi).
+ */
 export function normalizeArea(value: string): string | null {
-  const area = value.replace(",", ".").trim();
-  return /^\d+(\.\d+)?$/.test(area) && Number(area) > 0 ? area : null;
+  const area = value.replace(/\s/g, "").replace(",", ".");
+  if (!/^\d{1,7}(\.\d+)?$/.test(area)) return null;
+  const number = Number(area);
+  return number > 0 && number <= MAX_AREA_M2 ? area : null;
+}
+
+/** Mashina kodi (`kamaz`) → lug'atdagi nom; lug'atda yo'q kod (tenant sozlamasi) o'zicha qoladi. */
+export function vehicleLabel(
+  code: string | null | undefined,
+  names: Readonly<Record<string, string>>,
+): string | null {
+  const key = code?.trim();
+  if (!key) return null;
+  const known = key.toLowerCase();
+  return Object.hasOwn(names, known) ? (names[known] ?? key) : key;
+}
+
+/** Narx hisoblanmagan holatning sababi: mahsulot tanlanmagan yoki mahsulotda narx yo'q. */
+export function missingPriceReason(
+  sku: string | null | undefined,
+): "choose_product" | "on_request" {
+  return sku && sku.trim() ? "on_request" : "choose_product";
 }
 
 export async function requestCalculation(input: CalcInput): Promise<CalcResponse> {
   const area = normalizeArea(input.area);
-  if (!area) return { status: "error" };
+  if (!area) return { status: "invalid_area" };
   try {
     const response = await fetch(
       `${publicApiUrl}/api/v1/public/${encodeURIComponent(publicTenantSlug)}/calculate`,

@@ -4,17 +4,21 @@ import {
   coverRect,
   filmFrameSrc,
   frameAt,
+  FILM_TIER_STEP,
+  filmTier,
   loadOrder,
   nearestLoaded,
   pickWidth,
+  sketchCount,
   remap,
   stageRect,
+  viewerAutoLoad,
 } from "@/lib/film";
 
 describe("scroll film", () => {
   it("kadr manzili: 1 dan, uch xonali", () => {
-    expect(filmFrameSrc("stone", 1280, 0)).toBe("/media/film/stone/1280/001.webp");
-    expect(filmFrameSrc("stone", 960, 41)).toBe("/media/film/stone/960/042.webp");
+    expect(filmFrameSrc("float", 1280, 0)).toBe("/media/film/float/1280/001.webp");
+    expect(filmFrameSrc("float", 960, 41)).toBe("/media/film/float/960/042.webp");
   });
 
   it("kenglik tanlash: ekranga yetadigan eng kichigi", () => {
@@ -36,6 +40,36 @@ describe("scroll film", () => {
     expect(new Set(order).size).toBe(20);
     expect([...order].sort((a, b) => a - b)).toEqual([...Array(20).keys()]);
     expect(loadOrder(0)).toEqual([]);
+  });
+
+  it("eskiz bosqichi oxirgi kadrni ham o'z ichiga oladi (yakuniy holat aniq)", () => {
+    expect(loadOrder(20).slice(0, sketchCount(20))).toEqual([0, 8, 16, 19]);
+    expect(sketchCount(17)).toBe(3); // 0, 8, 16 — oxirgisi allaqachon eskizda
+    expect(loadOrder(17).slice(0, 3)).toEqual([0, 8, 16]);
+    expect(sketchCount(291)).toBe(38);
+    expect(sketchCount(0)).toBe(0);
+  });
+
+  it("zichlik darajasi: lite — har 2-kadr, sketch — faqat eskiz", () => {
+    const lite = loadOrder(291, FILM_TIER_STEP.lite);
+    expect(lite).toHaveLength(146);
+    expect(lite.every((i) => i % 2 === 0)).toBe(true);
+    const sketch = loadOrder(291, FILM_TIER_STEP.sketch);
+    expect(sketch).toHaveLength(sketchCount(291));
+    expect(sketch.at(-1)).toBe(290);
+    expect(loadOrder(291, FILM_TIER_STEP.full)).toHaveLength(291);
+  });
+
+  it("qurilma darajasi: tejash/sekin tarmoq/harakatni kamaytirish — eskiz; kuchsiz telefon — lite", () => {
+    expect(filmTier({})).toBe("full");
+    expect(filmTier({ cores: 4, narrow: false })).toBe("full"); // 4 yadroli kompyuter
+    expect(filmTier({ saveData: true })).toBe("sketch");
+    expect(filmTier({ reducedMotion: true })).toBe("sketch");
+    expect(filmTier({ effectiveType: "2g" })).toBe("sketch");
+    expect(filmTier({ effectiveType: "3g" })).toBe("lite");
+    expect(filmTier({ memoryGb: 4 })).toBe("lite");
+    expect(filmTier({ cores: 4, narrow: true })).toBe("lite");
+    expect(filmTier({ cores: 8, narrow: true, memoryGb: 8, effectiveType: "4g" })).toBe("full");
   });
 
   it("eng yaqin yuklangan kadr", () => {
@@ -97,5 +131,23 @@ describe("sahna rejimi (stageRect)", () => {
     expect(r.dy).toBeCloseTo((800 - r.dh) / 2 - 80);
     // Juda tor-baland ekranda ham kadr balandligi ekranning 60% idan oshmaydi
     expect(stageRect(1920, 1080, 390, 500).dh).toBeLessThanOrEqual(300.0001);
+  });
+});
+
+describe("3D ko'rgichni yuklash qoidasi", () => {
+  it("kuchli qurilmada o'zi yuklanadi", () => {
+    expect(viewerAutoLoad({ cores: 8, memoryGb: 8, effectiveType: "4g" })).toBe(true);
+    expect(viewerAutoLoad({})).toBe(true);
+    // Kuchli telefon (tor ekran, lekin 8 yadro) — 3D o'zi ochiladi
+    expect(viewerAutoLoad({ narrow: true, cores: 8, memoryGb: 8 })).toBe(true);
+  });
+
+  it("kuchsiz qurilma yoki sekin tarmoqda — rasm va tugma (o'zi yuklanmaydi)", () => {
+    expect(viewerAutoLoad({ narrow: true, cores: 4 })).toBe(false);
+    expect(viewerAutoLoad({ memoryGb: 4 })).toBe(false);
+    expect(viewerAutoLoad({ effectiveType: "3g" })).toBe(false);
+    expect(viewerAutoLoad({ effectiveType: "2g" })).toBe(false);
+    expect(viewerAutoLoad({ saveData: true, cores: 8 })).toBe(false);
+    expect(viewerAutoLoad({ reducedMotion: true })).toBe(false);
   });
 });

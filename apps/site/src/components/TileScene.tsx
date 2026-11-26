@@ -94,7 +94,8 @@ export default function TileScene({
       dpr={lowPower ? 1 : [1, 1.5]}
       camera={{ position: [6.2, 5.2, 7.4], fov: 33 }}
       gl={{ antialias: !lowPower, alpha: true, powerPreference: "low-power" }}
-      className="absolute inset-0"
+      // `tile-scene`: barmoq bilan tik surish sahifani aylantiradi (globals.css — touch-action)
+      className="tile-scene absolute inset-0"
     >
       <directionalLight position={[-5, 8, 4]} intensity={1.6} color="#fff1df" />
       <Tile color={color} finish={finish} thicknessCm={thicknessCm} />

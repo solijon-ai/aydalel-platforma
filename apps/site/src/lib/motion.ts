@@ -3,6 +3,13 @@
  * serverda `useSyncExternalStore` ning server qiymati ishlatiladi).
  */
 
+import { viewerAutoLoad } from "./film";
+
+/** 3D ko'rgich o'zi yuklansinmi (aks holda rasm + tugma) — `viewerAutoLoad` qoidasi bo'yicha. */
+export function autoLoad3d(): boolean {
+  return viewerAutoLoad(filmHints());
+}
+
 /** Kuchsiz qurilma, trafikni tejash yoki kichik ekran — soddaroq vizual (DPR 1). */
 export function isLowPower(): boolean {
   const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
@@ -11,6 +18,29 @@ export function isLowPower(): boolean {
     (navigator.hardwareConcurrency ?? 8) <= 4 ||
     window.matchMedia("(max-width: 639px)").matches
   );
+}
+
+/** Film zichligini tanlash uchun qurilma/tarmoq signallari (`filmTier` ga beriladi). */
+export function filmHints(): {
+  saveData: boolean;
+  effectiveType: string | undefined;
+  reducedMotion: boolean;
+  cores: number | undefined;
+  memoryGb: number | undefined;
+  narrow: boolean;
+} {
+  const nav = navigator as Navigator & {
+    connection?: { saveData?: boolean; effectiveType?: string };
+    deviceMemory?: number;
+  };
+  return {
+    saveData: Boolean(nav.connection?.saveData),
+    effectiveType: nav.connection?.effectiveType,
+    reducedMotion: prefersReducedMotion(),
+    cores: navigator.hardwareConcurrency,
+    memoryGb: nav.deviceMemory,
+    narrow: window.matchMedia("(max-width: 767px)").matches,
+  };
 }
 
 export function prefersReducedMotion(): boolean {

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { Calculator, type CalculatorProduct } from "@/components/Calculator";
+import { CalculatorSection, type CalculatorProduct } from "@/components/Calculator";
 import { ConfiguratorBar } from "@/components/home/ConfiguratorBar";
 import { StoneGallery } from "@/components/home/StoneGallery";
 import { StoneFilm } from "@/components/home/StoneFilm";
@@ -154,26 +154,25 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       </section>
 
       {stoneTools ? (
-        <section id="calculator" className="bg-travertine/60" data-configurator-hide>
-          <div className="section">
+        // Sarlavha ham shu komponent ichida: API kalkulyatorni bermasa bo'lim butunlay yashiriladi
+        <CalculatorSection
+          heading={
             <SectionHeading
               title={calculator.title}
               subtitle={calculator.subtitle}
               eyebrow={dict.eyebrows.calculator}
             />
-            <Calculator
-              lang={lang}
-              intlLocale={intlLocale}
-              currency={currency}
-              labels={dict.calculator}
-              formLabels={dict.form}
-              kgLabel={dict.units.kg ?? "kg"}
-              thicknesses={calculator.thicknesses}
-              finishes={calculator.finishes}
-              products={calcProducts}
-            />
-          </div>
-        </section>
+          }
+          lang={lang}
+          intlLocale={intlLocale}
+          currency={currency}
+          labels={dict.calculator}
+          formLabels={dict.form}
+          kgLabel={dict.units.kg ?? "kg"}
+          thicknesses={calculator.thicknesses}
+          finishes={calculator.finishes}
+          products={calcProducts}
+        />
       ) : null}
 
       <section id="viewer" className="bg-stone-paper">

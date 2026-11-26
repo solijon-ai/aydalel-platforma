@@ -6,7 +6,8 @@ import { ProductCard } from "@/components/ProductCard";
 import { getCatalog, getProfile } from "@/lib/api";
 import { getDictionary } from "@/lib/i18n";
 import { isLocale } from "@/lib/i18n/locales";
-import { alternates } from "@/lib/seo";
+import { alternates, social } from "@/lib/seo";
+import { siteName } from "@/lib/site";
 
 export const revalidate = 300;
 
@@ -16,10 +17,18 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { lang } = await params;
   if (!isLocale(lang)) return {};
   const dict = getDictionary(lang);
+  const name = siteName(await getProfile(lang));
   return {
     title: dict.product.catalogTitle,
     description: dict.products.subtitle,
     alternates: alternates(lang, "/products"),
+    ...social(
+      lang,
+      "/products",
+      `${dict.product.catalogTitle} — ${name}`,
+      dict.products.subtitle,
+      name,
+    ),
   };
 }
 
@@ -33,7 +42,7 @@ export default async function ProductsPage({ params }: Params) {
 
   return (
     <div className="section">
-      <nav aria-label="breadcrumb" className="mb-4 text-sm text-stone-mid">
+      <nav aria-label={dict.common.breadcrumb} className="mb-4 text-sm text-stone-mid">
         <Link href={`/${lang}`} className="underline">
           {dict.common.home}
         </Link>

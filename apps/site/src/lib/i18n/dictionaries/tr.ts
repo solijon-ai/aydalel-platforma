@@ -1,3 +1,4 @@
+import { ERROR_LABELS } from "./errors";
 import type { Dictionary } from "./uz";
 
 const tr: Dictionary = {
@@ -126,6 +127,12 @@ const tr: Dictionary = {
     priceNote: "Kesin fiyatı müşteri temsilcisi onaylar.",
     sendTitle: "Hesabı gönderin — kesin fiyatı ve teslim süresini bildirelim",
     error: "Hesaplanamadı. Değerleri kontrol edin veya bize yazın.",
+    areaInvalid: "Alanı sıfırdan büyük bir sayı olarak girin, örneğin 120 veya 85,5.",
+    priceChooseProduct: "Tahmini fiyatı görmek için bir ürün seçin.",
+    priceOnRequest:
+      "Bu ürünün fiyatı talep üzerine verilir — hesabı gönderin, müşteri temsilcisi fiyatı bildirsin.",
+    priceMissing: "hesaplanmadı",
+    vehicleNames: { isuzu: "Isuzu kamyonet", kamaz: "KamAZ kamyon", fura: "TIR" },
     messageTemplate:
       "Hesaplayıcı: {area} m², {thickness} cm, yüzey: {finish}. Ağırlık: {weight} kg, palet: {pallets}, taşıt: {vehicles} × {vehicle}, konteyner: {containers}. Tahmini fiyat: {price}.",
   },
@@ -264,7 +271,8 @@ const tr: Dictionary = {
     phone: "Telefon",
     email: "E-posta",
     company: "Şirket",
-    country: "Ülke (ör. TR, DE, CN)",
+    country: "Ülke",
+    countryPlaceholder: "Ülke seçin",
     city: "Şehir",
     message: "Not",
     quantity: "Hacim (m²)",
@@ -273,10 +281,19 @@ const tr: Dictionary = {
     success: "Teşekkürler! Talebiniz alındı. Numara: {ref}. Yakında iletişime geçeceğiz.",
     nameRequired: "Adınızı yazın.",
     contactRequired: "Telefon veya e-posta girin.",
+    phoneRequired: "Telefon numaranızı girin.",
+    phoneInvalid: "Numarayı ülke koduyla birlikte eksiksiz yazın: +90 …",
+    emailInvalid: "E-posta adresini kontrol edin: name@example.com biçiminde olmalı.",
+    consentRequired: "Talebi göndermek için onay kutusunu işaretleyin.",
+    fixErrors: "İşaretli alanları düzeltin.",
+    required: "zorunlu",
+    requiredNote: "* ile işaretli alanlar zorunludur.",
+    contactHint: "Telefon veya e-posta — en az birini girin.",
+    phoneHint: "Ülke koduyla: +90 …",
     rateLimited: "Çok fazla istek. Bir dakika sonra tekrar deneyin.",
     invalid: "Bilgileri kontrol edin.",
     error: "Gönderilemedi. İnternetinizi kontrol edin veya bizi arayın.",
-    privacy: "Göndererek kişisel verilerinizin işlenmesini kabul edersiniz:",
+    privacy: "Kişisel verilerimin işlenmesini kabul ediyorum:",
     privacyLink: "gizlilik politikası",
     kind: "Talep türü",
     honeypot: "Bu alanı doldurmayın",
@@ -292,6 +309,7 @@ const tr: Dictionary = {
     accept: "Kabul et",
     decline: "Yalnızca gerekli",
     more: "Ayrıntılar",
+    label: "Çerez onayı",
   },
   privacy: {
     title: "Gizlilik politikası",
@@ -306,7 +324,7 @@ const tr: Dictionary = {
       },
       {
         title: "Çerezler",
-        text: "Gerekli çerezler: dil, onay durumu ve talep kaynağı (90 gün). Reklam çerezleri (Meta Pixel, Google Tag) yalnızca onaydan sonra etkinleşir ve istediğiniz zaman kapatılabilir.",
+        text: "Gerekli çerezler: dil ve onay durumu. Talep kaynağı (hangi reklam veya bağlantıdan geldiğiniz) 90 gün saklanır; Avrupa'da yalnızca onayınızdan sonra, onay yoksa mevcut ziyaretin sonuna kadar. Reklam çerezleri (Meta Pixel, Google Tag) yalnızca onaydan sonra etkinleşir ve istediğiniz zaman kapatılabilir.",
       },
       {
         title: "Saklama",
@@ -330,7 +348,13 @@ const tr: Dictionary = {
     catalogTitle: "Katalog",
   },
   footer: { rights: "Tüm hakları saklıdır.", privacy: "Gizlilik politikası" },
-  common: { close: "Kapat", home: "Ana sayfa" },
+  errors: ERROR_LABELS.tr,
+  common: {
+    close: "Kapat",
+    home: "Ana sayfa",
+    skipToContent: "İçeriğe geç",
+    breadcrumb: "Sayfa yolu",
+  },
 };
 
 export default tr;

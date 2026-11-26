@@ -4,21 +4,28 @@ import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 
 import {
   coverRect,
+  FILM_TIER_STEP,
   filmFrameSrc,
+  filmTier,
   frameAt,
   loadOrder,
   nearestLoaded,
   remap,
+  sketchCount,
   stageRect,
 } from "@/lib/film";
+import { filmHints } from "@/lib/motion";
 
 /**
  * Scroll bilan boshqariladigan film: AI video (bitta uzluksiz kadr) WebP kadrlarga ajratilgan,
  * scroll kadrni tanlaydi — oldinga ham, orqaga ham, xohlagan tezlikda. Bir nechta klip ketma-ket
  * ulanadi (har klip oldingisining oxirgi kadridan boshlangan — chok sezilmaydi).
  *
- * Kadrlar yuklanishi: avval har 8-kadr ("eskiz", film darhol scroll'ga javob beradi), keyin
- * zichlashadi. Har doim bitta aniq kadr chiziladi (aralashtirish xiralik beradi).
+ * Kadrlar yuklanishi: avval har 8-kadr ("eskiz", film darhol scroll'ga javob beradi). Qolgani
+ * faqat sahifa yuklanib bo'lgach yoki foydalanuvchi scroll qila boshlagach zichlashadi — birinchi
+ * ekran (LCP) bilan raqobatlashmaydi. Zichlik qurilmaga qarab (`filmTier`): trafikni tejash,
+ * sekin tarmoq yoki "harakatni kamaytirish"da faqat eskiz; kuchsiz telefonda har 2-kadr.
+ * Har doim bitta aniq kadr chiziladi (aralashtirish xiralik beradi).
  * Sahifa ochilganda (scroll'gacha) film "qotib" turmaydi: `loop` — filmning boshidan olingan
  * jonli takroriy video; scroll boshlanishi bilan kanvasdagi filmga eriydi.
  * Yopishqoq kanvas — orqa qatlam; `children` (sarlavha, bosqich matnlari) uning ustidan oqadi.
@@ -35,6 +42,8 @@ export interface ScrollFilmProps {
   widths: [number, number];
   /** Birinchi kadr (server render, LCP). */
   poster: string;
+  /** Sahifaning birinchi ekranidagi film (hero): poster yuqori ustuvorlikda yuklanadi. */
+  priority?: boolean;
   /** Telefonda kadrning qaysi qismi ko'rinadi (0…1). */
   focusX?: number;
   className?: string;
@@ -68,6 +77,7 @@ export function ScrollFilm({
   clips,
   widths,
   poster,
+  priority = false,
   focusX = 0.5,
   className = "",
   onProgress,
@@ -228,16 +238,25 @@ export function ScrollFilm({
       // Sahna: sahifa tepasida obyekt havoda sekin suzadi; scroll boshlanishi bilan to'xtaydi
       stageRef.current?.classList.toggle("levitate", progress < 0.008 && !reduced);
       target = frameAt(remap(progress, timelineRef.current), total);
+      // Foydalanuvchi filmni aylantira boshladi — to'liq kadrlar kerak
+      if (progress > 0.004) densify();
       schedule();
     };
 
-    // Kadrlarni navbat bilan yuklash (bir vaqtda bir nechta)
-    const queue = loadOrder(total);
+    // Kadrlarni navbat bilan yuklash (bir vaqtda bir nechta). `limit` — hozircha ruxsat etilgan
+    // qism: avval faqat eskiz, `densify()` dan keyin — qurilma darajasiga mos to'liq navbat.
+    const queue = loadOrder(total, FILM_TIER_STEP[filmTier(filmHints())]);
+    let limit = Math.min(sketchCount(total), queue.length);
     let next = 0;
-    const pump = () => {
-      if (!alive || next >= queue.length) return;
+    let running = 0;
+    let started = false;
+    const fill = () => {
+      while (alive && started && running < CONCURRENCY && next < limit) loadNext();
+    };
+    const loadNext = () => {
       const index = queue[next] ?? 0;
       next += 1;
+      running += 1;
       const img = new Image();
       img.decoding = "async";
       img.src = sources[index] ?? "";
@@ -254,16 +273,30 @@ export function ScrollFilm({
           }
         })
         .catch(() => undefined)
-        .finally(pump);
+        .finally(() => {
+          running -= 1;
+          fill();
+        });
     };
+    const densify = () => {
+      if (limit === queue.length) return;
+      limit = queue.length;
+      fill();
+    };
+    // Zichlash: sahifa to'liq yuklangach (bo'sh vaqtda) yoki birinchi scroll'da
+    let idleTimer = 0;
+    const onLoaded = () => {
+      idleTimer = window.setTimeout(densify, 1200);
+    };
+    if (document.readyState === "complete") onLoaded();
+    else window.addEventListener("load", onLoaded, { once: true });
 
     // Uzoqda bo'lsa yuklamaymiz; yaqinlashganda boshlanadi
-    let started = false;
     const observer = new IntersectionObserver(
       (entries) => {
         if (started || !entries.some((e) => e.isIntersecting)) return;
         started = true;
-        for (let i = 0; i < CONCURRENCY; i += 1) pump();
+        fill();
       },
       { rootMargin: "100% 0px" },
     );
@@ -282,6 +315,8 @@ export function ScrollFilm({
     return () => {
       alive = false;
       cancelAnimationFrame(raf);
+      window.clearTimeout(idleTimer);
+      window.removeEventListener("load", onLoaded);
       observer.disconnect();
       ro.disconnect();
       window.removeEventListener("scroll", onScroll);
@@ -305,7 +340,9 @@ export function ScrollFilm({
               <img
                 src={poster}
                 alt=""
-                fetchPriority="high"
+                fetchPriority={priority ? "high" : "low"}
+                loading={priority ? "eager" : "lazy"}
+                decoding="async"
                 className="stage-poster absolute max-w-none"
                 style={
                   {
@@ -342,7 +379,9 @@ export function ScrollFilm({
           <img
             src={poster}
             alt=""
-            fetchPriority="high"
+            fetchPriority={priority ? "high" : "low"}
+            loading={priority ? "eager" : "lazy"}
+            decoding="async"
             className="absolute inset-0 size-full object-cover"
             style={{ objectPosition: `${focusX * 100}% 50%` }}
           />

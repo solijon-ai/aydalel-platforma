@@ -2,13 +2,20 @@
 
 import { writeConsent } from "@/lib/browser";
 
-/** Rozilikni qaytarib olish / o'zgartirish: cookie o'chiriladi va banner qayta chiqadi. */
+/**
+ * Rozilikni qaytarib olish / o'zgartirish: cookie o'chiriladi va sahifa qayta yuklanadi —
+ * allaqachon yuklangan reklama skriptlari (Pixel, Google Tag) shu bilan to'xtaydi; qayta
+ * yuklangan sahifada banner yana chiqadi.
+ */
 export function ResetConsentButton({ label }: { label: string }) {
   return (
     <button
       type="button"
       className="btn w-fit border border-stone-mid/40"
-      onClick={() => writeConsent(null)}
+      onClick={() => {
+        writeConsent(null);
+        window.location.reload();
+      }}
     >
       {label}
     </button>

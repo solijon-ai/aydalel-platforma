@@ -11,7 +11,7 @@ import { mediaUrl } from "@/lib/config";
 import { photoUrl, pickPrice } from "@/lib/content";
 import { getDictionary } from "@/lib/i18n";
 import { isLocale, type Locale } from "@/lib/i18n/locales";
-import { alternates, openGraph, productJsonLd } from "@/lib/seo";
+import { alternates, productJsonLd, social } from "@/lib/seo";
 import { siteName } from "@/lib/site";
 
 export const revalidate = 300;
@@ -41,7 +41,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     title: product.name,
     description,
     alternates: alternates(lang, path),
-    openGraph: openGraph(lang, path, product.name, description, siteName(profile), images),
+    // Mahsulotning o'z surati; surati yo'q bo'lsa — standart ulashish rasmi
+    ...social(lang, path, product.name, description, siteName(profile), images),
   };
 }
 
@@ -61,7 +62,7 @@ export default async function ProductPage({ params }: Params) {
 
   return (
     <div className="section">
-      <nav aria-label="breadcrumb" className="mb-6 text-sm text-stone-mid">
+      <nav aria-label={dict.common.breadcrumb} className="mb-6 text-sm text-stone-mid">
         <Link href={`/${lang}/products`} className="underline">
           ← {dict.product.back}
         </Link>
@@ -92,7 +93,7 @@ export default async function ProductPage({ params }: Params) {
         </div>
         <div>
           {product.category ? (
-            <p className="text-sm font-medium uppercase tracking-wide text-accent">
+            <p className="text-sm font-medium uppercase tracking-wide text-accent-dark">
               {product.categoryName ?? product.category}
             </p>
           ) : null}

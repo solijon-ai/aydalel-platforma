@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { normalizeArea } from "@/lib/calculator";
+import {
+  missingPriceReason,
+  normalizeArea,
+  requestCalculation,
+  vehicleLabel,
+} from "@/lib/calculator";
 import { storyBlock, viewerBlock } from "@/lib/content";
 import { getDictionary } from "@/lib/i18n";
 import { LOCALES } from "@/lib/i18n/locales";
@@ -121,15 +126,16 @@ describe("mahsulot → namuna yuzasi va surat", () => {
 
 describe("suratlar", () => {
   it("srcset ikki kenglikda, hero telefonda 1200 px", () => {
-    expect(photoSrcSet("quarry")).toBe(
-      "/media/story/quarry-1200.webp 1200w, /media/story/quarry-2400.webp 2400w",
+    expect(photoSrcSet("export")).toBe(
+      "/media/story/export-800.webp 800w, /media/story/export-1376.webp 1376w",
     );
-    expect(photoSrcSet("house")).toBe(
-      "/media/story/house-800.webp 800w, /media/story/house-1376.webp 1376w",
+    expect(photoSrcSet("craftsman")).toBe(
+      "/media/story/craftsman-800.webp 800w, /media/story/craftsman-1376.webp 1376w",
     );
-    expect(photoSrc("hero-granite")).toBe("/media/story/hero-granite-1200.webp");
+    expect(photoSrc("craftsman")).toBe("/media/story/craftsman-800.webp");
+    expect(photoSrc("export", 1376)).toBe("/media/story/export-1376.webp");
     expect(photoSrc("export", 999)).toBe("/media/story/export-800.webp");
-    expect(photoWidth("finishes")).toBe(1376);
+    expect(photoWidth("craftsman")).toBe(1376);
     expect(HERO_SIZES).toContain("(max-width: 767px)");
   });
 });
@@ -177,7 +183,47 @@ describe("hikoya kontenti va kalkulyator", () => {
 
   it("maydon normallashtiriladi", () => {
     expect(normalizeArea(" 12,5 ")).toBe("12.5");
+    expect(normalizeArea("1 200")).toBe("1200");
+    expect(normalizeArea("1 200,5")).toBe("1200.5");
+    expect(normalizeArea("1000000")).toBe("1000000");
     expect(normalizeArea("0")).toBeNull();
+    expect(normalizeArea("0,0")).toBeNull();
+    expect(normalizeArea("-5")).toBeNull();
+    expect(normalizeArea("")).toBeNull();
     expect(normalizeArea("abc")).toBeNull();
+    expect(normalizeArea("12.5.1")).toBeNull();
+    expect(normalizeArea("1,234.5")).toBeNull();
+    expect(normalizeArea("1000001")).toBeNull(); // API chegarasidan katta
+  });
+
+  it("noto'g'ri maydon — so'rov yuborilmaydi, alohida holat qaytadi", async () => {
+    expect(await requestCalculation({ area: "0", thickness: "3" })).toEqual({
+      status: "invalid_area",
+    });
+    expect(await requestCalculation({ area: "yuz", thickness: "3" })).toEqual({
+      status: "invalid_area",
+    });
+  });
+
+  it("mashina kodi lug'atdagi nomga o'giriladi, notanish kod o'zicha qoladi", () => {
+    for (const lang of LOCALES) {
+      const names = getDictionary(lang).calculator.vehicleNames;
+      expect(vehicleLabel("kamaz", names)).toBe(names.kamaz);
+      expect(vehicleLabel("KAMAZ", names)).toBe(names.kamaz);
+      expect(vehicleLabel("isuzu", names)).toBe(names.isuzu);
+      expect(vehicleLabel("fura", names)).toBe(names.fura);
+      // Tenant o'zi qo'shgan mashina turi — kodi ko'rsatiladi
+      expect(vehicleLabel("gazel", names)).toBe("gazel");
+      expect(vehicleLabel(null, names)).toBeNull();
+      expect(vehicleLabel("  ", names)).toBeNull();
+    }
+    expect(vehicleLabel("kamaz", getDictionary("en").calculator.vehicleNames)).not.toBe("kamaz");
+  });
+
+  it("narx yo'qligining sababi: mahsulot tanlanmagan yoki narx so'rov bo'yicha", () => {
+    expect(missingPriceReason("")).toBe("choose_product");
+    expect(missingPriceReason(null)).toBe("choose_product");
+    expect(missingPriceReason("  ")).toBe("choose_product");
+    expect(missingPriceReason("GR-KS-3")).toBe("on_request");
   });
 });

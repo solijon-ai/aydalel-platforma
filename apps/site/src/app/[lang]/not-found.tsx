@@ -1,16 +1,9 @@
-import Link from "next/link";
+import { NotFoundView } from "@/components/ErrorViews";
 
-import { getDictionary } from "@/lib/i18n";
-import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
-
+/**
+ * 404 — sayt qobig'i ichida, tashrifchi tilida. Til URL'dan olinadi (`NotFoundView`): bu fayl
+ * props olmaydi. Mahsulot topilmaganda ham, noma'lum manzilda ham (`[...rest]`) shu sahifa.
+ */
 export default function NotFound() {
-  const dict = getDictionary(DEFAULT_LOCALE);
-  return (
-    <div className="section text-center">
-      <h1 className="section-title">404 — {dict.product.notFound}</h1>
-      <Link href={`/${DEFAULT_LOCALE}`} className="btn-primary mt-6">
-        {dict.common.home}
-      </Link>
-    </div>
-  );
+  return <NotFoundView />;
 }

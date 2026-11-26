@@ -54,6 +54,9 @@ src/app/[lang]/               layout (header, footer, cookie banneri, pixel/gtag
   products/page.tsx           katalog
   products/[sku]/page.tsx     mahsulot sahifasi + JSON-LD Product (AggregateOffer.lowPrice)
   privacy/page.tsx            maxfiylik siyosati + rozilikni o'zgartirish
+  [...rest]/page.tsx          noma'lum manzil → 404 (sayt qobig'i ichida, tashrifchi tilida)
+  not-found.tsx, error.tsx    404 va render xatosi (matnlar — lug'atning `errors` bo'limi)
+src/app/global-error.tsx      ildiz layout yiqilganda (mustaqil hujjat)
 src/app/sitemap.ts, robots.ts barcha tillar × sahifalar (hreflang bilan)
 src/lib/attribution.ts        UTM / click ID / ?src= → cookie (sof funksiyalar)
 src/lib/leads.ts              forma → LeadIn payload, xatolarni tasniflash
@@ -86,11 +89,18 @@ aloqa doim ko'rsatiladi.
   yangi kampaniya parametri eski tegishni almashtiradi, parametrsiz qaytish o'zgartirmaydi.
 - URL'da kampaniya parametri bo'lsa, sessiyada bir marta `POST /visits` yuboriladi.
 - Har bir forma `attribution` (cookie'dan), `lang` va `consent` bilan yuboriladi;
-  `consent.marketing` = cookie bannerida "Roziman" bosilganmi; `website` — bot tuzog'i (doim bo'sh).
+  `consent.marketing` = cookie bannerida "Roziman" bosilganmi; `consent.processing` = formadagi
+  majburiy "ma'lumotlarimni qayta ishlashga roziman" belgisi (belgilanmasa so'rov yuborilmaydi);
+  `website` — bot tuzog'i (doim bo'sh).
+- Forma tekshiruvi (`validateLeadForm`): ism shart; telefon yoki email — kamida bittasi; noto'g'ri
+  telefon/email jim tashlab yuborilmaydi — o'z maydoni ostida xato. Telefon E.164 ga keltiriladi
+  (`+998901234567`); mamlakat kodi taxmin qilinmaydi — qisqa raqamda to'liq raqam so'raladi.
+  Eksport formasida davlat — ISO 3166-1 ro'yxatidan tanlov (nomlar sahifa tilida, `Intl`).
 - Meta Pixel va Google Tag faqat rozilikdan keyin yuklanadi. Forma muvaffaqiyatli yuborilganda
   `fbq('track','Lead', …, {eventID: reference})` va `gtag('event','generate_lead',{event_id: reference})`
   — server tomondagi Conversions API bilan dublikatni olib tashlash uchun.
-- Rozilik cookie'si `_consent` (`granted|denied`, 180 kun). Maxfiylik sahifasida qayta tanlash tugmasi.
+- Rozilik cookie'si `_consent` (`granted|denied`, 180 kun). Maxfiylik sahifasida qayta tanlash
+  tugmasi: cookie o'chiriladi va sahifa qayta yuklanadi (yuklangan reklama skriptlari to'xtaydi).
 
 ## Sayt sozlamalari (`site`) — tenant sozlamasi `settings.site`
 
@@ -153,5 +163,9 @@ Blok tilga xos (har til uchun alohida yozuv), lekin maydon ichida tarjimalar oby
 - Hero: protsedurali granit (WebGL sheyder, gidratsiyadan keyin, ekrandan chiqsa to'xtaydi); ostida CSS
   gradient. `home.hero.video_url` berilsa — video. Hikoya sahnasi — CSS 3D (WebGL'siz), tekstura canvas'da
   barqaror seed bilan. `prefers-reduced-motion` — statik kadrlar.
-- 3D (three.js) alohida chunk: faqat bo'lim ko'ringanda va qurilma kuchli bo'lsa yuklanadi
-  (`hardwareConcurrency > 4`, WebGL bor, `prefers-reduced-motion` yo'q); aks holda statik ko'rinish.
+- 3D (three.js) alohida chunk. Kuchli qurilmada bo'lim yaqinlashganda o'zi yuklanadi; kuchsiz
+  qurilmada (tor ekran va ≤ 4 yadro, ≤ 4 GB xotira, 3G/2G, Save-Data — `viewerAutoLoad`) statik
+  namuna va "3D ko'rinishni ochish" tugmasi; WebGL yo'q yoki `prefers-reduced-motion` — faqat
+  statik ko'rinish. Barmoq bilan tik surish sahifani aylantiradi (`touch-action: pan-y`).
+- Ulashish rasmi (`og:image`, Twitter): `public/media/og-default.jpg` (1200×630) — barcha
+  sahifalarda standart; mahsulot sahifasi o'z suratini ishlatadi (`lib/seo.ts` → `social`).

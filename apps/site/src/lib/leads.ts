@@ -4,6 +4,7 @@
  */
 
 import type { Attribution } from "./attribution";
+import { isCountryCode } from "./countries";
 import type { Locale } from "./i18n/locales";
 
 export const LEAD_KINDS = [
@@ -57,6 +58,8 @@ export interface BuildLeadOptions {
   attribution: Attribution;
   /** Cookie bannerida reklama/marketing roziligi berilganmi. */
   marketingConsent: boolean;
+  /** Formadagi "ma'lumotlarimni qayta ishlashga roziman" belgisi qo'yilganmi. */
+  processingConsent: boolean;
   productSkus?: readonly string[];
   /** Forma matniga qo'shiladigan tizim qatori (masalan, kalkulyator natijasi). */
   extraMessage?: string | null;
@@ -74,11 +77,34 @@ function multiline(value: string | null | undefined, limit: number): string | nu
   return trimmed ? trimmed.slice(0, limit) : null;
 }
 
-/** Telefon: faqat raqam, `+`, bo'shliq, qavs va chiziqcha qoladi. */
+/**
+ * Telefon → server qabul qiladigan ko'rinish yoki `null` (xato ko'rsatiladi).
+ *
+ *  - `+` yoki `00` bilan boshlangan xalqaro raqam (7–15 raqam) → `+998901234567`;
+ *  - `+` siz, lekin mamlakat kodi bilan to'liq yozilgan raqam: 12–15 raqam (`998901234567`) yoki
+ *    `7` bilan boshlangan 11 raqam (Rossiya/Qozog'iston) → `+…`;
+ *  - mahalliy 9 xonali raqam (`90 123 45 67`) — o'zgarishsiz raqamlar ko'rinishida yuboriladi:
+ *    mamlakat kodini server kompaniya sozlamasidan (`phone_country_code`) qo'shadi. Ichki bozor
+ *    mijozi raqamini odatda kodsiz yozadi — uni rad etish so'rovni yo'qotish demak.
+ * Boshqa qisqa/ikki ma'noli raqamlar (`0` yoki `8` bilan boshlangan mahalliy yozuvlar) va harf
+ * aralashgan qiymat rad etiladi — forma to'liq raqamni so'raydi.
+ */
 export function normalizePhone(value: string | null | undefined): string | null {
-  const cleaned = text(value, 40)?.replace(/[^\d+()\s-]/g, "") ?? "";
-  const digits = cleaned.replace(/\D/g, "");
-  return digits.length >= 7 ? cleaned.trim() : null;
+  const raw = text(value, 40);
+  if (!raw || !/^[\d+()\s.\-/]+$/.test(raw)) return null;
+  if ((raw.match(/\+/g) ?? []).length > 1) return null;
+  let digits = raw.replace(/\D/g, "");
+  let explicit = /^[^\d]*\+/.test(raw);
+  if (!explicit && raw.includes("+")) return null;
+  if (!explicit && digits.startsWith("00")) {
+    digits = digits.slice(2);
+    explicit = true;
+  }
+  if (!explicit && /^[1-9]\d{8}$/.test(digits)) return digits;
+  const valid = explicit
+    ? /^[1-9]\d{6,14}$/.test(digits)
+    : /^[1-9]\d{11,14}$/.test(digits) || /^7\d{10}$/.test(digits);
+  return valid ? `+${digits}` : null;
 }
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -87,9 +113,10 @@ export function normalizeEmail(value: string | null | undefined): string | null 
   return email && EMAIL_RE.test(email) ? email : null;
 }
 
+/** ISO 3166-1 alpha-2 kodi (katta harf); ro'yxatda yo'q yoki 2 harf bo'lmasa — `null`. */
 export function normalizeCountry(value: string | null | undefined): string | null {
-  const code = text(value, 2)?.toUpperCase() ?? null;
-  return code && /^[A-Z]{2}$/.test(code) ? code : null;
+  const code = text(value, 10)?.toUpperCase() ?? null;
+  return code && isCountryCode(code) ? code : null;
 }
 
 export function buildLeadPayload(values: LeadFormValues, options: BuildLeadOptions): LeadPayload {
@@ -112,18 +139,66 @@ export function buildLeadPayload(values: LeadFormValues, options: BuildLeadOptio
     quantity: text(values.quantity, 40),
     lang: options.lang,
     attribution: options.attribution,
-    consent: { marketing: options.marketingConsent, processing: true },
+    consent: { marketing: options.marketingConsent, processing: options.processingConsent },
     website: "",
   };
 }
 
 export type LeadError =
-  "name_required" | "contact_required" | "rate_limited" | "invalid" | "network";
+  | "name_required"
+  | "contact_required"
+  | "phone_invalid"
+  | "email_invalid"
+  | "consent_required"
+  | "rate_limited"
+  | "invalid"
+  | "network";
 
-/** Yuborishdan oldingi tekshiruv (server ham tekshiradi). */
+/** Maydonga bog'lanadigan xatolar (forma har birini o'z maydoni ostida ko'rsatadi). */
+export interface LeadFieldErrors {
+  name?: "name_required";
+  phone?: "contact_required" | "phone_invalid";
+  email?: "email_invalid";
+  consent?: "consent_required";
+}
+
+export const LEAD_FIELD_ORDER = ["name", "phone", "email", "consent"] as const;
+export type LeadErrorField = (typeof LEAD_FIELD_ORDER)[number];
+
+function filled(value: string | null | undefined): boolean {
+  return Boolean(value && value.trim());
+}
+
+/**
+ * Yuborishdan oldingi tekshiruv — foydalanuvchi yozgan qiymatlar bo'yicha (payload'da noto'g'ri
+ * telefon/email allaqachon `null` bo'ladi, shuning uchun xato shu yerda ushlanadi, jim tashlab
+ * yuborilmaydi). Ism shart; telefon yoki email — kamida bittasi va yozilgani to'g'ri bo'lishi shart.
+ */
+export function validateLeadForm(
+  values: LeadFormValues,
+  options: { processingConsent: boolean },
+): LeadFieldErrors {
+  const errors: LeadFieldErrors = {};
+  if (!text(values.name, 300)) errors.name = "name_required";
+  const hasPhone = filled(values.phone);
+  const hasEmail = filled(values.email);
+  if (hasPhone && !normalizePhone(values.phone)) errors.phone = "phone_invalid";
+  if (hasEmail && !normalizeEmail(values.email)) errors.email = "email_invalid";
+  if (!hasPhone && !hasEmail) errors.phone = "contact_required";
+  if (!options.processingConsent) errors.consent = "consent_required";
+  return errors;
+}
+
+/** Birinchi xatoli maydon (fokus shu maydonga o'tadi); xato yo'q bo'lsa `null`. */
+export function firstInvalidField(errors: LeadFieldErrors): LeadErrorField | null {
+  return LEAD_FIELD_ORDER.find((field) => errors[field] !== undefined) ?? null;
+}
+
+/** Payload darajasidagi oxirgi tekshiruv (server ham tekshiradi). */
 export function validateLead(payload: LeadPayload): LeadError | null {
   if (!payload.name) return "name_required";
   if (!payload.phone && !payload.email) return "contact_required";
+  if (!payload.consent.processing) return "consent_required";
   return null;
 }
 
@@ -135,6 +210,8 @@ export function classifyLeadError(status: number, body: unknown): LeadError {
       ? (body as { error?: { code?: unknown } }).error?.code
       : undefined;
   if (code === "site.contact_required") return "contact_required";
+  if (code === "validation.phone") return "phone_invalid";
+  if (code === "validation.email") return "email_invalid";
   if (status === 422 || status === 400) return "invalid";
   return "network";
 }

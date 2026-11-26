@@ -36,6 +36,7 @@ export function StoneFilm({ hero, eyebrow, title, subtitle, stages, stageLabel }
       clips={FLOAT_FILM.clips}
       widths={FLOAT_FILM.widths}
       poster={FLOAT_FILM.poster}
+      priority
       timeline={FLOAT_FILM.timeline}
       stage={{ background: FLOAT_FILM.background, shiftX: 0.2, scale: 0.84 }}
       // Keyingi bo'lim (mahsulotlar) krem fonda — film oxiri unga eriydi

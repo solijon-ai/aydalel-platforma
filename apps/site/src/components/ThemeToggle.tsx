@@ -61,7 +61,7 @@ export function ThemeToggle({ labels }: { labels: ThemeLabels }) {
       }}
       aria-label={`${labels.label}: ${current}`}
       title={`${labels.label}: ${current}`}
-      className="inline-flex size-9 items-center justify-center rounded-md border border-white/20 text-white/85 transition hover:bg-white/10 hover:text-white"
+      className="inline-flex size-10 items-center justify-center rounded-md border border-white/20 text-white/85 transition hover:bg-white/10 hover:text-white"
     >
       <svg
         viewBox="0 0 24 24"

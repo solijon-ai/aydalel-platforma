@@ -126,3 +126,16 @@ export function localizePath(pathname: string, locale: Locale): string {
   const { rest } = splitLocalePath(pathname);
   return `/${locale}${rest}`;
 }
+
+/**
+ * Til tanlagich havolasi: yo'l boshqa tilga o'tadi, so'rov satri (UTM, click ID) va `#bo'lim`
+ * saqlanadi. `search`/`hash` — `location.search` / `location.hash` ko'rinishida (belgisi bilan
+ * yoki belgisiz).
+ */
+export function localizeUrl(pathname: string, locale: Locale, search = "", hash = ""): string {
+  const query = search.replace(/^\?/, "");
+  const fragment = hash.replace(/^#/, "");
+  return (
+    localizePath(pathname, locale) + (query ? `?${query}` : "") + (fragment ? `#${fragment}` : "")
+  );
+}

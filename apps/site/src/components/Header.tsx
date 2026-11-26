@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Dictionary } from "@/lib/i18n";
 import { LOCALE_NAMES, LOCALES, type Locale } from "@/lib/i18n/locales";
 
+import { DetailsMenu } from "./DetailsMenu";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -55,10 +56,12 @@ export function Header({
         <div className="flex items-center gap-2">
           <ThemeToggle labels={dict.theme} />
           <LanguageSwitcher current={lang} locales={locales} label={dict.nav.language} />
-          <details className="relative lg:hidden">
-            <summary className="cursor-pointer list-none rounded-md border border-white/20 px-3 py-1.5 text-sm">
-              {dict.nav.menu}
-            </summary>
+          {/* Mobil menyu: havola tanlanganda, tashqariga bosilganda va Escape bilan yopiladi */}
+          <DetailsMenu
+            className="relative lg:hidden"
+            summary={dict.nav.menu}
+            summaryClassName="flex h-10 cursor-pointer list-none items-center rounded-md border border-white/20 px-3 text-sm [&::-webkit-details-marker]:hidden"
+          >
             <nav
               aria-label={dict.nav.menu}
               className="absolute right-0 mt-2 flex w-56 flex-col rounded-lg bg-surface p-2 text-stone-ink shadow-xl ring-1 ring-black/5"
@@ -67,13 +70,13 @@ export function Header({
                 <a
                   key={link.href}
                   href={link.href}
-                  className="rounded px-3 py-2 hover:bg-stone-soft"
+                  className="rounded px-3 py-2.5 hover:bg-stone-soft"
                 >
                   {link.label}
                 </a>
               ))}
             </nav>
-          </details>
+          </DetailsMenu>
         </div>
       </div>
     </header>

@@ -1,8 +1,13 @@
 "use client";
 
-import { useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
 
-import { requestCalculation, type CalcResult } from "@/lib/calculator";
+import {
+  missingPriceReason,
+  requestCalculation,
+  vehicleLabel,
+  type CalcResult,
+} from "@/lib/calculator";
 import { formatMoney, formatNumber, pickPrice, type Option } from "@/lib/content";
 import { format, type Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
@@ -40,6 +45,10 @@ interface Props {
   initial?: Partial<CalculatorValues>;
   /** Konfigurator allaqachon hisoblagan natija — darhol ko'rsatiladi. */
   initialResult?: CalcResult;
+  /** Konfiguratorda kiritilgan maydon noto'g'ri — shakl xato bilan ochiladi. */
+  initialAreaInvalid?: boolean;
+  /** API kalkulyatorni bermadi (404) — bo'lim butunlay yashiriladi (`CalculatorSection`). */
+  onHidden?: () => void;
   /** `split` — bo'lim (ikki ustun), `stacked` — panel ichida (bir ustun). */
   layout?: "split" | "stacked";
 }
@@ -48,6 +57,7 @@ type State =
   | { s: "idle" }
   | { s: "loading" }
   | { s: "error" }
+  | { s: "invalid_area" }
   | { s: "hidden" }
   | { s: "done"; result: CalcResult; finish: string; sku: string };
 
@@ -65,12 +75,15 @@ export function Calculator(props: Props) {
           finish: finishLabel(initial?.finish ?? props.finishes[0]?.code ?? ""),
           sku: initial?.sku ?? "",
         }
-      : { s: "idle" },
+      : props.initialAreaInvalid
+        ? { s: "invalid_area" }
+        : { s: "idle" },
   );
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    const data = new FormData(form);
     const sku = String(data.get("sku") ?? "");
     const finish = finishLabel(String(data.get("finish") ?? ""));
     setState({ s: "loading" });
@@ -80,8 +93,18 @@ export function Calculator(props: Props) {
       export: data.get("export") === "on",
       sku,
     });
-    if (response.status === "ok") setState({ s: "done", result: response.result, finish, sku });
-    else setState({ s: response.status === "hidden" ? "hidden" : "error" });
+    if (response.status === "ok") {
+      setState({ s: "done", result: response.result, finish, sku });
+    } else if (response.status === "invalid_area") {
+      setState({ s: "invalid_area" });
+      const area = form.elements.namedItem("area");
+      if (area instanceof HTMLElement) area.focus();
+    } else if (response.status === "hidden") {
+      setState({ s: "hidden" });
+      props.onHidden?.();
+    } else {
+      setState({ s: "error" });
+    }
   }
 
   /** Mahsulot tanlanganda uning qalinligi va ishlovi shaklga qo'yiladi (foydalanuvchi o'zgartira oladi). */
@@ -103,14 +126,26 @@ export function Calculator(props: Props) {
 
   const done = state.s === "done" ? state : null;
   const price = done?.result.price ? pickPrice(done.result.price, props.currency) : null;
-  const priceText = price ? formatMoney(price.amount, price.currency, props.intlLocale) : "—";
+  const priceText = price ? formatMoney(price.amount, price.currency, props.intlLocale) : null;
+  // Narx yo'q: mahsulot tanlanmagan (tanlashni so'raymiz) yoki mahsulot narxi so'rov bo'yicha
+  const priceHint =
+    done && !priceText
+      ? missingPriceReason(done.sku) === "choose_product" && props.products.length
+        ? labels.priceChooseProduct
+        : labels.priceOnRequest
+      : null;
+  const vehicle = done ? vehicleLabel(done.result.vehicle, labels.vehicleNames) : null;
   const number = (value: string | number) => formatNumber(value, props.intlLocale);
   const stacked = props.layout === "stacked";
+  const areaInvalid = state.s === "invalid_area";
+  const areaErrorId = `${id}-area-error`;
 
   return (
     <div className={stacked ? "grid gap-6" : "grid gap-8 lg:grid-cols-2"}>
       <form
         onSubmit={onSubmit}
+        // Brauzerning o'z (brauzer tilidagi) ogohlantirishi o'rniga — sahifa tilidagi xabar
+        noValidate
         className="grid content-start gap-4 self-start rounded-3xl bg-surface p-5 shadow-sm ring-1 ring-black/5 sm:p-6"
       >
         <div className="grid gap-4 sm:grid-cols-2">
@@ -124,8 +159,18 @@ export function Calculator(props: Props) {
               inputMode="decimal"
               defaultValue={initial?.area ?? "100"}
               required
+              aria-invalid={areaInvalid ? true : undefined}
+              aria-describedby={areaInvalid ? areaErrorId : undefined}
+              onInput={() => {
+                if (areaInvalid) setState({ s: "idle" });
+              }}
               className="field"
             />
+            {areaInvalid ? (
+              <p id={areaErrorId} role="alert" className="mt-1 text-sm font-medium text-danger">
+                {labels.areaInvalid}
+              </p>
+            ) : null}
           </div>
           <div>
             <label htmlFor={`${id}-thickness`} className="mb-1 block text-sm font-medium">
@@ -196,7 +241,7 @@ export function Calculator(props: Props) {
           {state.s === "loading" ? labels.calculating : labels.calculate}
         </button>
         {state.s === "error" ? (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-sm font-medium text-danger">
             {labels.error}
           </p>
         ) : null}
@@ -208,16 +253,29 @@ export function Calculator(props: Props) {
             <dl className="grid grid-cols-2 gap-3 rounded-3xl bg-ink p-5 text-white sm:p-6">
               <div className="col-span-2">
                 <dt className="text-sm text-white/70">{labels.price}</dt>
-                <dd className="font-serif text-4xl font-semibold text-accent-light">{priceText}</dd>
-                <dd className="text-xs text-white/70">{labels.priceNote}</dd>
+                {priceText ? (
+                  <>
+                    <dd className="font-serif text-4xl font-semibold text-accent-light">
+                      {priceText}
+                    </dd>
+                    <dd className="text-xs text-white/70">{labels.priceNote}</dd>
+                  </>
+                ) : (
+                  <dd className="mt-1 text-base leading-snug text-accent-light">{priceHint}</dd>
+                )}
               </div>
               {(
                 [
                   [labels.weight, `${number(done.result.weight_kg)} ${props.kgLabel}`],
                   [labels.kgPerM2, `${number(done.result.kg_per_m2)} ${props.kgLabel}`],
                   [labels.pallets, number(done.result.pallets)],
-                  [labels.vehicle, done.result.vehicle ?? "—"],
-                  [labels.vehicles, number(done.result.vehicles_needed)],
+                  // Mashina turi sozlanmagan bo'lsa (API `null`) — transport qatorlari chiqmaydi
+                  ...(vehicle
+                    ? ([
+                        [labels.vehicle, vehicle],
+                        [labels.vehicles, number(done.result.vehicles_needed)],
+                      ] as const)
+                    : []),
                   [labels.containers, number(done.result.containers)],
                 ] as const
               ).map(([label, value]) => (
@@ -242,9 +300,9 @@ export function Calculator(props: Props) {
                   weight: done.result.weight_kg,
                   pallets: done.result.pallets,
                   vehicles: done.result.vehicles_needed,
-                  vehicle: done.result.vehicle ?? "—",
+                  vehicle: vehicle ?? "—",
                   containers: done.result.containers,
-                  price: priceText,
+                  price: priceText ?? labels.priceMissing,
                 })}
               />
             </div>
@@ -261,5 +319,34 @@ export function Calculator(props: Props) {
         )}
       </div>
     </div>
+  );
+}
+
+/**
+ * Bosh sahifadagi kalkulyator bo'limi (sarlavhasi bilan). API kalkulyatorni bermasa (404 — modul
+ * serverda o'chirilgan) bo'lim sarlavhasi bilan birga butunlay yo'qoladi: bo'sh qobiq qolmaydi.
+ * `#calculator` ga olib boradigan havolalar: menyudagisi yashiriladi, "Narxni bilish" tugmasi
+ * narx so'rash formasiga (`#price-form`) o'tadi.
+ */
+export function CalculatorSection({ heading, ...props }: Props & { heading: ReactNode }) {
+  const [hidden, setHidden] = useState(false);
+
+  useEffect(() => {
+    if (!hidden) return;
+    const fallback = document.getElementById("price-form");
+    document.querySelectorAll<HTMLAnchorElement>('a[href$="#calculator"]').forEach((link) => {
+      if (link.closest("header") || !fallback) link.hidden = true;
+      else link.setAttribute("href", "#price-form");
+    });
+  }, [hidden]);
+
+  if (hidden) return null;
+  return (
+    <section id="calculator" className="bg-travertine/60" data-configurator-hide>
+      <div className="section">
+        {heading}
+        <Calculator {...props} onHidden={() => setHidden(true)} />
+      </div>
+    </section>
   );
 }

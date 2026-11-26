@@ -7,12 +7,6 @@ import { stoneSurface, type StoneSource, type StoneVariant } from "./stone";
 
 /** 16:9 suratlar va ularning mavjud kengliklari (kichigidan kattasiga). */
 export const PHOTOS = {
-  "hero-granite": [1200, 2400],
-  quarry: [1200, 2400],
-  cutting: [1200, 2400],
-  courtyard: [1200, 2400],
-  finishes: [800, 1376],
-  house: [800, 1376],
   export: [800, 1376],
   craftsman: [800, 1376],
 } as const;

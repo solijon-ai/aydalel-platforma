@@ -40,7 +40,13 @@
   --color-accent-light: #d9a06a;
   /* Asosiy tugma foni — ikkala rejimda bir xil (oq matn bilan kontrast) */
   --color-bronze: #8a5826;
-  --color-whatsapp: #1fa855;
+  /* WhatsApp tugmasi: oq matn bilan 4.96:1 (brend yashili #1fa855 — 3.1:1, yetmaydi) */
+  --color-whatsapp: #12813f;
+
+  /* Xato matni: `danger` — och fonda (tunda yorug'lashadi), `danger-light` — doim qorong'i
+     bo'limlarda (eksport formasi). Ikkalasi ham matn uchun AA (4.5:1) dan yuqori */
+  --color-danger: #b42318;
+  --color-danger-light: #ffa89b;
 
   --animate-float: float 7s ease-in-out infinite;
 
@@ -77,6 +83,7 @@
   --color-kok: #93a5b5;
   --color-kok-deep: #a9b8c5;
   --color-accent-dark: #d6a16b;
+  --color-danger: #ffa89b;
 }
 
 html {
@@ -113,89 +120,22 @@ body {
   background: #7d8a96 url("/media/tex/granite-ks-sm.webp") center / cover;
 }
 
-/* Hero: juda sekin Ken Burns (surat) + tosh ustida oqayotgan suvdek yaltirash */
-@keyframes kenburns {
-  from {
-    transform: scale(1) translate3d(0, 0, 0);
+/* Hero, telefon (tik ekran): asosiy tugma birinchi ekranda ko'rinsin — tugmalar sarlavhadan
+   keyin, uzun matndan oldin; sahna (film) va sarlavha joyida, ular orasidagi bo'shliq biroz
+   kichrayadi. Planshet, yotiq telefon va desktop o'zgarmaydi. */
+@media (max-width: 639px) and (max-aspect-ratio: 6/5) {
+  .hero-copy {
+    padding-top: 46svh;
   }
-  to {
-    transform: scale(1.06) translate3d(-0.8%, -0.6%, 0);
+  .hero-copy > [data-hero-cta] {
+    order: 1;
+    margin-top: 1.5rem;
   }
-}
-
-@keyframes water-sheen {
-  0% {
-    transform: translate3d(-38%, 0, 0) rotate(-14deg);
-    opacity: 0;
+  .hero-copy > [data-hero-sub] {
+    order: 2;
   }
-  20% {
-    opacity: 1;
-  }
-  80% {
-    opacity: 1;
-  }
-  100% {
-    transform: translate3d(38%, 0, 0) rotate(-14deg);
-    opacity: 0;
-  }
-}
-
-.hero-photo {
-  transform-origin: 72% 62%;
-  animation: kenburns 18s ease-in-out infinite alternate;
-  will-change: transform;
-}
-
-.hero-sheen {
-  overflow: hidden;
-  pointer-events: none;
-  /* Faqat toshning yorqin qismida: qorong'i fonda "overlay" deyarli sezilmaydi */
-  mix-blend-mode: overlay;
-}
-
-.hero-sheen::before,
-.hero-sheen::after {
-  content: "";
-  position: absolute;
-  inset: -30% -40%;
-  background: linear-gradient(
-    100deg,
-    transparent 38%,
-    rgb(255 248 236 / 0.5) 47%,
-    rgb(255 255 255 / 0.7) 50%,
-    rgb(255 248 236 / 0.4) 53%,
-    transparent 62%
-  );
-  animation: water-sheen 14s ease-in-out infinite;
-  will-change: transform, opacity;
-}
-
-.hero-sheen::after {
-  background: linear-gradient(
-    100deg,
-    transparent 44%,
-    rgb(220 232 245 / 0.35) 49%,
-    transparent 56%
-  );
-  animation-duration: 21s;
-  animation-delay: -9s;
-}
-
-.hero-shade {
-  background-image:
-    linear-gradient(90deg, rgb(18 20 23 / 0.82) 0%, rgb(18 20 23 / 0.45) 42%, transparent 70%),
-    linear-gradient(180deg, rgb(18 20 23 / 0.3) 0%, transparent 30%, rgb(18 20 23 / 0.85) 100%);
-}
-
-/* Telefonda matn butun kenglikda — tosh ustida ham o'qilishi uchun vertikal parda */
-@media (max-width: 767px) {
-  .hero-shade {
-    background-image: linear-gradient(
-      180deg,
-      rgb(18 20 23 / 0.35) 0%,
-      rgb(18 20 23 / 0.5) 38%,
-      rgb(18 20 23 / 0.88) 100%
-    );
+  .hero-copy > [data-hero-foot] {
+    order: 3;
   }
 }
 
@@ -214,14 +154,8 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .scroll-cue::after,
-  .hero-photo,
-  .hero-sheen::before,
-  .hero-sheen::after {
+  .scroll-cue::after {
     animation: none;
-  }
-  .hero-sheen {
-    display: none;
   }
 }
 
@@ -319,7 +253,7 @@ dialog.sheet::backdrop {
 }
 
 @utility field {
-  @apply w-full rounded-lg border border-stone-mid/30 bg-surface px-3 py-2.5 text-base text-stone-ink outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/30;
+  @apply w-full rounded-lg border border-stone-mid/30 bg-surface px-3 py-2.5 text-base text-stone-ink outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/30 aria-invalid:border-danger aria-invalid:ring-1 aria-invalid:ring-danger/40;
 }
 
 @utility btn {
@@ -356,6 +290,13 @@ dialog.sheet::backdrop {
 
 @utility eyebrow {
   @apply mb-4 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.22em] text-accent-dark before:h-px before:w-8 before:bg-current;
+}
+
+/* 3D ko'rgich: barmoq bilan tik surish sahifani aylantiradi (OrbitControls `touch-action: none`
+   qo'yadi — sahifa scroll'i "qamalib" qoladi); gorizontal surish plitkani aylantiradi. */
+.tile-scene,
+.tile-scene * {
+  touch-action: pan-y !important;
 }
 
 /* Bot tuzog'i: ekranda ko'rinmaydi, ekran o'quvchilardan ham yashirin. */

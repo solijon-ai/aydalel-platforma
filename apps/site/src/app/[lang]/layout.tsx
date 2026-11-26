@@ -20,7 +20,7 @@ import { getDictionary } from "@/lib/i18n";
 import { isLocale, LOCALES, type Locale } from "@/lib/i18n/locales";
 import { siteName } from "@/lib/site";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
-import { alternates, openGraph, organizationJsonLd } from "@/lib/seo";
+import { alternates, organizationJsonLd, social } from "@/lib/seo";
 
 const inter = Inter({
   subsets: ["latin", "latin-ext", "cyrillic"],
@@ -64,7 +64,8 @@ export async function generateMetadata({
     title: { default: `${name} — ${dict.meta.title}`, template: `%s — ${name}` },
     description: dict.meta.description,
     alternates: alternates(lang, ""),
-    openGraph: openGraph(lang, "", name, dict.meta.description, name),
+    // Standart ulashish rasmi shu yerda; ichki sahifalar o'z `social(...)` ini beradi
+    ...social(lang, "", `${name} — ${dict.meta.title}`, dict.meta.description, name),
     formatDetection: { telephone: false },
   };
 }
@@ -91,10 +92,20 @@ export default async function LangLayout({
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className="min-h-dvh font-sans">
-        <Header lang={lang} dict={dict} name={name} logoUrl={settings.logoUrl} modules={modules} />
-        <main>{children}</main>
-        <Footer lang={lang} dict={dict} name={name} settings={settings} />
+        {/* Klaviatura foydalanuvchisi uchun: Tab bosilganda chiqadi, menyuni chetlab o'tadi */}
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-surface focus:px-5 focus:py-3 focus:text-sm focus:font-semibold focus:text-stone-ink focus:shadow-lg"
+        >
+          {dict.common.skipToContent}
+        </a>
+        {/* DOM'da boshida (klaviatura bilan darhol yetib boriladi), ko'rinishda — pastda */}
         <ConsentBanner lang={lang} labels={dict.consent} />
+        <Header lang={lang} dict={dict} name={name} logoUrl={settings.logoUrl} modules={modules} />
+        <main id="main" tabIndex={-1} className="outline-none">
+          {children}
+        </main>
+        <Footer lang={lang} dict={dict} name={name} settings={settings} />
         <Analytics pixelId={metaPixelId} gtagId={gtagId} />
         <AttributionCapture />
         <ScrollReveal />

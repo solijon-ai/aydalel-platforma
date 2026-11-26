@@ -99,21 +99,77 @@ export function frameAt(progress: number, frames: number): number {
 }
 
 /**
+ * Qurilma va tarmoqqa qarab film zichligi:
+ *  - `full`   — barcha kadrlar (kuchli qurilma, yaxshi tarmoq);
+ *  - `lite`   — har 2-kadr (xotirasi kam yoki kuchsiz telefon, 3G) — hajm ikki baravar kam;
+ *  - `sketch` — har 8-kadr (trafikni tejash, 2G, "harakatni kamaytirish") — hajmning ~1/8 qismi,
+ *    film bosqichma-bosqich almashadi.
+ */
+export type FilmTier = "full" | "lite" | "sketch";
+
+export interface FilmHints {
+  saveData?: boolean;
+  /** `navigator.connection.effectiveType`: "slow-2g" | "2g" | "3g" | "4g". */
+  effectiveType?: string;
+  reducedMotion?: boolean;
+  cores?: number;
+  /** `navigator.deviceMemory` (GB; faqat Chromium). */
+  memoryGb?: number;
+  /** Tor ekran (telefon). */
+  narrow?: boolean;
+}
+
+export function filmTier(hints: FilmHints): FilmTier {
+  const net = hints.effectiveType;
+  if (hints.saveData || hints.reducedMotion || net === "slow-2g" || net === "2g") return "sketch";
+  if (net === "3g" || (hints.memoryGb ?? 8) <= 4 || (hints.narrow && (hints.cores ?? 8) <= 4)) {
+    return "lite";
+  }
+  return "full";
+}
+
+/**
+ * 3D ko'rgich (WebGL, three.js) o'zi yuklansinmi: faqat `full` darajadagi qurilmada. Kuchsiz
+ * telefon, kam xotira, sekin tarmoq yoki trafikni tejashda — statik namuna va "3D ko'rinishni
+ * ochish" tugmasi (CLAUDE.md 9.4).
+ */
+export function viewerAutoLoad(hints: FilmHints): boolean {
+  return filmTier(hints) === "full";
+}
+
+/** Daraja → kadrlar qadami (`loadOrder` ning `minStep` i). */
+export const FILM_TIER_STEP: Record<FilmTier, number> = { full: 1, lite: 2, sketch: 8 };
+
+/** "Eskiz" bosqichidagi kadrlar soni (har 8-kadr + oxirgi kadr) — bular darhol yuklanadi. */
+export function sketchCount(frames: number): number {
+  if (frames <= 0) return 0;
+  const every8 = Math.ceil(frames / 8);
+  return (frames - 1) % 8 === 0 ? every8 : every8 + 1;
+}
+
+/**
  * Yuklash tartibi: avval har 8-kadr (tez "eskiz" — scroll darhol ishlaydi), keyin har 4-, 2-,
  * so'ng qolganlari. Shunda sekin internetda ham film butun uzunligi bo'ylab tez paydo bo'ladi.
+ * Oxirgi kadr (yakuniy holat) doim eskiz bosqichida. `minStep` — eng zich qadam: 2 bo'lsa
+ * faqat juft kadrlar, 8 bo'lsa faqat eskiz yuklanadi (`filmTier`).
  */
-export function loadOrder(frames: number): number[] {
+export function loadOrder(frames: number, minStep = 1): number[] {
   const order: number[] = [];
   const seen = new Set<number>();
   for (const step of [8, 4, 2, 1]) {
+    if (step < minStep) break;
     for (let i = 0; i < frames; i += step) {
       if (!seen.has(i)) {
         seen.add(i);
         order.push(i);
       }
     }
+    // Yakuniy holat (masalan, tayyor uy) eskizning o'zida aniq bo'lsin.
+    if (step === 8 && frames > 0 && !seen.has(frames - 1)) {
+      seen.add(frames - 1);
+      order.push(frames - 1);
+    }
   }
-  if (frames > 0 && !seen.has(frames - 1)) order.push(frames - 1);
   return order;
 }
 

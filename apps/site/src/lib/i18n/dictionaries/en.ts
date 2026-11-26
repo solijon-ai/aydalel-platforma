@@ -1,3 +1,4 @@
+import { ERROR_LABELS } from "./errors";
 import type { Dictionary } from "./uz";
 
 const en: Dictionary = {
@@ -126,6 +127,12 @@ const en: Dictionary = {
     priceNote: "A manager will confirm the exact price.",
     sendTitle: "Send your calculation — we'll confirm the exact price and delivery time",
     error: "Could not calculate. Check the values or message us.",
+    areaInvalid: "Enter the area as a number greater than zero, e.g. 120 or 85.5.",
+    priceChooseProduct: "Choose a product to see an estimated price.",
+    priceOnRequest:
+      "The price for this product is on request — send the calculation and a manager will confirm it.",
+    priceMissing: "not calculated",
+    vehicleNames: { isuzu: "Isuzu light truck", kamaz: "KamAZ truck", fura: "Semi-trailer truck" },
     messageTemplate:
       "Calculator: {area} m², {thickness} cm, finish: {finish}. Weight: {weight} kg, pallets: {pallets}, transport: {vehicles} × {vehicle}, containers: {containers}. Estimated price: {price}.",
   },
@@ -267,7 +274,8 @@ const en: Dictionary = {
     phone: "Phone",
     email: "Email",
     company: "Company",
-    country: "Country (e.g. TR, DE, CN)",
+    country: "Country",
+    countryPlaceholder: "Select a country",
     city: "City",
     message: "Comment",
     quantity: "Volume (m²)",
@@ -277,10 +285,19 @@ const en: Dictionary = {
       "Thank you! Your request has been received. Reference: {ref}. We will contact you soon.",
     nameRequired: "Please enter your name.",
     contactRequired: "Please enter a phone number or email.",
+    phoneRequired: "Please enter your phone number.",
+    phoneInvalid: "Enter the full number with the country code, e.g. +44 …",
+    emailInvalid: "Check the email address — it should look like name@example.com.",
+    consentRequired: "Please tick the consent box to send your request.",
+    fixErrors: "Please correct the highlighted fields.",
+    required: "required",
+    requiredNote: "Fields marked * are required.",
+    contactHint: "Phone or email — enter at least one.",
+    phoneHint: "With country code: +44 …",
     rateLimited: "Too many requests. Please try again in a minute.",
     invalid: "Please check your details.",
     error: "Could not send. Check your connection or call us.",
-    privacy: "By sending, you agree to the processing of your personal data:",
+    privacy: "I agree to the processing of my personal data:",
     privacyLink: "privacy policy",
     kind: "Request type",
     honeypot: "Do not fill in this field",
@@ -296,6 +313,7 @@ const en: Dictionary = {
     accept: "Accept",
     decline: "Necessary only",
     more: "Learn more",
+    label: "Cookie consent",
   },
   privacy: {
     title: "Privacy policy",
@@ -310,7 +328,7 @@ const en: Dictionary = {
       },
       {
         title: "Cookies",
-        text: "Necessary cookies: language, consent status and request source (90 days). Advertising cookies (Meta Pixel, Google Tag) are enabled only after consent and can be turned off at any time.",
+        text: "Necessary cookies: language and consent status. The request source (which ad or link brought you here) is kept for 90 days; in Europe only after your consent, otherwise until the end of the current visit. Advertising cookies (Meta Pixel, Google Tag) are enabled only after consent and can be turned off at any time.",
       },
       {
         title: "Storage",
@@ -334,7 +352,13 @@ const en: Dictionary = {
     catalogTitle: "Catalog",
   },
   footer: { rights: "All rights reserved.", privacy: "Privacy policy" },
-  common: { close: "Close", home: "Home" },
+  errors: ERROR_LABELS.en,
+  common: {
+    close: "Close",
+    home: "Home",
+    skipToContent: "Skip to content",
+    breadcrumb: "Breadcrumb",
+  },
 };
 
 export default en;

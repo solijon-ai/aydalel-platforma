@@ -235,6 +235,28 @@ export function cookieString(
   return parts.join("; ");
 }
 
+const CONSENT_ZONES = new Set([
+  "Atlantic/Canary",
+  "Atlantic/Madeira",
+  "Atlantic/Azores",
+  "Atlantic/Reykjavik",
+  "Atlantic/Faroe",
+  "Asia/Nicosia",
+  "Asia/Famagusta",
+  "Arctic/Longyearbyen",
+]);
+
+/**
+ * So'rov manbasini qurilmada 90 kun saqlash (cookie + tashrifchi ID) uchun oldindan rozilik kerakmi.
+ * Yevropa (GDPR / ePrivacy va shunga o'xshash qonunlar) — ha: rozilikkacha manba faqat joriy
+ * sessiyada turadi, doimiy ID yaratilmaydi, tashrif serverga yuborilmaydi. Hudud brauzer vaqt
+ * zonasidan aniqlanadi (geo-IP so'rovisiz); aniqlab bo'lmasa — ehtiyotkor variant (kerak).
+ */
+export function attributionNeedsConsent(timeZone: string | null | undefined): boolean {
+  if (!timeZone) return true;
+  return timeZone.startsWith("Europe/") || CONSENT_ZONES.has(timeZone);
+}
+
 /** Bir sessiyada tashrifni bir marta yuborish uchun kalit (parametrlar to'plami bo'yicha). */
 export function visitKey(params: CampaignParams): string {
   return CAMPAIGN_KEYS.map((key) => params[key] ?? "").join("|");

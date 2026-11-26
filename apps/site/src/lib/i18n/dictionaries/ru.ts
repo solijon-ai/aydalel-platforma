@@ -1,3 +1,4 @@
+import { ERROR_LABELS } from "./errors";
 import type { Dictionary } from "./uz";
 
 const ru: Dictionary = {
@@ -127,6 +128,11 @@ const ru: Dictionary = {
     priceNote: "Точную цену подтвердит менеджер.",
     sendTitle: "Отправьте расчёт — назовём точную цену и срок доставки",
     error: "Не удалось рассчитать. Проверьте значения или напишите нам.",
+    areaInvalid: "Введите площадь числом больше нуля, например 120 или 85,5.",
+    priceChooseProduct: "Выберите продукт, чтобы увидеть ориентировочную цену.",
+    priceOnRequest: "Цена на этот продукт — по запросу: отправьте расчёт, менеджер назовёт цену.",
+    priceMissing: "не рассчитана",
+    vehicleNames: { isuzu: "Isuzu (малотоннажный грузовик)", kamaz: "КамАЗ", fura: "Фура" },
     messageTemplate:
       "Калькулятор: {area} м², {thickness} см, обработка: {finish}. Вес: {weight} кг, поддоны: {pallets}, транспорт: {vehicles} × {vehicle}, контейнеры: {containers}. Ориентировочная цена: {price}.",
   },
@@ -268,7 +274,8 @@ const ru: Dictionary = {
     phone: "Телефон",
     email: "Email",
     company: "Компания",
-    country: "Страна (например: TR, DE, CN)",
+    country: "Страна",
+    countryPlaceholder: "Выберите страну",
     city: "Город",
     message: "Комментарий",
     quantity: "Объём (м²)",
@@ -277,10 +284,19 @@ const ru: Dictionary = {
     success: "Спасибо! Заявка принята. Номер: {ref}. Скоро свяжемся.",
     nameRequired: "Укажите имя.",
     contactRequired: "Укажите телефон или email.",
+    phoneRequired: "Укажите номер телефона.",
+    phoneInvalid: "Укажите номер полностью, с кодом страны: +998 …",
+    emailInvalid: "Проверьте адрес email: он должен быть вида name@example.com.",
+    consentRequired: "Чтобы отправить заявку, отметьте согласие.",
+    fixErrors: "Исправьте отмеченные поля.",
+    required: "обязательно",
+    requiredNote: "Поля со звёздочкой * обязательны.",
+    contactHint: "Телефон или email — укажите хотя бы одно.",
+    phoneHint: "С кодом страны: +998 …",
     rateLimited: "Слишком много запросов. Попробуйте через минуту.",
     invalid: "Проверьте данные.",
     error: "Не удалось отправить. Проверьте интернет или позвоните нам.",
-    privacy: "Отправляя форму, вы соглашаетесь на обработку персональных данных:",
+    privacy: "Я согласен(на) на обработку персональных данных:",
     privacyLink: "политика конфиденциальности",
     kind: "Тип запроса",
     honeypot: "Не заполняйте это поле",
@@ -296,6 +312,7 @@ const ru: Dictionary = {
     accept: "Согласен",
     decline: "Только необходимые",
     more: "Подробнее",
+    label: "Согласие на cookie",
   },
   privacy: {
     title: "Политика конфиденциальности",
@@ -310,7 +327,7 @@ const ru: Dictionary = {
       },
       {
         title: "Cookie",
-        text: "Необходимые cookie: язык, статус согласия и источник обращения (90 дней). Рекламные cookie (Meta Pixel, Google Tag) включаются только после согласия и могут быть отключены в любой момент.",
+        text: "Необходимые cookie: язык и статус согласия. Источник обращения (с какой рекламы или ссылки вы пришли) хранится 90 дней; в Европе — только после вашего согласия, без него до конца текущего визита. Рекламные cookie (Meta Pixel, Google Tag) включаются только после согласия и могут быть отключены в любой момент.",
       },
       {
         title: "Хранение",
@@ -334,7 +351,13 @@ const ru: Dictionary = {
     catalogTitle: "Каталог",
   },
   footer: { rights: "Все права защищены.", privacy: "Политика конфиденциальности" },
-  common: { close: "Закрыть", home: "Главная" },
+  errors: ERROR_LABELS.ru,
+  common: {
+    close: "Закрыть",
+    home: "Главная",
+    skipToContent: "Перейти к содержимому",
+    breadcrumb: "Навигационная цепочка",
+  },
 };
 
 export default ru;

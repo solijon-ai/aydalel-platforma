@@ -6,6 +6,7 @@
 import {
   ATTRIBUTION_COOKIE,
   ATTRIBUTION_MAX_AGE_SECONDS,
+  attributionNeedsConsent,
   cookieString,
   parseAttributionCookie,
   readCookie,
@@ -26,16 +27,54 @@ function secure(): boolean {
   return typeof location !== "undefined" && location.protocol === "https:";
 }
 
-export function readAttributionState(): AttributionState | null {
-  if (typeof document === "undefined") return null;
-  return parseAttributionCookie(readCookie(document.cookie, ATTRIBUTION_COOKIE));
+function browserTimeZone(): string | null {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || null;
+  } catch {
+    return null;
+  }
 }
 
+/**
+ * So'rov manbasini 90 kunlik cookie'da saqlash va tashrifni serverga yuborish mumkinmi:
+ * rozilik talab qilinadigan hududda (Yevropa) — faqat "Roziman"dan keyin.
+ */
+export function attributionPersistAllowed(): boolean {
+  return !attributionNeedsConsent(browserTimeZone()) || readConsent() === "granted";
+}
+
+function sessionAttribution(): AttributionState | null {
+  try {
+    return parseAttributionCookie(sessionStorage.getItem(ATTRIBUTION_COOKIE));
+  } catch {
+    return null;
+  }
+}
+
+export function readAttributionState(): AttributionState | null {
+  if (typeof document === "undefined") return null;
+  return (
+    parseAttributionCookie(readCookie(document.cookie, ATTRIBUTION_COOKIE)) ?? sessionAttribution()
+  );
+}
+
+/**
+ * Ruxsat bo'lsa — 90 kunlik cookie; bo'lmasa faqat joriy sessiya (yorliq yopilguncha), cookie
+ * o'chiriladi. Sessiyada turgan manba forma yuborilganda so'rovga baribir qo'shiladi.
+ */
 export function writeAttributionState(state: AttributionState): void {
-  document.cookie = cookieString(ATTRIBUTION_COOKIE, serializeAttributionCookie(state), {
-    maxAgeSeconds: ATTRIBUTION_MAX_AGE_SECONDS,
+  const value = serializeAttributionCookie(state);
+  const persist = attributionPersistAllowed();
+  document.cookie = cookieString(ATTRIBUTION_COOKIE, persist ? value : "", {
+    maxAgeSeconds: persist ? ATTRIBUTION_MAX_AGE_SECONDS : 0,
     secure: secure(),
   });
+  try {
+    if (persist) sessionStorage.removeItem(ATTRIBUTION_COOKIE);
+    else sessionStorage.setItem(ATTRIBUTION_COOKIE, value);
+  } catch {
+    // sessionStorage yopiq (maxfiy rejim) — manba faqat shu sahifada qoladi
+  }
 }
 
 export function currentAttribution(): Attribution {
