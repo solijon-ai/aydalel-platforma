@@ -341,6 +341,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/members/{membership_id}/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reset Member Password
+         * @description Parolni unutgan xodimga vaqtinchalik parol: sessiyalari yopiladi, auditga yoziladi.
+         *
+         *     Faqat shu kompaniyagagina tegishli shaxs uchun (boshqa kompaniyada ham ishlasa — rad etiladi).
+         */
+        post: operations["reset_member_password_api_v1_members__membership_id__password_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/roles": {
         parameters: {
             query?: never;
@@ -1070,6 +1092,26 @@ export interface paths {
         put?: never;
         /** Quote From Deal */
         post: operations["quote_from_deal_api_v1_quotes_from_deal_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/quotes/{quote_id}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Quote Pdf
+         * @description Narx taklifi PDF fayli (serverda yaratiladi) — mijozga yuborish uchun.
+         */
+        get: operations["quote_pdf_api_v1_quotes__quote_id__pdf_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2028,6 +2070,46 @@ export interface paths {
          * @description Paneldagi qiymatni olib tashlaydi (`.env`dagisi bo'lsa — o'sha ishlaydi).
          */
         delete: operations["clear_setting_api_v1_platform_settings__key__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tenants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Tenants
+         * @description Barcha kompaniyalar: shablon, xodimlar soni, tarif va tarif so'rovi.
+         */
+        get: operations["list_tenants_api_v1_platform_tenants_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tenants/{tenant_id}/subscription": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Subscription
+         * @description Tarif biriktirish yoki olib tashlash; kompaniyaning audit jurnaliga yoziladi.
+         */
+        put: operations["set_subscription_api_v1_platform_tenants__tenant_id__subscription_put"];
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -9050,6 +9132,11 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /**
+             * Password Set
+             * @default false
+             */
+            password_set?: boolean;
         };
         /** MemberPage */
         MemberPage: {
@@ -9057,6 +9144,14 @@ export interface components {
             items: components["schemas"]["MemberOut"][];
             /** Next Cursor */
             next_cursor: string | null;
+        };
+        /**
+         * MemberPasswordIn
+         * @description Admin o'rnatadigan vaqtinchalik parol (xodim keyin profilida almashtiradi).
+         */
+        MemberPasswordIn: {
+            /** Password */
+            password: string;
         };
         /** MemberPatchIn */
         MemberPatchIn: {
@@ -11676,6 +11771,17 @@ export interface components {
                 [key: string]: string;
             };
         };
+        /** SubscriptionIn */
+        SubscriptionIn: {
+            /** Plan Code */
+            plan_code?: string | null;
+            /**
+             * Status
+             * @default active
+             * @enum {string}
+             */
+            status?: "trial" | "active";
+        };
         /** TaskCompleteIn */
         TaskCompleteIn: {
             /** Result */
@@ -11828,6 +11934,31 @@ export interface components {
             tenant_id?: string | null;
             /** Totp Code */
             totp_code?: string | null;
+        };
+        /**
+         * TenantAdminOut
+         * @description Kompaniya haqida faqat boshqaruv ma'lumoti — biznes ma'lumoti (mijoz, bitim, pul) yo'q.
+         */
+        TenantAdminOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Slug */
+            slug: string;
+            /** Name */
+            name: string;
+            /** Template Key */
+            template_key: string;
+            /** Status */
+            status: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            billing: components["schemas"]["BillingOut"];
         };
         /** TenantOut */
         TenantOut: {
@@ -13597,6 +13728,39 @@ export interface operations {
             };
         };
     };
+    reset_member_password_api_v1_members__membership_id__password_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                membership_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemberPasswordIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_roles_api_v1_roles_get: {
         parameters: {
             query?: never;
@@ -15092,6 +15256,35 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["QuoteOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    quote_pdf_api_v1_quotes__quote_id__pdf_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                quote_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -16743,6 +16936,61 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SettingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_tenants_api_v1_platform_tenants_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TenantAdminOut"][];
+                };
+            };
+        };
+    };
+    set_subscription_api_v1_platform_tenants__tenant_id__subscription_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubscriptionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TenantAdminOut"];
                 };
             };
             /** @description Validation Error */

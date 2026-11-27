@@ -1,4 +1,4 @@
-import { requestText } from "@/api/client";
+import { requestBlob, requestText } from "@/api/client";
 
 /** Brauzer yangi oynani bloklagan — panel oynasi hujjatga almashtirilmaydi. */
 export class PopupBlockedError extends Error {
@@ -44,4 +44,18 @@ export function openDocumentWindow(): DocumentWindow {
 
 export function openHtmlDocument(path: string): Promise<void> {
   return openDocumentWindow().show(path);
+}
+
+/** Faylni Bearer bilan olib, brauzerning "saqlash" oqimiga beradi (yangi oyna ochilmaydi). */
+export async function downloadFile(path: string, filename: string): Promise<void> {
+  const blob = await requestBlob(path);
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.rel = "noopener";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }

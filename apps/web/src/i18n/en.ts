@@ -1995,4 +1995,27 @@ export const en: Messages = {
   "audit.platform.setting_cleared": "Platform setting removed",
   "auditObject.platform_setting": "Platform setting",
   "page.platform.clearConfirm": "Remove",
+  "members.resetPassword": "Reset password",
+  "members.resetText":
+    "A temporary password will be set for {name}. All their open sessions are closed; two-step verification is unchanged.",
+  "members.resetDone":
+    "The password was changed. Pass these details on yourself — the password is not shown again after this window closes.",
+  "audit.member.password_reset": "Member password reset",
+  "list.filters": "Filters",
+  "list.filtersActive": "Filters ({count})",
+  "members.invitedExisting":
+    "Member added. They already have an account, so no password was set — they sign in with their own. If they forgot it, use Reset password.",
+  "deals.quotes.pdf": "Download PDF",
+  "nav.platformTenants": "Companies and plans",
+  "page.tenants.description":
+    "All companies on the platform: template, member count and plan. Business data is not shown here.",
+  "page.tenants.template": "Template",
+  "page.tenants.requested": "Requested: {plan}",
+  "page.tenants.changePlan": "Change plan",
+  "page.tenants.changePlanText":
+    "Plan for {name}. The change is recorded in the company's audit log.",
+  "page.tenants.statusHint": "Trial starts a 14-day period, active a 30-day one.",
+  "audit.billing.subscription_set": "Plan changed by the platform administrator",
+  "common.time": "Time",
+  "common.timePlaceholder": "hh:mm",
 };

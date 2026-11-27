@@ -1,7 +1,16 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowDown, ArrowUp, ArrowUpDown, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  Pencil,
+  Plus,
+  Search,
+  SlidersHorizontal,
+  Trash2,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import * as React from "react";
@@ -440,6 +449,10 @@ export function CrudPage<K extends ResourceKey>({
   const [filterValues, setFilterValues] = React.useState<ListParams>(() =>
     urlState ? readUrlFilters(searchParams, filters) : {},
   );
+  const [filtersOpen, setFiltersOpen] = React.useState(false);
+  const activeFilters = Object.values(filterValues).filter(
+    (v) => v !== undefined && v !== null && v !== "",
+  ).length;
   const [q, setQ] = React.useState(() => (urlState ? (searchParams.get("q") ?? "") : ""));
   const [qApplied, setQApplied] = React.useState(q);
   // Matn yozilayotganda har harfda so'rov ketmaydi
@@ -524,7 +537,25 @@ export function CrudPage<K extends ResourceKey>({
                 </Button>
               </form>
             ) : null}
-            <FilterBar filters={filters} values={filterValues} onChange={setFilterValues} />
+            {filters.length > 0 ? (
+              <>
+                {/* Telefonda filtrlar yig'ilgan: aks holda ro'yxat ekranning pastida qolib ketadi */}
+                <Button
+                  variant="outline"
+                  className="sm:hidden"
+                  aria-expanded={filtersOpen}
+                  onClick={() => setFiltersOpen((v) => !v)}
+                >
+                  <SlidersHorizontal />
+                  {activeFilters > 0
+                    ? t("list.filtersActive", { count: activeFilters })
+                    : t("list.filters")}
+                </Button>
+                <div className={cn("contents", !filtersOpen && "max-sm:hidden")}>
+                  <FilterBar filters={filters} values={filterValues} onChange={setFilterValues} />
+                </div>
+              </>
+            ) : null}
           </div>
         ) : null}
         {list.isPending ? (

@@ -74,6 +74,7 @@ function MemberDialog({
     }
     setLocal(null);
     setBusy(true);
+    let passwordSet = false;
     try {
       if (member) {
         await unwrap(
@@ -83,7 +84,7 @@ function MemberDialog({
           }),
         );
       } else {
-        await unwrap(
+        const added = await unwrap(
           api.POST("/api/v1/members", {
             body: {
               display_name: name.trim(),
@@ -96,8 +97,15 @@ function MemberDialog({
             },
           }),
         );
+        passwordSet = added.password_set ?? false;
       }
       await qc.invalidateQueries({ queryKey: ["members"] });
+      if (!member && password && !passwordSet) {
+        // Shaxs avvaldan bor: paroli o'zgarmadi — egasiga ishlamaydigan parol ko'rsatilmaydi
+        toast.success(t("members.invitedExisting"));
+        onClose();
+        return;
+      }
       toast.success(member ? t("common.saved") : t("members.invited"));
       if (!member && password) setIssued({ login: email.trim() || phone.trim(), password });
       else onClose();
@@ -110,31 +118,12 @@ function MemberDialog({
 
   if (issued) {
     return (
-      <Dialog open onOpenChange={(v) => !v && onClose()}>
-        <DialogContent title={t("members.issuedTitle")} closeLabel={t("common.close")}>
-          <p className="text-sm text-muted-foreground">{t("members.issuedText")}</p>
-          <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-md border bg-muted/30 p-3 text-sm">
-            <dt className="text-muted-foreground">{t("login.login")}</dt>
-            <dd className="break-all font-medium">{issued.login || "—"}</dd>
-            <dt className="text-muted-foreground">{t("members.password")}</dt>
-            <dd className="break-all font-mono font-medium">{issued.password}</dd>
-          </dl>
-          <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => {
-                void navigator.clipboard
-                  ?.writeText(`${issued.login}\n${issued.password}`)
-                  .then(() => toast.success(t("members.copied")));
-              }}
-            >
-              <Copy />
-              {t("members.copy")}
-            </Button>
-            <Button onClick={onClose}>{t("common.close")}</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <IssuedCredentials
+        login={issued.login}
+        password={issued.password}
+        text={t("members.issuedText")}
+        onClose={onClose}
+      />
     );
   }
 
@@ -255,6 +244,138 @@ function MemberDialog({
   );
 }
 
+/** Kirish ma'lumotlari — bir marta ko'rsatiladi (taklifdan yoki parol tiklashdan keyin). */
+function IssuedCredentials({
+  login,
+  password,
+  text,
+  onClose,
+}: {
+  login: string;
+  password: string;
+  text: string;
+  onClose: () => void;
+}) {
+  const { t } = useI18n();
+  const toast = useToast();
+  return (
+    <Dialog open onOpenChange={(v) => !v && onClose()}>
+      <DialogContent title={t("members.issuedTitle")} closeLabel={t("common.close")}>
+        <p className="text-sm text-muted-foreground">{text}</p>
+        <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-md border bg-muted/30 p-3 text-sm">
+          <dt className="text-muted-foreground">{t("login.login")}</dt>
+          <dd className="break-all font-medium">{login || "—"}</dd>
+          <dt className="text-muted-foreground">{t("members.password")}</dt>
+          <dd className="break-all font-mono font-medium">{password}</dd>
+        </dl>
+        <DialogFooter>
+          <Button
+            variant="outline"
+            onClick={() => {
+              void navigator.clipboard
+                ?.writeText(`${login}\n${password}`)
+                .then(() => toast.success(t("members.copied")));
+            }}
+          >
+            <Copy />
+            {t("members.copy")}
+          </Button>
+          <Button onClick={onClose}>{t("common.close")}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** Parolni unutgan xodimga vaqtinchalik parol o'rnatish. */
+function ResetPasswordDialog({ member, onClose }: { member: Member; onClose: () => void }) {
+  const { t } = useI18n();
+  const [password, setPassword] = React.useState(() => generatePassword());
+  const [busy, setBusy] = React.useState(false);
+  const [error, setError] = React.useState<unknown>(null);
+  const [local, setLocal] = React.useState<string | null>(null);
+  const [done, setDone] = React.useState(false);
+
+  if (done) {
+    return (
+      <IssuedCredentials
+        login={member.email ?? member.phone ?? ""}
+        password={password}
+        text={t("members.resetDone")}
+        onClose={onClose}
+      />
+    );
+  }
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    if (password.length < MIN_PASSWORD_LENGTH)
+      return setLocal(t("members.passwordShort", { n: MIN_PASSWORD_LENGTH }));
+    setLocal(null);
+    setBusy(true);
+    try {
+      await unwrap(
+        api.POST("/api/v1/members/{membership_id}/password", {
+          params: { path: { membership_id: member.id } },
+          body: { password },
+        }),
+      );
+      setDone(true);
+    } catch (err) {
+      setError(err);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Dialog open onOpenChange={(v) => !v && onClose()}>
+      <DialogContent title={t("members.resetPassword")} closeLabel={t("common.close")}>
+        <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
+          <p className="text-sm text-muted-foreground">
+            {t("members.resetText", { name: member.display_name })}
+          </p>
+          <Field label={t("members.password")} htmlFor="rp-pass">
+            <div className="flex gap-2">
+              <Input
+                id="rp-pass"
+                className="font-mono"
+                autoComplete="off"
+                spellCheck={false}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+              <Button
+                variant="outline"
+                className="shrink-0"
+                onClick={() => setPassword(generatePassword())}
+              >
+                <KeyRound />
+                {t("members.generate")}
+              </Button>
+            </div>
+          </Field>
+          {local ? (
+            <p className="text-sm text-destructive" role="alert">
+              {local}
+            </p>
+          ) : null}
+          <InlineError error={error} />
+          <DialogFooter>
+            <Button variant="outline" onClick={onClose}>
+              {t("common.cancel")}
+            </Button>
+            <Button type="submit" loading={busy}>
+              {t("members.resetPassword")}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 /** Bo'shatilayotgan xodimdan boshqa faol xodimlar ro'yxati ("o'tkazmaslik" ham mumkin). */
 function TransferPicker({
   id,
@@ -295,6 +416,7 @@ export default function MembersPage() {
   const roles = useRoles();
   const [editing, setEditing] = React.useState<Member | "new" | null>(null);
   const [deactivating, setDeactivating] = React.useState<Member | null>(null);
+  const [resetting, setResetting] = React.useState<Member | null>(null);
   const [transferTo, setTransferTo] = React.useState<string | null>(null);
   const canManage = can("members.manage");
   const list = useInfiniteQuery({
@@ -379,6 +501,19 @@ export default function MembersPage() {
                         >
                           <Pencil />
                         </Button>
+                        {m.status === "active" &&
+                        m.id !== me?.membership_id &&
+                        (m.email || m.phone) ? (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label={t("members.resetPassword")}
+                            title={t("members.resetPassword")}
+                            onClick={() => setResetting(m)}
+                          >
+                            <KeyRound />
+                          </Button>
+                        ) : null}
                         {m.status === "active" && m.id !== me?.membership_id ? (
                           <Button
                             variant="ghost"
@@ -403,6 +538,9 @@ export default function MembersPage() {
           </>
         )}
       </Card>
+      {resetting ? (
+        <ResetPasswordDialog member={resetting} onClose={() => setResetting(null)} />
+      ) : null}
       {editing && roles.data ? (
         <MemberDialog
           member={editing === "new" ? null : editing}

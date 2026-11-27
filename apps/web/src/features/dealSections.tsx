@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ExternalLink, Lock, Plus, Send, Unlock } from "lucide-react";
+import { ExternalLink, FileDown, Lock, Plus, Send, Unlock } from "lucide-react";
 import * as React from "react";
 import { api, request, unwrap } from "@/api/client";
 import { useResourceList } from "@/api/hooks";
@@ -21,7 +21,7 @@ import { AuditChanges } from "@/features/auditChanges";
 import { PAYMENT_FIELDS } from "@/features/payments";
 import { LoadMoreRow } from "@/components/data/ListState";
 import { useI18n } from "@/i18n/I18nProvider";
-import { openDocumentWindow, openHtmlDocument } from "@/lib/documents";
+import { downloadFile, openDocumentWindow, openHtmlDocument } from "@/lib/documents";
 import { ENUMS } from "@/lib/enums";
 
 const QUOTE_FIELDS: readonly FormField[] = [
@@ -41,6 +41,12 @@ const quoteDocumentPath = (quoteId: string) => `/quotes/${quoteId}/document`;
 /** Narx taklifi hujjatini yangi oynada ochadi (bosish paytida chaqiriladi). */
 export function openQuoteDocument(quoteId: string): Promise<void> {
   return openHtmlDocument(quoteDocumentPath(quoteId));
+}
+
+/** Serverda yaratilgan PDF — mijozga fayl sifatida yuborish uchun. */
+export function downloadQuotePdf(quote: { id: string; number?: string | null }): Promise<void> {
+  const safe = (quote.number ?? "").replace(/[^\p{L}\p{N}_-]+/gu, "-").replace(/^-+|-+$/g, "");
+  return downloadFile(`/quotes/${quote.id}/pdf`, `quote-${safe || "doc"}.pdf`);
 }
 
 export function QuotesCard({ deal }: { deal: Deal }) {
@@ -109,6 +115,15 @@ export function QuotesCard({ deal }: { deal: Deal }) {
                 onClick={() => void open(row.id)}
               >
                 <ExternalLink />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={t("deals.quotes.pdf")}
+                title={t("deals.quotes.pdf")}
+                onClick={() => downloadQuotePdf(row).catch((err) => toast.error(errorMessage(err)))}
+              >
+                <FileDown />
               </Button>
               {canManage && row.status === "draft" ? (
                 <Button

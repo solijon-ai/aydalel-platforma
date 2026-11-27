@@ -1,11 +1,11 @@
 "use client";
 
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, FileDown } from "lucide-react";
 import { CrudPage } from "@/components/data/CrudPage";
 import { Button } from "@/components/ui/button";
 import { useErrorMessage } from "@/components/ui/states";
 import { useToast } from "@/components/ui/toast";
-import { openQuoteDocument } from "@/features/dealSections";
+import { downloadQuotePdf, openQuoteDocument } from "@/features/dealSections";
 import { useI18n } from "@/i18n/I18nProvider";
 import { ENUMS } from "@/lib/enums";
 
@@ -41,16 +41,31 @@ export default function QuotesPage() {
         { name: "note", kind: "textarea" },
       ]}
       extraActions={(row) => (
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label={t("deals.quotes.open")}
-          onClick={() =>
-            openQuoteDocument(String(row.id)).catch((err) => toast.error(errorMessage(err)))
-          }
-        >
-          <ExternalLink />
-        </Button>
+        <>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={t("deals.quotes.open")}
+            onClick={() =>
+              openQuoteDocument(String(row.id)).catch((err) => toast.error(errorMessage(err)))
+            }
+          >
+            <ExternalLink />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={t("deals.quotes.pdf")}
+            title={t("deals.quotes.pdf")}
+            onClick={() =>
+              downloadQuotePdf({ id: String(row.id), number: row.number }).catch((err) =>
+                toast.error(errorMessage(err)),
+              )
+            }
+          >
+            <FileDown />
+          </Button>
+        </>
       )}
     />
   );

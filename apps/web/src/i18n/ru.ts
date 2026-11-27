@@ -2002,4 +2002,27 @@ export const ru: Messages = {
   "audit.platform.setting_cleared": "Настройка платформы убрана",
   "auditObject.platform_setting": "Настройка платформы",
   "page.platform.clearConfirm": "Убрать",
+  "members.resetPassword": "Сбросить пароль",
+  "members.resetText":
+    "Для {name} будет установлен временный пароль. Все его открытые сессии закроются; двухэтапная проверка не меняется.",
+  "members.resetDone":
+    "Пароль изменён. Передайте эти данные сотруднику сами — после закрытия окна пароль больше не показывается.",
+  "audit.member.password_reset": "Пароль сотрудника сброшен",
+  "list.filters": "Фильтры",
+  "list.filtersActive": "Фильтры ({count})",
+  "members.invitedExisting":
+    "Сотрудник добавлен. У него уже есть учётная запись — пароль не задан, он входит со своим. Если забыл — используйте «Сбросить пароль».",
+  "deals.quotes.pdf": "Скачать PDF",
+  "nav.platformTenants": "Компании и подписка",
+  "page.tenants.description":
+    "Все компании платформы: шаблон, число сотрудников и тариф. Данные бизнеса здесь не показываются.",
+  "page.tenants.template": "Шаблон",
+  "page.tenants.requested": "Запросили: {plan}",
+  "page.tenants.changePlan": "Изменить тариф",
+  "page.tenants.changePlanText":
+    "Тариф для {name}. Изменение записывается в журнал аудита компании.",
+  "page.tenants.statusHint": "Пробный — период 14 дней, активный — 30 дней.",
+  "audit.billing.subscription_set": "Тариф изменён администратором платформы",
+  "common.time": "Время",
+  "common.timePlaceholder": "чч:мм",
 };

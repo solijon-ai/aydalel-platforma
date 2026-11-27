@@ -101,6 +101,18 @@ export async function requestText(path: string): Promise<string> {
   return response.text();
 }
 
+/** Fayl (masalan, serverda yaratilgan PDF) — Bearer bilan. */
+export async function requestBlob(path: string): Promise<Blob> {
+  const req = new Request(auth.url(`/api/v1${path}`), {
+    method: "GET",
+    headers: { Accept: "application/pdf, application/octet-stream" },
+    credentials: "include",
+  });
+  const response = await auth.fetch(req);
+  if (!response.ok) throw new ApiError(response.status, await readError(response));
+  return response.blob();
+}
+
 // --- Umumiy CRUD resurslari ---
 
 export function listResource<K extends ResourceKey>(

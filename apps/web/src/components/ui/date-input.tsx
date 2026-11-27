@@ -149,3 +149,110 @@ export function DateInput({
     </span>
   );
 }
+
+/** "9", "930", "09:30", "14.05" → "HH:MM"; noto'g'ri vaqt — `null`. */
+export function parseTimeText(text: string): string | null {
+  const clean = text.trim();
+  const m =
+    /^(\d{1,2})[:.](\d{2})$/.exec(clean) ??
+    /^(\d{1,2})(\d{2})$/.exec(clean) ??
+    /^(\d{1,2})$/.exec(clean);
+  if (!m) return null;
+  const hours = Number(m[1]);
+  const minutes = Number(m[2] ?? "0");
+  if (hours > 23 || minutes > 59) return null;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${pad(hours)}:${pad(minutes)}`;
+}
+
+/**
+ * Yozish paytida: to'rtta raqam → "09:30"; faqat raqam va ikki nuqta qoladi. Uchta raqam
+ * ("930") o'zgarmaydi — u maydondan chiqishda "09:30" deb o'qiladi.
+ */
+export function maskTimeText(text: string): string {
+  const raw = text
+    .replace(/[^\d:.]/g, "")
+    .replace(".", ":")
+    .slice(0, 5);
+  if (raw.includes(":")) return raw;
+  const digits = raw.slice(0, 4);
+  return digits.length === 4 ? `${digits.slice(0, 2)}:${digits.slice(2)}` : digits;
+}
+
+/** Sana tanlanib, vaqt kiritilmasa — ish kuni boshi. */
+const DEFAULT_TIME = "09:00";
+
+/**
+ * Sana va vaqt interfeys formatida (kk.oo.yyyy + ss:dd, 24 soatlik) — brauzer tiliga bog'liq emas.
+ * Qiymat — "YYYY-MM-DDTHH:MM" (mahalliy vaqt) yoki "".
+ */
+export function DateTimeInput({
+  value,
+  onChange,
+  id,
+  disabled,
+  invalid,
+  describedBy,
+}: {
+  value: string | null | undefined;
+  onChange: (value: string) => void;
+  id?: string;
+  disabled?: boolean;
+  invalid?: boolean;
+  describedBy?: string;
+}) {
+  const { t } = useI18n();
+  const current = value ?? "";
+  const date = current.slice(0, 10);
+  const time = /T(\d{2}:\d{2})/.exec(current)?.[1] ?? "";
+  const [timeText, setTimeText] = React.useState(time);
+  const [synced, setSynced] = React.useState(time);
+  if (time !== synced) {
+    setSynced(time);
+    setTimeText(time);
+  }
+  const emit = (nextDate: string, nextTime: string) =>
+    onChange(nextDate ? `${nextDate}T${nextTime || DEFAULT_TIME}` : "");
+
+  return (
+    <span className="flex gap-2">
+      <DateInput
+        id={id}
+        className="min-w-0 flex-1"
+        value={date}
+        disabled={disabled}
+        invalid={invalid}
+        describedBy={describedBy}
+        onChange={(nextDate) => emit(nextDate, parseTimeText(timeText) ?? time)}
+      />
+      <Input
+        inputMode="numeric"
+        autoComplete="off"
+        aria-label={t("common.time")}
+        placeholder={t("common.timePlaceholder")}
+        className="w-24 shrink-0 tabular-nums"
+        disabled={disabled || !date}
+        aria-invalid={(timeText !== "" && parseTimeText(timeText) === null) || undefined}
+        value={timeText}
+        onChange={(e) => {
+          const next = maskTimeText(e.target.value);
+          setTimeText(next);
+          const parsed = next.length >= 4 ? parseTimeText(next) : null;
+          if (parsed && date) {
+            setSynced(parsed);
+            emit(date, parsed);
+          }
+        }}
+        onBlur={() => {
+          const parsed = parseTimeText(timeText);
+          if (!parsed) {
+            setTimeText(time);
+            return;
+          }
+          setTimeText(parsed);
+          if (date && parsed !== time) emit(date, parsed);
+        }}
+      />
+    </span>
+  );
+}

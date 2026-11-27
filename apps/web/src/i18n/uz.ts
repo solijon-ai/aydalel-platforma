@@ -2030,4 +2030,27 @@ export const uz = {
   "audit.platform.setting_cleared": "Platforma sozlamasi olib tashlandi",
   "auditObject.platform_setting": "Platforma sozlamasi",
   "page.platform.clearConfirm": "Olib tashlash",
+  "members.resetPassword": "Parolni tiklash",
+  "members.resetText":
+    "{name} uchun vaqtinchalik parol o'rnatiladi. Uning barcha ochiq sessiyalari yopiladi; ikki bosqichli tasdiqlash o'zgarmaydi.",
+  "members.resetDone":
+    "Parol almashtirildi. Bu ma'lumotni xodimga o'zingiz yetkazing — oyna yopilgach parol qayta ko'rsatilmaydi.",
+  "audit.member.password_reset": "Xodim paroli tiklandi",
+  "list.filters": "Filtrlar",
+  "list.filtersActive": "Filtrlar ({count})",
+  "members.invitedExisting":
+    "Xodim qo'shildi. Uning hisobi avvaldan bor — parol o'rnatilmadi, u o'z paroli bilan kiradi. Unutgan bo'lsa, \"Parolni tiklash\"dan foydalaning.",
+  "deals.quotes.pdf": "PDF yuklab olish",
+  "nav.platformTenants": "Kompaniyalar va obuna",
+  "page.tenants.description":
+    "Platformadagi barcha kompaniyalar: shablon, xodimlar soni va tarif. Biznes ma'lumoti bu yerda ko'rinmaydi.",
+  "page.tenants.template": "Shablon",
+  "page.tenants.requested": "So'radi: {plan}",
+  "page.tenants.changePlan": "Tarifni o'zgartirish",
+  "page.tenants.changePlanText":
+    "{name} uchun tarif. O'zgarish kompaniyaning audit jurnaliga yoziladi.",
+  "page.tenants.statusHint": "Sinov — 14 kun, faol — 30 kun davr bilan boshlanadi.",
+  "audit.billing.subscription_set": "Tarif platforma tomonidan o'zgartirildi",
+  "common.time": "Vaqt",
+  "common.timePlaceholder": "ss:dd",
 } as const;

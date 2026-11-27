@@ -1,6 +1,6 @@
 "use client";
 
-import { DateInput } from "@/components/ui/date-input";
+import { DateInput, DateTimeInput } from "@/components/ui/date-input";
 import { JsonEditor } from "./JsonEditor";
 import { MultiChoice } from "./MultiChoice";
 import * as React from "react";
@@ -157,6 +157,16 @@ export function FieldInput({
           describedBy={common["aria-describedby"]}
         />
       );
+    case "datetime":
+      return (
+        <DateTimeInput
+          id={id}
+          value={text}
+          onChange={onChange}
+          invalid={invalid}
+          describedBy={common["aria-describedby"]}
+        />
+      );
     case "tags":
       // Variantlar berilgan bo'lsa — ro'yxatdan tanlanadi (kod/ID qo'lda yozilmaydi)
       if (field.options || field.ref) {
@@ -179,15 +189,13 @@ export function FieldInput({
         <Input
           {...common}
           type={
-            field.kind === "datetime"
-              ? "datetime-local"
-              : field.kind === "email"
-                ? "email"
-                : field.kind === "tel"
-                  ? "tel"
-                  : field.kind === "url"
-                    ? "url"
-                    : "text"
+            field.kind === "email"
+              ? "email"
+              : field.kind === "tel"
+                ? "tel"
+                : field.kind === "url"
+                  ? "url"
+                  : "text"
           }
           value={text}
           onChange={(e) => onChange(e.target.value)}

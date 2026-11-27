@@ -133,6 +133,7 @@ describe("platform admin section", () => {
     expect(keys({ ...everything, platformAdmin: true })).toContain("platform-settings");
     // Hech qanday tenant ruxsati bo'lmasa ham — belgi yetarli (tekshiruv baribir backendda)
     expect(keys({ permissions: {}, enabledModules: [], platformAdmin: true })).toEqual([
+      "platform-tenants",
       "platform-settings",
     ]);
     const item = findNavItem(NAV, "/platform/settings");

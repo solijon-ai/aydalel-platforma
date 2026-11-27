@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { toggleCode, splitCodes } from "@/components/data/MultiChoice";
-import { displayDateToIso, isoToDisplayDate, maskDateText } from "./date-input";
+import {
+  displayDateToIso,
+  isoToDisplayDate,
+  maskDateText,
+  maskTimeText,
+  parseTimeText,
+} from "./date-input";
 
 describe("date input helpers", () => {
   it("converts between ISO and the interface format", () => {
@@ -35,5 +41,34 @@ describe("multi-choice value", () => {
     expect(toggleCode("a, b", "c")).toBe("a, b, c");
     expect(toggleCode("a, b, c", "b")).toBe("a, c");
     expect(toggleCode("", "x")).toBe("x");
+  });
+});
+
+describe("time text", () => {
+  it("accepts common ways of typing a 24-hour time", () => {
+    expect(parseTimeText("9")).toBe("09:00");
+    expect(parseTimeText("930")).toBe("09:30");
+    expect(parseTimeText("0930")).toBe("09:30");
+    expect(parseTimeText("14:05")).toBe("14:05");
+    expect(parseTimeText("14.05")).toBe("14:05");
+    expect(parseTimeText(" 23:59 ")).toBe("23:59");
+  });
+
+  it("rejects impossible or unfinished times", () => {
+    expect(parseTimeText("")).toBeNull();
+    expect(parseTimeText("24:00")).toBeNull();
+    expect(parseTimeText("12:60")).toBeNull();
+    expect(parseTimeText("9:3")).toBeNull();
+    expect(parseTimeText("ertaga")).toBeNull();
+  });
+
+  it("inserts the colon while typing", () => {
+    expect(maskTimeText("09")).toBe("09");
+    expect(maskTimeText("0930")).toBe("09:30");
+    expect(maskTimeText("9:30")).toBe("9:30");
+    expect(maskTimeText("14.05")).toBe("14:05");
+    expect(maskTimeText("930")).toBe("930");
+    expect(parseTimeText(maskTimeText("930"))).toBe("09:30");
+    expect(maskTimeText("9a3b0c5")).toBe("93:05");
   });
 });

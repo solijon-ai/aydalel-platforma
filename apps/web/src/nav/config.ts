@@ -784,6 +784,13 @@ export const NAV: readonly NavGroup[] = [
     label: "nav.group.platform",
     items: [
       {
+        key: "platform-tenants",
+        href: "/platform/tenants",
+        label: "nav.platformTenants",
+        icon: "building",
+        platformAdmin: true,
+      },
+      {
         key: "platform-settings",
         href: "/platform/settings",
         label: "nav.platformSettings",

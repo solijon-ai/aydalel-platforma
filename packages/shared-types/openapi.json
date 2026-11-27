@@ -862,6 +862,58 @@
     }
    }
   },
+  "/api/v1/members/{membership_id}/password": {
+   "post": {
+    "tags": [
+     "members"
+    ],
+    "summary": "Reset Member Password",
+    "description": "Parolni unutgan xodimga vaqtinchalik parol: sessiyalari yopiladi, auditga yoziladi.\n\nFaqat shu kompaniyagagina tegishli shaxs uchun (boshqa kompaniyada ham ishlasa — rad etiladi).",
+    "operationId": "reset_member_password_api_v1_members__membership_id__password_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "membership_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Membership Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MemberPasswordIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/roles": {
    "get": {
     "tags": [
@@ -3617,6 +3669,48 @@
       "HTTPBearer": []
      }
     ]
+   }
+  },
+  "/api/v1/quotes/{quote_id}/pdf": {
+   "get": {
+    "tags": [
+     "finance"
+    ],
+    "summary": "Quote Pdf",
+    "description": "Narx taklifi PDF fayli (serverda yaratiladi) — mijozga yuborish uchun.",
+    "operationId": "quote_pdf_api_v1_quotes__quote_id__pdf_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "quote_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Quote Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
    }
   },
   "/api/v1/quotes/{quote_id}/sent": {
@@ -6404,6 +6498,96 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/SettingsOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/platform/tenants": {
+   "get": {
+    "tags": [
+     "platform-admin"
+    ],
+    "summary": "List Tenants",
+    "description": "Barcha kompaniyalar: shablon, xodimlar soni, tarif va tarif so'rovi.",
+    "operationId": "list_tenants_api_v1_platform_tenants_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/TenantAdminOut"
+         },
+         "type": "array",
+         "title": "Response List Tenants Api V1 Platform Tenants Get"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/platform/tenants/{tenant_id}/subscription": {
+   "put": {
+    "tags": [
+     "platform-admin"
+    ],
+    "summary": "Set Subscription",
+    "description": "Tarif biriktirish yoki olib tashlash; kompaniyaning audit jurnaliga yoziladi.",
+    "operationId": "set_subscription_api_v1_platform_tenants__tenant_id__subscription_put",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "tenant_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Tenant Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SubscriptionIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TenantAdminOut"
         }
        }
       }
@@ -45332,6 +45516,11 @@
       "type": "string",
       "format": "date-time",
       "title": "Created At"
+     },
+     "password_set": {
+      "type": "boolean",
+      "title": "Password Set",
+      "default": false
      }
     },
     "type": "object",
@@ -45377,6 +45566,23 @@
      "next_cursor"
     ],
     "title": "MemberPage"
+   },
+   "MemberPasswordIn": {
+    "properties": {
+     "password": {
+      "type": "string",
+      "maxLength": 1024,
+      "minLength": 10,
+      "title": "Password"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "password"
+    ],
+    "title": "MemberPasswordIn",
+    "description": "Admin o'rnatadigan vaqtinchalik parol (xodim keyin profilida almashtiradi)."
    },
    "MemberPatchIn": {
     "properties": {
@@ -55342,6 +55548,34 @@
     ],
     "title": "StoneCalcOut"
    },
+   "SubscriptionIn": {
+    "properties": {
+     "plan_code": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9_-]{1,40}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Plan Code"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "trial",
+       "active"
+      ],
+      "title": "Status",
+      "default": "active"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "SubscriptionIn"
+   },
    "TaskCompleteIn": {
     "properties": {
      "result": {
@@ -56055,6 +56289,51 @@
      "init_data"
     ],
     "title": "TelegramLoginIn"
+   },
+   "TenantAdminOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "slug": {
+      "type": "string",
+      "title": "Slug"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "template_key": {
+      "type": "string",
+      "title": "Template Key"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "billing": {
+      "$ref": "#/components/schemas/BillingOut"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "slug",
+     "name",
+     "template_key",
+     "status",
+     "created_at",
+     "billing"
+    ],
+    "title": "TenantAdminOut",
+    "description": "Kompaniya haqida faqat boshqaruv ma'lumoti — biznes ma'lumoti (mijoz, bitim, pul) yo'q."
    },
    "TenantOut": {
     "properties": {
