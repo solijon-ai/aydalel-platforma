@@ -1967,4 +1967,39 @@ export const ru: Messages = {
   "enum.costSource.manual": "Введено вручную",
   "enum.costSource.import": "Импорт из Excel",
   "enum.costSource.onec": "1С",
+  "nav.group.platform": "Платформа",
+  "nav.platformSettings": "Настройки платформы",
+  "page.platform.description":
+    "Ключи, общие для всех компаний. Значение хранится в зашифрованном виде и больше не показывается.",
+  "page.platform.source.panel": "Введено в панели",
+  "page.platform.source.env": "Из файла сервера (.env)",
+  "page.platform.source.none": "Не задано",
+  "page.platform.updatedAt": "Последнее изменение",
+  "page.platform.enter": "Введите значение",
+  "page.platform.replace": "Новое значение (замена)",
+  "page.platform.clear": "Убрать значение из панели",
+  "page.platform.clearText":
+    "Значение, введённое в панели, будет удалено. Если в файле сервера (.env) есть значение — заработает оно, иначе функция отключится.",
+  "page.platform.cleared": "Значение убрано",
+  "page.platform.llm_api_key.title": "Ключ AI (Anthropic)",
+  "page.platform.llm_api_key.text":
+    "С этим ключом работают еженедельная сводка, оценка тендеров и звонков, бот для клиентов и перевод. Компания, указавшая свой ключ в «Интеграциях», использует его. Без ключа бот передаёт диалог человеку, а сводки строятся по правилам.",
+  "page.platform.llm_api_key.hint":
+    "Anthropic Console → API Keys. Расходы считаются отдельно, по использованию.",
+  "page.platform.staff_bot_token.title": "Бот для сотрудников",
+  "page.platform.staff_bot_token.text":
+    "Один общий бот: через него сотрудники входят в Mini App, он же отправляет уведомления и кнопки согласования. После замены токена сотрудникам нужно открывать Mini App через нового бота.",
+  "page.platform.staff_bot_token.hint":
+    "BotFather → /mybots → API Token. Перед сохранением токен проверяется в Telegram, вебхук ставится автоматически.",
+  "page.platform.botName": "Имя бота",
+  "page.platform.webhook": "Адрес вебхука",
+  "page.platform.webhookNoUrl": "На сервере не задан PUBLIC_API_URL — вебхук не будет установлен",
+  "page.platform.webhookFailed":
+    "Токен сохранён, но Telegram не принял вебхук. Проверьте, что адрес доступен из интернета.",
+  "page.platform.savedNoWebhook":
+    "Токен сохранён. Вебхук не установлен — на сервере нет PUBLIC_API_URL.",
+  "audit.platform.setting_updated": "Настройка платформы изменена",
+  "audit.platform.setting_cleared": "Настройка платформы убрана",
+  "auditObject.platform_setting": "Настройка платформы",
+  "page.platform.clearConfirm": "Убрать",
 };

@@ -12,6 +12,8 @@ export interface NavItem {
   anyOf?: readonly string[];
   /** Hammasi bo'lishi shart */
   allOf?: readonly string[];
+  /** Faqat platforma adminiga (super admin) ko'rinadi */
+  platformAdmin?: boolean;
 }
 
 export interface NavGroup {

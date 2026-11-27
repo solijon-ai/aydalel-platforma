@@ -1960,4 +1960,39 @@ export const en: Messages = {
   "enum.costSource.manual": "Entered manually",
   "enum.costSource.import": "Excel import",
   "enum.costSource.onec": "1C",
+  "nav.group.platform": "Platform",
+  "nav.platformSettings": "Platform settings",
+  "page.platform.description":
+    "Keys shared by all companies. Values are stored encrypted and never shown again.",
+  "page.platform.source.panel": "Entered in the panel",
+  "page.platform.source.env": "From the server file (.env)",
+  "page.platform.source.none": "Not set",
+  "page.platform.updatedAt": "Last changed",
+  "page.platform.enter": "Enter the value",
+  "page.platform.replace": "New value (replace)",
+  "page.platform.clear": "Remove panel value",
+  "page.platform.clearText":
+    "The value entered in the panel is removed. If the server file (.env) has a value it takes over; otherwise the feature turns off.",
+  "page.platform.cleared": "Value removed",
+  "page.platform.llm_api_key.title": "AI key (Anthropic)",
+  "page.platform.llm_api_key.text":
+    "The weekly summary, tender and call scoring, the customer bot and translation run on this key. A company that entered its own key under Integrations uses that one. Without a key the bot hands the chat to a person and summaries are rule-based.",
+  "page.platform.llm_api_key.hint": "Anthropic Console → API Keys. Usage is billed separately.",
+  "page.platform.staff_bot_token.title": "Staff bot",
+  "page.platform.staff_bot_token.text":
+    "One shared bot: staff sign in to the Mini App through it, and it sends notifications and approval buttons. After the token changes, staff must open the Mini App through the new bot.",
+  "page.platform.staff_bot_token.hint":
+    "BotFather → /mybots → API Token. The token is checked with Telegram before saving and the webhook is set automatically.",
+  "page.platform.botName": "Bot username",
+  "page.platform.webhook": "Webhook URL",
+  "page.platform.webhookNoUrl":
+    "PUBLIC_API_URL is not set on the server, so the webhook cannot be set",
+  "page.platform.webhookFailed":
+    "The token was saved but Telegram rejected the webhook. Check that the address is reachable from the internet.",
+  "page.platform.savedNoWebhook":
+    "Token saved. The webhook was not set because PUBLIC_API_URL is missing on the server.",
+  "audit.platform.setting_updated": "Platform setting changed",
+  "audit.platform.setting_cleared": "Platform setting removed",
+  "auditObject.platform_setting": "Platform setting",
+  "page.platform.clearConfirm": "Remove",
 };

@@ -778,4 +778,18 @@ export const NAV: readonly NavGroup[] = [
       },
     ],
   },
+  {
+    // Super admin: kompaniya emas, butun platforma sozlamalari (umumiy AI kaliti, xodimlar boti).
+    key: "platform",
+    label: "nav.group.platform",
+    items: [
+      {
+        key: "platform-settings",
+        href: "/platform/settings",
+        label: "nav.platformSettings",
+        icon: "shield",
+        platformAdmin: true,
+      },
+    ],
+  },
 ];

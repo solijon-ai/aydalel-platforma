@@ -1995,4 +1995,39 @@ export const uz = {
   "enum.costSource.manual": "Qo'lda kiritilgan",
   "enum.costSource.import": "Excel importi",
   "enum.costSource.onec": "1C",
+  "nav.group.platform": "Platforma",
+  "nav.platformSettings": "Platforma sozlamalari",
+  "page.platform.description":
+    "Barcha kompaniyalarga umumiy kalitlar. Qiymat shifrlab saqlanadi va qayta ko'rsatilmaydi.",
+  "page.platform.source.panel": "Panel orqali kiritilgan",
+  "page.platform.source.env": "Server faylidan (.env)",
+  "page.platform.source.none": "Kiritilmagan",
+  "page.platform.updatedAt": "Oxirgi o'zgarish",
+  "page.platform.enter": "Qiymatni kiriting",
+  "page.platform.replace": "Yangi qiymat (almashtirish)",
+  "page.platform.clear": "Paneldagi qiymatni olib tashlash",
+  "page.platform.clearText":
+    "Paneldan kiritilgan qiymat o'chiriladi. Server faylida (.env) qiymat bo'lsa, o'sha ishlay boshlaydi; bo'lmasa bu imkoniyat o'chadi.",
+  "page.platform.cleared": "Qiymat olib tashlandi",
+  "page.platform.llm_api_key.title": "AI kaliti (Anthropic)",
+  "page.platform.llm_api_key.text":
+    "Haftalik xulosa, tender bahosi, qo'ng'iroq bahosi, mijozlar boti va tarjima shu kalit bilan ishlaydi. O'z kalitini \"Integratsiyalar\"da kiritgan kompaniya o'zinikidan foydalanadi. Kalit bo'lmasa bot suhbatni odamga beradi, xulosalar qoidalardan tuziladi.",
+  "page.platform.llm_api_key.hint":
+    "Anthropic Console → API Keys. Xarajat ishlatilgan hajmga qarab alohida hisoblanadi.",
+  "page.platform.staff_bot_token.title": "Xodimlar boti",
+  "page.platform.staff_bot_token.text":
+    "Bitta umumiy bot: xodimlar Mini App'ga shu orqali kiradi, xabarnoma va tasdiq tugmalarini shu yuboradi. Token almashtirilsa, xodimlar Mini App'ni yangi bot orqali ochishi kerak bo'ladi.",
+  "page.platform.staff_bot_token.hint":
+    "BotFather → /mybots → API Token. Saqlashdan oldin token Telegram'da tekshiriladi, webhook o'zi o'rnatiladi.",
+  "page.platform.botName": "Bot nomi",
+  "page.platform.webhook": "Webhook manzili",
+  "page.platform.webhookNoUrl": "Serverda PUBLIC_API_URL sozlanmagan — webhook o'rnatilmaydi",
+  "page.platform.webhookFailed":
+    "Token saqlandi, lekin Telegram webhookni qabul qilmadi. Manzil internetdan ochilishini tekshiring.",
+  "page.platform.savedNoWebhook":
+    "Token saqlandi. Webhook o'rnatilmadi — serverda PUBLIC_API_URL yo'q.",
+  "audit.platform.setting_updated": "Platforma sozlamasi o'zgartirildi",
+  "audit.platform.setting_cleared": "Platforma sozlamasi olib tashlandi",
+  "auditObject.platform_setting": "Platforma sozlamasi",
+  "page.platform.clearConfirm": "Olib tashlash",
 } as const;

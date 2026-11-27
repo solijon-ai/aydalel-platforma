@@ -9,6 +9,8 @@ const RANK: Record<Scope, number> = { own: 1, team: 2, all: 3 };
 export interface AccessInfo {
   permissions: Record<string, string>;
   enabledModules: readonly string[];
+  /** Platforma admini (super admin) — tenant rollariga bog'liq emas, serverda tayinlanadi. */
+  platformAdmin?: boolean;
 }
 
 export function scopeOf(access: AccessInfo, permission: string): Scope | null {

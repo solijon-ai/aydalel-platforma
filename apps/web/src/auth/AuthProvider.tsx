@@ -165,7 +165,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const value = React.useMemo<AuthValue>(() => {
     const access: AccessInfo = me
-      ? { permissions: me.permissions, enabledModules: me.tenant.enabled_modules }
+      ? {
+          permissions: me.permissions,
+          enabledModules: me.tenant.enabled_modules,
+          platformAdmin: me.platform_admin ?? false,
+        }
       : EMPTY_ACCESS;
     return {
       status,

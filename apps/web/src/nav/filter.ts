@@ -2,6 +2,7 @@ import { can, canAny, moduleEnabled, type AccessInfo } from "@/lib/permissions";
 import type { NavGroup, NavItem } from "./types";
 
 export function isItemVisible(item: NavItem, access: AccessInfo): boolean {
+  if (item.platformAdmin && !access.platformAdmin) return false;
   if (!moduleEnabled(access, item.module)) return false;
   if (item.anyOf && item.anyOf.length > 0 && !canAny(access, item.anyOf)) return false;
   if (item.allOf && !item.allOf.every((p) => can(access, p))) return false;

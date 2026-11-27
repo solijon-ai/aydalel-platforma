@@ -119,6 +119,28 @@ describe("permission-based navigation", () => {
   });
 });
 
+describe("platform admin section", () => {
+  it("is hidden from everyone but the platform admin, whatever the tenant role", () => {
+    const everything: AccessInfo = {
+      permissions: Object.fromEntries(
+        NAV.flatMap((g) => g.items.flatMap((i) => [...(i.anyOf ?? []), ...(i.allOf ?? [])])).map(
+          (p) => [p, "all"],
+        ),
+      ),
+      enabledModules: [],
+    };
+    expect(keys(everything)).not.toContain("platform-settings");
+    expect(keys({ ...everything, platformAdmin: true })).toContain("platform-settings");
+    // Hech qanday tenant ruxsati bo'lmasa ham — belgi yetarli (tekshiruv baribir backendda)
+    expect(keys({ permissions: {}, enabledModules: [], platformAdmin: true })).toEqual([
+      "platform-settings",
+    ]);
+    const item = findNavItem(NAV, "/platform/settings");
+    expect(item?.key).toBe("platform-settings");
+    expect(isItemVisible(item!, { permissions: {}, enabledModules: [] })).toBe(false);
+  });
+});
+
 describe("landing page after login", () => {
   it("keeps `next` when the role can open it", () => {
     expect(landingHref("/deals/list?status=open", NAV, manager)).toBe("/deals/list?status=open");
