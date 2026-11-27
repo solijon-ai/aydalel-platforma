@@ -217,5 +217,10 @@
   "lead.kind.export_inquiry": "Eksport so'rovi",
   "lead.kind.house_request": "Uy bo'yicha so'rov",
   "lead.kind.chat": "Saytdagi chat",
-  "billing.plan_mismatch": "Joriy foydalanish bu tarifga sig'maydi."
+  "billing.plan_mismatch": "Joriy foydalanish bu tarifga sig'maydi.",
+  "platform.admin_required": "Bu bo'lim faqat platforma admini uchun (ikki bosqichli tasdiqlash yoqilgan bo'lishi kerak).",
+  "platform.unknown_key": "Bunday platforma sozlamasi yo'q.",
+  "platform.bad_llm_api_key": "AI kaliti ko'rinishi noto'g'ri: bo'sh joysiz, kamida 20 belgi.",
+  "platform.bad_staff_bot_token": "Bot tokeni ko'rinishi noto'g'ri. BotFather bergan tokenni to'liq nusxalang (123456:ABC…).",
+  "platform.bot_token_rejected": "Telegram bu tokenni qabul qilmadi — token saqlanmadi. BotFather'da tokenni tekshiring."
 }

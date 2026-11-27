@@ -23,6 +23,16 @@ _EXTRA_POLICIES = {
     "tenants": {"member_tenants", "worker_tenant_list", "tenant_public_slug"},
     "sequence_enrollments": {"enrollment_unsubscribe"},
     "plans": {"plans_read"},
+    # Platforma darajasi (tenantga tegishli emas). Admin faqat o'z qatorini ko'radi va faqat
+    # jadval egasi (serverdagi CLI) tayinlaydi; sozlamani hamma o'qiydi (sir shifrlangan),
+    # faqat platforma admini yozadi (test_platform_admin.py).
+    "platform_admins": {"platform_admin_self", "platform_admin_owner"},
+    "platform_settings": {
+        "platform_settings_read",
+        "platform_settings_insert",
+        "platform_settings_update",
+        "platform_settings_delete",
+    },
 }
 
 

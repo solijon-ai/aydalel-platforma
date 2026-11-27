@@ -6283,6 +6283,144 @@
     ]
    }
   },
+  "/api/v1/platform/settings": {
+   "get": {
+    "tags": [
+     "platform-admin"
+    ],
+    "summary": "List Settings",
+    "operationId": "list_settings_api_v1_platform_settings_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SettingsOut"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/platform/settings/{key}": {
+   "put": {
+    "tags": [
+     "platform-admin"
+    ],
+    "summary": "Put Setting",
+    "description": "Sirni saqlaydi. Bot tokeni avval Telegram'da tekshiriladi, keyin webhook o'rnatiladi.",
+    "operationId": "put_setting_api_v1_platform_settings__key__put",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "key",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "enum": [
+        "llm_api_key",
+        "staff_bot_token"
+       ],
+       "type": "string",
+       "title": "Key"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SecretIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SettingsOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "platform-admin"
+    ],
+    "summary": "Clear Setting",
+    "description": "Paneldagi qiymatni olib tashlaydi (`.env`dagisi bo'lsa — o'sha ishlaydi).",
+    "operationId": "clear_setting_api_v1_platform_settings__key__delete",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "key",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "enum": [
+        "llm_api_key",
+        "staff_bot_token"
+       ],
+       "type": "string",
+       "title": "Key"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SettingsOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/approvals": {
    "get": {
     "tags": [
@@ -44971,6 +45109,11 @@
       "title": "Telegram Linked",
       "default": false
      },
+     "platform_admin": {
+      "type": "boolean",
+      "title": "Platform Admin",
+      "default": false
+     },
      "tenant": {
       "$ref": "#/components/schemas/TenantOut"
      }
@@ -51961,6 +52104,22 @@
     ],
     "title": "ScriptStepOut"
    },
+   "SecretIn": {
+    "properties": {
+     "value": {
+      "type": "string",
+      "maxLength": 400,
+      "minLength": 1,
+      "title": "Value"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "value"
+    ],
+    "title": "SecretIn"
+   },
    "SendMessageIn": {
     "properties": {
      "text": {
@@ -52021,6 +52180,100 @@
      "body"
     ],
     "title": "SequenceStep"
+   },
+   "SettingOut": {
+    "properties": {
+     "key": {
+      "type": "string",
+      "title": "Key"
+     },
+     "source": {
+      "type": "string",
+      "enum": [
+       "panel",
+       "env",
+       "none"
+      ],
+      "title": "Source"
+     },
+     "is_set": {
+      "type": "boolean",
+      "title": "Is Set"
+     },
+     "updated_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Updated At"
+     },
+     "value": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Value"
+     }
+    },
+    "type": "object",
+    "required": [
+     "key",
+     "source",
+     "is_set"
+    ],
+    "title": "SettingOut"
+   },
+   "SettingsOut": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/SettingOut"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "staff_webhook_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Staff Webhook Url"
+     },
+     "webhook": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "set",
+         "skipped",
+         "failed"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Webhook"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items"
+    ],
+    "title": "SettingsOut"
    },
    "ShipmentIn": {
     "properties": {

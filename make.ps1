@@ -1,5 +1,6 @@
 # Makefile'ning Windows uchun nusxasi. Ishlatish: ./make.ps1 test
-param([Parameter(Position = 0)][string]$Target = "help")
+# Platforma admini: ./make.ps1 platform-admin ism@kompaniya.uz
+param([Parameter(Position = 0)][string]$Target = "help", [Parameter(Position = 1)][string]$Arg = "")
 
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
@@ -17,7 +18,11 @@ switch ($Target) {
     "fmt"         { Invoke-Uv ruff check --fix .; Invoke-Uv ruff format . }
     "migrate"     { Start-Infra; Invoke-Uv alembic upgrade head }
     "seed-demo"   { Start-Infra; Invoke-Uv alembic upgrade head; Invoke-Uv python -m platform_core.cli seed-demo }
+    "platform-admin" {
+        if (-not $Arg) { "Email kerak: ./make.ps1 platform-admin ism@kompaniya.uz"; exit 1 }
+        Start-Infra; Invoke-Uv alembic upgrade head; Invoke-Uv python -m platform_core.cli platform-admin --email $Arg
+    }
     "backup"      { Invoke-Compose --profile tools run --rm --build backup backup.sh }
     "backup-test" { Invoke-Compose --profile tools run --rm --build backup restore_test.sh }
-    default       { "Buyruqlar: dev, infra, down, test, lint, fmt, migrate, seed-demo, backup, backup-test" }
+    default       { "Buyruqlar: dev, infra, down, test, lint, fmt, migrate, seed-demo, platform-admin <email>, backup, backup-test" }
 }

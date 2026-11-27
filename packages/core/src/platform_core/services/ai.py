@@ -476,12 +476,11 @@ __all__ = ["SCHEMAS", "Deal", "localized"]
 
 async def credentials(session: AsyncSession, tenant_id: UUID) -> tuple[str, str | None] | None:
     """LLM kaliti: tenant ulanishi (`llm`) yoki platforma kaliti. Yo'q — AI o'chiq."""
-    from platform_core.config import get_settings
-    from platform_core.services import integrations
+    from platform_core.services import integrations, platform_settings
 
     integration = await integrations.find_active(session, tenant_id, "llm")
     if integration is not None:
         key = await integrations.secret_of(session, integration) or ""
         return (key, integration.settings.get("model")) if key else None
-    platform_key = get_settings().llm_api_key.get_secret_value()
+    platform_key = await platform_settings.get("llm_api_key", session=session)
     return (platform_key, None) if platform_key else None

@@ -25,7 +25,7 @@ from platform_core.config import get_settings
 from platform_core.db.session import db_context
 from platform_core.errors import AuthError, NotFound
 from platform_core.models.inbox import Channel
-from platform_core.services import inbox, integrations, staff_bot, webhooks
+from platform_core.services import inbox, integrations, platform_settings, staff_bot, webhooks
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/webhooks", tags=["webhooks"])
@@ -89,7 +89,7 @@ async def telegram_client_bot(
 async def staff_bot_webhook(request: Request) -> dict[str, bool]:
     """Xodimlar boti (bitta umumiy): /start, /tasks, tasdiq tugmalari."""
     settings = get_settings()
-    token = settings.staff_bot_token.get_secret_value()
+    token = await platform_settings.get("staff_bot_token")
     header = request.headers.get("x-telegram-bot-api-secret-token")
     if not token or not telegram.verify_webhook(token, "staff", header):
         raise AuthError("webhook.bad_signature")

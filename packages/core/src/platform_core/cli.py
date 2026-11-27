@@ -4,6 +4,8 @@
     python -m platform_core.cli create-tenant --name "Kompaniya" --slug kompaniya \
         --template dealer_wholesale --owner-name "Ism Familiya" --owner-telegram-id 123456789
     python -m platform_core.cli templates
+    python -m platform_core.cli platform-admin --email admin@kompaniya.uz
+    python -m platform_core.cli platform-admin --email admin@kompaniya.uz --revoke
 """
 
 from __future__ import annotations
@@ -41,7 +43,67 @@ def _parser() -> argparse.ArgumentParser:
     sub.add_argument("--slug", required=True)
     sub.add_argument("--plan", required=True)
     sub.add_argument("--status", choices=("trial", "active"), default="active")
+
+    admin = commands.add_parser(
+        "platform-admin",
+        help="shaxsni platforma admini (super admin) qiladi yoki bu huquqni oladi",
+    )
+    who = admin.add_mutually_exclusive_group(required=True)
+    who.add_argument("--email")
+    who.add_argument("--phone")
+    who.add_argument("--telegram-id", type=int)
+    admin.add_argument("--revoke", action="store_true", help="huquqni bekor qilish")
+    admin.add_argument("--note", default=None, help="izoh (kim, nima uchun)")
     return parser
+
+
+async def _platform_admin(args: argparse.Namespace) -> str:
+    """Faqat serverda, jadval egasi (`DATABASE_OWNER_URL`) nomidan: ilova roli bu jadvalga yoza olmaydi."""
+    from sqlalchemy import delete, select
+
+    from platform_core.config import get_settings
+    from platform_core.db.session import create_engine, db_context
+    from platform_core.models import Account
+    from platform_core.models.platform import PlatformAdmin
+
+    owner_url = get_settings().database_owner_url
+    if not owner_url:
+        return "DATABASE_OWNER_URL sozlanmagan — platforma admini faqat jadval egasi nomidan tayinlanadi"
+    if args.email is not None:
+        lookup = AccountLookup.email(args.email)
+    elif args.phone is not None:
+        lookup = AccountLookup.phone(args.phone)
+    else:
+        lookup = AccountLookup.telegram(args.telegram_id)
+    column = {"email": Account.email, "phone": Account.phone, "tg": Account.telegram_id}[
+        lookup.kind
+    ]
+    value = int(lookup.value) if lookup.kind == "tg" else lookup.value
+
+    engine = create_engine(owner_url, pooled=False)
+    try:
+        async with db_context(login_lookup=lookup.key, engine=engine) as session:
+            account = await session.scalar(select(Account).where(column == value))
+            if account is None:
+                return (
+                    "Shaxs topilmadi — avval u biror kompaniyaga xodim sifatida qo'shilishi kerak"
+                )
+            existing = await session.get(PlatformAdmin, account.id)
+            if args.revoke:
+                await session.execute(
+                    delete(PlatformAdmin).where(PlatformAdmin.account_id == account.id)
+                )
+                return f"{account.full_name}: platforma admini huquqi olindi"
+            if existing is None:
+                session.add(PlatformAdmin(account_id=account.id, note=args.note))
+            hint = (
+                ""
+                if account.totp_enabled_at is not None
+                else " (2FA yoqilmagan — yoqmaguncha platforma bo'limi ochilmaydi)"
+            )
+            return f"{account.full_name}: platforma admini{hint}"
+    finally:
+        await engine.dispose()
 
 
 async def _subscribe(args: argparse.Namespace) -> str:
@@ -92,6 +154,8 @@ def main(argv: list[str] | None = None) -> int:
             print(asyncio.run(_create_tenant(args)))
         elif args.command == "subscribe":
             print(asyncio.run(_subscribe(args)))
+        elif args.command == "platform-admin":
+            print(asyncio.run(_platform_admin(args)))
     except AppError as exc:
         print(f"Xato: {translate(exc.code)} {exc.details or ''}".rstrip(), file=sys.stderr)
         return 1

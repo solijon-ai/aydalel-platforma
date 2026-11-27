@@ -217,5 +217,10 @@
   "lead.kind.export_inquiry": "Export inquiry",
   "lead.kind.house_request": "House inquiry",
   "lead.kind.chat": "Website chat",
-  "billing.plan_mismatch": "Current usage does not fit this plan."
+  "billing.plan_mismatch": "Current usage does not fit this plan.",
+  "platform.admin_required": "This section is for the platform administrator only (two-step verification must be on).",
+  "platform.unknown_key": "There is no such platform setting.",
+  "platform.bad_llm_api_key": "The AI key looks wrong: no spaces, at least 20 characters.",
+  "platform.bad_staff_bot_token": "The bot token looks wrong. Copy the full token from BotFather (123456:ABC…).",
+  "platform.bot_token_rejected": "Telegram rejected this token, so it was not saved. Check the token in BotFather."
 }

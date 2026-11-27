@@ -95,6 +95,26 @@ def require_permission(
     return dependency
 
 
+async def require_platform_admin(
+    request: Request, session: SessionDep, principal: PrincipalDep
+) -> Principal:
+    """Platforma admini (super admin): serverda tayinlangan shaxs + yoqilgan 2FA.
+
+    Tenant rollariga bog'liq emas — kompaniya egasi ham bu yerga kira olmaydi.
+    """
+    from platform_core.services import platform_settings
+
+    try:
+        await platform_settings.require_admin(session, principal)
+    except PermissionDenied:
+        await audit.record_denied(principal, "platform.admin", request.url.path)
+        raise
+    return principal
+
+
+PlatformAdminDep = Annotated[Principal, Depends(require_platform_admin)]
+
+
 async def auth_rate_limit(request: Request) -> None:
     """Kirish endpointlari uchun IP bo'yicha qattiq limit (CLAUDE.md 4.5)."""
     limiter: RateLimiter = request.app.state.rate_limiter

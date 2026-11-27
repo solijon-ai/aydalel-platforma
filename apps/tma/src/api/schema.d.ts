@@ -1992,6 +1992,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Settings */
+        get: operations["list_settings_api_v1_platform_settings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/settings/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Setting
+         * @description Sirni saqlaydi. Bot tokeni avval Telegram'da tekshiriladi, keyin webhook o'rnatiladi.
+         */
+        put: operations["put_setting_api_v1_platform_settings__key__put"];
+        post?: never;
+        /**
+         * Clear Setting
+         * @description Paneldagi qiymatni olib tashlaydi (`.env`dagisi bo'lsa — o'sha ishlaydi).
+         */
+        delete: operations["clear_setting_api_v1_platform_settings__key__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/approvals": {
         parameters: {
             query?: never;
@@ -8944,6 +8985,11 @@ export interface components {
              * @default false
              */
             telegram_linked?: boolean;
+            /**
+             * Platform Admin
+             * @default false
+             */
+            platform_admin?: boolean;
             tenant: components["schemas"]["TenantOut"];
         };
         /** MePatchIn */
@@ -10823,6 +10869,11 @@ export interface components {
             /** Note */
             note?: string | null;
         };
+        /** SecretIn */
+        SecretIn: {
+            /** Value */
+            value: string;
+        };
         /** SendMessageIn */
         SendMessageIn: {
             /** Text */
@@ -10849,6 +10900,31 @@ export interface components {
             body: {
                 [key: string]: string;
             };
+        };
+        /** SettingOut */
+        SettingOut: {
+            /** Key */
+            key: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "panel" | "env" | "none";
+            /** Is Set */
+            is_set: boolean;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Value */
+            value?: string | null;
+        };
+        /** SettingsOut */
+        SettingsOut: {
+            /** Items */
+            items: components["schemas"]["SettingOut"][];
+            /** Staff Webhook Url */
+            staff_webhook_url?: string | null;
+            /** Webhook */
+            webhook?: ("set" | "skipped" | "failed") | null;
         };
         /** ShipmentIn */
         ShipmentIn: {
@@ -16581,6 +16657,92 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AskAnswer"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_settings_api_v1_platform_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettingsOut"];
+                };
+            };
+        };
+    };
+    put_setting_api_v1_platform_settings__key__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: "llm_api_key" | "staff_bot_token";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SecretIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    clear_setting_api_v1_platform_settings__key__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: "llm_api_key" | "staff_bot_token";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettingsOut"];
                 };
             };
             /** @description Validation Error */

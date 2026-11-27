@@ -112,8 +112,10 @@ async def deliver_message(session: AsyncSession, event: OutboxEvent) -> None:
 @outbox.on("notification.created")
 async def deliver_notifications(session: AsyncSession, event: OutboxEvent) -> None:
     """Xodimga Telegram xabari (staff_bot). Bot sozlanmagan bo'lsa — faqat ilovada qoladi."""
+    from platform_core.services import platform_settings
+
     settings = get_settings()
-    token = settings.staff_bot_token.get_secret_value()
+    token = await platform_settings.get("staff_bot_token", session=session)
     if not token:
         return
     ids = [UUID(i) for i in event.payload.get("ids", [])]

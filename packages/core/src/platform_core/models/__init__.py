@@ -168,5 +168,6 @@ from platform_core.models import crm as crm  # noqa: E402
 from platform_core.models import finance as finance  # noqa: E402
 from platform_core.models import inbox as inbox  # noqa: E402
 from platform_core.models import marketing as marketing  # noqa: E402
+from platform_core.models import platform as platform  # noqa: E402
 from platform_core.models import radar as radar  # noqa: E402
 from platform_core.models import sales as sales  # noqa: E402

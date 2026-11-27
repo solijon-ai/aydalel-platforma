@@ -317,10 +317,12 @@ async def login_with_telegram(
 ) -> LoginResult:
     """Mini App: `initData` imzosi serverda tekshiriladi. Notanish foydalanuvchi kira olmaydi —
     avval kompaniya uni xodim sifatida qo'shishi kerak."""
+    from platform_core.services import platform_settings
+
     settings = get_settings()
     user = verify_init_data(
         init_data,
-        settings.staff_bot_token.get_secret_value(),
+        await platform_settings.get("staff_bot_token"),
         max_age_seconds=settings.telegram_auth_max_age_seconds,
     )
     return await _authenticate(

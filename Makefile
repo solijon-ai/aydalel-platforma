@@ -1,7 +1,7 @@
 # Windows'da make yo'q bo'lsa: ./make.ps1 <buyruq>
 COMPOSE = docker compose --env-file .env -f infra/compose.yaml
 
-.PHONY: dev infra down test lint fmt migrate seed-demo backup backup-test
+.PHONY: dev infra down test lint fmt migrate seed-demo backup backup-test platform-admin
 
 dev:            ## barcha xizmatlar (baza, Redis, API, worker)
 	$(COMPOSE) --profile app up -d --build --wait
@@ -29,6 +29,10 @@ migrate: infra
 
 seed-demo: migrate
 	uv run python -m platform_core.cli seed-demo
+
+# Platforma admini (super admin) faqat serverda tayinlanadi: make platform-admin EMAIL=ism@kompaniya.uz
+platform-admin: migrate
+	uv run python -m platform_core.cli platform-admin --email $(EMAIL)
 
 backup:
 	$(COMPOSE) --profile tools run --rm --build backup backup.sh

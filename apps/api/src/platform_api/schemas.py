@@ -93,6 +93,8 @@ class MeOut(BaseModel):
     permissions: dict[str, str]
     mfa_setup_required: bool
     telegram_linked: bool = False
+    # Platforma admini (super admin): panelda "Platforma" bo'limi ko'rinadi.
+    platform_admin: bool = False
     tenant: TenantOut
 
 
