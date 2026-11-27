@@ -109,6 +109,7 @@ Bu bo'limdagi qoidalarni buzadigan kod qabul qilinmaydi.
 ### 4.3 Shifrlash va sirlar
 - Faqat HTTPS (TLS 1.2+), HSTS.
 - Ulanish kalitlari (Meta token, 1C parol, bank kalitlari) `secrets` jadvalida **envelope encryption** bilan (KMS yoki master key muhit o'zgaruvchisida). Kodga, logga, xatolik xabariga hech qachon chiqmaydi.
+- Platforma kalitlari (umumiy AI kaliti, xodimlar boti tokeni) ham shunday shifrlanib `platform_settings`da turadi; ularni faqat platforma admini paneldan kiritadi. Qiymat qayta ko'rsatilmaydi. Shifr ochilmasa qiymat bo'sh hisoblanadi (`.env`ga jimgina qaytmaydi).
 - `.env` repoga qo'shilmaydi. `.env.example` yangilab turiladi.
 - Shaxsiy ma'lumotlar (telefon, ism) loglarga maskalanib yoziladi.
 
@@ -152,9 +153,11 @@ Bu bo'limdagi qoidalarni buzadigan kod qabul qilinmaydi.
 | `warehouse` | tma | Qoldiq, bron, yuk chiqarish |
 | `partner` | partner_bot | O'zi olib kelgan mijozlar va keshbek balansi |
 | `client` | site, client_bot | Katalog, narx so'rash, o'z buyurtmalari va to'lovlari |
-| `platform_admin` | alohida admin panel | Tenantlar, obuna, texnik holat. Tenant ma'lumotini faqat yozma ruxsat bilan (break-glass, audit bilan) |
+| `platform_admin` | web → "Platforma" bo'limi | Platforma sozlamalari (umumiy AI kaliti, xodimlar boti) — **qurilgan**. Tenantlar, obuna, texnik holat — keyin. Tenant ma'lumotini faqat yozma ruxsat bilan (break-glass, audit bilan) |
 
 Rollar shablondan yaratiladi (`roles`, `role_permissions`); har bir tenant rollarini moslashtira oladi. `owner` roli o'zgartirilmaydi.
+
+`platform_admin` tenant roli emas: shaxsga bog'langan belgi (`platform_admins` jadvali). U faqat serverda tayinlanadi (`make platform-admin EMAIL=...`) — ilova roli bu jadvalga yoza olmaydi, panel orqali hech kim o'zini admin qila olmaydi. 2FA majburiy.
 
 ---
 
@@ -189,6 +192,7 @@ Barcha jadvallarda: `id UUID`, `tenant_id`, `created_at`, `updated_at`, `created
 - `tenders`, `tender_awards`, `events` (ko'rgazmalar), `opportunities`
 - `export_shipments`, `samples`, `export_documents`
 - `audit_log`, `outbox_events` — **qurilgan**; `secrets`, `integrations`, `webhook_events` (idempotentlik), `consents` (GDPR), `plans`, `subscriptions`
+- Platforma darajasida (tenantsiz): `platform_admins`, `platform_settings` (umumiy AI kaliti, xodimlar boti tokeni — envelope encryption; bazada bo'lmasa `.env`dagi qiymat ishlatiladi)
 
 Tarjima qilinadigan nomlar (rol, mahsulot, bosqich) `JSONB` da: `{"uz": ..., "ru": ..., "en": ...}`.
 
@@ -472,6 +476,7 @@ make test         # backend testlari (haqiqiy PostgreSQL'da)
 make lint         # ruff, mypy
 make migrate      # alembic upgrade head
 make seed-demo    # ikkita demo tenant: Aydalel shabloni va xizmat ko'rsatish shabloni
+make platform-admin EMAIL=ism@kompaniya.uz   # platforma admini (super admin) tayinlash, faqat serverda
 make backup       # shifrlangan zaxira olish
 make backup-test  # zaxiradan tiklash sinovi
 ```

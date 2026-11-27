@@ -14,9 +14,15 @@ tegishli funksiya o'chiq turadi (qolgan tizim ishlayveradi).
 
 ## 2. Tashqi ulanishlar (veb-panel → Sozlamalar → Ulanishlar)
 
+Avval platforma admini tayinlanadi (faqat serverda, bir marta): `make platform-admin EMAIL=ism@kompaniya.uz`
+(Windows: `./make.ps1 platform-admin ism@kompaniya.uz`). Shaxs avval biror kompaniyada xodim bo'lishi va 2FA'ni
+yoqishi kerak. Shundan keyin panelda "Platforma" bo'limi ko'rinadi — umumiy AI kaliti va xodimlar boti
+tokeni shu yerda kiritiladi (`.env`ni tahrirlash shart emas). Huquqni olish: `uv run python -m platform_core.cli
+platform-admin --email ... --revoke`.
+
 | Ulanish | Kerak | Eslatma |
 |---|---|---|
-| Xodimlar boti | `STAFF_BOT_TOKEN`, `STAFF_BOT_USERNAME` (.env), BotFather'da webhook: `PUBLIC_API_URL/api/v1/webhooks/staff-bot` | Maxfiy token: `telegram.webhook_secret(token, "staff")`. Email bilan qo'shilgan xodim Telegram'ni o'zi ulaydi: panel → Profil → "Telegram'ni ulash" (bir martalik havola, 15 daqiqa) |
+| Xodimlar boti | Panel → Platforma → "Platforma sozlamalari"da token kiritiladi (platforma admini): Telegram'da tekshiriladi, bot nomi va webhook o'zi o'rnatiladi. Muqobil: `STAFF_BOT_TOKEN`, `STAFF_BOT_USERNAME` (.env) + webhook qo'lda: `PUBLIC_API_URL/api/v1/webhooks/staff-bot` | Maxfiy token: `telegram.webhook_secret(token, "staff")`. Email bilan qo'shilgan xodim Telegram'ni o'zi ulaydi: panel → Profil → "Telegram'ni ulash" (bir martalik havola, 15 daqiqa) |
 | Mini App | BotFather → `/newapp`, URL = `TMA_URL` | `apps/tma/README.md` |
 | Mijozlar boti | `telegram_bot` ulanishi + kanal → "Ulash" tugmasi | Webhook avtomatik o'rnatiladi |
 | Hamkorlar boti | `telegram_bot` ulanishi, `settings.role=partner` | Webhook: `/api/v1/webhooks/partner-bot/{tenant}/{integration}` |
@@ -26,7 +32,7 @@ tegishli funksiya o'chiq turadi (qolgan tizim ishlayveradi).
 | Payme / Click | merchant kalitlari; Payme: `/api/v1/webhooks/payme/{tenant}`, Click: `/api/v1/webhooks/click/{tenant}/{prepare,complete}` | Invoys raqami — hisob maydoni |
 | Telefoniya | provayder tanlanadi (CLAUDE.md 16); umumiy webhook + HMAC | `extensions` sozlamasi: ichki raqam → xodim |
 | SMTP | eksport xatlari uchun | Faqat rozilik bergan kontaktlarga |
-| LLM | `LLM_API_KEY` yoki tenant `llm` ulanishi | Yo'q bo'lsa: bot suhbatni odamga beradi, xulosa qoidalardan |
+| LLM | Panel → Platforma → "Platforma sozlamalari" (umumiy kalit), tenant `llm` ulanishi yoki `LLM_API_KEY` (.env) | Yo'q bo'lsa: bot suhbatni odamga beradi, xulosa qoidalardan |
 | Tender portallari | `tender_sources.settings` (list_url, maydonlar xaritasi) portal bilan tekshirilgach `active=true` | Yumshoq tezlik, ToS |
 | 1C | kunlik eksport fayli → Import (mahsulotlar, narxlar) | HTTP-servis keyinroq |
 
