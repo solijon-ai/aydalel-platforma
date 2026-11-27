@@ -64,6 +64,10 @@ class Settings(BaseSettings):
     # Platforma LLM kaliti (tenant o'z `llm` ulanishini bermagan bo'lsa).
     llm_api_key: SecretStr = SecretStr("")
 
+    # PDF shrifti (kirill + lotin). Bo'sh bo'lsa tizimdagi DejaVu / Arial qidiriladi.
+    pdf_font: str = ""
+    pdf_font_bold: str = ""
+
     templates_dir: Path = _REPO_ROOT / "templates"
     seed_demo_password: SecretStr = SecretStr("")
 

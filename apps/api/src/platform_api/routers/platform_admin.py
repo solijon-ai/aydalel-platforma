@@ -9,6 +9,7 @@ from __future__ import annotations
 import logging
 from datetime import datetime
 from typing import Literal
+from uuid import UUID
 
 from fastapi import APIRouter
 from pydantic import BaseModel, ConfigDict, Field
@@ -18,7 +19,8 @@ from platform_connectors import telegram
 from platform_connectors.http import ConnectorError
 from platform_core.config import get_settings
 from platform_core.errors import Conflict
-from platform_core.services import platform_settings
+from platform_core.schemas.ai import BillingOut
+from platform_core.services import platform_admin, platform_settings
 
 logger = logging.getLogger(__name__)
 
@@ -116,3 +118,58 @@ async def clear_setting(
     """Paneldagi qiymatni olib tashlaydi (`.env`dagisi bo'lsa — o'sha ishlaydi)."""
     await platform_settings.clear(session, principal, key)
     return await _out(session)
+
+
+# --- Kompaniyalar va obuna ---
+
+
+class TenantAdminOut(BaseModel):
+    """Kompaniya haqida faqat boshqaruv ma'lumoti — biznes ma'lumoti (mijoz, bitim, pul) yo'q."""
+
+    id: UUID
+    slug: str
+    name: str
+    template_key: str
+    status: str
+    created_at: datetime
+    billing: BillingOut
+
+
+class SubscriptionIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    # None — obunani olib tashlash (cheklovsiz rejim)
+    plan_code: str | None = Field(default=None, pattern=r"^[a-z0-9][a-z0-9_-]{1,40}$")
+    status: Literal["trial", "active"] = "active"
+
+
+def _tenant_out(row: platform_admin.TenantRow) -> TenantAdminOut:
+    return TenantAdminOut(
+        id=row.id,
+        slug=row.slug,
+        name=row.name,
+        template_key=row.template_key,
+        status=row.status,
+        created_at=row.created_at,
+        billing=BillingOut.model_validate(row.billing),
+    )
+
+
+@router.get("/tenants", response_model=list[TenantAdminOut], response_model_exclude_unset=True)
+async def list_tenants(session: SessionDep, principal: PlatformAdminDep) -> list[TenantAdminOut]:
+    """Barcha kompaniyalar: shablon, xodimlar soni, tarif va tarif so'rovi."""
+    return [_tenant_out(row) for row in await platform_admin.list_tenants(session, principal)]
+
+
+@router.put(
+    "/tenants/{tenant_id}/subscription",
+    response_model=TenantAdminOut,
+    response_model_exclude_unset=True,
+)
+async def set_subscription(
+    tenant_id: UUID, body: SubscriptionIn, session: SessionDep, principal: PlatformAdminDep
+) -> TenantAdminOut:
+    """Tarif biriktirish yoki olib tashlash; kompaniyaning audit jurnaliga yoziladi."""
+    row = await platform_admin.set_subscription(
+        session, principal, tenant_id, plan_code=body.plan_code, status=body.status
+    )
+    return _tenant_out(row)

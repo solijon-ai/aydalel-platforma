@@ -222,5 +222,12 @@
   "platform.unknown_key": "There is no such platform setting.",
   "platform.bad_llm_api_key": "The AI key looks wrong: no spaces, at least 20 characters.",
   "platform.bad_staff_bot_token": "The bot token looks wrong. Copy the full token from BotFather (123456:ABC…).",
-  "platform.bot_token_rejected": "Telegram rejected this token, so it was not saved. Check the token in BotFather."
+  "platform.bot_token_rejected": "Telegram rejected this token, so it was not saved. Check the token in BotFather.",
+  "members.password_self": "Change your own password under Profile.",
+  "members.password_inactive": "This member's access is turned off — add them again first.",
+  "members.password_shared": "This person also works at another company, so their password cannot be changed from here. They change it themselves under Profile.",
+  "members.password_no_login": "This member signs in through Telegram only (no email or phone), so no password is needed.",
+  "documents.pdf_font_missing": "No PDF font was found on the server. Open the document and print it from the browser.",
+  "documents.pdf_lang_unsupported": "The server font lacks this document's script (for example Chinese). Open the document and save it as PDF from the browser.",
+  "platform.bad_subscription_status": "Invalid subscription status."
 }

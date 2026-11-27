@@ -1,13 +1,14 @@
 """Hujjatlar: narx taklifi (bitim pozitsiyalaridan), shartnoma; chop etiladigan ko'rinish.
 
-Hujjat HTML ko'rinishida yaratiladi (barcha matn ekranlanadi) va brauzerda PDF sifatida
-saqlanadi/chop etiladi. Server tomonda PDF shrift va kirill/xitoy yozuvlari bilan alohida
-qadamda qo'shiladi (ADR 0002).
+Narx taklifi bitta manbadan (`QuoteDoc`) ikki ko'rinishda chiqadi: brauzerda ochiladigan HTML
+(barcha matn ekranlanadi) va serverda yaratiladigan PDF (`platform_core.pdf`) — mijozga
+to'g'ridan-to'g'ri yuborish uchun.
 """
 
 from __future__ import annotations
 
 import html
+from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from typing import Any
@@ -208,7 +209,60 @@ border-radius:6px;background:#16181d;color:#fff;cursor:pointer}
 """
 
 
-async def render_quote(session: AsyncSession, principal: Principal, quote_id: UUID) -> str:
+@dataclass(frozen=True, slots=True)
+class QuoteLine:
+    n: int
+    description: str
+    quantity: str
+    price: str
+    discount: str
+    total: str
+
+
+@dataclass(frozen=True, slots=True)
+class QuoteDoc:
+    """Narx taklifining tayyor (formatlangan, tarjima qilingan) ko'rinishi — HTML va PDF uchun bitta manba."""
+
+    lang: str
+    number: str
+    company: str
+    contacts: list[str]
+    client: str
+    client_lines: list[str]
+    manager: str
+    date: str
+    valid_until: str
+    currency: str
+    lines: list[QuoteLine]
+    subtotal: str
+    discount: str | None
+    total: str
+    offers: list[tuple[str, str]]
+    note: str
+    validity: str
+    labels: dict[str, str]
+
+
+_DOC_LABELS = (
+    "quote",
+    "print",
+    "date",
+    "valid_until",
+    "client",
+    "item",
+    "quantity",
+    "price",
+    "discount",
+    "total",
+    "grand_total",
+    "offers",
+    "manager",
+    "subtotal",
+    "note",
+)
+
+
+async def load_quote_doc(session: AsyncSession, principal: Principal, quote_id: UUID) -> QuoteDoc:
     """Mijozga yuboriladigan narx taklifi: kompaniya aloqasi, menejer, shartlar, tildagi format."""
     quote: Quote = await resources.load(session, principal, QUOTES, quote_id)
     tenant_id = principal.tenant_id
@@ -221,12 +275,6 @@ async def render_quote(session: AsyncSession, principal: Principal, quote_id: UU
     manager = await session.get(Membership, deal.owner_id) if deal and deal.owner_id else None
     lang = doc_lang(quote.lang)
     site = (await settings.get_settings_for(session, tenant_id)).get("site") or {}
-
-    def t(key: str, **params: object) -> str:
-        return _e(translate(f"doc.{key}", lang, params or None))
-
-    def money(value: Any) -> str:
-        return _e(fmt_number(value, lang))
 
     unit_codes = {str(i["unit"]) for i in quote.items if i.get("unit")}
     units: dict[str, str] = {}
@@ -248,67 +296,129 @@ async def render_quote(session: AsyncSession, principal: Principal, quote_id: UU
         ):
             offers_by_code[offer.code] = offer
 
-    rows = "".join(
-        f"<tr><td>{n}</td><td>{_e(i.get('description'))}</td>"
-        f"<td class=r>{_e(fmt_number(i.get('quantity'), lang, None))} "
-        f"{_e(units.get(str(i.get('unit')), i.get('unit') or ''))}</td>"
-        f"<td class=r>{money(i.get('unit_price'))}</td>"
-        f"<td class=r>{money(i.get('discount'))}</td>"
-        f"<td class=r>{money(i.get('total'))}</td></tr>"
+    def money(value: Any) -> str:
+        return fmt_number(value, lang)
+
+    lines = [
+        QuoteLine(
+            n=n,
+            description=str(i.get("description") or ""),
+            quantity=(
+                f"{fmt_number(i.get('quantity'), lang, None)} "
+                f"{units.get(str(i.get('unit')), i.get('unit') or '')}"
+            ).strip(),
+            price=money(i.get("unit_price")),
+            discount=money(i.get("discount")),
+            total=money(i.get("total")),
+        )
         for n, i in enumerate(quote.items, start=1)
-    )
-    offer_items = []
+    ]
+    offers: list[tuple[str, str]] = []
     for code in quote.offer_codes:
         found = offers_by_code.get(code)
-        title = localized(found.title, quote.lang) if found else code
-        text = localized(found.description, quote.lang) if found else ""
-        offer_items.append(f"<li><b>{_e(title)}</b>{_e(text)}</li>")
-    currency = _e(quote.currency)
-    company_name = _e(tenant.name if tenant else "")
-    contacts = "<br>".join(_e(line) for line in _site_contacts(site, quote.lang))
-    client_lines = "".join(
-        f"<small>{_e(v)}</small>"
-        for v in (company.name if company else None, contact.phone if contact else None)
-        if v
+        offers.append(
+            (
+                (localized(found.title, quote.lang) if found else code) or code,
+                (localized(found.description, quote.lang) if found else "") or "",
+            )
+        )
+    return QuoteDoc(
+        lang=lang,
+        number=quote.number,
+        company=tenant.name if tenant else "",
+        contacts=_site_contacts(site, quote.lang),
+        client=contact.full_name if contact else "—",
+        client_lines=[
+            str(v)
+            for v in (company.name if company else None, contact.phone if contact else None)
+            if v
+        ],
+        manager=manager.display_name if manager else "—",
+        date=fmt_date(quote.created_at.date()),
+        valid_until=fmt_date(quote.valid_until),
+        currency=quote.currency,
+        lines=lines,
+        subtotal=money(quote.gross_amount),
+        discount=money(quote.discount_amount) if quote.discount_amount else None,
+        total=money(quote.total),
+        offers=offers,
+        note=quote.note or "",
+        validity=(
+            translate("doc.validity_note", lang, {"date": fmt_date(quote.valid_until)})
+            if quote.valid_until
+            else ""
+        ),
+        labels={key: translate(f"doc.{key}", lang) for key in _DOC_LABELS},
     )
+
+
+def quote_html(doc: QuoteDoc) -> str:
+    t = {key: _e(value) for key, value in doc.labels.items()}
+    rows = "".join(
+        f"<tr><td>{line.n}</td><td>{_e(line.description)}</td>"
+        f"<td class=r>{_e(line.quantity)}</td>"
+        f"<td class=r>{_e(line.price)}</td>"
+        f"<td class=r>{_e(line.discount)}</td>"
+        f"<td class=r>{_e(line.total)}</td></tr>"
+        for line in doc.lines
+    )
+    offer_items = [f"<li><b>{_e(title)}</b>{_e(text)}</li>" for title, text in doc.offers]
+    currency = _e(doc.currency)
+    company_name = _e(doc.company)
+    contacts = "<br>".join(_e(line) for line in doc.contacts)
+    client_lines = "".join(f"<small>{_e(v)}</small>" for v in doc.client_lines)
     discount_row = (
-        f"<div><span>{t('discount')}</span>"
-        f"<span>−{money(quote.discount_amount)} {currency}</span></div>"
-        if quote.discount_amount
+        f"<div><span>{t['discount']}</span><span>−{_e(doc.discount)} {currency}</span></div>"
+        if doc.discount
         else ""
     )
     offers_block = (
-        f"<h2>{t('offers')}</h2><ul class=offers>{''.join(offer_items)}</ul>" if offer_items else ""
+        f"<h2>{t['offers']}</h2><ul class=offers>{''.join(offer_items)}</ul>" if offer_items else ""
     )
-    note_block = f"<h2>{t('note')}</h2><p class=note>{_e(quote.note)}</p>" if quote.note else ""
-    validity = t("validity_note", date=fmt_date(quote.valid_until)) if quote.valid_until else ""
-    return f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8">
+    note_block = f"<h2>{t['note']}</h2><p class=note>{_e(doc.note)}</p>" if doc.note else ""
+    return f"""<!doctype html><html lang="{doc.lang}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{_e(quote.number)} — {company_name}</title>
+<title>{_e(doc.number)} — {company_name}</title>
 <style>{_QUOTE_CSS}</style></head><body>
-<button class="print" onclick="print()">{t("print")} / PDF</button>
+<button class="print" onclick="print()">{t["print"]} / PDF</button>
 <main class="sheet">
 <header class="head"><div class="brand">{company_name}</div>
 <div class="contacts">{contacts}</div></header>
-<h1>{t("quote")} <span class="num">№ {_e(quote.number)}</span></h1>
+<h1>{t["quote"]} <span class="num">№ {_e(doc.number)}</span></h1>
 <dl class="meta">
-<div><dt>{t("client")}</dt><dd>{_e(contact.full_name if contact else "—")}{client_lines}</dd></div>
-<div><dt>{t("manager")}</dt><dd>{_e(manager.display_name if manager else "—")}</dd></div>
-<div><dt>{t("date")}</dt><dd>{_e(fmt_date(quote.created_at.date()))}</dd></div>
-<div><dt>{t("valid_until")}</dt><dd>{_e(fmt_date(quote.valid_until)) or "—"}</dd></div>
+<div><dt>{t["client"]}</dt><dd>{_e(doc.client)}{client_lines}</dd></div>
+<div><dt>{t["manager"]}</dt><dd>{_e(doc.manager)}</dd></div>
+<div><dt>{t["date"]}</dt><dd>{_e(doc.date)}</dd></div>
+<div><dt>{t["valid_until"]}</dt><dd>{_e(doc.valid_until) or "—"}</dd></div>
 </dl>
-<table><thead><tr><th>#</th><th>{t("item")}</th><th class=r>{t("quantity")}</th>
-<th class=r>{t("price")}, {currency}</th><th class=r>{t("discount")}</th>
-<th class=r>{t("total")}, {currency}</th></tr></thead><tbody>{rows}</tbody></table>
+<table><thead><tr><th>#</th><th>{t["item"]}</th><th class=r>{t["quantity"]}</th>
+<th class=r>{t["price"]}, {currency}</th><th class=r>{t["discount"]}</th>
+<th class=r>{t["total"]}, {currency}</th></tr></thead><tbody>{rows}</tbody></table>
 <div class="totals">
-<div><span>{t("subtotal")}</span><span>{money(quote.gross_amount)} {currency}</span></div>
+<div><span>{t["subtotal"]}</span><span>{_e(doc.subtotal)} {currency}</span></div>
 {discount_row}
-<div class="grand"><span>{t("grand_total")}</span><span>{money(quote.total)} {currency}</span></div>
+<div class="grand"><span>{t["grand_total"]}</span><span>{_e(doc.total)} {currency}</span></div>
 </div>
 {offers_block}
 {note_block}
-<footer class="foot"><span>{company_name}</span><span>{validity}</span></footer>
+<footer class="foot"><span>{company_name}</span><span>{_e(doc.validity)}</span></footer>
 </main></body></html>"""
+
+
+async def render_quote(session: AsyncSession, principal: Principal, quote_id: UUID) -> str:
+    """Chop etiladigan HTML ko'rinish (brauzerda ochiladi)."""
+    return quote_html(await load_quote_doc(session, principal, quote_id))
+
+
+async def render_quote_pdf(
+    session: AsyncSession, principal: Principal, quote_id: UUID
+) -> tuple[str, bytes]:
+    """Serverda yaratilgan PDF: (fayl nomi, tarkib). Mijozga to'g'ridan-to'g'ri yuboriladi."""
+    from platform_core import pdf
+
+    doc = await load_quote_doc(session, principal, quote_id)
+    safe = "".join(ch if ch.isalnum() or ch in "-_" else "-" for ch in doc.number).strip("-")
+    return f"quote-{safe or 'doc'}.pdf", pdf.quote_pdf(doc)
 
 
 async def mark_quote_sent(session: AsyncSession, principal: Principal, quote_id: UUID) -> Quote:

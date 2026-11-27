@@ -10,6 +10,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     UV_PROJECT_ENVIRONMENT=/opt/venv \
     PATH="/opt/venv/bin:$PATH"
 
+# PDF hujjatlar uchun shrift (kirill + lotin): platform_core.pdf shu yo'ldan topadi.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends fonts-dejavu-core \
+    && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 
 # Avval faqat bog'liqliklar: kod o'zgarsa bu qatlam keshdan olinadi.

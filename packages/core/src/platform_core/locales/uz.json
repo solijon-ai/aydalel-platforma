@@ -222,5 +222,12 @@
   "platform.unknown_key": "Bunday platforma sozlamasi yo'q.",
   "platform.bad_llm_api_key": "AI kaliti ko'rinishi noto'g'ri: bo'sh joysiz, kamida 20 belgi.",
   "platform.bad_staff_bot_token": "Bot tokeni ko'rinishi noto'g'ri. BotFather bergan tokenni to'liq nusxalang (123456:ABC…).",
-  "platform.bot_token_rejected": "Telegram bu tokenni qabul qilmadi — token saqlanmadi. BotFather'da tokenni tekshiring."
+  "platform.bot_token_rejected": "Telegram bu tokenni qabul qilmadi — token saqlanmadi. BotFather'da tokenni tekshiring.",
+  "members.password_self": "O'z parolingizni Profil bo'limida almashtiring.",
+  "members.password_inactive": "Bu xodimning kirishi o'chirilgan — avval uni qayta qo'shing.",
+  "members.password_shared": "Bu odam boshqa kompaniyada ham ishlaydi, shuning uchun uning parolini bu yerdan almashtirib bo'lmaydi. U parolini o'zi Profil bo'limida almashtiradi.",
+  "members.password_no_login": "Bu xodim faqat Telegram orqali kiradi (email ham, telefon ham yo'q) — parol kerak emas.",
+  "documents.pdf_font_missing": "Serverda PDF shrifti topilmadi. Hujjatni \"Ochish\" orqali brauzerda chop eting.",
+  "documents.pdf_lang_unsupported": "Bu hujjatdagi yozuv (masalan, xitoycha) server shriftida yo'q. Hujjatni \"Ochish\" orqali brauzerda PDF qilib saqlang.",
+  "platform.bad_subscription_status": "Obuna holati noto'g'ri."
 }

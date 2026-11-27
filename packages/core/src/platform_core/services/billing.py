@@ -118,6 +118,17 @@ async def subscribe(
     return subscription
 
 
+async def cancel(session: AsyncSession, tenant_id: UUID) -> None:
+    """Obunani olib tashlaydi: kompaniya cheklovsiz rejimga qaytadi (platforma admini)."""
+    found = await current(session, tenant_id)
+    if found is not None:
+        found[0].status, found[0].canceled_at = "canceled", datetime.now(UTC)
+    tenant = await session.get(Tenant, tenant_id)
+    if tenant is not None and (tenant.settings or {}).get(_REQUEST_KEY):
+        tenant.settings = {k: v for k, v in tenant.settings.items() if k != _REQUEST_KEY}
+    await session.flush()
+
+
 async def request_plan(
     session: AsyncSession, principal: Principal, plan_code: str, note: str | None = None
 ) -> dict[str, Any]:

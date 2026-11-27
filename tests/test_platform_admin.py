@@ -283,3 +283,104 @@ async def test_cli_grants_and_revokes_platform_admin(owner_engine: AsyncEngine) 
     assert "olindi" in await _cli("--email", email, "--revoke")
     async with db_context(engine=owner_engine) as session:
         assert (await session.scalars(select(PlatformAdmin))).all() == []
+
+
+async def test_tenant_admin_cannot_reset_platform_admins_password(
+    client: httpx.AsyncClient, owner_engine: AsyncEngine
+) -> None:
+    """Kompaniya egasi platforma admini bo'lgan xodimining parolini almashtirib, platformaga
+    yo'l ocha olmaydi."""
+    company = await make_company()
+    headers, _ = await login_owner(client, company)
+    member, _ = await add_staff(company, ["manager"])
+    await _grant(owner_engine, member.account_id)
+    denied = await client.post(
+        f"{API}/members/{member.id}/password",
+        headers=headers,
+        json={"password": "Platformaga-yol-1"},
+    )
+    assert (denied.status_code, error_code(denied)) == (409, "members.password_shared")
+
+
+async def test_platform_admin_lists_companies_and_sets_their_plan(
+    client: httpx.AsyncClient, client_factory: ClientFactory, owner_engine: AsyncEngine
+) -> None:
+    _, headers = await _admin(client, owner_engine)
+    other = await make_company()
+    await add_staff(other, ["manager"])
+
+    listed = await client.get(f"{API}/platform/tenants", headers=headers)
+    assert listed.status_code == 200, listed.text
+    row = next(t for t in listed.json() if t["id"] == str(other.tenant_id))
+    # Faqat boshqaruv ma'lumoti: nom, shablon, xodimlar soni, tarif
+    assert set(row) == {"id", "slug", "name", "template_key", "status", "created_at", "billing"}
+    assert row["billing"]["seats_used"] == 2 and row["billing"]["status"] == "unlimited"
+
+    unknown_plan = await client.put(
+        f"{API}/platform/tenants/{other.tenant_id}/subscription",
+        headers=headers,
+        json={"plan_code": "yoq-tarif"},
+    )
+    assert unknown_plan.status_code == 404
+    unknown_tenant = await client.put(
+        f"{API}/platform/tenants/{uuid4()}/subscription",
+        headers=headers,
+        json={"plan_code": "business"},
+    )
+    assert unknown_tenant.status_code == 404
+
+    # Kompaniya egasi tarif so'radi — admin tasdiqlaydi
+    async with client_factory() as theirs:
+        their_headers, _ = await login_owner(theirs, other)
+        asked = await theirs.post(
+            f"{API}/billing/plan-request", headers=their_headers, json={"plan_code": "business"}
+        )
+        assert asked.status_code == 200, asked.text
+        pending = await client.get(f"{API}/platform/tenants", headers=headers)
+        row = next(t for t in pending.json() if t["id"] == str(other.tenant_id))
+        assert row["billing"]["requested_plan"]["plan_code"] == "business"
+
+        done = await client.put(
+            f"{API}/platform/tenants/{other.tenant_id}/subscription",
+            headers=headers,
+            json={"plan_code": "business", "status": "active"},
+        )
+        assert done.status_code == 200, done.text
+        assert done.json()["billing"]["plan"]["code"] == "business"
+        assert done.json()["billing"]["status"] == "active"
+        assert done.json()["billing"].get("requested_plan") is None
+        # Kompaniyaning o'zida ham ko'rinadi va uning auditiga yozilgan
+        mine = await theirs.get(f"{API}/billing", headers=their_headers)
+        assert mine.json()["plan"]["code"] == "business"
+        # Kompaniya egasi boshqalar ro'yxatini ko'ra olmaydi
+        assert (
+            await theirs.get(f"{API}/platform/tenants", headers=their_headers)
+        ).status_code == 403
+    entry = (await audit_actions(other.tenant_id, "billing.subscription_set"))[-1]
+    assert entry.new_values == {"plan_code": "business", "status": "active", "by": "platform"}
+    assert entry.actor_membership_id is None and entry.actor_account_id is not None
+
+    # Obunani olib tashlash — cheklovsiz rejim
+    removed = await client.put(
+        f"{API}/platform/tenants/{other.tenant_id}/subscription",
+        headers=headers,
+        json={"plan_code": None},
+    )
+    assert removed.status_code == 200, removed.text
+    assert removed.json()["billing"]["status"] == "unlimited"
+
+
+async def test_only_platform_admin_session_sees_other_tenants_in_database(
+    client: httpx.AsyncClient, owner_engine: AsyncEngine
+) -> None:
+    """Yangi policy faqat platforma admini uchun: oddiy egasi boshqa kompaniya qatorini ko'rmaydi."""
+    from platform_core.models import Tenant
+
+    mine, _ = await _admin(client, owner_engine)
+    other = await make_company()
+    async with db_context(tenant_id=other.tenant_id, account_id=other.owner_account_id) as session:
+        seen = set((await session.scalars(select(Tenant.id))).all())
+        assert mine.tenant_id not in seen
+    async with db_context(tenant_id=mine.tenant_id, account_id=mine.owner_account_id) as session:
+        seen = set((await session.scalars(select(Tenant.id))).all())
+        assert {mine.tenant_id, other.tenant_id} <= seen

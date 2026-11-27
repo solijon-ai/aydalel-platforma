@@ -20,7 +20,13 @@ _EXTRA_POLICIES = {
     "auth_events": {"auth_events_insert", "auth_events_select"},
     "auth_sessions": {"session_owner", "session_token_lookup"},
     "memberships": {"own_memberships"},
-    "tenants": {"member_tenants", "worker_tenant_list", "tenant_public_slug"},
+    # platform_admin_tenants: platforma admini faqat kompaniyalar ro'yxatini (nom, shablon) ko'radi.
+    "tenants": {
+        "member_tenants",
+        "worker_tenant_list",
+        "tenant_public_slug",
+        "platform_admin_tenants",
+    },
     "sequence_enrollments": {"enrollment_unsubscribe"},
     "plans": {"plans_read"},
     # Platforma darajasi (tenantga tegishli emas). Admin faqat o'z qatorini ko'radi va faqat

@@ -10,7 +10,7 @@ from typing import Annotated, Any
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Request
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, Response
 from pydantic import BaseModel, Field
 
 from platform_api.deps import PUBLIC, SessionDep, require_permission
@@ -160,6 +160,20 @@ async def quote_from_deal(body: QuoteCreateIn, session: SessionDep, principal: D
         note=body.note,
     )
     return QuoteOut.model_validate(resources.serialize(documents.QUOTES, principal, quote))
+
+
+@router.get("/quotes/{quote_id}/pdf", response_class=Response)
+async def quote_pdf(quote_id: UUID, session: SessionDep, principal: DealsRead) -> Response:
+    """Narx taklifi PDF fayli (serverda yaratiladi) — mijozga yuborish uchun."""
+    filename, content = await documents.render_quote_pdf(session, principal, quote_id)
+    return Response(
+        content,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"',
+            "Cache-Control": "no-store",
+        },
+    )
 
 
 @router.post("/quotes/{quote_id}/sent", response_model=QuoteOut, response_model_exclude_unset=True)

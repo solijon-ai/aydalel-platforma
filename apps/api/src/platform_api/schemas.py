@@ -120,6 +120,9 @@ class MemberOut(BaseModel):
     email: str | None
     phone: str | None
     created_at: datetime
+    # Taklif javobida: vaqtinchalik parol qo'yildimi. Shaxs avvaldan bor bo'lsa — yo'q
+    # (uning paroli o'zgarmaydi); panel shunga qarab kirish ma'lumotini ko'rsatadi.
+    password_set: bool = False
 
 
 class MemberPage(BaseModel):
@@ -146,6 +149,12 @@ class MemberCreateIn(Strict):
         if sum(v is not None for v in (self.telegram_id, self.email, self.phone)) != 1:
             raise ValueError("telegram_id, email yoki phone dan aynan bittasi kerak")
         return self
+
+
+class MemberPasswordIn(Strict):
+    """Admin o'rnatadigan vaqtinchalik parol (xodim keyin profilida almashtiradi)."""
+
+    password: str = Field(min_length=10, max_length=1024)
 
 
 class MemberPatchIn(Strict):

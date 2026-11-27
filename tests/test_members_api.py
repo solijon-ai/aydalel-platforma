@@ -14,6 +14,7 @@ from tests.helpers import (
     login,
     login_owner,
     login_staff,
+    login_with_2fa,
     make_company,
     outbox_events,
     unique_email,
@@ -86,6 +87,7 @@ async def test_invited_member_logs_in_with_initial_password(
     )
     assert created.status_code == 201, created.text
     assert temporary not in created.text
+    assert created.json()["password_set"] is True
     # Parol auditga ham, hodisaga ham tushmaydi
     entry = (await audit_actions(company.tenant_id, "member.added"))[-1]
     assert temporary not in str(entry.new_values)
@@ -114,12 +116,89 @@ async def test_invited_member_logs_in_with_initial_password(
             },
         )
         assert linked.status_code == 201, linked.text
+        # Panel shunga qarab "parol o'rnatilmadi" deydi — ishlamaydigan parolni ko'rsatmaydi
+        assert linked.json()["password_set"] is False
     async with client_factory() as member_client:
         hijack = await login(member_client, email, password="Egallab-olish-urinishi-1")
         assert hijack.status_code == 401
     async with client_factory() as member_client:
         still = await login(member_client, email, password=temporary, tenant_id=company.tenant_id)
         assert still.status_code == 200, still.text
+
+
+async def test_admin_resets_forgotten_password_within_own_company_only(
+    client: httpx.AsyncClient, client_factory: ClientFactory
+) -> None:
+    """Parolni tiklash: sessiyalar yopiladi, audit yoziladi; boshqa kompaniyadagi kirishga tegmaydi."""
+    company = await make_company()
+    headers, _ = await login_owner(client, company)
+    member, email = await add_staff(company, ["manager"])
+    fresh = "Yangi-vaqtinchalik-1"
+    url = f"{API}/members/{member.id}/password"
+
+    async with client_factory() as staff:
+        staff_headers = await login_staff(staff, email)
+        # Menejerda bu ruxsat yo'q
+        denied = await staff.post(url, headers=staff_headers, json={"password": fresh})
+        assert denied.status_code == 403
+
+        short = await client.post(url, headers=headers, json={"password": "qisqa"})
+        assert short.status_code == 422
+        done = await client.post(url, headers=headers, json={"password": fresh})
+        assert done.status_code == 204, done.text
+        # Ochiq sessiyasi darhol yopiladi
+        assert (await staff.get(f"{API}/me", headers=staff_headers)).status_code == 401
+
+    async with client_factory() as staff:
+        assert (await login(staff, email)).status_code == 401  # eski parol
+    async with client_factory() as staff:
+        assert (await login(staff, email, password=fresh)).status_code == 200
+    entry = (await audit_actions(company.tenant_id, "member.password_reset"))[-1]
+    assert entry.object_id == str(member.id)
+    assert entry.actor_account_id == company.owner_account_id
+    assert fresh not in str(entry.new_values)
+
+    # O'zinikini bu yerdan emas
+    own = await client.post(
+        f"{API}/members/{company.owner_membership_id}/password",
+        headers=headers,
+        json={"password": fresh},
+    )
+    assert (own.status_code, error_code(own)) == (409, "members.password_self")
+
+    # Faqat Telegram orqali kiradigan xodimga parol kerak emas
+    tg_member, _ = await add_staff(company, ["manager"], telegram_id=uuid4().int % 10**12 + 10**6)
+    tg = await client.post(
+        f"{API}/members/{tg_member.id}/password", headers=headers, json={"password": fresh}
+    )
+    assert (tg.status_code, error_code(tg)) == (409, "members.password_no_login")
+
+    # Administrator egasining parolini almashtira olmaydi (o'zidan kengroq ruxsat)
+    _, admin_email = await add_staff(company, ["admin"])
+    async with client_factory() as admin:
+        admin_headers, _ = await login_with_2fa(admin, admin_email)
+        higher = await admin.post(
+            f"{API}/members/{company.owner_membership_id}/password",
+            headers=admin_headers,
+            json={"password": fresh},
+        )
+        assert (higher.status_code, error_code(higher)) == (403, "members.cannot_manage_higher")
+
+    # Shaxs boshqa kompaniyada ham ishlaydi: bu yerdan parolini almashtirib bo'lmaydi
+    other = await make_company()
+    await add_staff(other, ["manager"], email=email)
+    shared = await client.post(url, headers=headers, json={"password": "Egallab-olish-2"})
+    assert (shared.status_code, error_code(shared)) == (409, "members.password_shared")
+    async with client_factory() as staff:
+        still = await login(staff, email, password=fresh, tenant_id=company.tenant_id)
+        assert still.status_code == 200, still.text
+
+    # Boshqa kompaniya xodimiga umuman yetib bo'lmaydi
+    stranger, _ = await add_staff(other, ["manager"])
+    foreign = await client.post(
+        f"{API}/members/{stranger.id}/password", headers=headers, json={"password": fresh}
+    )
+    assert foreign.status_code == 404
 
 
 async def test_member_input_is_validated(client: httpx.AsyncClient) -> None:

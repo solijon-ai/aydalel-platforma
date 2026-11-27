@@ -7,6 +7,7 @@ import re
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from typing import Any
+from uuid import uuid4
 
 import httpx
 from sqlalchemy import select, update
@@ -421,6 +422,17 @@ async def test_quote_document_is_escaped_and_numbered(client: httpx.AsyncClient)
     assert not re.search(r"\d{4}-\d{2}-\d{2}", document.text)
     assert "Менеджер" in document.text and "Предложение действует до" in document.text
     assert "default-src 'none'" in document.headers["content-security-policy"]
+
+    # Xuddi shu hujjat serverda PDF bo'lib ham chiqadi (mijozga fayl sifatida yuborish uchun)
+    pdf = await client.get(f"{API}/quotes/{quote.json()['id']}/pdf", headers=owner)
+    assert pdf.status_code == 200, pdf.text
+    assert pdf.headers["content-type"] == "application/pdf"
+    assert pdf.content.startswith(b"%PDF-") and len(pdf.content) > 5_000
+    assert re.fullmatch(
+        r'attachment; filename="quote-QT-[\w-]+\.pdf"', pdf.headers["content-disposition"]
+    )
+    missing = await client.get(f"{API}/quotes/{uuid4()}/pdf", headers=owner)
+    assert missing.status_code == 404
 
 
 async def _invoice_uzs(company: Company, amount: str) -> Invoice:

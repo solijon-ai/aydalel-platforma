@@ -46,6 +46,10 @@ jobs:
           cp .env.example .env
           docker compose --env-file .env -f infra/compose.yaml up -d --wait postgres redis
 
+      # PDF hujjatlar (narx taklifi) uchun shrift — Docker obrazidagi bilan bir xil.
+      - name: PDF shrifti
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-dejavu-core
+
       - name: Testlar (izolyatsiya, ruxsatlar, audit)
         run: uv run pytest
 

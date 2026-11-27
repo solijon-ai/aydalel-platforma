@@ -8,7 +8,13 @@ from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel
 
 from platform_api.deps import SessionDep, require_permission
-from platform_api.schemas import MemberCreateIn, MemberOut, MemberPage, MemberPatchIn
+from platform_api.schemas import (
+    MemberCreateIn,
+    MemberOut,
+    MemberPage,
+    MemberPasswordIn,
+    MemberPatchIn,
+)
 from platform_core.rbac import Principal
 from platform_core.services import members
 from platform_core.services.accounts import AccountLookup
@@ -91,3 +97,14 @@ async def deactivate_member(
         transfer_to_id=body.transfer_to_id if body else None,
     )
     return MemberOut(**asdict(member))
+
+
+@router.post("/{membership_id}/password", status_code=204)
+async def reset_member_password(
+    membership_id: UUID, body: MemberPasswordIn, session: SessionDep, principal: Manager
+) -> None:
+    """Parolni unutgan xodimga vaqtinchalik parol: sessiyalari yopiladi, auditga yoziladi.
+
+    Faqat shu kompaniyagagina tegishli shaxs uchun (boshqa kompaniyada ham ishlasa — rad etiladi).
+    """
+    await members.reset_password(session, principal, membership_id, new_password=body.password)

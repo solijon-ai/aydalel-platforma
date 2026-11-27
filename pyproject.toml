@@ -63,5 +63,5 @@ explicit_package_bases = true
 files = ["packages/core/src", "connectors/src", "apps/api/src", "apps/workers/src"]
 
 [[tool.mypy.overrides]]
-module = ["pyotp.*", "celery.*", "openpyxl.*", "boto3.*"]
+module = ["pyotp.*", "celery.*", "openpyxl.*", "boto3.*", "fontTools.*"]
 ignore_missing_imports = true

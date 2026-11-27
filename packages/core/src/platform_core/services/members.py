@@ -3,18 +3,20 @@
 from __future__ import annotations
 
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from uuid import UUID
 
 from sqlalchemy import ColumnElement, delete, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from platform_core.db.session import set_scope
 from platform_core.errors import Conflict, NotFound, PermissionDenied, ValidationFailed
 from platform_core.models import Account, Membership, MembershipRole, Role
 from platform_core.models.crm import Company, Contact, Deal, Task
 from platform_core.models.inbox import Conversation
 from platform_core.rbac import Principal, Scope
+from platform_core.security.passwords import hash_password
 from platform_core.services import audit, outbox
 from platform_core.services.accounts import AccountLookup, find_or_create_account
 from platform_core.services.auth import revoke_sessions
@@ -33,6 +35,8 @@ class MemberView:
     email: str | None
     phone: str | None
     created_at: datetime
+    # Faqat taklif javobida: vaqtinchalik parol qo'yildimi (mavjud shaxsniki o'zgarmaydi).
+    password_set: bool = False
 
 
 async def _roles_of(
@@ -237,7 +241,7 @@ async def add_member(
     if reports_to_id is not None:
         await _validate_reports_to(session, principal.tenant_id, None, reports_to_id)
 
-    account, _ = await find_or_create_account(
+    account, created = await find_or_create_account(
         session, lookup, full_name=display_name, locale=principal.locale, password=password
     )
     membership = (
@@ -283,7 +287,8 @@ async def add_member(
         event_type="member.added",
         payload={"membership_id": str(membership.id), "roles": role_codes},
     )
-    return _view(membership, account, sorted(role_codes))
+    view = _view(membership, account, sorted(role_codes))
+    return replace(view, password_set=created and bool(password))
 
 
 async def update_member(
@@ -457,3 +462,68 @@ async def deactivate_member(
                 new={"to": str(transfer_to_id), **moved},
             )
     return await _load_view(session, principal.tenant_id, Membership.id == membership.id)
+
+
+async def reset_password(
+    session: AsyncSession, principal: Principal, membership_id: UUID, *, new_password: str
+) -> int:
+    """Parolni unutgan xodimga vaqtinchalik parol o'rnatadi; yopilgan sessiyalar sonini qaytaradi.
+
+    Shaxs (`accounts`) kompaniyalarga umumiy, shuning uchun cheklovlar qattiq:
+    - o'zinikini bu yerdan almashtirib bo'lmaydi (profil — joriy parol bilan);
+    - o'zidan kengroq ruxsatli xodimniki ham (admin egasining parolini almashtira olmaydi);
+    - shaxs boshqa kompaniyada ham faol xodim yoki platforma admini bo'lsa — rad etiladi:
+      bir kompaniya admini boshqasidagi (yoki platformadagi) kirishni egallab olmasligi kerak.
+    2FA o'zgarmaydi: parolni bilgan admin 2FA'li hisobga baribir kira olmaydi.
+    """
+    from platform_core.services import platform_settings
+
+    membership = await _get(session, principal.tenant_id, membership_id)
+    if membership.id == principal.membership_id:
+        raise Conflict("members.password_self")
+    if membership.status != "active":
+        raise Conflict("members.password_inactive")
+    await _assert_can_manage(session, principal, membership)
+
+    # Shaxsning boshqa kompaniyalardagi a'zoligi va o'z qatori faqat uning nomidan ko'rinadi
+    # (own_memberships / account_self policy). Tekshiruv va yozuv shu qisqa oraliqda bajariladi.
+    await set_scope(session, account_id=membership.account_id)
+    try:
+        elsewhere = await session.scalar(
+            select(func.count())
+            .select_from(Membership)
+            .where(
+                Membership.account_id == membership.account_id,
+                Membership.tenant_id != principal.tenant_id,
+                Membership.status == "active",
+                Membership.deleted_at.is_(None),
+            )
+        )
+        if elsewhere or await platform_settings.is_admin(session, membership.account_id):
+            raise Conflict("members.password_shared")
+        account = await session.get(Account, membership.account_id)
+        if account is None:
+            raise NotFound()
+        if account.email is None and account.phone is None:
+            raise Conflict("members.password_no_login")
+        account.password_hash = hash_password(new_password)
+        await session.flush()
+    finally:
+        await set_scope(session, account_id=principal.account_id)
+
+    revoked = await revoke_sessions(
+        session,
+        tenant_id=principal.tenant_id,
+        membership_id=membership.id,
+        reason="password_reset",
+    )
+    await audit.record(
+        session,
+        tenant_id=principal.tenant_id,
+        actor=principal,
+        action="member.password_reset",
+        object_type="membership",
+        object_id=membership.id,
+        new={"sessions_revoked": revoked},
+    )
+    return revoked
