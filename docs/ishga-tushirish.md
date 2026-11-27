@@ -8,6 +8,12 @@ tegishli funksiya o'chiq turadi (qolgan tizim ishlayveradi).
 - [ ] O'zbekistondagi server (PostgreSQL 18, Redis, MinIO, ClamAV) — `infra/compose.yaml` asos.
 - [ ] Baza shaxsga doir ma'lumotlar davlat reyestrida ro'yxatdan o'tkaziladi (CLAUDE.md 4.8).
 - [ ] HTTPS (TLS 1.2+), `COOKIE_SECURE=true`, `ENV=prod`, yangi `JWT_SECRET` va `MASTER_KEY`.
+- [ ] Fayl ombori: `FILE_STORAGE=s3`, `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`; `platform` bucket oldindan yaratiladi.
+      **MinIO'da `MINIO_KMS_SECRET_KEY` shart** (`nom:base64(32 bayt)`): platforma har faylni server tomonda
+      shifrlab yozadi (SSE-S3), kalit sozlanmasa yuklash "KMS is not configured" xatosi bilan to'xtaydi.
+      Lokalda MinIO 2025.7 bilan sinalgan: kalitsiz — xato, kalit bilan — yozish/o'qish ishlaydi (AES256).
+- [ ] Antivirus: `CLAMAV_HOST` (clamd, 3310-port). Bo'sh bo'lsa fayllar tekshirilmaydi — prod'da majburiy.
+      Haqiqiy ClamAV bilan lokalda sinalmagan (imzo bazasini yuklab olish kerak).
 - [ ] Zaxira: `make backup` cron + boshqa joyga nusxa; oyiga bir marta `make backup-test`.
 - [ ] Mustaqil xavfsizlik tekshiruvi (pentest).
 - [ ] Huquqshunos: Meta CAPI va LLM'ga ma'lumot yuborish, maxfiylik siyosati matni.

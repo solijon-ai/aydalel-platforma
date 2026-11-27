@@ -99,6 +99,7 @@ Bu bo'limdagi qoidalarni buzadigan kod qabul qilinmaydi.
 - Kirish: Telegram Login (Mini App `initData` imzosi serverda tekshiriladi) yoki email/telefon + parol (argon2id).
 - Foydalanuvchi shaxsi umumiy (`accounts`: Telegram ID, email, telefon), kompaniyaga bog'lanish `memberships` orqali. Bitta odam bir nechta tenantda a'zo bo'la oladi; sessiya bitta tenantga tegishli.
 - 2FA (TOTP) majburiy: `owner`, `admin`, `accountant` rollari (`roles.requires_2fa`). Kod **har bir yangi sessiyada** so'raladi (Telegram orqali kirishda ham); sessiya yangilanganda qayta so'ralmaydi.
+- Parol: xodimni taklif qilishda vaqtinchalik parol beriladi (faqat yangi shaxsga); unutilgan parolni `members.manage` egasi tiklaydi. Shaxs boshqa kompaniyada ham faol xodim yoki platforma admini bo'lsa — tiklash rad etiladi (bir kompaniya admini boshqasidagi kirishni egallab olmasin); o'zidan kengroq ruxsatli xodimniki ham. Sessiyalar yopiladi, 2FA o'zgarmaydi.
 - Sessiyalar: qisqa muddatli access token (15 daq) + refresh token (rotatsiya, httpOnly cookie). Eski refresh token qayta ishlatilsa sessiya yopiladi. Yangi qurilmadan kirishda egaga xabar.
 - RBAC: rol → ruxsatlar to'plami. Tekshiruv **backend**da, har bir endpointda (`require_permission("members.manage")`). Frontendda yashirish yetarli emas. `tests/test_route_guard.py` ruxsatsiz endpointni avtomatik ushlaydi.
 - Ruxsat doirasi (`role_permissions.scope`): `own` (o'ziniki), `team` (o'ziga bo'ysunuvchilar, `memberships.reports_to_id`), `all`. "Menejer faqat o'z mijozlarini ko'radi" shu orqali.
@@ -153,7 +154,7 @@ Bu bo'limdagi qoidalarni buzadigan kod qabul qilinmaydi.
 | `warehouse` | tma | Qoldiq, bron, yuk chiqarish |
 | `partner` | partner_bot | O'zi olib kelgan mijozlar va keshbek balansi |
 | `client` | site, client_bot | Katalog, narx so'rash, o'z buyurtmalari va to'lovlari |
-| `platform_admin` | web → "Platforma" bo'limi | Platforma sozlamalari (umumiy AI kaliti, xodimlar boti) — **qurilgan**. Tenantlar, obuna, texnik holat — keyin. Tenant ma'lumotini faqat yozma ruxsat bilan (break-glass, audit bilan) |
+| `platform_admin` | web → "Platforma" bo'limi | Platforma sozlamalari (umumiy AI kaliti, xodimlar boti), kompaniyalar ro'yxati va obunani boshqarish — **qurilgan**. Texnik holat va kompaniya ochish — keyin (hozir CLI). Tenant ma'lumotini faqat yozma ruxsat bilan (break-glass, audit bilan) |
 
 Rollar shablondan yaratiladi (`roles`, `role_permissions`); har bir tenant rollarini moslashtira oladi. `owner` roli o'zgartirilmaydi.
 
@@ -175,7 +176,7 @@ Barcha jadvallarda: `id UUID`, `tenant_id`, `created_at`, `updated_at`, `created
 - `tasks` (vazifa va eslatmalar: mas'ul, muddat, bog'langan obyekt), `notifications`
 - `automation_rules` (hodisa yoki jadval → shart → amal). "O'ylab ko'raman → eslatma", "N kun xarid yo'q → vazifa", "5 daqiqa javob yo'q → ogohlantirish" kabi qoidalar alohida kodlanmaydi, shu mexanizmda sozlanadi
 - `custom_field_definitions` (maydon qiymatlari obyektning `custom_fields JSONB` ustunida), `units` (o'lchov birliklari sozlanadi)
-- `quotes` (narx takliflari, PDF), `contracts`, `invoices`
+- `quotes` (narx takliflari; HTML ko'rinish va serverda PDF — `platform_core.pdf`, shrift: DejaVu/Arial yoki `PDF_FONT`), `contracts`, `invoices`
 - `products` (sozlanadigan atributlar: tosh turi, nav A/B, qalinlik sm, ishlov, o'lcham, birlik `m2|m|pcs|house`), `price_lists`, `prices` (turi: `cash_usd`, `transfer_uzs`, `wholesale`, `export`), `price_history`
 - `stock_batches` (partiya, rasm, joy, qoldiq, bron), `reservations`
 - `payments` (naqd, bank, Payme, Click; valyuta), `payment_allocations` (qisman to'lovni bitim/invoysga taqsimlash), `returns`, `expenses` (kategoriya: reklama, oylik, ijara, transport...), `fx_rates` (CBU, har kuni). To'lov yozuvida o'sha paytdagi kurs va asosiy valyutadagi summa o'zgarmas saqlanadi
