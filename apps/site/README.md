@@ -157,8 +157,11 @@ Blok tilga xos (har til uchun alohida yozuv), lekin maydon ichida tarjimalar oby
 
 - Sahifalar ISR (300 s), API so'rovlari keshlanadi; build paytida katalog bir marta olinadi
   (mahsulot sahifalari katalogdan — API rate limit'iga tushmaslik uchun).
-- Hero matni LCP elementi: rasm/video kutilmaydi, video lazy. Shriftlar `next/font` (Inter, latin,
-  latin-ext, cyrillic; xitoycha — tizim shrifti).
+- Hero matni LCP elementi: rasm/video kutilmaydi, video lazy.
+- Shriftlar (Inter, Cormorant Garamond) loyihaning o'zida: `next/font/local` + npm paketlari
+  (`@fontsource-variable/*`, OFL), `src/lib/fonts.ts`. Build Google Fonts'ga ulanmaydi. Til
+  to'plamlari `unicode-range` bilan bo'lingan (latin, latin-ext, cyrillic, cyrillic-ext); xitoycha —
+  tizim shrifti.
 - Rasmlar: ruxsat etilgan hostlar `next/image` (AVIF/WebP) orqali, boshqalari lazy `<img>`.
 - Hero: protsedurali granit (WebGL sheyder, gidratsiyadan keyin, ekrandan chiqsa to'xtaydi); ostida CSS
   gradient. `home.hero.video_url` berilsa — video. Hikoya sahnasi — CSS 3D (WebGL'siz), tekstura canvas'da

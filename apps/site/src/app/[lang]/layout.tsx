@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Inter } from "next/font/google";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
@@ -15,26 +14,13 @@ import { Header } from "@/components/Header";
 import { JsonLd } from "@/components/JsonLd";
 import { getProfile } from "@/lib/api";
 import { gtagId, metaPixelId, siteUrl } from "@/lib/config";
+import { fontVariables } from "@/lib/fonts";
 import { parseSiteSettings } from "@/lib/content";
 import { getDictionary } from "@/lib/i18n";
 import { isLocale, LOCALES, type Locale } from "@/lib/i18n/locales";
 import { siteName } from "@/lib/site";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import { alternates, organizationJsonLd, social } from "@/lib/seo";
-
-const inter = Inter({
-  subsets: ["latin", "latin-ext", "cyrillic"],
-  display: "swap",
-  variable: "--font-inter",
-});
-
-// Sarlavhalar: lotin-kengaytirilgan (o', g') va kirill bor; xitoycha — tizim serif shrifti
-const serif = Cormorant_Garamond({
-  subsets: ["latin", "latin-ext", "cyrillic"],
-  weight: ["500", "600"],
-  display: "swap",
-  variable: "--font-serif-display",
-});
 
 export const dynamicParams = false;
 export const revalidate = 300;
@@ -86,7 +72,7 @@ export default async function LangLayout({
   const modules = profile?.modules ?? [];
 
   return (
-    <html lang={lang} className={`${inter.variable} ${serif.variable}`} suppressHydrationWarning>
+    <html lang={lang} className={fontVariables} suppressHydrationWarning>
       <head>
         {/* Kun/tun rejimi sahifa chizilishidan oldin (miltillamaydi) */}
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />

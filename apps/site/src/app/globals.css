@@ -6,11 +6,17 @@
  * tizim shrifti. Matn — Inter.
  */
 @theme {
+  /*
+   * Shriftlar til to'plamlariga bo'lingan (`src/lib/fonts.ts`). `latin` oxirida turadi: uning
+   * ichida o'lchami moslangan zaxira shrift bor va u hamma harfni qoplaydi.
+   */
   --font-sans:
-    var(--font-inter), ui-sans-serif, system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+    var(--font-inter-latin-ext), var(--font-inter-cyrillic), var(--font-inter-cyrillic-ext),
+    var(--font-inter-latin), ui-sans-serif, system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
   --font-serif:
-    var(--font-serif-display), "Cormorant Garamond", Georgia, "Times New Roman", "Noto Serif SC",
-    "Songti SC", "SimSun", serif;
+    var(--font-serif-display-latin-ext), var(--font-serif-display-cyrillic),
+    var(--font-serif-display-cyrillic-ext), var(--font-serif-display-latin), "Cormorant Garamond",
+    Georgia, "Times New Roman", "Noto Serif SC", "Songti SC", "SimSun", serif;
 
   /* Qorong'i kayfiyat */
   --color-ink: #121417;
