@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
+from urllib.parse import parse_qs, urlparse
 from uuid import uuid4
 
 import httpx
@@ -148,6 +149,23 @@ async def test_owner_must_enable_2fa_before_doing_anything(client: httpx.AsyncCl
         f"{API}/auth/2fa/enable", headers=headers, json={"code": "123456"}
     )
     assert error_code(too_early) == "auth.mfa_not_started"
+
+
+async def test_wrong_code_while_enabling_2fa_keeps_the_session(client: httpx.AsyncClient) -> None:
+    """Noto'g'ri kod 401 emas: aks holda panel foydalanuvchini QR ekranidan chiqarib yuboradi."""
+    company = await make_company()
+    headers = bearer(await login(client, company.owner_email))
+    setup = await client.post(f"{API}/auth/2fa/setup", headers=headers)
+    secret = parse_qs(urlparse(setup.json()["otpauth_uri"]).query)["secret"][0]
+
+    wrong = await client.post(f"{API}/auth/2fa/enable", headers=headers, json={"code": "000000"})
+    assert (wrong.status_code, error_code(wrong)) == (422, "auth.mfa_invalid")
+
+    # Sessiya va kalit o'zgarmagan: o'sha QR bilan to'g'ri kod qabul qilinadi.
+    right = await client.post(
+        f"{API}/auth/2fa/enable", headers=headers, json={"code": totp.current_code(secret)}
+    )
+    assert right.status_code == 204, right.text
 
 
 async def test_2fa_setup_then_login_requires_code(

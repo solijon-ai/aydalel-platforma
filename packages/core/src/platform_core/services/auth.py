@@ -19,7 +19,14 @@ from platform_core import rbac
 from platform_core.config import get_settings
 from platform_core.context import get_request_context
 from platform_core.db.session import db_context, set_scope
-from platform_core.errors import AppError, AuthError, Conflict, PermissionDenied, RateLimited
+from platform_core.errors import (
+    AppError,
+    AuthError,
+    Conflict,
+    PermissionDenied,
+    RateLimited,
+    ValidationFailed,
+)
 from platform_core.models import (
     Account,
     AuthEvent,
@@ -538,7 +545,9 @@ async def totp_enable(session: AsyncSession, principal: Principal, code: str) ->
         raise Conflict("auth.mfa_not_started")
     secret = decrypt(account.totp_secret_enc, context=_totp_context(account.id))
     if not totp.verify(secret, code):
-        raise AuthError("auth.mfa_invalid")
+        # 422, 401 emas: sessiya haqiqiy, faqat kod noto'g'ri. 401 bo'lsa mijoz uni "sessiya
+        # tugadi" deb tushunib, foydalanuvchini QR ekranidan chiqarib yuboradi.
+        raise ValidationFailed("auth.mfa_invalid")
 
     account.totp_enabled_at = datetime.now(UTC)
     if principal.session_id is not None:
