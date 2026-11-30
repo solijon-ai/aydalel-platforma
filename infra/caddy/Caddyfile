@@ -60,7 +60,7 @@
 		path_regexp ^/[a-z0-9.-]+/tenants/[0-9a-f-]+/public/
 	}
 	handle @public {
-		reverse_proxy minio:9000
+		reverse_proxy storage:8333
 	}
 	respond 404
 }

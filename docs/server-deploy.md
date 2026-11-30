@@ -10,12 +10,12 @@ Caddy HTTPS sertifikatlarini Let's Encrypt'dan o'zi oladi va yangilaydi.
 | `panel.aydalel.uz` | Veb-panel (direktor, buxgalter, marketolog, admin) | `web` |
 | `api.aydalel.uz` | API: webhooklar va sayt formalari | `api` |
 | `tma.aydalel.uz` | Telegram Mini App (xodimlar) | Caddy (statik) |
-| `media.aydalel.uz` | Mahsulot rasmlari (faqat `tenants/*/public/`) | MinIO |
+| `media.aydalel.uz` | Mahsulot rasmlari (faqat `tenants/*/public/`) | `storage` (SeaweedFS) |
 
 Rollar uchun subdomenlar keyin aniqlanadi. O'zgartirish uchun `.env.prod`dagi domenlar va
 `CORS_ORIGINS` yangilanadi, keyin `make prod-up` ishga tushiriladi.
 
-Ichki xizmatlar: PostgreSQL 18, Redis, MinIO (SSE-S3 shifrlash), ClamAV, migrate, worker, beat.
+Ichki xizmatlar: PostgreSQL 18, Redis, SeaweedFS (S3-mos fayl ombori, SSE-S3 shifrlash), ClamAV, migrate, worker, beat.
 Demo ma'lumot serverga tushmaydi: `ENV=prod` da `seed-demo` ishlamaydi, kompaniya bo'sh ochiladi.
 
 ## 1. Server
@@ -95,7 +95,7 @@ Qolgan ulanishlar (Meta, Payme, Click, 1C): `docs/ishga-tushirish.md`, 2-bo'lim.
 ```
 
 `BACKUP_DIR` dagi fayllarni boshqa joyga (boshqa server yoki ombor) nusxalang. Oyiga bir marta
-`make prod-backup-test`. MinIO fayllari (`miniodata` volume) ham alohida zaxiralanadi.
+`make prod-backup-test`. Fayl ombori (`storagedata` volume) ham alohida zaxiralanadi.
 
 ## 8. Yangilash
 
@@ -107,9 +107,9 @@ Loglar: `make prod-logs S=api` (yoki `web`, `site`, `worker`, `caddy`).
 
 ## Eslatmalar
 
-- MinIO va `mc` obraz teglari `.env.prod`da `MINIO_IMAGE`, `MC_IMAGE` bilan almashtiriladi.
-  MinIO ochiq loyihasi texnik xizmat rejimiga o'tgan (yangi tuzatishlar chiqmaydi); muqobil S3 ombor
-  (SeaweedFS, Garage) keyinroq ko'rib chiqiladi.
+- Fayl ombori — SeaweedFS (`STORAGE_IMAGE` bilan versiya almashtiriladi). MinIO obrazlari Docker Hub'dan
+  olib tashlangan, shuning uchun serverda ishlatilmaydi. `STORAGE_SSE_KEK` yo'qolsa fayllarni ochib
+  bo'lmaydi — uni `MASTER_KEY` bilan birga xavfsiz joyda saqlang.
 - Sayt `aydalel.com`da ham ochiladi, lekin canonical/hreflang `SITE_URL` (aydalel.uz) ga ishora qiladi.
   `.com` ni `.uz` ga yo'naltirish kerak bo'lsa, Caddyfile'dagi `www` bloki kabi `redir` qo'shiladi.
 - Sentry, Prometheus/Grafana va uptime monitoring hali ulanmagan (CLAUDE.md 2-bo'lim).
