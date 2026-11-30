@@ -34,7 +34,6 @@ export default function TenderSourcesPage() {
       filters={[{ name: "active", kind: "bool" }]}
       columns={[
         { key: "name" },
-        { key: "code", kind: "mono" },
         { key: "base_url", kind: "mono" },
         { key: "min_interval_minutes", kind: "int" },
         { key: "last_run_at", kind: "datetime" },
@@ -44,6 +43,7 @@ export default function TenderSourcesPage() {
           render: (row) => <HealthCell errors={row.error_count} lastError={row.last_error} />,
         },
         { key: "active", kind: "bool" },
+        { key: "code", kind: "mono" },
       ]}
       fields={[
         { name: "name", kind: "text", required: true },

@@ -46,6 +46,17 @@ describe("form conversion", () => {
     });
   });
 
+  it("normalizes phone numbers and rejects letters", () => {
+    const phone: FormField[] = [{ name: "phone", kind: "tel" }];
+    expect(toBody(phone, { phone: "+998 90 123-45-67" }, "create")).toEqual({
+      body: { phone: "+998901234567" },
+      errors: {},
+    });
+    expect(toBody(phone, { phone: "abc" }, "create").errors).toEqual({ phone: "invalid_phone" });
+    expect(toBody(phone, { phone: "12" }, "create").errors).toEqual({ phone: "invalid_phone" });
+    expect(toBody(phone, { phone: "" }, "create")).toEqual({ body: {}, errors: {} });
+  });
+
   it("reports validation errors", () => {
     const { errors } = toBody(
       FIELDS,

@@ -1,20 +1,33 @@
 "use client";
 
-import { ExternalLink, FileDown } from "lucide-react";
+import { CheckCircle2, ExternalLink, FileDown, FilePen, FileText, Send } from "lucide-react";
+import * as React from "react";
 import { CrudPage } from "@/components/data/CrudPage";
 import { Button } from "@/components/ui/button";
 import { useErrorMessage } from "@/components/ui/states";
 import { useToast } from "@/components/ui/toast";
 import { downloadQuotePdf, openQuoteDocument } from "@/features/dealSections";
+import { StatTabs, useCount } from "@/features/statTabs";
 import { useI18n } from "@/i18n/I18nProvider";
 import { ENUMS } from "@/lib/enums";
 
+type QuoteTab = "all" | "draft" | "sent" | "accepted";
+
 export default function QuotesPage() {
-  const { t } = useI18n();
+  const { t, te } = useI18n();
   const toast = useToast();
   const errorMessage = useErrorMessage();
+  const [tab, setTab] = React.useState<QuoteTab>("all");
+  const counts = {
+    all: useCount("quotes", {}),
+    draft: useCount("quotes", { status: "draft" }),
+    sent: useCount("quotes", { status: "sent" }),
+    accepted: useCount("quotes", { status: "accepted" }),
+  };
   return (
     <CrudPage
+      key={tab}
+      defaultParams={tab === "all" ? {} : { status: tab }}
       resource="quotes"
       title="nav.quotes"
       description="page.quotes.description"
@@ -67,6 +80,41 @@ export default function QuotesPage() {
           </Button>
         </>
       )}
-    />
+    >
+      <StatTabs<QuoteTab>
+        value={tab}
+        onChange={setTab}
+        items={[
+          {
+            value: "all",
+            label: t("common.all"),
+            icon: FileText,
+            tone: "--color-brand",
+            count: counts.all,
+          },
+          {
+            value: "draft",
+            label: te("quoteStatus", "draft"),
+            icon: FilePen,
+            tone: "--color-tone-amber",
+            count: counts.draft,
+          },
+          {
+            value: "sent",
+            label: te("quoteStatus", "sent"),
+            icon: Send,
+            tone: "--color-tone-sky",
+            count: counts.sent,
+          },
+          {
+            value: "accepted",
+            label: te("quoteStatus", "accepted"),
+            icon: CheckCircle2,
+            tone: "--color-tone-teal",
+            count: counts.accepted,
+          },
+        ]}
+      />
+    </CrudPage>
   );
 }

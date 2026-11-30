@@ -59,7 +59,7 @@ export default function PartnersPage() {
           { key: "contact_id", kind: "ref", ref: "contacts" },
           { key: "kind", kind: "enum", enumGroup: "partnerKind" },
           { key: "business" },
-          { key: "level" },
+          { key: "level", kind: "enum", enumGroup: "partnerLevel" },
           { key: "points_balance", kind: "int" },
           { key: "points_year", kind: "int" },
           { key: "cashback_pct", kind: "decimal", label: "page.partners.cashbackPct" },

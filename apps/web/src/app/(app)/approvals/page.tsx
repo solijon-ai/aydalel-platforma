@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { Check, X } from "lucide-react";
+import { Check, CheckCircle2, History, Hourglass, X, XCircle } from "lucide-react";
 import * as React from "react";
 import { api, unwrap } from "@/api/client";
 import { useAuth } from "@/auth/AuthProvider";
@@ -10,8 +10,8 @@ import type { FormField } from "@/components/data/fields";
 import { FormDialog } from "@/components/data/Form";
 import { RefName } from "@/components/data/refs";
 import { Button } from "@/components/ui/button";
-import { Tabs } from "@/components/ui/misc";
 import { useToast } from "@/components/ui/toast";
+import { StatTabs, useCount } from "@/features/statTabs";
 import { useI18n } from "@/i18n/I18nProvider";
 import { ENUMS } from "@/lib/enums";
 
@@ -54,12 +54,20 @@ function PayloadSummary({ payload }: { payload: Record<string, unknown> | null |
   );
 }
 
+type ApprovalTab = "pending" | "approved" | "rejected" | "all";
+
 export default function ApprovalsPage() {
-  const { t } = useI18n();
+  const { t, te } = useI18n();
   const { can } = useAuth();
   const toast = useToast();
   const qc = useQueryClient();
-  const [tab, setTab] = React.useState<"pending" | "all">("pending");
+  const [tab, setTab] = React.useState<ApprovalTab>("pending");
+  const counts = {
+    pending: useCount("approvals", { status: "pending" }),
+    approved: useCount("approvals", { status: "approved" }),
+    rejected: useCount("approvals", { status: "rejected" }),
+    all: useCount("approvals", {}),
+  };
   const [deciding, setDeciding] = React.useState<{ id: string; approve: boolean } | null>(null);
 
   return (
@@ -73,7 +81,9 @@ export default function ApprovalsPage() {
         canCreate={false}
         canEdit={false}
         canDelete={false}
-        defaultParams={tab === "pending" ? { status: "pending" } : {}}
+        defaultParams={tab === "all" ? {} : { status: tab }}
+        emptyTitle={t(`approvals.empty.${tab}`)}
+        emptyHint={t(`approvals.emptyHint.${tab}`)}
         filters={[
           { name: "kind", kind: "select", options: ENUMS.approvalKind, enumGroup: "approvalKind" },
           ...(tab === "all"
@@ -104,13 +114,18 @@ export default function ApprovalsPage() {
         extraActions={(row) =>
           row.status === "pending" && can("approvals.decide") ? (
             <>
-              <Button size="sm" onClick={() => setDeciding({ id: String(row.id), approve: true })}>
+              <Button
+                size="sm"
+                className="bg-success text-white hover:bg-success/90"
+                onClick={() => setDeciding({ id: String(row.id), approve: true })}
+              >
                 <Check />
                 {t("approvals.approve")}
               </Button>
               <Button
                 size="sm"
                 variant="outline"
+                className="border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
                 onClick={() => setDeciding({ id: String(row.id), approve: false })}
               >
                 <X />
@@ -120,13 +135,42 @@ export default function ApprovalsPage() {
           ) : null
         }
       >
-        <Tabs
-          className="mb-3"
+        <StatTabs<ApprovalTab>
           value={tab}
           onChange={setTab}
           items={[
-            { value: "pending", label: t("approvals.pending") },
-            { value: "all", label: t("common.all") },
+            {
+              value: "pending",
+              label: t("approvals.pending"),
+              hint: t("approvals.hint.pending"),
+              icon: Hourglass,
+              tone: "--color-tone-amber",
+              count: counts.pending,
+            },
+            {
+              value: "approved",
+              label: te("approvalStatus", "approved"),
+              hint: t("approvals.hint.approved"),
+              icon: CheckCircle2,
+              tone: "--color-tone-teal",
+              count: counts.approved,
+            },
+            {
+              value: "rejected",
+              label: te("approvalStatus", "rejected"),
+              hint: t("approvals.hint.rejected"),
+              icon: XCircle,
+              tone: "--color-tone-rose",
+              count: counts.rejected,
+            },
+            {
+              value: "all",
+              label: t("common.all"),
+              hint: t("approvals.hint.all"),
+              icon: History,
+              tone: "--color-brand",
+              count: counts.all,
+            },
           ]}
         />
       </CrudPage>

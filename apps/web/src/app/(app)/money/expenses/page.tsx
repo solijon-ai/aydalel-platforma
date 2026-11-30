@@ -9,6 +9,7 @@ export default function ExpensesPage() {
     <CrudPage
       resource="expenses"
       title="nav.expenses"
+      description="page.expenses.description"
       managePermission="expenses.manage"
       search
       wideForm

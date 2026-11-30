@@ -1,6 +1,7 @@
 "use client";
 
 import { CrudPage } from "@/components/data/CrudPage";
+import { Avatar } from "@/components/ui/avatar";
 import { collectCustom, spreadCustom } from "@/features/customFields";
 import { DuplicateLink, useContactFields } from "@/features/crm";
 import { ENUMS } from "@/lib/enums";
@@ -11,12 +12,13 @@ export default function ContactsPage() {
     <CrudPage
       resource="contacts"
       title="nav.contacts"
+      description="page.contacts.description"
       managePermission="crm.manage"
       search
       wideForm
       canEdit={false}
       filters={[
-        { name: "kind", kind: "text" },
+        { name: "kind", kind: "select", options: ENUMS.contactKind, enumGroup: "contactKind" },
         { name: "owner_id", kind: "member" },
         { name: "source_id", kind: "ref", ref: { resource: "lead-sources" } },
         { name: "city", kind: "text" },
@@ -28,8 +30,17 @@ export default function ContactsPage() {
         },
       ]}
       columns={[
-        { key: "full_name" },
-        { key: "phone", kind: "mono" },
+        {
+          key: "full_name",
+          className: "min-w-[13rem]",
+          render: (row) => (
+            <span className="flex items-center gap-2.5">
+              <Avatar name={String(row.full_name ?? "")} className="size-8 text-[11px]" />
+              <span className="font-medium">{row.full_name}</span>
+            </span>
+          ),
+        },
+        { key: "phone", kind: "phone" },
         { key: "kind", kind: "enum", enumGroup: "contactKind" },
         { key: "company_id", kind: "ref", ref: "companies" },
         { key: "city" },

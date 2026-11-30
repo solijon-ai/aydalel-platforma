@@ -8,6 +8,7 @@ export default function AdAccountsPage() {
     <CrudPage
       resource="ad-accounts"
       title="nav.adAccounts"
+      description="page.adAccounts.description"
       managePermission="ads.manage"
       filters={[
         { name: "platform", kind: "select", options: ENUMS.adPlatform, enumGroup: "adPlatform" },

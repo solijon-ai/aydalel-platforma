@@ -46,7 +46,8 @@ import {
 } from "./display";
 import type { FormField, FormValues } from "./fields";
 import { ConfirmDialog, FormDialog } from "./Form";
-import { EntityPicker, MemberName, MemberPicker, RefName } from "./refs";
+import { formatPhone } from "@/lib/phone";
+import { CodeRefName, EntityPicker, MemberName, MemberPicker, RefName } from "./refs";
 
 type Row = Record<string, unknown>;
 
@@ -61,6 +62,10 @@ export type ColumnKind =
   | "enum"
   | "localized"
   | "ref"
+  /** `code` bo'yicha ma'lumotnoma (birlik, xarajat turi): kod emas, nomi */
+  | "codeRef"
+  /** E.164 telefon: "+998 90 123 45 67" */
+  | "phone"
   | "member"
   | "json"
   | "ratio"
@@ -102,6 +107,7 @@ export function CellValue<T extends Row>({ column, row }: { column: Column<T>; r
         <Money
           value={value as string}
           currency={column.currencyKey ? (row[column.currencyKey] as string) : undefined}
+          className="font-display font-semibold"
         />
       );
     case "decimal":
@@ -122,8 +128,18 @@ export function CellValue<T extends Row>({ column, row }: { column: Column<T>; r
       return <LocalizedText value={value} />;
     case "ref":
       return column.ref ? <RefName resource={column.ref} id={value as string} /> : null;
+    case "codeRef":
+      return column.ref ? (
+        <CodeRefName resource={column.ref} code={(value as string | null) ?? null} />
+      ) : null;
     case "member":
       return <MemberName id={value as string} />;
+    case "phone":
+      return value ? (
+        <span className="whitespace-nowrap tabular-nums">{formatPhone(value as string)}</span>
+      ) : (
+        <>—</>
+      );
     case "json":
       return <JsonPreview value={value} />;
     case "mono":
@@ -410,6 +426,11 @@ export interface CrudPageProps<K extends ResourceKey> {
   createDefaults?: FormValues;
   wideForm?: boolean;
   children?: React.ReactNode;
+  /** Yuklangan qatorlar o'zgarganda (masalan, qatorlararo hisob uchun) */
+  onRowsChange?: (rows: readonly (OutOf<K> & Row)[]) => void;
+  /** Bo'sh ro'yxat (filtrsiz) uchun o'z sarlavhasi va izohi */
+  emptyTitle?: React.ReactNode;
+  emptyHint?: React.ReactNode;
 }
 
 export function CrudPage<K extends ResourceKey>({
@@ -434,11 +455,23 @@ export function CrudPage<K extends ResourceKey>({
   onCreate,
   createDefaults,
   wideForm,
+  onRowsChange,
+  emptyTitle,
+  emptyHint,
   toFormSource,
   renderErrorExtra,
   children,
 }: CrudPageProps<K>) {
-  const { t } = useI18n();
+  const { t, tx } = useI18n();
+  // "Yangi mijoz" / "Mijozni tahrirlash"; birlik nomi bo'lmasa — eski ko'rinish
+  const entity = tx(`entity.${resource}`, undefined, "");
+  const formTitle = (mode: "create" | "edit") =>
+    entity
+      ? t(mode === "create" ? "crud.createTitle" : "crud.editTitle", {
+          item: entity,
+          Item: entity.charAt(0).toUpperCase() + entity.slice(1),
+        })
+      : `${t(title)} — ${t(mode === "create" ? "common.add" : "common.edit").toLowerCase()}`;
   const toast = useToast();
   const { can } = useAuth();
   const canManage = can(managePermission);
@@ -484,6 +517,17 @@ export function CrudPage<K extends ResourceKey>({
   const update = useUpdateResource(resource);
   const remove = useDeleteResource(resource);
   const rows = list.items as (OutOf<K> & Row)[];
+  React.useEffect(() => {
+    onRowsChange?.(rows);
+  }, [rows, onRowsChange]);
+  // Bo'sh holat: filtr natija bermadimi yoki bo'limda umuman yozuv yo'qmi — matn va tugma har xil
+  const narrowed = activeFilters > 0 || qApplied !== "";
+  const emptyUnfiltered = !list.isPending && !list.isError && rows.length === 0 && !narrowed;
+  const resetFilters = () => {
+    setFilterValues({});
+    setQ("");
+    setQApplied("");
+  };
 
   const showActions = canManage && ((canEdit && fields) || canDelete || extraActions);
   // Ommaviy o'chirish: faqat hozir ko'rinib turgan qatorlar (filtr o'zgarsa, yashiringanlari tushib qoladi)
@@ -509,7 +553,7 @@ export function CrudPage<K extends ResourceKey>({
       />
       {children}
       <Card>
-        {search || filters.length > 0 ? (
+        {(search || filters.length > 0) && !emptyUnfiltered ? (
           <div className="flex flex-wrap items-end gap-3 border-b p-3">
             {search ? (
               <form
@@ -563,7 +607,35 @@ export function CrudPage<K extends ResourceKey>({
         ) : list.isError ? (
           <ErrorState error={list.error} onRetry={() => void list.refetch()} />
         ) : rows.length === 0 ? (
-          <EmptyState />
+          narrowed ? (
+            <EmptyState
+              title={t("list.noMatches")}
+              description={t("list.noMatchesHint")}
+              action={
+                <Button variant="outline" size="sm" onClick={resetFilters}>
+                  {t("list.resetFilters")}
+                </Button>
+              }
+            />
+          ) : (
+            <EmptyState
+              title={emptyTitle}
+              description={
+                emptyHint ??
+                (canManage && canCreate && fields
+                  ? t("list.emptyCreateHint")
+                  : t("list.emptyAutoHint"))
+              }
+              action={
+                canManage && canCreate && fields ? (
+                  <Button size="sm" onClick={() => setCreating(true)}>
+                    <Plus />
+                    {formTitle("create")}
+                  </Button>
+                ) : null
+              }
+            />
+          )
         ) : (
           <>
             {pickedIds.length > 0 ? (
@@ -644,7 +716,7 @@ export function CrudPage<K extends ResourceKey>({
         <FormDialog
           open={creating}
           onOpenChange={setCreating}
-          title={`${t(title)} — ${t("common.add").toLowerCase()}`}
+          title={formTitle("create")}
           wide={wideForm}
           fields={fields}
           source={createDefaults}
@@ -664,7 +736,7 @@ export function CrudPage<K extends ResourceKey>({
         <FormDialog
           open={Boolean(editing)}
           onOpenChange={(v) => !v && setEditing(null)}
-          title={`${t(title)} — ${t("common.edit").toLowerCase()}`}
+          title={formTitle("edit")}
           wide={wideForm}
           fields={editFields ?? fields}
           source={toFormSource ? toFormSource(editing) : editing}

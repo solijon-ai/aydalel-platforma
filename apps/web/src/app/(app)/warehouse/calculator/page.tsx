@@ -1,26 +1,58 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
+import { Container, Layers, Package, Scale, Truck, type LucideIcon } from "lucide-react";
 import * as React from "react";
 import { api, unwrap } from "@/api/client";
 import { Money, Num } from "@/components/data/display";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Input } from "@/components/ui/input";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  DescList,
-  Field,
-  PageHeader,
-} from "@/components/ui/misc";
-import { InlineError } from "@/components/ui/states";
+import { Card, CardContent, CardHeader, CardTitle, Field, PageHeader } from "@/components/ui/misc";
+import { EmptyState, InlineError } from "@/components/ui/states";
 import { useI18n } from "@/i18n/I18nProvider";
 import { isDecimal, normalizeDecimalInput } from "@/lib/decimal";
 import { getUiLang } from "@/lib/uiContext";
 
 const norm = (v: string) => normalizeDecimalInput(v, getUiLang()) ?? v.trim();
+
+function ResultTile({
+  icon: Icon,
+  tone,
+  label,
+  children,
+  wide,
+}: {
+  icon: LucideIcon;
+  tone: string;
+  label: string;
+  children: React.ReactNode;
+  wide?: boolean;
+}) {
+  return (
+    <div
+      className={
+        "flex animate-fade-up flex-col gap-2 rounded-2xl border p-4 " +
+        (wide ? "sm:col-span-2" : "")
+      }
+      style={{
+        background: `color-mix(in oklch, var(${tone}) 8%, var(--color-card))`,
+        borderColor: `color-mix(in oklch, var(${tone}) 28%, transparent)`,
+      }}
+    >
+      <span className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+        <span
+          aria-hidden
+          className="grid size-8 place-items-center rounded-lg text-white"
+          style={{ background: `var(${tone})` }}
+        >
+          <Icon className="size-4" />
+        </span>
+        {label}
+      </span>
+      <span className="font-display text-2xl font-bold tabular-nums">{children}</span>
+    </div>
+  );
+}
 
 export default function StoneCalculatorPage() {
   const { t, te } = useI18n();
@@ -121,26 +153,65 @@ export default function StoneCalculatorPage() {
           </CardHeader>
           <CardContent>
             {!r ? (
-              <p className="text-sm text-muted-foreground">{t("page.calculator.empty")}</p>
-            ) : (
-              <DescList
-                items={[
-                  { label: t("page.calculator.kgPerM2"), value: <Num value={r.kg_per_m2} /> },
-                  { label: t("page.calculator.weight"), value: <Num value={r.weight_kg} /> },
-                  { label: t("page.calculator.pallets"), value: r.pallets },
-                  {
-                    label: t("page.calculator.vehicle"),
-                    value: r.vehicle ? `${te("vehicle", r.vehicle)} × ${r.vehicles_needed}` : "—",
-                  },
-                  ...(isExport
-                    ? [{ label: t("page.calculator.containers"), value: r.containers }]
-                    : []),
-                  ...Object.entries(r.price ?? {}).map(([k, v]) => ({
-                    label: t("page.calculator.priceFrom", { currency: k }),
-                    value: <Money value={v} currency={k} />,
-                  })),
-                ]}
+              <EmptyState
+                size="sm"
+                icon={Truck}
+                title={t("page.calculator.result")}
+                description={t("page.calculator.empty")}
               />
+            ) : (
+              <div className="grid gap-3 sm:grid-cols-2">
+                <ResultTile
+                  icon={Scale}
+                  tone="--color-brand"
+                  label={t("page.calculator.weight")}
+                  wide
+                >
+                  <Num value={r.weight_kg} />
+                </ResultTile>
+                <ResultTile
+                  icon={Layers}
+                  tone="--color-tone-violet"
+                  label={t("page.calculator.kgPerM2")}
+                >
+                  <Num value={r.kg_per_m2} />
+                </ResultTile>
+                <ResultTile
+                  icon={Package}
+                  tone="--color-tone-amber"
+                  label={t("page.calculator.pallets")}
+                >
+                  {r.pallets}
+                </ResultTile>
+                <ResultTile
+                  icon={Truck}
+                  tone="--color-tone-sky"
+                  label={t("page.calculator.vehicle")}
+                >
+                  {r.vehicle ? `${te("vehicle", r.vehicle)} × ${r.vehicles_needed}` : "—"}
+                </ResultTile>
+                {isExport ? (
+                  <ResultTile
+                    icon={Container}
+                    tone="--color-tone-teal"
+                    label={t("page.calculator.containers")}
+                  >
+                    {r.containers}
+                  </ResultTile>
+                ) : null}
+                {Object.entries(r.price ?? {}).length > 0 ? (
+                  <div className="flex flex-col gap-2 rounded-2xl border bg-muted/40 p-4 sm:col-span-2">
+                    {Object.entries(r.price ?? {}).map(([k, v]) => (
+                      <span key={k} className="flex items-center justify-between gap-3 text-sm">
+                        <span className="text-muted-foreground">
+                          {t("page.calculator.priceFrom", { currency: k })}
+                        </span>
+                        <Money value={v} currency={k} className="font-display text-lg font-bold" />
+                      </span>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
             )}
           </CardContent>
         </Card>

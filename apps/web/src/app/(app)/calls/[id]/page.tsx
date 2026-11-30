@@ -38,7 +38,7 @@ export default function CallDetailPage() {
         back={{ href: "/calls", label: t("nav.calls") }}
         title={`${t("nav.calls")}: ${[c.from_phone, c.to_phone].filter(Boolean).join(" → ")}`}
       />
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid gap-4 xl:grid-cols-3">
         <Card>
           <CardHeader>
             <CardTitle>{t("common.details")}</CardTitle>
@@ -64,7 +64,7 @@ export default function CallDetailPage() {
             />
           </CardContent>
         </Card>
-        <Card className="lg:col-span-2">
+        <Card className="xl:col-span-2">
           <CardHeader>
             <CardTitle>{tf("summary")}</CardTitle>
           </CardHeader>

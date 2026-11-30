@@ -1,5 +1,6 @@
 "use client";
 
+import type { LucideIcon } from "lucide-react";
 import * as React from "react";
 import { useAuth } from "@/auth/AuthProvider";
 import { DateInput } from "@/components/ui/date-input";
@@ -17,30 +18,66 @@ export function StatCard({
   tone,
   extra,
   compact,
+  icon: Icon,
+  accent,
 }: {
   label: string;
   value: React.ReactNode;
   hint?: React.ReactNode;
   tone?: "danger" | "success" | "warning";
+  /** Kartadagi belgi (rangli kvadratda) */
+  icon?: LucideIcon;
+  /** CSS rang o'zgaruvchisi, masalan `--color-tone-teal` (bo'lmasa — holatdan yoki brend) */
+  accent?: string;
   /** Izoh oldidan chiqadigan belgi (masalan, oldingi davrga nisbatan o'zgarish) */
   extra?: React.ReactNode;
   /** Kichik karta (bir qatorda ko'p ko'rsatkich bo'lganda) */
   compact?: boolean;
 }) {
+  const color =
+    accent ??
+    (tone === "danger"
+      ? "--color-destructive"
+      : tone === "warning"
+        ? "--color-tone-amber"
+        : tone === "success"
+          ? "--color-success"
+          : "--color-brand");
   return (
     <Card
       className={cn(
+        "relative h-full overflow-hidden transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg",
         tone === "danger" && "border-destructive/40",
         tone === "warning" && "border-warning/50",
         tone === "success" && "border-success/40",
       )}
     >
-      <CardContent className={cn("flex flex-col gap-1", compact ? "p-3" : "p-4")}>
-        <p className="text-xs text-muted-foreground">{label}</p>
+      <span
+        aria-hidden
+        className="absolute inset-x-0 top-0 h-1"
+        style={{ background: `var(${color})` }}
+      />
+      <CardContent className={cn("flex flex-col gap-1", compact ? "p-3 pt-4" : "p-4 pt-5")}>
+        <div className="flex items-center gap-2.5">
+          {Icon ? (
+            <span
+              aria-hidden
+              className="grid size-9 shrink-0 place-items-center rounded-lg text-white"
+              style={{
+                background: `linear-gradient(140deg, color-mix(in oklch, var(${color}) 88%, white), var(${color}))`,
+                boxShadow: `0 6px 14px -8px var(${color})`,
+              }}
+            >
+              <Icon className="size-4.5" />
+            </span>
+          ) : null}
+          <p className="text-xs font-medium text-muted-foreground">{label}</p>
+        </div>
         <p
           className={cn(
-            "whitespace-nowrap font-semibold tabular-nums",
-            compact ? "text-base" : "text-xl",
+            "whitespace-nowrap font-display font-bold tabular-nums",
+            compact ? "text-lg" : "text-2xl",
+            Icon && "mt-1",
           )}
         >
           {value}

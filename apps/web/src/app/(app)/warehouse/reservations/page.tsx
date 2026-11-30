@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { Unlock } from "lucide-react";
+import { Lock, PackageCheck, Unlock, History } from "lucide-react";
 import * as React from "react";
 import { api, unwrap } from "@/api/client";
 import { useAuth } from "@/auth/AuthProvider";
@@ -9,11 +9,21 @@ import { CrudPage } from "@/components/data/CrudPage";
 import { Button } from "@/components/ui/button";
 import { useErrorMessage } from "@/components/ui/states";
 import { useToast } from "@/components/ui/toast";
+import { StatTabs, useCount } from "@/features/statTabs";
 import { useI18n } from "@/i18n/I18nProvider";
 import { ENUMS } from "@/lib/enums";
 
+type ResTab = "active" | "shipped" | "released" | "all";
+
 export default function ReservationsPage() {
-  const { t } = useI18n();
+  const { t, te } = useI18n();
+  const [tab, setTab] = React.useState<ResTab>("active");
+  const counts = {
+    active: useCount("reservations", { status: "active" }),
+    shipped: useCount("reservations", { status: "shipped" }),
+    released: useCount("reservations", { status: "released" }),
+    all: useCount("reservations", {}),
+  };
   const { can } = useAuth();
   const qc = useQueryClient();
   const toast = useToast();
@@ -47,7 +57,8 @@ export default function ReservationsPage() {
       canCreate={false}
       canEdit={false}
       canDelete={false}
-      defaultParams={{}}
+      key={tab}
+      defaultParams={tab === "all" ? {} : { status: tab }}
       filters={[
         {
           name: "status",
@@ -81,6 +92,41 @@ export default function ReservationsPage() {
           </Button>
         ) : null
       }
-    />
+    >
+      <StatTabs<ResTab>
+        value={tab}
+        onChange={setTab}
+        items={[
+          {
+            value: "active",
+            label: te("reservationStatus", "active"),
+            icon: Lock,
+            tone: "--color-tone-amber",
+            count: counts.active,
+          },
+          {
+            value: "shipped",
+            label: te("reservationStatus", "shipped"),
+            icon: PackageCheck,
+            tone: "--color-tone-teal",
+            count: counts.shipped,
+          },
+          {
+            value: "released",
+            label: te("reservationStatus", "released"),
+            icon: Unlock,
+            tone: "--color-tone-sky",
+            count: counts.released,
+          },
+          {
+            value: "all",
+            label: t("common.all"),
+            icon: History,
+            tone: "--color-brand",
+            count: counts.all,
+          },
+        ]}
+      />
+    </CrudPage>
   );
 }

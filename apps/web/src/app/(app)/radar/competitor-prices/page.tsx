@@ -32,7 +32,7 @@ export default function CompetitorPricesPage() {
         { key: "product_ref" },
         { key: "product_id", kind: "ref", ref: "products" },
         { key: "price", kind: "money", currencyKey: "currency" },
-        { key: "unit" },
+        { key: "unit", kind: "codeRef", ref: "units" },
         {
           key: "source_url",
           render: (row) =>

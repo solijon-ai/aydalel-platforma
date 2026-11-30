@@ -121,7 +121,10 @@ export function initialValues(
 
 export interface ConvertResult {
   body: FormValues;
-  errors: Record<string, "required" | "invalid_number" | "invalid_json" | "invalid_int">;
+  errors: Record<
+    string,
+    "required" | "invalid_number" | "invalid_json" | "invalid_int" | "invalid_phone"
+  >;
 }
 
 /**
@@ -155,6 +158,15 @@ export function toBody(
         if (s === "") empty = true;
         else if (!/^-?\d+$/.test(s)) errors[f.name] = "invalid_int";
         else value = Number.parseInt(s, 10);
+        break;
+      }
+      case "tel": {
+        // "+998 90 123-45-67" → "+998901234567"; harf yoki 7–15 raqamdan tashqari — xato
+        const s = asString(raw).trim();
+        const compact = s.replace(/[\s().-]/g, "");
+        if (s === "") empty = true;
+        else if (!/^\+?\d{7,15}$/.test(compact)) errors[f.name] = "invalid_phone";
+        else value = compact;
         break;
       }
       case "decimal": {

@@ -113,7 +113,8 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
       hasStoredChoice,
       t: (key, params) => interpolate(dict[key], params),
       tx,
-      te: (group, v) => (v ? tx(`enum.${group}.${v}`, undefined, v) : "—"),
+      // Tarjimasi yo'q (masalan tenant o'zi qo'shgan) kod: "new_lead" emas, "New lead"
+      te: (group, v) => (v ? tx(`enum.${group}.${v}`, undefined, humanize(v)) : "—"),
       tf: (name) => tx(`field.${name}`, undefined, humanize(name)),
     };
   }, [lang, setLang, setDefaultLang, hasStoredChoice]);

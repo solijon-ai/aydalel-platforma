@@ -10,6 +10,11 @@ import type { NavGroup } from "./types";
  * Omborchi bitimni faqat ma'lumot sifatida o'qiydi (yuk chiqarish uchun), menyusida ko'rinmaydi.
  */
 const SALES_WORK = ["crm.read", "deals.manage"] as const;
+/**
+ * Sotuv jarayonining o'zi (narx taklifi, uchrashuv, taklif konstruktori) — bitimni yurituvchilarga.
+ * Buxgalter bitim va shartnomani ko'radi (to'lov uchun), lekin bu bo'limlar unga kerak emas.
+ */
+const SALES_ACTIONS = ["deals.manage"] as const;
 
 export const NAV: readonly NavGroup[] = [
   {
@@ -94,7 +99,7 @@ export const NAV: readonly NavGroup[] = [
         icon: "file",
         module: "crm",
         allOf: ["deals.read"],
-        anyOf: SALES_WORK,
+        anyOf: SALES_ACTIONS,
       },
       {
         key: "contracts",
@@ -134,7 +139,7 @@ export const NAV: readonly NavGroup[] = [
         icon: "calendarClock",
         module: "crm",
         allOf: ["deals.read"],
-        anyOf: SALES_WORK,
+        anyOf: SALES_ACTIONS,
       },
       {
         key: "playbooks",
@@ -159,7 +164,7 @@ export const NAV: readonly NavGroup[] = [
         icon: "gift",
         module: "sales_method",
         allOf: ["deals.read"],
-        anyOf: SALES_WORK,
+        anyOf: SALES_ACTIONS,
       },
       {
         key: "call-scores",

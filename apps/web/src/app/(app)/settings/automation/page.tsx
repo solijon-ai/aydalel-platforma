@@ -1,6 +1,23 @@
 "use client";
 
 import { CrudPage } from "@/components/data/CrudPage";
+import { RuleActions, RuleConditions } from "@/features/automation";
+
+/** Qoida ishga tushadigan hodisalar (tarjimasi `enum.event.*`). */
+const TRIGGERS = [
+  "deal.created",
+  "deal.stage_changed",
+  "deal.won",
+  "deal.lost",
+  "deal.rethink",
+  "contact.created",
+  "message.received",
+  "call.missed",
+  "payment.recorded",
+  "quote.created",
+  "quote.sent",
+  "delivery.completed",
+] as const;
 
 export default function AutomationRulesPage() {
   return (
@@ -11,16 +28,20 @@ export default function AutomationRulesPage() {
       managePermission="tenant.manage"
       wideForm
       filters={[
-        { name: "trigger", kind: "text" },
+        { name: "trigger", kind: "select", options: TRIGGERS, enumGroup: "event" },
         { name: "active", kind: "bool" },
       ]}
       columns={[
         { key: "name" },
-        { key: "code", kind: "mono" },
         { key: "trigger", kind: "enum", enumGroup: "event" },
-        { key: "conditions", kind: "json" },
-        { key: "actions", kind: "json" },
+        { key: "conditions", render: (row) => <RuleConditions value={row.conditions} /> },
+        {
+          key: "actions",
+          className: "min-w-[16rem]",
+          render: (row) => <RuleActions value={row.actions} />,
+        },
         { key: "active", kind: "bool" },
+        { key: "code", kind: "mono" },
       ]}
       fields={[
         { name: "code", kind: "text", required: true, createOnly: true },

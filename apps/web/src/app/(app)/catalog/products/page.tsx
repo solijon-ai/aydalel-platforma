@@ -52,7 +52,7 @@ export default function ProductsPage() {
         { key: "sku", kind: "mono" },
         { key: "name", kind: "localized" },
         { key: "category" },
-        { key: "unit_code", kind: "mono" },
+        { key: "unit_code", kind: "codeRef", ref: "units" },
         {
           key: "attributes",
           render: (row) => {

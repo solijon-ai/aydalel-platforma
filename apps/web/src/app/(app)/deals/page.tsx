@@ -1,7 +1,16 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { List, Plus } from "lucide-react";
+import {
+  CalendarClock,
+  GripVertical,
+  List,
+  Plus,
+  Trophy,
+  Wallet,
+  XCircle,
+  Briefcase,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import * as React from "react";
@@ -13,13 +22,31 @@ import { DateText, Money } from "@/components/data/display";
 import { MemberName } from "@/components/data/refs";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/input";
+import { Avatar } from "@/components/ui/avatar";
 import { Badge, PageHeader } from "@/components/ui/misc";
 import { ErrorState, LoadMore, Spinner } from "@/components/ui/states";
 import { DealCreateDialog, useStageMove } from "@/features/deals";
+import { sumStrings } from "@/lib/decimal";
+import { formatMoney } from "@/lib/money";
 import { useI18n } from "@/i18n/I18nProvider";
 import { cn, localized } from "@/lib/utils";
 
 type KanbanStage = S["KanbanStage"];
+
+/** Ochiq bosqichlar navbat bilan shu ranglarda; yutildi — yashil, yo'qotildi — qizil. */
+const OPEN_TONES = [
+  "--color-brand",
+  "--color-tone-sky",
+  "--color-tone-violet",
+  "--color-tone-amber",
+  "--color-tone-teal",
+  "--color-tone-rose",
+];
+function stageTone(stage: KanbanStage, index: number): string {
+  if (stage.kind === "won") return "--color-success";
+  if (stage.kind === "lost") return "--color-destructive";
+  return OPEN_TONES[index % OPEN_TONES.length] ?? "--color-brand";
+}
 
 function DealCard({
   deal,
@@ -27,12 +54,14 @@ function DealCard({
   canMove,
   onMove,
   busy,
+  tone,
 }: {
   deal: Deal;
   stages: readonly KanbanStage[];
   canMove: boolean;
   onMove: (stage: KanbanStage) => void;
   busy: boolean;
+  tone: string;
 }) {
   const { t, lang } = useI18n();
   return (
@@ -43,35 +72,64 @@ function DealCard({
         e.dataTransfer.setData("text/deal-stage", deal.stage_id ?? "");
         e.dataTransfer.effectAllowed = "move";
       }}
+      style={{ borderLeftColor: `var(${tone})` }}
       className={cn(
-        "rounded-md border bg-card p-3 text-sm shadow-xs",
+        "group relative rounded-xl border border-l-4 bg-card p-3.5 text-sm shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg",
         canMove && "cursor-grab active:cursor-grabbing",
         busy && "opacity-50",
       )}
     >
-      <Link href={`/deals/${deal.id}`} className="font-medium text-primary hover:underline">
-        {deal.title}
-      </Link>
-      <div className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
-        <Money value={deal.amount} currency={deal.currency} />
-        {deal.approval_status === "pending" ? (
-          <Badge tone="warning">{t("deals.approvalPending")}</Badge>
+      <div className="flex items-start justify-between gap-2">
+        <Link
+          href={`/deals/${deal.id}`}
+          className="line-clamp-2 font-semibold leading-snug text-foreground hover:text-primary hover:underline"
+        >
+          {deal.title}
+        </Link>
+        {canMove ? (
+          <GripVertical
+            className="mt-0.5 size-4 shrink-0 text-muted-foreground/40 transition-colors group-hover:text-muted-foreground"
+            aria-hidden
+          />
         ) : null}
       </div>
-      {deal.contact_name ? <p className="mt-1 truncate text-xs">{deal.contact_name}</p> : null}
-      <p className="mt-1 truncate text-xs text-muted-foreground">
-        <MemberName id={deal.owner_id} />
+      <p className="mt-2 font-display text-lg font-bold tabular-nums leading-none">
+        <Money value={deal.amount} currency={deal.currency} />
       </p>
+      {deal.approval_status === "pending" ? (
+        <Badge tone="warning" className="mt-2">
+          {t("deals.approvalPending")}
+        </Badge>
+      ) : null}
       {deal.next_step ? (
-        <p className="mt-1 truncate text-xs">
-          → {deal.next_step} · <DateText value={deal.next_step_at} />
+        <p className="mt-2 flex items-center gap-1.5 truncate rounded-lg bg-muted/70 px-2 py-1 text-xs">
+          <CalendarClock className="size-3.5 shrink-0 text-primary" aria-hidden />
+          <span className="truncate">{deal.next_step}</span>
+          <span className="shrink-0 text-muted-foreground">
+            · <DateText value={deal.next_step_at} />
+          </span>
         </p>
       ) : null}
+      <div className="mt-3 flex items-center justify-between gap-2 border-t pt-2.5 text-xs">
+        <span className="flex min-w-0 items-center gap-2">
+          {deal.contact_name ? (
+            <>
+              <Avatar name={deal.contact_name} className="size-6 text-[10px] ring-1" />
+              <span className="truncate font-medium">{deal.contact_name}</span>
+            </>
+          ) : (
+            <span className="text-muted-foreground">—</span>
+          )}
+        </span>
+        <span className="shrink-0 truncate text-muted-foreground">
+          <MemberName id={deal.owner_id} />
+        </span>
+      </div>
       {canMove ? (
-        <label className="mt-2 block">
+        <label className="mt-2.5 block">
           <span className="sr-only">{t("deals.moveTo")}</span>
           <Select
-            className="h-7 text-xs"
+            className="h-8 rounded-lg text-xs"
             value=""
             disabled={busy}
             onChange={(e) => {
@@ -100,12 +158,19 @@ function StageColumn({
   canMove,
   onMove,
   movingId,
+  tone,
+  share,
+  index,
 }: {
   stage: KanbanStage;
   stages: readonly KanbanStage[];
   canMove: boolean;
   onMove: (dealId: string, stage: KanbanStage) => void;
   movingId: string | null;
+  tone: string;
+  /** Bu bosqich summasining voronkadagi ulushi (0..1) */
+  share: number;
+  index: number;
 }) {
   const { lang, t } = useI18n();
   const [over, setOver] = React.useState(false);
@@ -126,33 +191,51 @@ function StageColumn({
         // Karta o'z ustuniga tashlansa — hech narsa o'zgarmaydi
         if (id && e.dataTransfer.getData("text/deal-stage") !== stage.id) onMove(id, stage);
       }}
-      className={cn(
-        "flex w-72 shrink-0 flex-col rounded-lg border bg-muted/50",
-        over && "ring-2 ring-primary",
-      )}
+      style={{
+        animationDelay: `${index * 60}ms`,
+        background: `color-mix(in oklch, var(${tone}) 5%, var(--color-muted))`,
+        ...(over ? { boxShadow: `0 0 0 2px var(${tone})` } : {}),
+      }}
+      className="flex w-76 shrink-0 animate-fade-up flex-col overflow-hidden rounded-2xl border transition-shadow"
     >
-      <header
-        className={cn(
-          "flex items-start justify-between gap-2 rounded-t-lg border-b px-3 py-2",
-          stage.kind === "won" && "bg-success/10",
-          stage.kind === "lost" && "bg-destructive/10",
-        )}
-      >
-        <div>
-          <h2 className="text-sm font-semibold">{localized(stage.name, lang, stage.code)}</h2>
-          <p className="text-xs text-muted-foreground">
-            <Money value={stage.amount} />
-          </p>
+      <span aria-hidden className="h-1 w-full" style={{ background: `var(${tone})` }} />
+      <header className="flex flex-col gap-2 px-3.5 pb-3 pt-3">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="flex min-w-0 items-center gap-2 text-sm font-semibold">
+            <span
+              aria-hidden
+              className="size-2.5 shrink-0 rounded-full"
+              style={{ background: `var(${tone})` }}
+            />
+            <span className="truncate">{localized(stage.name, lang, stage.code)}</span>
+          </h2>
+          <span
+            className="min-w-6 rounded-full px-2 text-center text-xs font-bold leading-6 text-white"
+            style={{ background: `var(${tone})` }}
+          >
+            {stage.count}
+          </span>
         </div>
-        <Badge>{stage.count}</Badge>
+        <p className="font-display text-base font-bold tabular-nums">
+          <Money value={stage.amount} />
+        </p>
+        <div className="h-1.5 overflow-hidden rounded-full bg-card">
+          <div
+            className="h-full animate-grow-x rounded-full"
+            style={{ width: `${Math.round(share * 100)}%`, background: `var(${tone})` }}
+          />
+        </div>
       </header>
-      <div className="flex max-h-[calc(100vh-16rem)] flex-col gap-2 overflow-y-auto p-2">
+      <div className="flex max-h-[calc(100vh-22rem)] min-h-40 flex-col gap-2.5 overflow-y-auto px-2.5 pb-3">
         {list.isPending ? (
           <Spinner className="py-4" />
         ) : list.isError ? (
           <ErrorState error={list.error} className="py-4" />
         ) : list.items.length === 0 ? (
-          <p className="py-4 text-center text-xs text-muted-foreground">{t("common.empty")}</p>
+          <div className="flex flex-col items-center gap-1 rounded-xl border-2 border-dashed px-3 py-6 text-center text-xs text-muted-foreground">
+            <span className="font-medium">{t("deals.emptyStage")}</span>
+            {canMove ? <span>{t("deals.dropHere")}</span> : null}
+          </div>
         ) : (
           list.items.map((deal) => (
             <DealCard
@@ -161,6 +244,7 @@ function StageColumn({
               stages={stages}
               canMove={canMove}
               busy={movingId === deal.id}
+              tone={tone}
               onMove={(s) => onMove(deal.id, s)}
             />
           ))
@@ -168,6 +252,45 @@ function StageColumn({
         <LoadMore {...list} />
       </div>
     </section>
+  );
+}
+
+function SummaryCard({
+  icon: Icon,
+  tone,
+  label,
+  value,
+  hint,
+  delay,
+}: {
+  icon: React.ComponentType<{ className?: string }>;
+  tone: string;
+  label: string;
+  value: string;
+  hint?: string;
+  delay: number;
+}) {
+  return (
+    <div
+      className="flex animate-fade-up items-center gap-3 rounded-2xl border bg-card p-4 shadow-card"
+      style={{ animationDelay: `${delay}ms` }}
+    >
+      <span
+        aria-hidden
+        className="grid size-11 shrink-0 place-items-center rounded-xl text-white"
+        style={{
+          background: `linear-gradient(140deg, color-mix(in oklch, var(${tone}) 88%, white), var(${tone}))`,
+          boxShadow: `0 8px 18px -10px var(${tone})`,
+        }}
+      >
+        <Icon className="size-5" />
+      </span>
+      <span className="min-w-0">
+        <span className="block text-xs text-muted-foreground">{label}</span>
+        <span className="block truncate font-display text-xl font-bold tabular-nums">{value}</span>
+        {hint ? <span className="block text-xs text-muted-foreground">{hint}</span> : null}
+      </span>
+    </div>
   );
 }
 
@@ -193,6 +316,23 @@ export default function DealsKanbanPage() {
   const canMove = can("deals.manage");
 
   const stages = kanban.data?.stages ?? [];
+  const cur = me?.tenant.base_currency ?? "";
+  const num = (v: string | number | null | undefined) => Number(v ?? 0);
+  const openStages = stages.filter((s) => s.kind !== "won" && s.kind !== "lost");
+  const openAmount = sumStrings(openStages.map((s) => s.amount));
+  const openCount = openStages.reduce((a, s) => a + num(s.count), 0);
+  const won = stages.filter((s) => s.kind === "won");
+  const lost = stages.filter((s) => s.kind === "lost");
+  const wonAmount = sumStrings(won.map((s) => s.amount));
+  const wonCount = won.reduce((a, s) => a + num(s.count), 0);
+  const lostCount = lost.reduce((a, s) => a + num(s.count), 0);
+  const maxAmount = Math.max(1, ...stages.map((s) => num(s.amount)));
+  // Summalar aniq o'nlik kasrda qo'shiladi (float emas)
+  const money = (v: string) => formatMoney(v, cur, lang);
+  let openIndex = 0;
+  const tones = stages.map((s) =>
+    stageTone(s, s.kind === "won" || s.kind === "lost" ? 0 : openIndex++),
+  );
   return (
     <div>
       <PageHeader
@@ -233,18 +373,54 @@ export default function DealsKanbanPage() {
       ) : kanban.isError ? (
         <ErrorState error={kanban.error} onRetry={() => void kanban.refetch()} />
       ) : (
-        <div className="relative -mx-3 flex gap-3 overflow-x-auto px-3 pb-4 sm:-mx-6 sm:px-6">
-          {stages.map((stage) => (
-            <StageColumn
-              key={stage.id}
-              stage={stage}
-              stages={stages}
-              canMove={canMove}
-              movingId={moving}
-              onMove={(dealId, s) => void move(dealId, s)}
+        <>
+          <div className="mb-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
+            <SummaryCard
+              icon={Wallet}
+              tone="--color-brand"
+              label={t("deals.summary.pipeline")}
+              value={money(openAmount)}
+              delay={0}
             />
-          ))}
-        </div>
+            <SummaryCard
+              icon={Briefcase}
+              tone="--color-tone-sky"
+              label={t("deals.summary.open")}
+              value={String(openCount)}
+              delay={60}
+            />
+            <SummaryCard
+              icon={Trophy}
+              tone="--color-success"
+              label={t("deals.summary.won")}
+              value={money(wonAmount)}
+              hint={t("deals.summary.wonCount", { n: wonCount })}
+              delay={120}
+            />
+            <SummaryCard
+              icon={XCircle}
+              tone="--color-destructive"
+              label={t("deals.summary.lost")}
+              value={String(lostCount)}
+              delay={180}
+            />
+          </div>
+          <div className="relative -mx-3 flex gap-4 overflow-x-auto px-3 pb-4 sm:-mx-6 sm:px-6">
+            {stages.map((stage, i) => (
+              <StageColumn
+                key={stage.id}
+                stage={stage}
+                stages={stages}
+                canMove={canMove}
+                movingId={moving}
+                tone={tones[i] ?? "--color-brand"}
+                share={num(stage.amount) / maxAmount}
+                index={i}
+                onMove={(dealId, s) => void move(dealId, s)}
+              />
+            ))}
+          </div>
+        </>
       )}
       {dialogs}
       <DealCreateDialog

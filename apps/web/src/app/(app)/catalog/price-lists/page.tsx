@@ -16,12 +16,12 @@ export default function PriceListsPage() {
       ]}
       columns={[
         { key: "name", kind: "localized" },
-        { key: "code", kind: "mono" },
         { key: "currency", kind: "mono" },
         { key: "is_default", kind: "bool" },
         { key: "is_public", kind: "bool" },
         { key: "active", kind: "bool" },
-        { key: "position", kind: "int" },
+        { key: "position", kind: "int", label: "field.sortOrder" },
+        { key: "code", kind: "mono" },
       ]}
       fields={[
         {
@@ -36,7 +36,7 @@ export default function PriceListsPage() {
         { name: "is_default", kind: "bool" },
         { name: "is_public", kind: "bool" },
         { name: "active", kind: "bool", default: true },
-        { name: "position", kind: "int" },
+        { name: "position", kind: "int", label: "field.sortOrder" },
       ]}
     />
   );

@@ -5,6 +5,7 @@ import * as React from "react";
 import { api, unwrap } from "@/api/client";
 import { DateText } from "@/components/data/display";
 import { MemberName } from "@/components/data/refs";
+import { AuditChanges } from "@/features/auditChanges";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
 import { Card, PageHeader } from "@/components/ui/misc";
@@ -21,15 +22,18 @@ interface Filters {
 
 const UUID_RE = /^[0-9a-f-]{36}$/i;
 
-function Values({ value }: { value: Record<string, unknown> | null | undefined }) {
-  if (!value || Object.keys(value).length === 0) return <>—</>;
+type Json = Record<string, unknown> | null | undefined;
+
+/** Xom qiymatlar — tergov uchun kerak bo'lganda, yig'ilgan holda. */
+function RawValues({ label, old, now }: { label: string; old: Json; now: Json }) {
+  const hasOld = old && Object.keys(old).length > 0;
+  const hasNew = now && Object.keys(now).length > 0;
+  if (!hasOld && !hasNew) return null;
   return (
-    <details>
-      <summary className="cursor-pointer text-xs text-primary">
-        {Object.keys(value).slice(0, 3).join(", ")}…
-      </summary>
+    <details className="mt-1">
+      <summary className="cursor-pointer text-[11px] text-primary">{label}</summary>
       <pre className="mt-1 max-w-md overflow-x-auto whitespace-pre-wrap break-all rounded bg-muted p-2 font-mono text-[11px]">
-        {JSON.stringify(value, null, 2)}
+        {JSON.stringify(hasOld ? { old, new: now } : now, null, 2)}
       </pre>
     </details>
   );
@@ -164,8 +168,7 @@ export default function AuditPage() {
                   <TH>{t("audit.actor")}</TH>
                   <TH>{t("audit.action")}</TH>
                   <TH>{t("audit.object_type")}</TH>
-                  <TH>{t("audit.oldValues")}</TH>
-                  <TH>{t("audit.newValues")}</TH>
+                  <TH>{t("audit.changes")}</TH>
                   <TH>IP</TH>
                 </tr>
               </THead>
@@ -183,10 +186,7 @@ export default function AuditPage() {
                       )}
                     </TD>
                     <TD>
-                      <span className="block">{actionLabel(tx, r.action)}</span>
-                      <span className="font-mono text-[11px] text-muted-foreground">
-                        {r.action}
-                      </span>
+                      <span title={r.action}>{actionLabel(tx, r.action)}</span>
                     </TD>
                     <TD>
                       <span className="block">{objectLabel(tx, r.object_type)}</span>
@@ -208,13 +208,11 @@ export default function AuditPage() {
                         </button>
                       ) : null}
                     </TD>
-                    <TD>
-                      <Values value={r.old_values} />
+                    <TD className="min-w-[16rem]">
+                      <AuditChanges oldValues={r.old_values} newValues={r.new_values} />
+                      <RawValues label={t("audit.raw")} old={r.old_values} now={r.new_values} />
                     </TD>
-                    <TD>
-                      <Values value={r.new_values} />
-                    </TD>
-                    <TD className="font-mono text-xs">{r.ip ?? "—"}</TD>
+                    <TD className="whitespace-nowrap font-mono text-xs">{r.ip ?? "—"}</TD>
                   </TR>
                 ))}
               </TBody>

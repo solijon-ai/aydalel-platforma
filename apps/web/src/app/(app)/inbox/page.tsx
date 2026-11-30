@@ -1,7 +1,18 @@
 "use client";
 
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Bot, Languages, Send } from "lucide-react";
+import {
+  ArrowLeft,
+  Bot,
+  Globe,
+  Camera,
+  Languages,
+  MessageCircle,
+  MessagesSquare,
+  Phone,
+  Send,
+  type LucideIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import * as React from "react";
@@ -19,6 +30,31 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { cn, localized } from "@/lib/utils";
 
 type Filter = "open" | "awaiting" | "all";
+
+/** Kanal turi bo'yicha belgi va yumshoq rang (ro'yxatda kanalni bir qarashda ajratish uchun). */
+const CHANNEL_LOOK: Record<string, { icon: LucideIcon; tone: string }> = {
+  instagram: { icon: Camera, tone: "--color-tone-rose" },
+  facebook: { icon: MessageCircle, tone: "--color-brand" },
+  telegram: { icon: Send, tone: "--color-tone-sky" },
+  whatsapp: { icon: Phone, tone: "--color-tone-teal" },
+  site: { icon: Globe, tone: "--color-tone-violet" },
+};
+
+function ChannelBadge({ kind }: { kind: string | null | undefined }) {
+  const look = (kind && CHANNEL_LOOK[kind]) || { icon: MessagesSquare, tone: "--color-brand" };
+  const Icon = look.icon;
+  return (
+    <span
+      aria-hidden
+      className="grid size-10 shrink-0 place-items-center rounded-full text-white shadow-sm"
+      style={{
+        background: `linear-gradient(140deg, color-mix(in oklch, var(${look.tone}) 88%, white), color-mix(in oklch, var(${look.tone}) 78%, black))`,
+      }}
+    >
+      <Icon className="size-4.5" />
+    </span>
+  );
+}
 
 function ConversationList({
   selected,
@@ -64,7 +100,11 @@ function ConversationList({
         ) : list.isError ? (
           <ErrorState error={list.error} onRetry={() => void list.refetch()} />
         ) : list.items.length === 0 ? (
-          <EmptyState title={t("inbox.noConversations")} />
+          <EmptyState
+            icon={MessagesSquare}
+            title={t("inbox.noConversations")}
+            description={t("inbox.noConversationsHint")}
+          />
         ) : (
           <ul>
             {list.items.map((c) => {
@@ -76,35 +116,38 @@ function ConversationList({
                     onClick={() => onSelect(c.id)}
                     aria-current={selected === c.id ? "true" : undefined}
                     className={cn(
-                      "flex w-full flex-col gap-0.5 border-b px-3 py-2 text-left text-sm hover:bg-muted",
-                      selected === c.id && "bg-accent",
+                      "flex w-full items-start gap-3 border-b border-l-2 border-l-transparent px-3 py-3 text-left text-sm transition-colors hover:bg-muted/70",
+                      selected === c.id && "border-l-[var(--color-brand)] bg-accent",
                     )}
                   >
-                    <span className="flex items-center justify-between gap-2">
-                      <span
-                        className={cn("truncate", (c.unread_count ?? 0) > 0 && "font-semibold")}
-                      >
-                        {c.contact_id ? (
-                          <RefName resource="contacts" id={c.contact_id} link={false} />
-                        ) : (
-                          t("inbox.unknownContact")
-                        )}
+                    <ChannelBadge kind={ch?.kind} />
+                    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                      <span className="flex items-center justify-between gap-2">
+                        <span
+                          className={cn("truncate", (c.unread_count ?? 0) > 0 && "font-semibold")}
+                        >
+                          {c.contact_id ? (
+                            <RefName resource="contacts" id={c.contact_id} link={false} />
+                          ) : (
+                            t("inbox.unknownContact")
+                          )}
+                        </span>
+                        {(c.unread_count ?? 0) > 0 ? (
+                          <Badge tone="primary">{c.unread_count}</Badge>
+                        ) : null}
                       </span>
-                      {(c.unread_count ?? 0) > 0 ? (
-                        <Badge tone="primary">{c.unread_count}</Badge>
+                      <span className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                        <span className="truncate">
+                          {ch ? `${ch.name} · ${te("channelKind", ch.kind)}` : "—"}
+                        </span>
+                        <DateText value={c.last_message_at} time />
+                      </span>
+                      {c.awaiting_since ? (
+                        <span className="text-xs text-warning">
+                          {t("inbox.awaitingSince")} <DateText value={c.awaiting_since} time />
+                        </span>
                       ) : null}
                     </span>
-                    <span className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-                      <span className="truncate">
-                        {ch ? `${ch.name} · ${te("channelKind", ch.kind)}` : "—"}
-                      </span>
-                      <DateText value={c.last_message_at} time />
-                    </span>
-                    {c.awaiting_since ? (
-                      <span className="text-xs text-warning">
-                        {t("inbox.awaitingSince")} <DateText value={c.awaiting_since} time />
-                      </span>
-                    ) : null}
                   </button>
                 </li>
               );
@@ -357,14 +400,19 @@ function InboxInner() {
 
   return (
     <div>
-      <PageHeader title={t("nav.inbox")} />
-      <Card className="grid h-[calc(100vh-11rem)] min-h-[28rem] overflow-hidden lg:grid-cols-[22rem_1fr]">
+      <PageHeader title={t("nav.inbox")} description={t("inbox.description")} />
+      <Card className="grid h-[calc(100vh-13rem)] animate-fade-up rounded-2xl shadow-card min-h-[28rem] overflow-hidden lg:grid-cols-[22rem_1fr]">
         <div className={cn("min-h-0 border-r", selected && "hidden lg:block")}>
           <ConversationList selected={selected} onSelect={select} />
         </div>
         <div className={cn("min-h-0", !selected && "hidden lg:block")}>
           {!selected ? (
-            <EmptyState title={t("inbox.select")} className="h-full justify-center" />
+            <EmptyState
+              icon={MessagesSquare}
+              title={t("inbox.select")}
+              description={t("inbox.selectHint")}
+              className="h-full justify-center bg-gradient-to-b from-[var(--color-brand)]/[0.04] to-transparent"
+            />
           ) : conversation.isPending ? (
             <Spinner />
           ) : conversation.isError ? (

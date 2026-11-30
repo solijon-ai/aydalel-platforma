@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2 } from "lucide-react";
+import { AlarmClock, CalendarCheck, CheckCircle2, ListTodo } from "lucide-react";
 import * as React from "react";
 import { api, unwrap } from "@/api/client";
 import type { ListParams } from "@/api/types";
@@ -11,8 +11,9 @@ import { DateText } from "@/components/data/display";
 import type { FormField } from "@/components/data/fields";
 import { FormDialog } from "@/components/data/Form";
 import { Button } from "@/components/ui/button";
-import { Badge, Tabs } from "@/components/ui/misc";
+import { Badge } from "@/components/ui/misc";
 import { useToast } from "@/components/ui/toast";
+import { StatTabs, useCount } from "@/features/statTabs";
 import { useI18n } from "@/i18n/I18nProvider";
 import { ENUMS } from "@/lib/enums";
 import { endOfTodayIso } from "@/lib/format";
@@ -43,19 +44,23 @@ export default function TasksPage() {
   }, []);
   const { now, endOfDay } = clock;
 
-  const params: ListParams = React.useMemo(() => {
+  const byTab: Record<Tab, ListParams> = React.useMemo(() => {
     const mine = { assignee_id: me?.membership_id };
-    switch (tab) {
-      case "today":
-        return { ...mine, status: "open", due_at__lte: endOfDay };
-      case "overdue":
-        return { ...mine, status: "open", due_at__lte: now };
-      case "open":
-        return { status: "open" };
-      default:
-        return { status: "done" };
-    }
-  }, [tab, me, now, endOfDay]);
+    return {
+      today: { ...mine, status: "open", due_at__lte: endOfDay },
+      overdue: { ...mine, status: "open", due_at__lte: now },
+      open: { status: "open" },
+      done: { status: "done" },
+    };
+  }, [me, now, endOfDay]);
+  const params = byTab[tab];
+  const ready = Boolean(me);
+  const counts = {
+    today: useCount("tasks", byTab.today, ready),
+    overdue: useCount("tasks", byTab.overdue, ready),
+    open: useCount("tasks", byTab.open, ready),
+    done: useCount("tasks", byTab.done, ready),
+  };
 
   const fields: FormField[] = [
     { name: "title", kind: "text", required: true, wide: true },
@@ -86,10 +91,13 @@ export default function TasksPage() {
         key={tab}
         resource="tasks"
         title="nav.tasks"
+        description="page.tasks.description"
         managePermission="tasks.manage"
         search
         wideForm
         defaultParams={params}
+        emptyTitle={t(`tasks.empty.${tab}`)}
+        emptyHint={t(`tasks.emptyHint.${tab}`)}
         createDefaults={{ assignee_id: me?.membership_id, kind: "todo", priority: "normal" }}
         filters={[
           { name: "kind", kind: "select", options: ENUMS.taskKind, enumGroup: "taskKind" },
@@ -148,15 +156,42 @@ export default function TasksPage() {
           ) : null
         }
       >
-        <Tabs<Tab>
-          className="mb-3"
+        <StatTabs<Tab>
           value={tab}
           onChange={setTab}
           items={[
-            { value: "today", label: t("tasks.today") },
-            { value: "overdue", label: t("tasks.overdue") },
-            { value: "open", label: t("tasks.allOpen") },
-            { value: "done", label: t("tasks.done") },
+            {
+              value: "today",
+              label: t("tasks.today"),
+              hint: t("tasks.hint.today"),
+              icon: CalendarCheck,
+              tone: "--color-brand",
+              count: counts.today,
+            },
+            {
+              value: "overdue",
+              label: t("tasks.overdue"),
+              hint: t("tasks.hint.overdue"),
+              icon: AlarmClock,
+              tone: "--color-tone-rose",
+              count: counts.overdue,
+            },
+            {
+              value: "open",
+              label: t("tasks.allOpen"),
+              hint: t("tasks.hint.open"),
+              icon: ListTodo,
+              tone: "--color-tone-amber",
+              count: counts.open,
+            },
+            {
+              value: "done",
+              label: t("tasks.done"),
+              hint: t("tasks.hint.done"),
+              icon: CheckCircle2,
+              tone: "--color-tone-teal",
+              count: counts.done,
+            },
           ]}
         />
       </CrudPage>

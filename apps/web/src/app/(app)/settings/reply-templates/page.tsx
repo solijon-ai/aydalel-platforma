@@ -7,6 +7,7 @@ export default function ReplyTemplatesPage() {
     <CrudPage
       resource="reply-templates"
       title="nav.replyTemplates"
+      description="page.replyTemplates.description"
       managePermission="inbox.manage"
       search
       wideForm

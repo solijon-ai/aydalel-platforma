@@ -8,21 +8,22 @@ export default function ExpenseCategoriesPage() {
     <CrudPage
       resource="expense-categories"
       title="nav.expenseCategories"
+      description="page.expenseCategories.description"
       managePermission="expenses.manage"
       filters={[
         { name: "kind", kind: "select", options: ENUMS.expenseKind, enumGroup: "expenseKind" },
       ]}
       columns={[
         { key: "name", kind: "localized" },
-        { key: "code", kind: "mono" },
         { key: "kind", kind: "enum", enumGroup: "expenseKind" },
-        { key: "position", kind: "int" },
+        { key: "position", kind: "int", label: "field.sortOrder" },
+        { key: "code", kind: "mono" },
       ]}
       fields={[
         { name: "code", kind: "text", required: true, createOnly: true },
         { name: "name", kind: "localized", required: true },
         { name: "kind", kind: "select", options: ENUMS.expenseKind, enumGroup: "expenseKind" },
-        { name: "position", kind: "int" },
+        { name: "position", kind: "int", label: "field.sortOrder" },
       ]}
     />
   );

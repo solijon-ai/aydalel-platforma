@@ -32,12 +32,12 @@ export default function PlaybooksPage() {
         { name: "is_default", kind: "bool" },
       ]}
       columns={[
-        { key: "code", kind: "mono" },
         { key: "name", kind: "localized" },
         { key: "client_kinds" },
         { key: "steps", render: (row) => <StepsPreview steps={row.steps as Step[] | null} /> },
         { key: "is_default", kind: "bool" },
         { key: "active", kind: "bool" },
+        { key: "code", kind: "mono" },
       ]}
       fields={[
         { name: "code", kind: "text", required: true, createOnly: true, hint: "page.codeHint" },

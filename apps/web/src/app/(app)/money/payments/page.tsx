@@ -1,12 +1,13 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { Split } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Split, Wallet } from "lucide-react";
 import * as React from "react";
 import { api, unwrap } from "@/api/client";
 import type { S } from "@/api/types";
 import { useAuth } from "@/auth/AuthProvider";
 import { CrudPage } from "@/components/data/CrudPage";
+import { StatTabs, useCount } from "@/features/statTabs";
 import type { FormField } from "@/components/data/fields";
 import { FormDialog } from "@/components/data/Form";
 import { Button } from "@/components/ui/button";
@@ -21,8 +22,16 @@ const ALLOCATE_FIELDS: readonly FormField[] = [
   { name: "amount", kind: "decimal", required: true },
 ];
 
+type PaymentTab = "all" | "in" | "out";
+
 export default function PaymentsPage() {
-  const { t } = useI18n();
+  const [tab, setTab] = React.useState<PaymentTab>("all");
+  const counts = {
+    all: useCount("payments", {}),
+    in: useCount("payments", { direction: "in" }),
+    out: useCount("payments", { direction: "out" }),
+  };
+  const { t, te } = useI18n();
   const { can } = useAuth();
   const toast = useToast();
   const qc = useQueryClient();
@@ -31,6 +40,8 @@ export default function PaymentsPage() {
   return (
     <>
       <CrudPage
+        key={tab}
+        defaultParams={tab === "all" ? {} : { direction: tab }}
         resource="payments"
         title="nav.payments"
         description="page.payments.description"
@@ -91,7 +102,35 @@ export default function PaymentsPage() {
             </Button>
           ) : null
         }
-      />
+      >
+        <StatTabs<PaymentTab>
+          value={tab}
+          onChange={setTab}
+          items={[
+            {
+              value: "all",
+              label: t("common.all"),
+              icon: Wallet,
+              tone: "--color-brand",
+              count: counts.all,
+            },
+            {
+              value: "in",
+              label: te("paymentDirection", "in"),
+              icon: ArrowDownLeft,
+              tone: "--color-tone-teal",
+              count: counts.in,
+            },
+            {
+              value: "out",
+              label: te("paymentDirection", "out"),
+              icon: ArrowUpRight,
+              tone: "--color-tone-rose",
+              count: counts.out,
+            },
+          ]}
+        />
+      </CrudPage>
       <FormDialog
         open={Boolean(allocating)}
         onOpenChange={(v) => !v && setAllocating(null)}

@@ -63,11 +63,11 @@ export function NotificationsBell() {
           aria-label={
             count ? t("notifications.titleCount", { count: label }) : t("notifications.title")
           }
-          className="relative"
+          className="relative size-9 rounded-full border border-input bg-card shadow-xs hover:border-primary/40"
         >
-          <Bell />
+          <Bell className={cn(count > 0 && "origin-top animate-[bell_2.4s_ease-in-out_1]")} />
           {count > 0 ? (
-            <span className="absolute -right-0.5 -top-0.5 min-w-4 rounded-full bg-destructive px-1 text-[10px] font-semibold leading-4 text-destructive-foreground">
+            <span className="absolute -right-1 -top-1 grid min-w-[18px] place-items-center rounded-full bg-gradient-to-br from-[oklch(0.66_0.22_15)] to-[oklch(0.58_0.23_350)] px-1 text-[10px] font-bold leading-[18px] text-white shadow-md ring-2 ring-card">
               {label}
             </span>
           ) : null}
@@ -77,7 +77,7 @@ export function NotificationsBell() {
         <Popover.Content
           align="end"
           sideOffset={8}
-          className="z-50 w-[min(24rem,calc(100vw-1rem))] rounded-lg border bg-card shadow-lg"
+          className="z-50 w-[min(24rem,calc(100vw-1rem))] animate-fade-up overflow-hidden rounded-2xl border bg-card shadow-xl"
         >
           <div className="flex items-center justify-between border-b px-3 py-2">
             <p className="text-sm font-semibold">{t("notifications.title")}</p>

@@ -10,6 +10,7 @@ export default function CompaniesPage() {
     <CrudPage
       resource="companies"
       title="nav.companies"
+      description="page.companies.description"
       managePermission="crm.manage"
       search
       wideForm
@@ -21,10 +22,27 @@ export default function CompaniesPage() {
         { name: "country", kind: "text" },
       ]}
       columns={[
-        { key: "name" },
+        {
+          key: "name",
+          className: "min-w-[13rem]",
+          render: (row) => (
+            <span className="flex items-center gap-2.5">
+              <span
+                aria-hidden
+                className="grid size-8 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-[var(--color-tone-sky)] to-[var(--color-brand)] text-[11px] font-bold text-white shadow-sm"
+              >
+                {String(row.name ?? "?")
+                  .trim()
+                  .slice(0, 2)
+                  .toUpperCase()}
+              </span>
+              <span className="font-medium">{row.name}</span>
+            </span>
+          ),
+        },
         { key: "kind", kind: "enum", enumGroup: "contactKind" },
         { key: "inn", kind: "mono" },
-        { key: "phone", kind: "mono" },
+        { key: "phone", kind: "phone" },
         { key: "city" },
         { key: "country" },
         { key: "owner_id", kind: "member" },

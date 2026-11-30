@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import * as React from "react";
 import { isApiError } from "@/api/http";
 import { AuthProvider } from "@/auth/AuthProvider";
-import { ToastProvider } from "@/components/ui/toast";
+import { ToastProvider, TopProgress } from "@/components/ui/toast";
 import { I18nProvider } from "@/i18n/I18nProvider";
 
 function makeClient() {
@@ -29,6 +29,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
     <QueryClientProvider client={client}>
       <I18nProvider>
         <ToastProvider>
+          <TopProgress />
           <AuthProvider>{children}</AuthProvider>
         </ToastProvider>
       </I18nProvider>

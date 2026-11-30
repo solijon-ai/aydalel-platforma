@@ -37,17 +37,19 @@ export default function ObjectionsPage() {
         { name: "active", kind: "bool" },
       ]}
       columns={[
-        { key: "position", kind: "int" },
-        { key: "code", kind: "mono" },
+        { key: "position", kind: "int", label: "field.sortOrder" },
         { key: "category", kind: "enum", enumGroup: "lostCategory" },
         { key: "title", kind: "localized" },
         {
           key: "responses",
+          // Asosiy mazmun shu ustunda: tor bo'lib qolmasin
+          className: "min-w-[22rem]",
           render: (row) => (
             <ResponsesPreview value={row.responses as Record<string, string[]> | null} />
           ),
         },
         { key: "active", kind: "bool" },
+        { key: "code", kind: "mono" },
       ]}
       fields={[
         { name: "code", kind: "text", required: true, createOnly: true, hint: "page.codeHint" },
@@ -65,7 +67,7 @@ export default function ObjectionsPage() {
           jsonEmpty: "object",
           hint: "page.objections.responsesHint",
         },
-        { name: "position", kind: "int", default: "0" },
+        { name: "position", kind: "int", label: "field.sortOrder", default: "0" },
         { name: "active", kind: "bool", default: true },
       ]}
     />

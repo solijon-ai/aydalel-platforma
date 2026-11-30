@@ -79,7 +79,7 @@ export default function ProductDetailPage() {
     <div className="flex flex-col gap-4">
       <BackLink href="/catalog/products" label={t("nav.products")} />
       <PageHeader title={localized(p.name, lang)} description={p.sku ?? undefined} />
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid gap-4 xl:grid-cols-3">
         <Card className="lg:col-span-1">
           <CardHeader>
             <CardTitle>{t("common.details")}</CardTitle>
@@ -105,7 +105,7 @@ export default function ProductDetailPage() {
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-2">
+        <Card className="xl:col-span-2">
           <CardHeader>
             <CardTitle>{t("page.product.prices")}</CardTitle>
           </CardHeader>
@@ -244,7 +244,7 @@ export default function ProductDetailPage() {
                 { key: "location" },
                 { key: "quantity", kind: "decimal" },
                 { key: "reserved", kind: "decimal" },
-                { key: "unit_code", kind: "mono" },
+                { key: "unit_code", kind: "codeRef", ref: "units" },
               ]}
             />
           )}

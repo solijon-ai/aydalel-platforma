@@ -24,13 +24,13 @@ export default function LeadSourcesPage() {
       ]}
       columns={[
         { key: "name" },
-        { key: "code", kind: "mono" },
         { key: "kind", kind: "enum", enumGroup: "leadSourceKind" },
         { key: "channel" },
         { key: "utm_campaign", kind: "mono" },
-        { key: "phone" },
+        { key: "phone", kind: "phone" },
         { key: "market", kind: "enum", enumGroup: "market" },
         { key: "active", kind: "bool" },
+        { key: "code", kind: "mono" },
       ]}
       fields={[
         { name: "code", kind: "text", required: true, createOnly: true },

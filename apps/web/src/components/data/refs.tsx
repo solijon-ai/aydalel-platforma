@@ -11,6 +11,7 @@ import { useAuth } from "@/auth/AuthProvider";
 import { Input, Select } from "@/components/ui/input";
 import { useI18n } from "@/i18n/I18nProvider";
 import type { UiLang } from "@/lib/money";
+import { formatPhone } from "@/lib/phone";
 import { cn, localized } from "@/lib/utils";
 
 type Row = Record<string, unknown>;
@@ -27,7 +28,7 @@ const str = (v: unknown) =>
 
 export const REFS: Partial<Record<ResourceKey, RefSpec>> = {
   contacts: {
-    label: (r) => [str(r.full_name), str(r.phone)].filter(Boolean).join(" · "),
+    label: (r) => [str(r.full_name), formatPhone(str(r.phone))].filter(Boolean).join(" · "),
     searchable: true,
     href: (id) => `/contacts/${id}`,
   },
@@ -149,10 +150,11 @@ export function RefName({
   if (!id || !allowed) return <>—</>;
   if (query.isPending) return <span className="text-muted-foreground">…</span>;
   if (query.isError) {
-    // O'chirilgan (yoki endi ko'rinmaydigan) obyekt: ID parchasi foydalanuvchiga hech narsa demaydi
+    // 404: o'chirilgan YOKI shu xodimga ko'rinmaydi (menejer boshqaning mijozini ko'rmaydi) —
+    // server ikkisini ajratmaydi (ma'lumot sizmasin), shuning uchun "o'chirilgan" deb yozilmaydi.
     if (isApiError(query.error) && query.error.status === 404)
       return (
-        <span className="text-xs italic text-muted-foreground" title={id}>
+        <span className="text-xs italic text-muted-foreground" title={t("ref.goneHint")}>
           {t("ref.gone")}
         </span>
       );
@@ -177,8 +179,9 @@ export function CodeRefName({ resource, code }: { resource: ResourceKey; code: s
   const query = useResourceAll(resource, {}, { enabled: allowed && Boolean(code) });
   if (!code) return <>—</>;
   const row = ((query.data ?? []) as Row[]).find((r) => r.code === code);
+  // Kod allaqachon ma'lum — faqat nomi ("m²", "Reklama"); nomi bo'lmasa — ro'yxatdagi yorliq
   return row ? (
-    <>{refLabel(resource, row, lang)}</>
+    <>{localized(row.name, lang, "") || refLabel(resource, row, lang)}</>
   ) : (
     <span className="font-mono text-xs">{code}</span>
   );

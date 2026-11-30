@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronDown, LogOut, UserRound } from "lucide-react";
+import { Avatar } from "@/components/ui/avatar";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/auth/AuthProvider";
 import { markManualLogout } from "@/auth/logoutIntent";
@@ -23,16 +24,31 @@ export function UserMenu() {
   return (
     <Dropdown>
       <DropdownTrigger asChild>
-        <Button variant="ghost" className="max-w-48 px-2">
-          <UserRound />
-          <span className="hidden truncate sm:inline">{me.display_name}</span>
-          <ChevronDown className="hidden sm:block" />
+        <Button
+          variant="ghost"
+          className="group h-10 max-w-60 gap-2.5 rounded-full py-1 pl-1 pr-2 hover:bg-muted data-[state=open]:bg-muted"
+        >
+          <Avatar name={me.display_name} className="size-8 text-[11px] ring-card" />
+          <span className="hidden min-w-0 text-left leading-tight sm:block">
+            <span className="block truncate text-sm font-semibold">{me.display_name}</span>
+            <span className="block truncate text-[11px] font-normal text-muted-foreground">
+              {me.roles.map((r) => te("role", r)).join(", ")}
+            </span>
+          </span>
+          <ChevronDown className="hidden text-muted-foreground transition-transform group-data-[state=open]:rotate-180 sm:block" />
         </Button>
       </DropdownTrigger>
       <DropdownContent>
         <DropdownLabel>
-          <span className="block font-medium text-foreground">{me.display_name}</span>
-          <span className="block">{me.roles.map((r) => te("role", r)).join(", ")}</span>
+          <span className="flex items-center gap-3 py-1">
+            <Avatar name={me.display_name} className="size-10 text-sm ring-card" />
+            <span className="min-w-0">
+              <span className="block truncate text-sm font-semibold text-foreground">
+                {me.display_name}
+              </span>
+              <span className="block truncate">{me.tenant.name}</span>
+            </span>
+          </span>
         </DropdownLabel>
         <DropdownSeparator />
         <DropdownItem onSelect={() => router.push("/profile")}>

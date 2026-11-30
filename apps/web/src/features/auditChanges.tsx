@@ -31,6 +31,8 @@ const REF_KEYS: Record<string, "contacts" | "companies" | "products" | "lead-sou
 const ENUM_KEYS: Record<string, string> = {
   market: "market",
   approval_status: "approvalStatus",
+  // Kirish usuli: "tg" → "Telegram"
+  method: "loginMethod",
 };
 const NUMBER_KEYS = new Set([
   "quantity",

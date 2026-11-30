@@ -246,8 +246,8 @@ export default function TenderDetailPage() {
           </>
         }
       />
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
+      <div className="grid gap-4 xl:grid-cols-3">
+        <Card className="xl:col-span-2">
           <CardHeader>
             <CardTitle>{t("common.details")}</CardTitle>
           </CardHeader>

@@ -95,7 +95,7 @@ export function QuotesCard({ deal }: { deal: Deal }) {
       ) : quotes.isError ? (
         <ErrorState error={quotes.error} onRetry={() => void quotes.refetch()} className="py-6" />
       ) : quotes.items.length === 0 ? (
-        <EmptyState className="py-6" />
+        <EmptyState size="sm" />
       ) : (
         <DataTable
           rows={quotes.items}
@@ -196,7 +196,7 @@ export function PaymentsCard({ deal }: { deal: Deal }) {
       ) : payments.isError ? (
         <ErrorState error={payments.error} />
       ) : payments.items.length === 0 ? (
-        <EmptyState className="py-6" />
+        <EmptyState size="sm" />
       ) : (
         <DataTable
           rows={payments.items}
@@ -284,7 +284,7 @@ export function ReservationsCard({ deal }: { deal: Deal }) {
       ) : list.isError ? (
         <ErrorState error={list.error} onRetry={() => void list.refetch()} className="py-6" />
       ) : list.items.length === 0 ? (
-        <EmptyState className="py-6" />
+        <EmptyState size="sm" />
       ) : (
         <DataTable
           rows={list.items}
@@ -388,7 +388,7 @@ export function DealHistoryCard({ deal }: { deal: Deal }) {
           ) : audit.isError ? (
             <ErrorState error={audit.error} onRetry={() => void audit.refetch()} />
           ) : audit.data.items.length === 0 ? (
-            <EmptyState />
+            <EmptyState size="sm" />
           ) : (
             <ol className="flex flex-col gap-3 text-sm">
               {audit.data.items.map((row) => (
@@ -404,7 +404,7 @@ export function DealHistoryCard({ deal }: { deal: Deal }) {
             </ol>
           )
         ) : !deal.contact_id ? (
-          <EmptyState />
+          <EmptyState size="sm" />
         ) : timeline.isPending ? (
           <Spinner />
         ) : timeline.isError ? (

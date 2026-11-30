@@ -1,7 +1,20 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { GitMerge, Pencil, Plus, Trash2 } from "lucide-react";
+import {
+  Building2,
+  CalendarClock,
+  GitMerge,
+  Mail,
+  Pencil,
+  Phone,
+  PiggyBank,
+  Plus,
+  ShoppingBag,
+  Sparkles,
+  Trash2,
+  Wallet,
+} from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import * as React from "react";
 import { api, createResource, unwrap, updateResource } from "@/api/client";
@@ -14,6 +27,7 @@ import type { FormField } from "@/components/data/fields";
 import { ConfirmDialog, FormDialog } from "@/components/data/Form";
 import { MemberName, RefName } from "@/components/data/refs";
 import { Timeline } from "@/components/data/Timeline";
+import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
   BackLink,
@@ -23,15 +37,18 @@ import {
   CardHeader,
   CardTitle,
   DescList,
-  PageHeader,
+  useDocumentTitle,
 } from "@/components/ui/misc";
 import { EmptyState, ErrorState, Spinner } from "@/components/ui/states";
 import { useToast } from "@/components/ui/toast";
 import { collectCustom, CF_PREFIX, spreadCustom } from "@/features/customFields";
 import { DuplicateLink, useContactFields } from "@/features/crm";
 import { DealCreateDialog } from "@/features/deals";
+import { DetailHero, HERO_GHOST_BUTTON, HERO_SOLID_BUTTON, HeroStat } from "@/features/detailHero";
+import { cn } from "@/lib/utils";
 import { LoadMoreRow } from "@/components/data/ListState";
 import { useI18n } from "@/i18n/I18nProvider";
+import { formatPhone } from "@/lib/phone";
 import { ENUMS } from "@/lib/enums";
 
 const MERGE_FIELDS: readonly FormField[] = [
@@ -89,6 +106,9 @@ export default function ContactDetailPage() {
   const [deleting, setDeleting] = React.useState(false);
   const [identityToDelete, setIdentityToDelete] = React.useState<string | null>(null);
   const canManage = can("crm.manage");
+  useDocumentTitle(contact.data?.full_name ?? null);
+  // "N kun oldin" hisobi uchun sahifa ochilgan vaqt (render paytida o'zgarmaydi)
+  const [now] = React.useState(() => Date.now());
 
   if (contact.isPending) return <Spinner />;
   if (contact.isError)
@@ -105,42 +125,160 @@ export default function ContactDetailPage() {
           {t("page.contact.mergedInto")} <RefName resource="contacts" id={c.merged_into_id} />
         </p>
       ) : null}
-      <PageHeader
-        title={c.full_name}
-        description={[c.phone, c.email].filter(Boolean).join(" · ") || undefined}
-        actions={
-          <>
+      <DetailHero glow="--color-tone-violet">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex min-w-0 items-center gap-4">
+            <Avatar name={c.full_name ?? "?"} className="size-16 text-xl ring-4 ring-white/15" />
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                {c.kind ? (
+                  <span className="rounded-full bg-white/15 px-2.5 py-1 font-semibold ring-1 ring-white/25">
+                    {te("contactKind", c.kind)}
+                  </span>
+                ) : null}
+                {c.retention_status ? (
+                  <span
+                    className={cn(
+                      "rounded-full px-2.5 py-1 font-semibold",
+                      c.retention_status === "active" && "bg-[var(--color-success)] text-white",
+                      c.retention_status === "new" &&
+                        "bg-[var(--color-tone-sky)] text-[var(--color-ink-deep)]",
+                      c.retention_status === "at_risk" &&
+                        "bg-[var(--color-tone-amber)] text-[var(--color-ink-deep)]",
+                      c.retention_status === "churned" &&
+                        "bg-[var(--color-destructive)] text-white",
+                    )}
+                  >
+                    {te("retention", c.retention_status)}
+                  </span>
+                ) : null}
+              </div>
+              <h1 className="mt-2 truncate text-3xl font-bold tracking-tight sm:text-4xl">
+                {c.full_name}
+              </h1>
+              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-white/80 [&_a]:font-medium [&_a]:text-white [&_a:hover]:underline">
+                {c.phone ? (
+                  <a href={`tel:${c.phone}`} className="flex items-center gap-1.5">
+                    <Phone className="size-4 text-[var(--color-tone-teal)]" aria-hidden />
+                    {formatPhone(c.phone)}
+                  </a>
+                ) : null}
+                {c.email ? (
+                  <a href={`mailto:${c.email}`} className="flex items-center gap-1.5">
+                    <Mail className="size-4 text-[var(--color-tone-sky)]" aria-hidden />
+                    {c.email}
+                  </a>
+                ) : null}
+                {c.company_id ? (
+                  <span className="flex items-center gap-1.5">
+                    <Building2 className="size-4 text-[var(--color-tone-amber)]" aria-hidden />
+                    <RefName resource="companies" id={c.company_id} />
+                  </span>
+                ) : null}
+                <span className="flex items-center gap-1.5">
+                  <span className="text-white/50">{t("field.owner_id")}:</span>
+                  <MemberName id={c.owner_id} />
+                </span>
+              </div>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
             {can("deals.manage") ? (
-              <Button onClick={() => setNewDeal(true)}>
+              <Button className={HERO_SOLID_BUTTON} onClick={() => setNewDeal(true)}>
                 <Plus />
                 {t("deals.new")}
               </Button>
             ) : null}
             {canManage ? (
               <>
-                <Button variant="outline" onClick={() => setEditing(true)}>
+                <Button
+                  variant="outline"
+                  className={HERO_GHOST_BUTTON}
+                  onClick={() => setEditing(true)}
+                >
                   <Pencil />
                   {t("common.edit")}
                 </Button>
-                <Button variant="outline" onClick={() => setMerging(true)}>
+                <Button
+                  variant="outline"
+                  className={HERO_GHOST_BUTTON}
+                  onClick={() => setMerging(true)}
+                >
                   <GitMerge />
                   {t("page.contact.merge")}
                 </Button>
                 <Button
-                  variant="ghost"
+                  variant="outline"
                   size="icon"
+                  className={cn(HERO_GHOST_BUTTON, "hover:bg-[var(--color-destructive)]/80")}
                   aria-label={t("common.delete")}
                   onClick={() => setDeleting(true)}
                 >
-                  <Trash2 className="text-destructive" />
+                  <Trash2 />
                 </Button>
               </>
             ) : null}
-          </>
-        }
-      />
+          </div>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <HeroStat
+            icon={ShoppingBag}
+            label={t("field.purchase_count")}
+            accent="var(--color-tone-sky)"
+          >
+            {c.purchase_count ?? 0}
+          </HeroStat>
+          <HeroStat
+            icon={Wallet}
+            label={t("field.lifetime_revenue_base")}
+            accent="var(--color-brand-soft)"
+          >
+            <Money
+              value={c.lifetime_revenue_base as string | null}
+              currency={me?.tenant.base_currency}
+            />
+          </HeroStat>
+          {canViewMargin && c.lifetime_profit_base !== undefined ? (
+            <HeroStat
+              icon={PiggyBank}
+              label={t("field.lifetime_profit_base")}
+              accent="var(--color-tone-violet)"
+            >
+              <Money
+                value={c.lifetime_profit_base as string | null}
+                currency={me?.tenant.base_currency}
+              />
+            </HeroStat>
+          ) : (
+            <HeroStat
+              icon={CalendarClock}
+              label={t("field.first_purchase_at")}
+              accent="var(--color-tone-violet)"
+            >
+              <DateText value={c.first_purchase_at} />
+            </HeroStat>
+          )}
+          <HeroStat
+            icon={CalendarClock}
+            label={t("field.last_purchase_at")}
+            accent="var(--color-tone-amber)"
+            hint={
+              c.last_purchase_at
+                ? t("page.contact.daysAgo", {
+                    n: Math.max(
+                      0,
+                      Math.floor((now - new Date(c.last_purchase_at).getTime()) / 86_400_000),
+                    ),
+                  })
+                : undefined
+            }
+          >
+            <DateText value={c.last_purchase_at} />
+          </HeroStat>
+        </div>
+      </DetailHero>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid gap-4 xl:grid-cols-3">
         <div className="flex flex-col gap-4 lg:col-span-1">
           <Card>
             <CardHeader>
@@ -153,7 +291,7 @@ export default function ContactDetailPage() {
               <DescList
                 items={[
                   { label: t("field.kind"), value: c.kind ? te("contactKind", c.kind) : "—" },
-                  { label: t("field.phone"), value: c.phone ?? "—" },
+                  { label: t("field.phone"), value: formatPhone(c.phone) || "—" },
                   { label: t("field.phone2"), value: c.phone2 ?? "—" },
                   { label: t("field.email"), value: c.email ?? "—" },
                   {
@@ -236,27 +374,31 @@ export default function ContactDetailPage() {
                         },
                       ]
                     : []),
-                  ...(memory && Object.keys(memory).length
-                    ? [
-                        {
-                          label: t("page.contact.memory"),
-                          value: (
-                            <span className="text-xs">
-                              {Object.entries(memory)
-                                .map(
-                                  ([k, v]) =>
-                                    `${te("memory", k)}: ${typeof v === "object" ? JSON.stringify(v) : String(v)}`,
-                                )
-                                .join("; ")}
-                            </span>
-                          ),
-                        },
-                      ]
-                    : []),
                 ]}
               />
             </CardContent>
           </Card>
+
+          {memory && Object.keys(memory).length ? (
+            <section className="animate-fade-up overflow-hidden rounded-2xl border border-[var(--color-tone-violet)]/30 bg-gradient-to-br from-[var(--color-tone-violet)]/10 via-card to-card p-5">
+              <h2 className="flex items-center gap-2 text-sm font-semibold">
+                <span className="grid size-8 place-items-center rounded-lg bg-[var(--color-tone-violet)] text-white">
+                  <Sparkles className="size-4" aria-hidden />
+                </span>
+                {t("page.contact.memory")}
+              </h2>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {Object.entries(memory).map(([k, v]) => (
+                  <li key={k} className="rounded-xl border bg-card px-3 py-1.5 text-xs shadow-xs">
+                    <span className="text-muted-foreground">{te("memory", k)}: </span>
+                    <span className="font-semibold">
+                      {typeof v === "object" ? JSON.stringify(v) : String(v)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
 
           <Card>
             <CardHeader>
@@ -269,7 +411,7 @@ export default function ContactDetailPage() {
               ) : null}
             </CardHeader>
             {identities.items.length === 0 ? (
-              <EmptyState className="py-6" />
+              <EmptyState size="sm" />
             ) : (
               <ul className="divide-y text-sm">
                 {identities.items.map((i) => (
@@ -298,7 +440,7 @@ export default function ContactDetailPage() {
           </Card>
         </div>
 
-        <div className="flex flex-col gap-4 lg:col-span-2">
+        <div className="flex flex-col gap-4 xl:col-span-2">
           {can("deals.read") ? (
             <Card>
               <CardHeader>
@@ -313,7 +455,7 @@ export default function ContactDetailPage() {
                   className="py-6"
                 />
               ) : deals.items.length === 0 ? (
-                <EmptyState className="py-6" />
+                <EmptyState size="sm" />
               ) : (
                 <DataTable
                   rows={deals.items}

@@ -353,7 +353,7 @@ export function DealItemsCard({ deal }: { deal: Deal }) {
       ) : items.isError ? (
         <ErrorState error={items.error} onRetry={() => void items.refetch()} />
       ) : items.data.length === 0 ? (
-        <EmptyState title={t("deals.items.empty")} />
+        <EmptyState size="sm" title={t("deals.items.empty")} />
       ) : (
         <Table>
           <THead>

@@ -1,5 +1,10 @@
+"use client";
+
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { NavIcon } from "@/nav/icons";
+import { pageMetaFor } from "@/nav/pageMeta";
 import { useI18n } from "@/i18n/I18nProvider";
 import * as React from "react";
 import { cn } from "@/lib/utils";
@@ -85,6 +90,15 @@ const BADGE: Record<string, string> = {
   success: "bg-success/15 text-success",
   warning: "bg-warning/20 text-[oklch(0.45_0.12_75)] dark:text-warning",
   danger: "bg-destructive/15 text-destructive",
+  // Holatga bog'liq bo'lmagan turlar (mijoz turi, kanal...) — har biri o'z rangida
+  sky: "bg-[var(--color-tone-sky)]/15 text-[oklch(0.45_0.13_238)] dark:text-[var(--color-tone-sky)]",
+  violet:
+    "bg-[var(--color-tone-violet)]/15 text-[oklch(0.45_0.15_300)] dark:text-[var(--color-tone-violet)]",
+  teal: "bg-[var(--color-tone-teal)]/15 text-[oklch(0.45_0.1_185)] dark:text-[var(--color-tone-teal)]",
+  amber:
+    "bg-[var(--color-tone-amber)]/20 text-[oklch(0.47_0.12_60)] dark:text-[var(--color-tone-amber)]",
+  rose: "bg-[var(--color-tone-rose)]/15 text-[oklch(0.5_0.17_12)] dark:text-[var(--color-tone-rose)]",
+  indigo: "bg-[var(--color-brand)]/15 text-[oklch(0.45_0.15_272)] dark:text-[var(--color-brand)]",
 };
 
 export function Badge({
@@ -117,6 +131,26 @@ export function BackLink({ href, label }: { href: string; label: string }) {
   );
 }
 
+/**
+ * Brauzer yorlig'i: "Bitimlar · Biznes boshqaruv paneli" — joriy tilda (bir nechta yorliq ochilganda
+ * farqlanadi). `title` bo'sh bo'lsa faqat mahsulot nomi.
+ */
+export function useDocumentTitle(title: string | null) {
+  const { t } = useI18n();
+  const product = t("shell.product");
+  React.useEffect(() => {
+    const wanted = title ? `${title} · ${product}` : product;
+    const apply = () => {
+      if (document.title !== wanted) document.title = wanted;
+    };
+    apply();
+    // Next sahifa almashganda umumiy sarlavhani qayta qo'yadi — shu sahifa ochiq ekan o'zimiznikini tutamiz
+    const observer = new MutationObserver(apply);
+    observer.observe(document.head, { childList: true, subtree: true, characterData: true });
+    return () => observer.disconnect();
+  }, [title, product]);
+}
+
 export function PageHeader({
   title,
   description,
@@ -129,31 +163,36 @@ export function PageHeader({
   /** Ro'yxatga qaytish havolasi (sarlavha ustida) */
   back?: { href: string; label: string };
 }) {
-  const { t } = useI18n();
-  // Brauzer yorlig'i: "Bitimlar · Biznes boshqaruv paneli" (bir nechta yorliq ochilganda farqlanadi)
-  const product = t("shell.product");
-  React.useEffect(() => {
-    if (typeof title !== "string" || !title) return;
-    const wanted = `${title} · ${product}`;
-    const apply = () => {
-      if (document.title !== wanted) document.title = wanted;
-    };
-    apply();
-    // Next sahifa almashganda umumiy sarlavhani qayta qo'yadi — shu sahifa ochiq ekan o'zimiznikini tutamiz
-    const observer = new MutationObserver(apply);
-    observer.observe(document.head, { childList: true, subtree: true, characterData: true });
-    return () => observer.disconnect();
-  }, [title, product]);
+  useDocumentTitle(typeof title === "string" ? title : null);
+  const meta = pageMetaFor(usePathname() ?? "");
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-3 animate-fade-up">
       <div className="min-w-0">
         {back ? (
           <div className="mb-2">
             <BackLink href={back.href} label={back.label} />
           </div>
         ) : null}
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-        {description ? <p className="mt-1 text-sm text-muted-foreground">{description}</p> : null}
+        <div className="flex items-center gap-3.5">
+          {meta ? (
+            <span
+              aria-hidden
+              className="grid size-11 shrink-0 place-items-center rounded-2xl text-white"
+              style={{
+                background: `linear-gradient(140deg, color-mix(in oklch, var(${meta.tone}) 88%, white), color-mix(in oklch, var(${meta.tone}) 78%, black))`,
+                boxShadow: `0 10px 22px -10px var(${meta.tone}), inset 0 1px 0 rgb(255 255 255 / 0.25)`,
+              }}
+            >
+              <NavIcon name={meta.icon} className="size-5" />
+            </span>
+          ) : null}
+          <div className="min-w-0">
+            <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+            {description ? (
+              <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>
+            ) : null}
+          </div>
+        </div>
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
     </div>
@@ -168,31 +207,49 @@ export function Tabs<T extends string>({
 }: {
   value: T;
   onChange: (value: T) => void;
-  items: { value: T; label: React.ReactNode }[];
+  items: { value: T; label: React.ReactNode; count?: number | null }[];
   className?: string;
 }) {
   return (
     <div
       role="tablist"
-      className={cn("inline-flex flex-wrap gap-1 rounded-md bg-muted p-1", className)}
+      className={cn(
+        "inline-flex flex-wrap gap-1 rounded-xl border bg-muted/60 p-1 shadow-xs",
+        className,
+      )}
     >
-      {items.map((item) => (
-        <button
-          key={item.value}
-          type="button"
-          role="tab"
-          aria-selected={item.value === value}
-          onClick={() => onChange(item.value)}
-          className={cn(
-            "rounded px-3 py-1 text-sm transition-colors",
-            item.value === value
-              ? "bg-card font-medium shadow-xs"
-              : "text-muted-foreground hover:text-foreground",
-          )}
-        >
-          {item.label}
-        </button>
-      ))}
+      {items.map((item) => {
+        const active = item.value === value;
+        return (
+          <button
+            key={item.value}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            onClick={() => onChange(item.value)}
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm transition-all duration-200",
+              active
+                ? "bg-card font-medium text-foreground shadow-sm ring-1 ring-border"
+                : "text-muted-foreground hover:bg-card/60 hover:text-foreground",
+            )}
+          >
+            {item.label}
+            {item.count !== undefined && item.count !== null ? (
+              <span
+                className={cn(
+                  "min-w-5 rounded-full px-1.5 text-center text-[11px] font-semibold tabular-nums leading-5",
+                  active
+                    ? "bg-[var(--color-brand)] text-white"
+                    : "bg-muted-foreground/15 text-muted-foreground",
+                )}
+              >
+                {item.count}
+              </span>
+            ) : null}
+          </button>
+        );
+      })}
     </div>
   );
 }

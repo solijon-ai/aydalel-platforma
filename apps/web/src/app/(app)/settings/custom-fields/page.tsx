@@ -20,7 +20,7 @@ export default function CustomFieldsPage() {
         { key: "entity", kind: "enum", enumGroup: "customEntity" },
         { key: "field_type", kind: "enum", enumGroup: "fieldType" },
         { key: "required", kind: "bool" },
-        { key: "position", kind: "int" },
+        { key: "position", kind: "int", label: "field.sortOrder" },
       ]}
       fields={[
         {
@@ -54,7 +54,7 @@ export default function CustomFieldsPage() {
           visible: (v) => v.field_type === "select" || v.field_type === "multiselect",
         },
         { name: "required", kind: "bool" },
-        { name: "position", kind: "int" },
+        { name: "position", kind: "int", label: "field.sortOrder" },
       ]}
     />
   );

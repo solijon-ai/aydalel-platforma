@@ -155,7 +155,7 @@ export default function PlatformTenantsPage() {
                         {row.slug}
                       </span>
                     </TD>
-                    <TD className="font-mono text-xs">{row.template_key}</TD>
+                    <TD>{te("template", row.template_key)}</TD>
                     <TD className="whitespace-nowrap">
                       {b.seat_limit === null || b.seat_limit === undefined
                         ? t("billing.seatsUnlimited", { used: b.seats_used })

@@ -197,6 +197,9 @@ export function FieldInput({
                   ? "url"
                   : "text"
           }
+          {...(field.kind === "tel"
+            ? { inputMode: "tel" as const, placeholder: "+998 90 123 45 67", autoComplete: "tel" }
+            : {})}
           value={text}
           onChange={(e) => onChange(e.target.value)}
         />
@@ -207,6 +210,7 @@ export function FieldInput({
 const ERROR_KEYS: Record<ConvertResult["errors"][string], MessageKey> = {
   required: "form.required",
   invalid_number: "form.invalidNumber",
+  invalid_phone: "form.invalidPhone",
   invalid_int: "form.invalidInt",
   invalid_json: "form.invalidJson",
 };

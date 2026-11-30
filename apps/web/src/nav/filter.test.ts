@@ -197,6 +197,11 @@ describe("role home page and menu search", () => {
     };
     expect(firstVisibleHref(NAV, accountant)).toBe("/money/overview");
     expect(keys(accountant)).toContain("deals");
+    expect(keys(accountant)).toContain("contracts");
+    // Sotuv jarayonining o'zi buxgalterga kerak emas
+    for (const key of ["quotes", "appointments", "offers"]) {
+      expect(keys(accountant)).not.toContain(key);
+    }
     // Moliyani ko'rmaydigan hisobot o'quvchi (marketolog) pul oqimini ochmaydi
     expect(keys(analyst)).not.toContain("cashflow");
   });

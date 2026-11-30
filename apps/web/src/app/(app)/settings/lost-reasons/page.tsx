@@ -21,10 +21,10 @@ export default function LostReasonsPage() {
       ]}
       columns={[
         { key: "name", kind: "localized" },
-        { key: "code", kind: "mono" },
         { key: "category", kind: "enum", enumGroup: "lostCategory" },
-        { key: "position", kind: "int" },
+        { key: "position", kind: "int", label: "field.sortOrder" },
         { key: "active", kind: "bool" },
+        { key: "code", kind: "mono" },
       ]}
       fields={[
         { name: "code", kind: "text", required: true, createOnly: true },
@@ -35,7 +35,7 @@ export default function LostReasonsPage() {
           options: ENUMS.lostCategory,
           enumGroup: "lostCategory",
         },
-        { name: "position", kind: "int" },
+        { name: "position", kind: "int", label: "field.sortOrder" },
         { name: "active", kind: "bool", default: true },
       ]}
     />

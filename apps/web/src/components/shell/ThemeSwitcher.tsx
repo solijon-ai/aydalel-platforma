@@ -32,7 +32,7 @@ export function ThemeSwitcher({ className }: { className?: string }) {
       role="radiogroup"
       aria-label={t("shell.theme")}
       className={cn(
-        "inline-flex h-9 items-center rounded-md border border-input bg-card p-0.5",
+        "inline-flex h-9 items-center gap-0.5 rounded-full border border-input bg-muted/70 p-1",
         className,
       )}
     >
@@ -48,8 +48,8 @@ export function ThemeSwitcher({ className }: { className?: string }) {
             title={t(LABEL_KEYS[value])}
             onClick={() => setThemeChoice(value)}
             className={cn(
-              "inline-flex size-8 items-center justify-center rounded-[5px] text-muted-foreground transition-colors hover:text-foreground",
-              active && "bg-accent text-accent-foreground shadow-sm",
+              "inline-flex size-7 items-center justify-center rounded-full text-muted-foreground transition-all hover:text-foreground",
+              active && "bg-card text-primary shadow-sm ring-1 ring-border",
             )}
           >
             <Icon className="size-4" aria-hidden />

@@ -22,6 +22,7 @@ export default function DealsListPage() {
       <CrudPage
         resource="deals"
         title="deals.listTitle"
+        description="page.dealsList.description"
         managePermission="deals.manage"
         search
         canCreate={false}

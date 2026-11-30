@@ -1,12 +1,13 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { CheckCircle2, AlertTriangle, Megaphone } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Megaphone, Sparkles } from "lucide-react";
+import type * as React from "react";
 import Link from "next/link";
 import { api, unwrap } from "@/api/client";
 import type { Insight } from "@/api/types";
 import { DateText, EnumBadge } from "@/components/data/display";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/misc";
+import { Card } from "@/components/ui/misc";
 import { useI18n } from "@/i18n/I18nProvider";
 import { REC_CODES } from "./recommendations";
 
@@ -55,76 +56,106 @@ export function InsightCard({ insight, link }: { insight: Insight; link?: boolea
   );
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>
-          {link ? (
-            <Link href={`/insights/${insight.id}`} className="hover:underline">
-              {title}
-            </Link>
-          ) : (
-            title
-          )}
-        </CardTitle>
+    <Card className="overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b bg-gradient-to-r from-[var(--color-brand)]/[0.08] via-transparent to-transparent px-5 py-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <span
+            aria-hidden
+            className="grid size-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[var(--color-brand)] to-[var(--color-brand-deep)] text-white shadow-md"
+          >
+            <Sparkles className="size-5" />
+          </span>
+          <h2 className="min-w-0 text-base font-semibold">
+            {link ? (
+              <Link href={`/insights/${insight.id}`} className="hover:underline">
+                {title}
+              </Link>
+            ) : (
+              title
+            )}
+          </h2>
+        </div>
         <EnumBadge group="insightSource" value={insight.source} />
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4 text-sm">
+      </div>
+      <div className="flex flex-col gap-4 p-5 text-sm">
         {typeof content.result === "string" && content.result ? (
-          <p className="whitespace-pre-wrap">{content.result}</p>
+          <p className="whitespace-pre-wrap rounded-xl border-l-4 border-[var(--color-brand)] bg-[var(--color-brand)]/[0.06] px-4 py-3 leading-relaxed">
+            {content.result}
+          </p>
         ) : null}
         <div className="grid gap-4 md:grid-cols-2">
           {problems.length > 0 ? (
-            <section>
-              <h3 className="mb-2 text-xs font-medium uppercase text-muted-foreground">
-                {t("insights.problems")}
-              </h3>
-              <ul className="flex flex-col gap-2">
-                {problems.map((p, i) => (
-                  <li key={i} className="flex gap-2">
-                    <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
-                    <span>{line(p)}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
+            <Panel tone="--color-tone-rose" title={t("insights.problems")}>
+              {problems.map((p, i) => (
+                <li key={i} className="flex gap-2">
+                  <AlertTriangle
+                    className="mt-0.5 size-4 shrink-0 text-[var(--color-tone-rose)]"
+                    aria-hidden
+                  />
+                  <span>{line(p)}</span>
+                </li>
+              ))}
+            </Panel>
           ) : null}
           {recommendations.length > 0 ? (
-            <section>
-              <h3 className="mb-2 text-xs font-medium uppercase text-muted-foreground">
-                {t("insights.recommendations")}
-              </h3>
-              <ul className="flex flex-col gap-2">
-                {recommendations.map((r, i) => (
-                  <li key={i} className="flex gap-2">
-                    <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" aria-hidden />
-                    <span>{line(r)}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
+            <Panel tone="--color-tone-teal" title={t("insights.recommendations")}>
+              {recommendations.map((r, i) => (
+                <li key={i} className="flex gap-2">
+                  <CheckCircle2
+                    className="mt-0.5 size-4 shrink-0 text-[var(--color-tone-teal)]"
+                    aria-hidden
+                  />
+                  <span>{line(r)}</span>
+                </li>
+              ))}
+            </Panel>
           ) : null}
         </div>
         {ads.length > 0 ? (
-          <section>
-            <h3 className="mb-2 text-xs font-medium uppercase text-muted-foreground">
-              {t("insights.ads")}
-            </h3>
-            <ul className="flex flex-col gap-2">
-              {ads.map((a, i) => (
-                <li key={i} className="flex flex-wrap items-start gap-2">
-                  <Megaphone className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-                  <span className="font-medium">{a.source ?? "—"}</span>
-                  {a.action ? <EnumBadge group="adAction" value={a.action} /> : null}
-                  {a.why ? <span className="text-muted-foreground">{a.why}</span> : null}
-                </li>
-              ))}
-            </ul>
-          </section>
+          <Panel tone="--color-tone-amber" title={t("insights.ads")}>
+            {ads.map((a, i) => (
+              <li key={i} className="flex flex-wrap items-start gap-2">
+                <Megaphone
+                  className="mt-0.5 size-4 shrink-0 text-[var(--color-tone-amber)]"
+                  aria-hidden
+                />
+                <span className="font-medium">{a.source ?? "—"}</span>
+                {a.action ? <EnumBadge group="adAction" value={a.action} /> : null}
+                {a.why ? <span className="text-muted-foreground">{a.why}</span> : null}
+              </li>
+            ))}
+          </Panel>
         ) : null}
         <p className="text-xs text-muted-foreground">
           <DateText value={insight.created_at} time />
         </p>
-      </CardContent>
+      </div>
     </Card>
+  );
+}
+
+/** Rangli bo'lim: muammolar (pushti), tavsiyalar (yashil), reklama (sariq). */
+function Panel({
+  tone,
+  title,
+  children,
+}: {
+  tone: string;
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section
+      className="rounded-xl border p-4"
+      style={{
+        background: `color-mix(in oklch, var(${tone}) 7%, transparent)`,
+        borderColor: `color-mix(in oklch, var(${tone}) 25%, transparent)`,
+      }}
+    >
+      <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        {title}
+      </h3>
+      <ul className="flex flex-col gap-2.5">{children}</ul>
+    </section>
   );
 }

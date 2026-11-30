@@ -16,11 +16,11 @@ export default function OffersPage() {
         { name: "active", kind: "bool" },
       ]}
       columns={[
-        { key: "code", kind: "mono" },
         { key: "kind", kind: "enum", enumGroup: "offerKind" },
         { key: "title", kind: "localized" },
         { key: "description", kind: "localized" },
         { key: "active", kind: "bool" },
+        { key: "code", kind: "mono" },
       ]}
       fields={[
         { name: "code", kind: "text", required: true, createOnly: true, hint: "page.codeHint" },

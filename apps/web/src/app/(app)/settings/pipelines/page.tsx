@@ -30,12 +30,12 @@ function StagesSection({ pipelineId }: { pipelineId: string }) {
           ) : null
         }
         columns={[
-          { key: "position", kind: "int" },
+          { key: "position", kind: "int", label: "field.sortOrder" },
           { key: "name", kind: "localized" },
-          { key: "code", kind: "mono" },
           { key: "kind", kind: "enum", enumGroup: "stageKind" },
           { key: "milestone", kind: "enum", enumGroup: "milestone" },
           { key: "probability", kind: "int" },
+          { key: "code", kind: "mono" },
         ]}
         fields={[
           { name: "code", kind: "text", required: true, createOnly: true },
@@ -49,7 +49,7 @@ function StagesSection({ pipelineId }: { pipelineId: string }) {
             hint: "settings.stageKindHint",
           },
           { name: "milestone", kind: "select", options: ENUMS.milestone, enumGroup: "milestone" },
-          { name: "position", kind: "int" },
+          { name: "position", kind: "int", label: "field.sortOrder" },
           { name: "probability", kind: "int", hint: "settings.probabilityHint" },
         ]}
         prepare={(body, mode) => (mode === "create" ? { ...body, pipeline_id: pipelineId } : body)}
@@ -74,17 +74,17 @@ export default function PipelinesPage() {
         ]}
         columns={[
           { key: "name", kind: "localized" },
-          { key: "code", kind: "mono" },
           { key: "kind", kind: "enum", enumGroup: "pipelineKind" },
           { key: "is_default", kind: "bool" },
-          { key: "position", kind: "int" },
+          { key: "position", kind: "int", label: "field.sortOrder" },
+          { key: "code", kind: "mono" },
         ]}
         fields={[
           { name: "code", kind: "text", required: true, createOnly: true },
           { name: "name", kind: "localized", required: true },
           { name: "kind", kind: "select", options: ENUMS.pipelineKind, enumGroup: "pipelineKind" },
           { name: "is_default", kind: "bool" },
-          { name: "position", kind: "int" },
+          { name: "position", kind: "int", label: "field.sortOrder" },
         ]}
         extraActions={(row) => (
           <Button

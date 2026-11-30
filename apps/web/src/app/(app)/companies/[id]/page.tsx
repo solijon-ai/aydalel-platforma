@@ -1,7 +1,17 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { Pencil, Plus } from "lucide-react";
+import {
+  Briefcase,
+  Globe,
+  Mail,
+  MapPin,
+  Pencil,
+  Phone,
+  Plus,
+  UserRound,
+  Users,
+} from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import * as React from "react";
 import { updateResource } from "@/api/client";
@@ -19,15 +29,17 @@ import {
   CardHeader,
   CardTitle,
   DescList,
-  PageHeader,
+  useDocumentTitle,
 } from "@/components/ui/misc";
 import { EmptyState, ErrorState, Spinner } from "@/components/ui/states";
 import { useToast } from "@/components/ui/toast";
 import { CF_PREFIX, collectCustom, spreadCustom } from "@/features/customFields";
 import { DuplicateLink, useCompanyFields } from "@/features/crm";
 import { DealCreateDialog } from "@/features/deals";
+import { DetailHero, HERO_GHOST_BUTTON, HERO_SOLID_BUTTON, HeroStat } from "@/features/detailHero";
 import { LoadMoreRow } from "@/components/data/ListState";
 import { useI18n } from "@/i18n/I18nProvider";
+import { formatPhone } from "@/lib/phone";
 
 export default function CompanyDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -46,6 +58,7 @@ export default function CompanyDetailPage() {
   const fields = useCompanyFields();
   const [editing, setEditing] = React.useState(false);
   const [newDeal, setNewDeal] = React.useState(false);
+  useDocumentTitle(company.data?.name ?? null);
 
   if (company.isPending) return <Spinner />;
   if (company.isError)
@@ -55,27 +68,98 @@ export default function CompanyDetailPage() {
   return (
     <div className="flex flex-col gap-4">
       <BackLink href="/companies" label={t("nav.companies")} />
-      <PageHeader
-        title={c.name}
-        description={c.inn ? `${t("field.inn")}: ${c.inn}` : undefined}
-        actions={
-          <>
+      <DetailHero glow="--color-tone-sky">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex min-w-0 items-center gap-4">
+            <span
+              aria-hidden
+              className="grid size-16 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[var(--color-tone-sky)] to-[var(--color-brand)] text-xl font-bold text-white shadow-lg ring-4 ring-white/15"
+            >
+              {String(c.name ?? "?")
+                .trim()
+                .slice(0, 2)
+                .toUpperCase()}
+            </span>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                {c.kind ? (
+                  <span className="rounded-full bg-white/15 px-2.5 py-1 font-semibold ring-1 ring-white/25">
+                    {te("contactKind", c.kind)}
+                  </span>
+                ) : null}
+                {c.inn ? (
+                  <span className="rounded-full bg-white/10 px-2.5 py-1 font-mono">
+                    {t("field.inn")}: {c.inn}
+                  </span>
+                ) : null}
+              </div>
+              <h1 className="mt-2 truncate text-3xl font-bold tracking-tight sm:text-4xl">
+                {c.name}
+              </h1>
+              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-white/80 [&_a]:font-medium [&_a]:text-white [&_a:hover]:underline">
+                {c.phone ? (
+                  <a href={`tel:${c.phone}`} className="flex items-center gap-1.5">
+                    <Phone className="size-4 text-[var(--color-tone-teal)]" aria-hidden />
+                    {formatPhone(c.phone)}
+                  </a>
+                ) : null}
+                {c.email ? (
+                  <a href={`mailto:${c.email}`} className="flex items-center gap-1.5">
+                    <Mail className="size-4 text-[var(--color-tone-sky)]" aria-hidden />
+                    {c.email}
+                  </a>
+                ) : null}
+                {c.website ? (
+                  <a
+                    href={c.website}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-1.5"
+                  >
+                    <Globe className="size-4 text-[var(--color-tone-violet)]" aria-hidden />
+                    {c.website.replace(/^https?:\/\//, "")}
+                  </a>
+                ) : null}
+              </div>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
             {can("deals.manage") ? (
-              <Button onClick={() => setNewDeal(true)}>
+              <Button className={HERO_SOLID_BUTTON} onClick={() => setNewDeal(true)}>
                 <Plus />
                 {t("deals.new")}
               </Button>
             ) : null}
             {can("crm.manage") ? (
-              <Button variant="outline" onClick={() => setEditing(true)}>
+              <Button
+                variant="outline"
+                className={HERO_GHOST_BUTTON}
+                onClick={() => setEditing(true)}
+              >
                 <Pencil />
                 {t("common.edit")}
               </Button>
             ) : null}
-          </>
-        }
-      />
-      <div className="grid gap-4 lg:grid-cols-3">
+          </div>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <HeroStat icon={Users} label={t("nav.contacts")} accent="var(--color-tone-sky)">
+            {contacts.isPending ? "…" : contacts.items.length}
+          </HeroStat>
+          {can("deals.read") ? (
+            <HeroStat icon={Briefcase} label={t("nav.deals")} accent="var(--color-brand-soft)">
+              {deals.isPending ? "…" : deals.items.length}
+            </HeroStat>
+          ) : null}
+          <HeroStat icon={MapPin} label={t("field.city")} accent="var(--color-tone-amber)">
+            {[c.city, c.country].filter(Boolean).join(", ") || "—"}
+          </HeroStat>
+          <HeroStat icon={UserRound} label={t("field.owner_id")} accent="var(--color-tone-teal)">
+            <MemberName id={c.owner_id} />
+          </HeroStat>
+        </div>
+      </DetailHero>
+      <div className="grid gap-4 xl:grid-cols-3">
         <Card>
           <CardHeader>
             <CardTitle>{t("common.details")}</CardTitle>
@@ -84,7 +168,7 @@ export default function CompanyDetailPage() {
             <DescList
               items={[
                 { label: t("field.kind"), value: c.kind ? te("contactKind", c.kind) : "—" },
-                { label: t("field.phone"), value: c.phone ?? "—" },
+                { label: t("field.phone"), value: formatPhone(c.phone) || "—" },
                 { label: t("field.email"), value: c.email ?? "—" },
                 {
                   label: t("field.website"),
@@ -121,7 +205,7 @@ export default function CompanyDetailPage() {
             />
           </CardContent>
         </Card>
-        <div className="flex flex-col gap-4 lg:col-span-2">
+        <div className="flex flex-col gap-4 xl:col-span-2">
           <Card>
             <CardHeader>
               <CardTitle>{t("nav.contacts")}</CardTitle>
@@ -135,7 +219,7 @@ export default function CompanyDetailPage() {
                 className="py-6"
               />
             ) : contacts.items.length === 0 ? (
-              <EmptyState className="py-6" />
+              <EmptyState size="sm" />
             ) : (
               <DataTable
                 rows={contacts.items}
@@ -143,7 +227,7 @@ export default function CompanyDetailPage() {
                 columns={[
                   { key: "full_name" },
                   { key: "position" },
-                  { key: "phone", kind: "mono" },
+                  { key: "phone", kind: "phone" },
                   { key: "email" },
                 ]}
               />
@@ -164,7 +248,7 @@ export default function CompanyDetailPage() {
                   className="py-6"
                 />
               ) : deals.items.length === 0 ? (
-                <EmptyState className="py-6" />
+                <EmptyState size="sm" />
               ) : (
                 <DataTable
                   rows={deals.items}

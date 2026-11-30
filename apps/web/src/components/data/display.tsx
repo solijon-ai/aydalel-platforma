@@ -89,10 +89,18 @@ const TONES: Record<string, "success" | "warning" | "danger" | "primary" | "defa
   low: "default",
 };
 
+/** Holat bo'lmagan qiymatlar (tur, kanal, bozor) — qiymatdan barqaror rang (har safar bir xil). */
+const CATEGORY_TONES = ["sky", "violet", "teal", "amber", "rose", "indigo"] as const;
+function categoryTone(value: string): (typeof CATEGORY_TONES)[number] {
+  let h = 0;
+  for (let i = 0; i < value.length; i++) h = (h * 31 + value.charCodeAt(i)) >>> 0;
+  return CATEGORY_TONES[h % CATEGORY_TONES.length] ?? "sky";
+}
+
 export function EnumBadge({ group, value }: { group: string; value: string | null | undefined }) {
   const { te } = useI18n();
   if (!value) return <>—</>;
-  return <Badge tone={TONES[value] ?? "default"}>{te(group, value)}</Badge>;
+  return <Badge tone={TONES[value] ?? categoryTone(value)}>{te(group, value)}</Badge>;
 }
 
 export function LocalizedText({ value }: { value: unknown }) {
