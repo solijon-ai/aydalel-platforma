@@ -32,7 +32,8 @@ ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL} \
     NEXT_PUBLIC_GTAG_ID=${NEXT_PUBLIC_GTAG_ID} \
     SITE_IMAGE_HOSTS=${SITE_IMAGE_HOSTS} \
     NEXT_TELEMETRY_DISABLED=1
-RUN corepack pnpm build
+# public/ bo'sh bo'lsa git uni saqlamaydi — keyingi bosqichdagi COPY uchun papka bo'lishi shart.
+RUN mkdir -p public && corepack pnpm build
 
 FROM node:24-alpine
 ENV NODE_ENV=production \
