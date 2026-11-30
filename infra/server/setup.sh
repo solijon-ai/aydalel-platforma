@@ -60,6 +60,8 @@ bantime = 1h
 EOF
 systemctl enable --now fail2ban >/dev/null 2>&1
 systemctl restart fail2ban
+# Qayta ishga tushgach socket bir necha soniyada paydo bo'ladi
+for _ in 1 2 3 4 5 6 7 8 9 10; do [ -S /var/run/fail2ban/fail2ban.sock ] && break; sleep 1; done
 fail2ban-client status sshd | tail -3 || true
 
 step "4. Avtomatik xavfsizlik yangilanishlari"
