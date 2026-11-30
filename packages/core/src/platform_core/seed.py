@@ -51,42 +51,42 @@ _SHARED_MARKETER = "marketolog@demo.test"
 DEMO_TENANTS: tuple[DemoTenant, ...] = (
     DemoTenant(
         slug="aydalel-demo",
-        name="Aydalel (demo)",
+        name="Aydalel Group",
         template="dealer_wholesale",
         owner=DemoMember(
-            "direktor@aydalel-demo.test", "Demo Direktor", ("owner",), telegram_id=990000001
+            "direktor@aydalel-demo.test", "Direktor", ("owner",), telegram_id=990000001
         ),
         staff=(
-            DemoMember("savdo@aydalel-demo.test", "Demo Savdo rahbari", ("sales_head",)),
+            DemoMember("savdo@aydalel-demo.test", "Savdo rahbari", ("sales_head",)),
             DemoMember(
                 "menejer1@aydalel-demo.test",
-                "Demo Menejer 1",
+                "Menejer 1",
                 ("manager",),
                 reports_to="savdo@aydalel-demo.test",
                 telegram_id=990000002,
             ),
             DemoMember(
                 "menejer2@aydalel-demo.test",
-                "Demo Menejer 2",
+                "Menejer 2",
                 ("manager",),
                 reports_to="savdo@aydalel-demo.test",
             ),
-            DemoMember("buxgalter@aydalel-demo.test", "Demo Buxgalter", ("accountant",)),
+            DemoMember("buxgalter@aydalel-demo.test", "Buxgalter", ("accountant",)),
             DemoMember(
-                "ombor@aydalel-demo.test", "Demo Omborchi", ("warehouse",), telegram_id=990000003
+                "ombor@aydalel-demo.test", "Omborchi", ("warehouse",), telegram_id=990000003
             ),
-            DemoMember(_SHARED_MARKETER, "Demo Marketolog", ("marketer",)),
+            DemoMember(_SHARED_MARKETER, "Marketolog", ("marketer",)),
         ),
     ),
     DemoTenant(
         slug="oquv-markazi-demo",
-        name="O'quv markazi (demo)",
+        name="O'quv markazi",
         template="services",
-        owner=DemoMember("rahbar@oquv-demo.test", "Demo Rahbar", ("owner",)),
+        owner=DemoMember("rahbar@oquv-demo.test", "Rahbar", ("owner",)),
         staff=(
-            DemoMember("qabul@oquv-demo.test", "Demo Qabulxona", ("receptionist",)),
-            DemoMember("ustoz@oquv-demo.test", "Demo Ustoz", ("specialist",)),
-            DemoMember(_SHARED_MARKETER, "Demo Marketolog", ("receptionist",)),
+            DemoMember("qabul@oquv-demo.test", "Qabulxona", ("receptionist",)),
+            DemoMember("ustoz@oquv-demo.test", "Ustoz", ("specialist",)),
+            DemoMember(_SHARED_MARKETER, "Marketolog", ("receptionist",)),
         ),
     ),
 )

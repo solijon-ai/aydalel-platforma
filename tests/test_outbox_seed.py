@@ -171,7 +171,7 @@ async def test_seed_demo_creates_two_industries_and_is_idempotent(
     assert me["permissions"]["catalog.read"] == "all"
     assert "finance.view_margin" not in me["permissions"]
     items = (await client.get(f"{API}/members", headers=headers)).json()["items"]
-    assert [m["display_name"] for m in items] == ["Demo Menejer 1"]
+    assert [m["display_name"] for m in items] == ["Menejer 1"]
     assert items[0]["reports_to_id"] is not None
 
     # Ikkala kompaniyada ishlaydigan marketolog tenant tanlashi kerak.
