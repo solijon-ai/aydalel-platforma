@@ -94,3 +94,45 @@ describe("lug'at: yangi bo'limlar har tilda to'liq", () => {
     }
   });
 });
+
+describe("qidiruv tizimlari uchun tuzilgan ma'lumot", () => {
+  it("FAQPage: faqat to'liq savol-javoblar, bo'sh ro'yxatda null", async () => {
+    const { faqJsonLd } = await import("@/lib/seo");
+    expect(faqJsonLd([])).toBeNull();
+    expect(faqJsonLd([{ q: " ", a: "x" }])).toBeNull();
+    expect(
+      faqJsonLd([
+        { q: "Yetkazib berasizmi?", a: "Ha, butun O'zbekiston bo'ylab." },
+        { q: "", a: "tashlab yuboriladi" },
+      ]),
+    ).toEqual({
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: [
+        {
+          "@type": "Question",
+          name: "Yetkazib berasizmi?",
+          acceptedAnswer: { "@type": "Answer", text: "Ha, butun O'zbekiston bo'ylab." },
+        },
+      ],
+    });
+  });
+
+  it("tasdiqlash kodlari muhitdan o'qiladi, bo'lmasa undefined", async () => {
+    const { siteVerification } = await import("@/lib/seo");
+    const saved = { ...process.env };
+    delete process.env.GOOGLE_SITE_VERIFICATION;
+    delete process.env.YANDEX_VERIFICATION;
+    delete process.env.BING_VERIFICATION;
+    expect(siteVerification()).toBeUndefined();
+    process.env.GOOGLE_SITE_VERIFICATION = "g-code";
+    process.env.YANDEX_VERIFICATION = "y-code";
+    process.env.BING_VERIFICATION = "b-code";
+    expect(siteVerification()).toEqual({
+      google: "g-code",
+      yandex: "y-code",
+      other: { "msvalidate.01": "b-code" },
+    });
+    process.env = saved;
+  });
+});

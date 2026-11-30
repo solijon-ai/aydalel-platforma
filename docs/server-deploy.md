@@ -98,6 +98,23 @@ make prod-platform-admin EMAIL=direktor@aydalel.uz
 
 Qolgan ulanishlar (Meta, Payme, Click, 1C): `docs/ishga-tushirish.md`, 2-bo'lim.
 
+## 6a. Qidiruv tizimlari (SEO)
+
+Sayt sitemap (`/sitemap.xml`), robots, canonical, 5 tilda hreflang va JSON-LD (Organization,
+LocalBusiness, WebSite, FAQPage, Product) ni o'zi beradi. Qidiruvda chiqishi uchun:
+
+1. **Google Search Console** (search.google.com/search-console): "URL prefix" → `https://aydalel.uz`,
+   tasdiqlash usuli "HTML tag" → `content="..."` qiymatini `.env.prod`dagi `GOOGLE_SITE_VERIFICATION` ga
+   yozing, `docker compose --env-file .env.prod -f infra/compose.prod.yaml up -d site`, so'ng "Verify".
+   Keyin Sitemaps → `https://aydalel.uz/sitemap.xml`.
+2. **Yandex Webmaster** (webmaster.yandex.ru): xuddi shunday, `YANDEX_VERIFICATION`.
+3. **Bing Webmaster** (ixtiyoriy): `BING_VERIFICATION`.
+4. **Google Business Profile** (business.google.com): kompaniya kartasi va xaritadagi joy — "granit plitka
+   Navoiy" kabi mahalliy qidiruvlarda eng ko'p ta'sir qiladi. Yandex Biznes ham xuddi shunday.
+5. **Panelda to'ldiring** (Marketing → Sayt kontenti): telefonlar, manzil, xarita nuqtasi, ijtimoiy
+   tarmoqlar, logotip — bular JSON-LD ga tushadi. Katalogga mahsulotlarni rasm va tavsif bilan qo'shing:
+   har biriga alohida sahifa va sitemap yozuvi yaratiladi.
+
 ## 7. Zaxira
 
 `make server-setup` zaxira jadvalini o'zi qo'yadi (1-bo'lim). Qo'lda: `make prod-backup`.

@@ -20,7 +20,7 @@ import { getDictionary } from "@/lib/i18n";
 import { isLocale, LOCALES, type Locale } from "@/lib/i18n/locales";
 import { siteName } from "@/lib/site";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
-import { alternates, organizationJsonLd, social } from "@/lib/seo";
+import { alternates, organizationJsonLd, siteVerification, social } from "@/lib/seo";
 
 export const dynamicParams = false;
 export const revalidate = 300;
@@ -53,6 +53,7 @@ export async function generateMetadata({
     // Standart ulashish rasmi shu yerda; ichki sahifalar o'z `social(...)` ini beradi
     ...social(lang, "", `${name} — ${dict.meta.title}`, dict.meta.description, name),
     formatDetection: { telephone: false },
+    verification: siteVerification(),
   };
 }
 

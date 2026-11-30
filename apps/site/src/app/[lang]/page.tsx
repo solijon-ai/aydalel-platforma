@@ -5,6 +5,7 @@ import { CalculatorSection, type CalculatorProduct } from "@/components/Calculat
 import { ConfiguratorBar } from "@/components/home/ConfiguratorBar";
 import { StoneGallery } from "@/components/home/StoneGallery";
 import { StoneFilm } from "@/components/home/StoneFilm";
+import { JsonLd } from "@/components/JsonLd";
 import { LeadForm } from "@/components/LeadForm";
 import {
   Contacts,
@@ -34,6 +35,7 @@ import {
 } from "@/lib/content";
 import { getDictionary } from "@/lib/i18n";
 import { INTL_LOCALE, isLocale } from "@/lib/i18n/locales";
+import { faqJsonLd } from "@/lib/seo";
 import { hasModule } from "@/lib/site";
 
 export const revalidate = 300;
@@ -210,6 +212,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       ) : null}
 
       <Faq title={faq.title} eyebrow={dict.eyebrows.faq} items={faq.items} />
+      {faqJsonLd(faq.items) ? <JsonLd data={faqJsonLd(faq.items)} /> : null}
       <Contacts lang={lang} dict={dict} settings={settings} />
 
       {stoneTools ? (

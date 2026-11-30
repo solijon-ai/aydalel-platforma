@@ -200,6 +200,10 @@ services:
     environment:
       API_URL: http://api:8000
       SITE_TENANT_SLUG: ${SITE_TENANT_SLUG:-aydalel}
+      # Qidiruv tizimlarida saytni tasdiqlash (Google Search Console, Yandex Webmaster, Bing)
+      GOOGLE_SITE_VERIFICATION: ${GOOGLE_SITE_VERIFICATION:-}
+      YANDEX_VERIFICATION: ${YANDEX_VERIFICATION:-}
+      BING_VERIFICATION: ${BING_VERIFICATION:-}
     restart: unless-stopped
     logging: *logging
     depends_on:

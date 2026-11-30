@@ -96,7 +96,8 @@ export function organizationJsonLd(name: string, settings: SiteSettings, lang: L
     name,
     url,
     ...(settings.legalName ? { legalName: settings.legalName } : {}),
-    ...(settings.logoUrl ? { logo: settings.logoUrl } : {}),
+    // Logotip yuklanmagan bo'lsa — sayt belgisi (Google bilim paneli uchun logo kerak)
+    logo: settings.logoUrl || `${siteUrl}/icon.svg`,
     ...(sameAs.length ? { sameAs } : {}),
   };
   const business: Record<string, unknown> = {
@@ -121,7 +122,46 @@ export function organizationJsonLd(name: string, settings: SiteSettings, lang: L
       : {}),
     ...(settings.logoUrl ? { image: settings.logoUrl } : {}),
   };
-  return { "@context": "https://schema.org", "@graph": [organization, business] };
+  const website: Record<string, unknown> = {
+    "@type": "WebSite",
+    "@id": `${siteUrl}/#website`,
+    name,
+    url: siteUrl,
+    inLanguage: lang,
+    publisher: { "@id": `${siteUrl}/#organization` },
+  };
+  return { "@context": "https://schema.org", "@graph": [organization, business, website] };
+}
+
+/** Ko'p beriladigan savollar — qidiruvda savol-javob ko'rinishi (FAQPage). */
+export function faqJsonLd(items: { q: string; a: string }[]): unknown | null {
+  const valid = items.filter((i) => i.q.trim() && i.a.trim());
+  if (!valid.length) return null;
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: valid.map((i) => ({
+      "@type": "Question",
+      name: i.q,
+      acceptedAnswer: { "@type": "Answer", text: i.a },
+    })),
+  };
+}
+
+/**
+ * Qidiruv tizimlarida saytni tasdiqlash kodlari (Google Search Console, Yandex Webmaster, Bing).
+ * Serverda o'qiladi (ISR qayta yig'ishda ham), shuning uchun kodni o'zgartirish uchun build shart emas.
+ */
+export function siteVerification(): Metadata["verification"] {
+  const google = process.env.GOOGLE_SITE_VERIFICATION?.trim();
+  const yandex = process.env.YANDEX_VERIFICATION?.trim();
+  const bing = process.env.BING_VERIFICATION?.trim();
+  if (!google && !yandex && !bing) return undefined;
+  return {
+    ...(google ? { google } : {}),
+    ...(yandex ? { yandex } : {}),
+    ...(bing ? { other: { "msvalidate.01": bing } } : {}),
+  };
 }
 
 export function productJsonLd(input: {
