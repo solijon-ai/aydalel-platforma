@@ -69,7 +69,7 @@ Jamoa boshqa stekni tanlasa, shu faylni yangilang. Stekni vazifa o'rtasida o'zga
 /docs             Qo'shimcha hujjatlar, ADR (arxitektura qarorlari)
 ```
 
-Hozirgi holat: 7.19-bo'limning **barcha 9 qadami qurilgan** (backend, `apps/web`, `apps/site`, `apps/tma`, `connectors/`). Botlar alohida jarayon emas — API'dagi webhooklar. Arxitektura qarorlari: `docs/adr/0001`, `0002`. Pilotdan oldingi tashqi ishlar: `docs/ishga-tushirish.md`.
+Hozirgi holat: 7.19-bo'limning **barcha 9 qadami qurilgan** (backend, `apps/web`, `apps/site`, `apps/tma`, `connectors/`). Botlar alohida jarayon emas — API'dagi webhooklar. Arxitektura qarorlari: `docs/adr/0001`, `0002`. Pilotdan oldingi tashqi ishlar: `docs/ishga-tushirish.md`. Serverga o'rnatish (aydalel.uz, aydalel.com): `docs/server-deploy.md`.
 
 ---
 
@@ -480,6 +480,10 @@ make seed-demo    # ikkita demo tenant: Aydalel shabloni va xizmat ko'rsatish sh
 make platform-admin EMAIL=ism@kompaniya.uz   # platforma admini (super admin) tayinlash, faqat serverda
 make backup       # shifrlangan zaxira olish
 make backup-test  # zaxiradan tiklash sinovi
+make prod-up      # serverda: build + ishga tushirish (.env.prod, infra/compose.prod.yaml)
+make prod-create-tenant OWNER_EMAIL=... OWNER_NAME="..."   # serverda kompaniya ochish (vaqtinchalik parol chiqadi)
+make prod-platform-admin EMAIL=...  # serverda platforma admini
+make prod-backup  # serverda zaxira
 ```
 (Buyruqlar `Makefile`da; yangisini qo'shsangiz shu ro'yxatni yangilang. Windows'da `make` o'rniga `./make.ps1 <buyruq>`.)
 

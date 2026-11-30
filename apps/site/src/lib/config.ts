@@ -12,10 +12,10 @@ export const serverApiUrl = trimSlash(
 export const publicApiUrl = trimSlash(process.env.NEXT_PUBLIC_API_URL || DEFAULT_API);
 
 export const tenantSlug =
-  process.env.SITE_TENANT_SLUG || process.env.NEXT_PUBLIC_SITE_TENANT_SLUG || "aydalel-demo";
+  process.env.SITE_TENANT_SLUG || process.env.NEXT_PUBLIC_SITE_TENANT_SLUG || "aydalel";
 /** Brauzer uchun (NEXT_PUBLIC_*) — build paytida koddagi qiymatga almashtiriladi. */
 export const publicTenantSlug =
-  process.env.NEXT_PUBLIC_SITE_TENANT_SLUG || process.env.SITE_TENANT_SLUG || "aydalel-demo";
+  process.env.NEXT_PUBLIC_SITE_TENANT_SLUG || process.env.SITE_TENANT_SLUG || "aydalel";
 
 export const siteUrl = trimSlash(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3001");
 export const mediaUrl = trimSlash(process.env.NEXT_PUBLIC_MEDIA_URL || "");

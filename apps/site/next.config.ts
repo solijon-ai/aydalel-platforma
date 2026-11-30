@@ -39,6 +39,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Docker obrazi uchun: .next/standalone (infra/docker/next.Dockerfile)
+  output: "standalone",
   poweredByHeader: false,
   reactStrictMode: true,
   images: {

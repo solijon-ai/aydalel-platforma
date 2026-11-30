@@ -1,0 +1,246 @@
+# Server (production): docker compose --env-file .env.prod -f infra/compose.prod.yaml up -d --build --wait
+# Batafsil: docs/server-deploy.md. Tashqariga faqat Caddy (80, 443) ochiq; qolganlari ichki tarmoqda.
+name: aydalel
+
+x-app-env: &app-env
+  ENV: prod
+  DATABASE_URL: postgresql+asyncpg://app_user:${APP_USER_PASSWORD}@postgres:5432/platform
+  DATABASE_OWNER_URL: postgresql+asyncpg://app_owner:${APP_OWNER_PASSWORD}@postgres:5432/platform
+  DATABASE_WORKER_URL: postgresql+asyncpg://app_worker:${APP_WORKER_PASSWORD}@postgres:5432/platform
+  REDIS_URL: redis://redis:6379/0
+  JWT_SECRET: ${JWT_SECRET:?JWT_SECRET kerak}
+  MASTER_KEY: ${MASTER_KEY:?MASTER_KEY kerak}
+  STAFF_BOT_TOKEN: ${STAFF_BOT_TOKEN:-}
+  STAFF_BOT_USERNAME: ${STAFF_BOT_USERNAME:-}
+  CORS_ORIGINS: ${CORS_ORIGINS:?CORS_ORIGINS kerak}
+  COOKIE_SECURE: "true"
+  # Ilova oldida bitta proksi (Caddy)
+  TRUSTED_PROXY_COUNT: "1"
+  PUBLIC_API_URL: https://${API_DOMAIN}
+  TMA_URL: https://${TMA_DOMAIN}
+  SITE_URL: ${SITE_URL:?SITE_URL kerak}
+  MEDIA_PUBLIC_URL: https://${MEDIA_DOMAIN}/${S3_BUCKET:-platform}
+  FILE_STORAGE: s3
+  S3_ENDPOINT: http://minio:9000
+  S3_BUCKET: ${S3_BUCKET:-platform}
+  S3_ACCESS_KEY: ${MINIO_ROOT_USER}
+  S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
+  CLAMAV_HOST: clamav
+  LLM_API_KEY: ${LLM_API_KEY:-}
+
+x-app: &app
+  build:
+    context: ..
+    dockerfile: infra/docker/python.Dockerfile
+  image: aydalel/backend:latest
+  environment: *app-env
+  restart: unless-stopped
+  logging: &logging
+    driver: json-file
+    options: { max-size: "20m", max-file: "5" }
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:?POSTGRES_SUPERUSER_PASSWORD kerak}
+      APP_OWNER_PASSWORD: ${APP_OWNER_PASSWORD:?APP_OWNER_PASSWORD kerak}
+      APP_USER_PASSWORD: ${APP_USER_PASSWORD:?APP_USER_PASSWORD kerak}
+      APP_WORKER_PASSWORD: ${APP_WORKER_PASSWORD:?APP_WORKER_PASSWORD kerak}
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d platform"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+    logging: *logging
+
+  redis:
+    image: redis:8-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+    logging: *logging
+
+  minio:
+    image: ${MINIO_IMAGE:-minio/minio:RELEASE.2025-04-22T22-12-26Z}
+    command: ["server", "/data"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?MINIO_ROOT_USER kerak}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?MINIO_ROOT_PASSWORD kerak}
+      # Server tomonda shifrlash (SSE-S3) uchun kalit: nom:base64(32 bayt)
+      MINIO_KMS_SECRET_KEY: ${MINIO_KMS_SECRET_KEY:?MINIO_KMS_SECRET_KEY kerak}
+    volumes:
+      - miniodata:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+    logging: *logging
+
+  minio-init:
+    image: ${MC_IMAGE:-minio/mc:RELEASE.2025-04-16T18-13-26Z}
+    entrypoint: ["/bin/sh", "/init.sh"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      S3_BUCKET: ${S3_BUCKET:-platform}
+    volumes:
+      - ./minio/init.sh:/init.sh:ro
+    depends_on:
+      minio: { condition: service_healthy }
+    restart: "no"
+
+  clamav:
+    image: clamav/clamav:1.4
+    volumes:
+      - clamavdata:/var/lib/clamav
+    healthcheck:
+      test: ["CMD", "clamdcheck.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 20
+      start_period: 300s
+    restart: unless-stopped
+    logging: *logging
+
+  migrate:
+    <<: *app
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    <<: *app
+    command:
+      - uvicorn
+      - platform_api.main:app
+      - --host=0.0.0.0
+      - --port=8000
+      - --workers=${API_WORKERS:-2}
+      # Mijoz IP'si X-Forwarded-For'dan ilovaning o'zida olinadi (TRUSTED_PROXY_COUNT=1)
+      - --no-proxy-headers
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+      minio-init: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  worker:
+    <<: *app
+    command: ["celery", "-A", "platform_workers.celery_app", "worker", "--loglevel=INFO", "--concurrency=${WORKER_CONCURRENCY:-2}"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  # Rejali vazifalar: faqat bitta nusxa.
+  beat:
+    <<: *app
+    command: ["celery", "-A", "platform_workers.celery_app", "beat", "--loglevel=INFO"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  web:
+    build:
+      context: ..
+      dockerfile: infra/docker/next.Dockerfile
+      args:
+        APP: web
+        NEXT_PUBLIC_API_URL: ""
+        API_PROXY_TARGET: http://api:8000
+    image: aydalel/web:latest
+    restart: unless-stopped
+    logging: *logging
+    depends_on:
+      api: { condition: service_healthy }
+
+  site:
+    build:
+      context: ..
+      dockerfile: infra/docker/next.Dockerfile
+      args:
+        APP: site
+        NEXT_PUBLIC_API_URL: https://${API_DOMAIN}
+        NEXT_PUBLIC_SITE_URL: ${SITE_URL}
+        NEXT_PUBLIC_SITE_TENANT_SLUG: ${SITE_TENANT_SLUG:-aydalel}
+        NEXT_PUBLIC_SITE_NAME: ${SITE_NAME:-Aydalel Group}
+        NEXT_PUBLIC_MEDIA_URL: https://${MEDIA_DOMAIN}/${S3_BUCKET:-platform}
+        NEXT_PUBLIC_META_PIXEL_ID: ${META_PIXEL_ID:-}
+        NEXT_PUBLIC_GTAG_ID: ${GTAG_ID:-}
+        SITE_IMAGE_HOSTS: ${MEDIA_DOMAIN}
+    image: aydalel/site:latest
+    environment:
+      API_URL: http://api:8000
+      SITE_TENANT_SLUG: ${SITE_TENANT_SLUG:-aydalel}
+    restart: unless-stopped
+    logging: *logging
+    depends_on:
+      api: { condition: service_healthy }
+
+  caddy:
+    build:
+      context: ..
+      dockerfile: infra/docker/caddy.Dockerfile
+    image: aydalel/caddy:latest
+    environment:
+      ACME_EMAIL: ${ACME_EMAIL:?ACME_EMAIL kerak}
+      SITE_DOMAINS: ${SITE_DOMAINS:?SITE_DOMAINS kerak}
+      SITE_WWW_DOMAINS: ${SITE_WWW_DOMAINS:?SITE_WWW_DOMAINS kerak}
+      PANEL_DOMAIN: ${PANEL_DOMAIN:?PANEL_DOMAIN kerak}
+      API_DOMAIN: ${API_DOMAIN:?API_DOMAIN kerak}
+      TMA_DOMAIN: ${TMA_DOMAIN:?TMA_DOMAIN kerak}
+      MEDIA_DOMAIN: ${MEDIA_DOMAIN:?MEDIA_DOMAIN kerak}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - caddydata:/data
+      - caddyconfig:/config
+    restart: unless-stopped
+    logging: *logging
+    depends_on:
+      - web
+      - site
+      - api
+
+  backup:
+    profiles: ["tools"]
+    build:
+      context: ./backup
+    environment:
+      PGHOST: postgres
+      PGUSER: postgres
+      PGPASSWORD: ${POSTGRES_SUPERUSER_PASSWORD}
+      PGDATABASE: platform
+      BACKUP_PASSPHRASE: ${BACKUP_PASSPHRASE:?BACKUP_PASSPHRASE kerak}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-30}
+    volumes:
+      - ${BACKUP_DIR:-../backups}:/backups
+    depends_on:
+      postgres: { condition: service_healthy }
+
+volumes:
+  pgdata:
+  redisdata:
+  miniodata:
+  clamavdata:
+  caddydata:
+  caddyconfig:

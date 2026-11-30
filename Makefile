@@ -1,7 +1,7 @@
 # Windows'da make yo'q bo'lsa: ./make.ps1 <buyruq>
 COMPOSE = docker compose --env-file .env -f infra/compose.yaml
 
-.PHONY: dev infra down test lint fmt migrate seed-demo backup backup-test platform-admin
+.PHONY: dev infra down test lint fmt migrate seed-demo backup backup-test platform-admin \n	prod-up prod-down prod-logs prod-create-tenant prod-platform-admin prod-backup prod-backup-test
 
 dev:            ## barcha xizmatlar (baza, Redis, API, worker)
 	$(COMPOSE) --profile app up -d --build --wait
@@ -39,3 +39,29 @@ backup:
 
 backup-test:
 	$(COMPOSE) --profile tools run --rm --build backup restore_test.sh
+
+# --- Server (production): .env.prod va infra/compose.prod.yaml. Batafsil: docs/server-deploy.md ---
+PROD = docker compose --env-file .env.prod -f infra/compose.prod.yaml
+CLI = $(PROD) run --rm --no-deps api python -m platform_core.cli
+
+prod-up:        ## build + ishga tushirish (migratsiya o'zi bajariladi)
+	$(PROD) up -d --build --wait
+
+prod-down:
+	$(PROD) down
+
+prod-logs:
+	$(PROD) logs -f --tail=200 $(S)
+
+# Kompaniyani ochish (bir marta): make prod-create-tenant OWNER_EMAIL=direktor@aydalel.uz OWNER_NAME="Ism Familiya"
+prod-create-tenant:
+	$(CLI) create-tenant --name "$(or $(NAME),Aydalel Group)" --slug "$(or $(SLUG),aydalel)" 		--template dealer_wholesale --owner-name "$(OWNER_NAME)" --owner-email "$(OWNER_EMAIL)"
+
+prod-platform-admin:
+	$(CLI) platform-admin --email $(EMAIL)
+
+prod-backup:
+	$(PROD) --profile tools run --rm --build backup backup.sh
+
+prod-backup-test:
+	$(PROD) --profile tools run --rm --build backup restore_test.sh

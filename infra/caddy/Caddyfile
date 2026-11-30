@@ -1,0 +1,66 @@
+# Domenlar .env.prod dan olinadi (SITE_DOMAINS, PANEL_DOMAIN, API_DOMAIN, TMA_DOMAIN, MEDIA_DOMAIN).
+# Caddy sertifikatlarni Let's Encrypt'dan o'zi oladi va yangilaydi (80 va 443 portlar ochiq bo'lishi shart).
+{
+	email {$ACME_EMAIL}
+}
+
+(common) {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=63072000; includeSubDomains"
+		-Server
+	}
+	log {
+		output stdout
+		format json
+	}
+}
+
+# www -> asosiy domen
+{$SITE_WWW_DOMAINS} {
+	redir https://{labels.1}.{labels.0}{uri} permanent
+}
+
+# Kompaniya sayti (aydalel.uz, aydalel.com)
+{$SITE_DOMAINS} {
+	import common
+	reverse_proxy site:3000
+}
+
+# Veb-panel. API so'rovlari panelning o'zi orqali (refresh cookie bir xil domenda qoladi).
+{$PANEL_DOMAIN} {
+	import common
+	reverse_proxy web:3000
+}
+
+# API: webhooklar (Telegram, Meta, Payme, Click) va saytning formalari.
+{$API_DOMAIN} {
+	import common
+	reverse_proxy api:8000
+}
+
+# Telegram Mini App: statik fayllar, API shu domen orqali.
+{$TMA_DOMAIN} {
+	import common
+	handle /api/* {
+		reverse_proxy api:8000
+	}
+	handle {
+		root * /srv/tma
+		try_files {path} /index.html
+		file_server
+	}
+}
+
+# Ommaviy mahsulot rasmlari: faqat tenants/<id>/public/ ostidagi fayllar, faqat o'qish.
+{$MEDIA_DOMAIN} {
+	import common
+	@public {
+		method GET HEAD
+		path_regexp ^/[a-z0-9.-]+/tenants/[0-9a-f-]+/public/
+	}
+	handle @public {
+		reverse_proxy minio:9000
+	}
+	respond 404
+}

@@ -5,7 +5,7 @@ tegishli funksiya o'chiq turadi (qolgan tizim ishlayveradi).
 
 ## 1. Server va qonunchilik
 
-- [ ] O'zbekistondagi server (PostgreSQL 18, Redis, MinIO, ClamAV) — `infra/compose.yaml` asos.
+- [ ] O'zbekistondagi server (PostgreSQL 18, Redis, MinIO, ClamAV) — `infra/compose.prod.yaml`, qadamlar: `docs/server-deploy.md`.
 - [ ] Baza shaxsga doir ma'lumotlar davlat reyestrida ro'yxatdan o'tkaziladi (CLAUDE.md 4.8).
 - [ ] HTTPS (TLS 1.2+), `COOKIE_SECURE=true`, `ENV=prod`, yangi `JWT_SECRET` va `MASTER_KEY`.
 - [ ] Fayl ombori: `FILE_STORAGE=s3`, `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`; `platform` bucket oldindan yaratiladi.

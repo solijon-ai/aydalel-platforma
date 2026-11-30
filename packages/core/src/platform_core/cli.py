@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import secrets
 import sys
 
 from platform_core.errors import AppError
@@ -129,14 +130,24 @@ async def _create_tenant(args: argparse.Namespace) -> str:
         lookup = AccountLookup.email(args.owner_email)
     else:
         lookup = AccountLookup.phone(args.owner_phone)
+    # Email/telefon bilan kiradigan egaga bir martalik vaqtinchalik parol (faqat yangi shaxsga
+    # qo'yiladi). Telegram orqali kiradigan egaga parol kerak emas.
+    password = None if lookup.kind == "tg" else secrets.token_urlsafe(12)
     created = await tenants.provision_tenant(
         name=args.name,
         slug=args.slug,
         template_key=args.template,
         owner=lookup,
         owner_name=args.owner_name,
+        owner_password=password,
     )
-    return f"Tenant yaratildi: {created.tenant_id}"
+    result = f"Tenant yaratildi: {created.tenant_id}"
+    if password is not None:
+        result += (
+            f"\nEgasining vaqtinchalik paroli (faqat yangi shaxs uchun, bir marta ko'rsatiladi): "
+            f"{password}\nKirgandan keyin Profil → Parol bo'limida almashtiring va 2FA'ni yoqing."
+        )
+    return result
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -35,7 +35,7 @@ API ishlamasa ham sayt ochiladi va build o'tadi: katalog bo'sh, matnlar standart
 | -------------------------------------------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `API_URL`                                          | `http://127.0.0.1:8010` | serverdan (SSR/ISR, sitemap) API manzili                                                                   |
 | `NEXT_PUBLIC_API_URL`                              | `http://127.0.0.1:8010` | brauzerdan (formalar, kalkulyator, tashrif). Sayt domeni API'ning `CORS_ORIGINS` ro'yxatida bo'lishi shart |
-| `SITE_TENANT_SLUG`, `NEXT_PUBLIC_SITE_TENANT_SLUG` | `aydalel-demo`          | kompaniya (tenant) slug'i                                                                                  |
+| `SITE_TENANT_SLUG`, `NEXT_PUBLIC_SITE_TENANT_SLUG` | `aydalel`               | kompaniya (tenant) slug'i (lokal demo: `aydalel-demo`)                                                     |
 | `NEXT_PUBLIC_SITE_URL`                             | `http://localhost:3001` | canonical, hreflang, sitemap, JSON-LD uchun ommaviy manzil; `https://` bo'lsa HSTS yoqiladi                |
 | `NEXT_PUBLIC_MEDIA_URL`                            | —                       | mahsulot rasmlari kalitlari shu manzilga qo'shiladi (S3/MinIO ommaviy bucket yoki CDN)                     |
 | `SITE_IMAGE_HOSTS`                                 | —                       | next/image optimallashtiradigan qo'shimcha hostlar (vergul bilan)                                          |

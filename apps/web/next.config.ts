@@ -15,6 +15,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Docker obrazi uchun: .next/standalone (infra/docker/next.Dockerfile)
+  output: "standalone",
   reactStrictMode: true,
   poweredByHeader: false,
   // `next dev` AGENTS.md faylini yaratmasin (loyiha qoidalari CLAUDE.md da).
