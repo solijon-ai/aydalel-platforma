@@ -1,7 +1,8 @@
 # Windows'da make yo'q bo'lsa: ./make.ps1 <buyruq>
 COMPOSE = docker compose --env-file .env -f infra/compose.yaml
 
-.PHONY: dev infra down test lint fmt migrate seed-demo backup backup-test platform-admin \n	prod-up prod-down prod-logs prod-create-tenant prod-platform-admin prod-backup prod-backup-test
+.PHONY: dev infra down test lint fmt migrate seed-demo backup backup-test platform-admin \
+	prod-up prod-down prod-logs prod-create-tenant prod-platform-admin prod-backup prod-backup-test server-setup
 
 dev:            ## barcha xizmatlar (baza, Redis, API, worker)
 	$(COMPOSE) --profile app up -d --build --wait
@@ -65,3 +66,7 @@ prod-backup:
 
 prod-backup-test:
 	$(PROD) --profile tools run --rm --build backup restore_test.sh
+
+# Serverni bir marta sozlash: vaqt zonasi, faervol, fail2ban, yangilanishlar, swap, zaxira jadvali
+server-setup:
+	bash infra/server/setup.sh

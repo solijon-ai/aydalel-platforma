@@ -484,6 +484,7 @@ make prod-up      # serverda: build + ishga tushirish (.env.prod, infra/compose.
 make prod-create-tenant OWNER_EMAIL=... OWNER_NAME="..."   # serverda kompaniya ochish (vaqtinchalik parol chiqadi)
 make prod-platform-admin EMAIL=...  # serverda platforma admini
 make prod-backup  # serverda zaxira
+make server-setup # serverni bir marta sozlash: vaqt zonasi, faervol, fail2ban, swap, zaxira jadvali
 ```
 (Buyruqlar `Makefile`da; yangisini qo'shsangiz shu ro'yxatni yangilang. Windows'da `make` o'rniga `./make.ps1 <buyruq>`.)
 

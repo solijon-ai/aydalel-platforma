@@ -24,6 +24,17 @@ Demo ma'lumot serverga tushmaydi: `ENV=prod` da `seed-demo` ishlamaydi, kompaniy
 - Ubuntu 24.04, Docker Engine + compose plugin, `git`, `make`.
 - Faervol: faqat 22 (SSH, kalit bilan), 80, 443 (TCP) va 443 (UDP).
 
+### Server sozlamalari (bir marta)
+
+```bash
+make server-setup
+```
+
+Vaqt zonasi `Asia/Tashkent` va NTP, faervol (faqat 22/80/443), fail2ban (SSH), avtomatik xavfsizlik
+yangilanishlari (qayta yuklashsiz), 4 GB swap, log hajmi cheklovi va rejali ishlar (`/etc/cron.d/aydalel`,
+Toshkent vaqti): 02:30 baza zaxirasi, 03:00 fayllar ombori zaxirasi, yakshanba 04:00 eski obrazlarni
+tozalash, har oyning 1-sanasi 05:00 tiklash sinovi. Log: `/var/log/aydalel-backup.log`.
+
 ## 2. DNS
 
 Domen panelida A-yozuvlar (server IP):
@@ -89,13 +100,9 @@ Qolgan ulanishlar (Meta, Payme, Click, 1C): `docs/ishga-tushirish.md`, 2-bo'lim.
 
 ## 7. Zaxira
 
-```bash
-# crontab -e  (har kuni 02:30)
-30 2 * * * cd /opt/aydalel && make prod-backup >> /var/log/aydalel-backup.log 2>&1
-```
-
-`BACKUP_DIR` dagi fayllarni boshqa joyga (boshqa server yoki ombor) nusxalang. Oyiga bir marta
-`make prod-backup-test`. Fayl ombori (`storagedata` volume) ham alohida zaxiralanadi.
+`make server-setup` zaxira jadvalini o'zi qo'yadi (1-bo'lim). Qo'lda: `make prod-backup`.
+`BACKUP_DIR` dagi fayllarni boshqa joyga (boshqa server yoki ombor) muntazam nusxalang — bir disk buzilsa
+zaxira ham yo'qoladi.
 
 ## 8. Yangilash
 
