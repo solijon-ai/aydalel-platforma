@@ -461,13 +461,77 @@ seed:
         - text: { uz: "Qaysi shahar / tuman?", ru: "Какой город / район?", en: "Which city?" }
       task_minutes: 5
 
-  # Tender portallari: yig'uvchi sozlamalari portal javob formati tasdiqlangach to'ldiriladi
-  # va yoqiladi (`active: true`). Har biri alohida, ishlamay qolsa ogohlantirish keladi.
+  # Tender portallari. Ochiq JSON API'lari tekshirilgan (2026-12) va robots.txt ruxsat bergan
+  # manbalar yoqilgan; qolganlari operator ruxsati (API shartnomasi) olinguncha o'chiq:
+  #   xarid.uzex.uz — API brauzer bo'lmagan so'rovlarni bloklaydi (himoya chetlab o'tilmaydi);
+  #   xt-xarid.uz  — robots.txt `/api/` ni taqiqlaydi.
+  # Har biri alohida, ishlamay qolsa ogohlantirish keladi. Vaqt — Toshkent (portallar zonasiz beradi).
   tender_sources:
     - { code: xarid_uzex, name: "xarid.uzex.uz", base_url: "https://xarid.uzex.uz", min_interval_minutes: 90 }
-    - { code: etender_uzex, name: "etender.uzex.uz", base_url: "https://etender.uzex.uz", min_interval_minutes: 90 }
+    - code: etender_uzex
+      name: "etender.uzex.uz"
+      base_url: "https://apietender.uzex.uz"
+      active: true
+      min_interval_minutes: 90
+      settings:
+        list_url: /api/common/TradeList
+        method: POST
+        body: { System_Id: 0 }
+        page_mode: from_to
+        page_size: 50
+        max_pages: 3
+        delay_seconds: 3
+        timezone: Asia/Tashkent
+        fields:
+          external_id: id
+          lot_number: display_no
+          title: name
+          customer_name: seller_name
+          customer_inn: seller_tin
+          region: region_name
+          amount: cost
+          currency: currency_codeabc
+          published_at: start_date
+          deadline_at: end_date
+        url_template: "https://etender.uzex.uz/lot/{id}"
+        # G'oliblar arxivi (raqobatchilar tahlili, "imkoniyat" mijozlar)
+        awards_url: /api/common/DealsList
+        awards_method: POST
+        awards_body: { From: 1, To: 100, System_Id: 0 }
+        award_fields:
+          tender_external_id: trade_id
+          title: display_no
+          winner_name: provider_name
+          winner_inn: provider_inn
+          amount: deal_cost
+          awarded_at: deal_date
+          participants: participants_count
     - { code: xt_xarid, name: "xt-xarid.uz", base_url: "https://xt-xarid.uz", min_interval_minutes: 120 }
-    - { code: tender_mc, name: "tender.mc", base_url: "https://tender.mc.uz", min_interval_minutes: 120 }
+    - code: tender_mc
+      name: "tender.mc"
+      base_url: "https://apisitender.mc.uz"
+      active: true
+      min_interval_minutes: 120
+      settings:
+        list_url: /api/tenders
+        page_param: page
+        params: { per_page: 50, encrypt_data: "false", sort_by: desc, order_by: confirmed_date }
+        items_path: result.data
+        max_pages: 3
+        delay_seconds: 3
+        timezone: Asia/Tashkent
+        date_format: "%Y-%m-%d %H:%M:%S"
+        fields:
+          external_id: id
+          lot_number: unique_name
+          title: name
+          customer_name: customer.name
+          customer_inn: customer.inn
+          region: region.name
+          amount: start_price
+          published_at: confirmed_date
+          deadline_at: placement_term
+        url_template: "https://tender.mc.uz/tender-list/tender/{id}/view"
 
   tender_filters:
     - name: Granit va obodonlashtirish

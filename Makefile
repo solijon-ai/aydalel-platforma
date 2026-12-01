@@ -2,7 +2,7 @@
 COMPOSE = docker compose --env-file .env -f infra/compose.yaml
 
 .PHONY: dev infra down test lint fmt migrate seed-demo backup backup-test platform-admin \
-	prod-up prod-down prod-logs prod-create-tenant prod-platform-admin prod-backup prod-backup-test server-setup indexnow
+	prod-up prod-down prod-logs prod-create-tenant prod-platform-admin prod-backup prod-backup-test server-setup indexnow prod-reapply-template
 
 dev:            ## barcha xizmatlar (baza, Redis, API, worker)
 	$(COMPOSE) --profile app up -d --build --wait
@@ -57,6 +57,10 @@ prod-logs:
 # Kompaniyani ochish (bir marta): make prod-create-tenant OWNER_EMAIL=direktor@aydalel.uz OWNER_NAME="Ism Familiya"
 prod-create-tenant:
 	$(CLI) create-tenant --name "$(or $(NAME),Aydalel Group)" --slug "$(or $(SLUG),aydalel)" 		--template dealer_wholesale --owner-name "$(OWNER_NAME)" --owner-email "$(OWNER_EMAIL)"
+
+# Shablondagi yangi sozlamalarni (masalan tender manbalari) mavjud kompaniyaga qo'llash
+prod-reapply-template:
+	$(CLI) reapply-template --slug "$(or $(SLUG),aydalel)"
 
 prod-platform-admin:
 	$(CLI) platform-admin --email $(EMAIL)

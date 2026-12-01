@@ -8,14 +8,19 @@ portal alohida — biri ishlamasa boshqalari davom etadi.
 Portal tuzilishi o'zgarishi mumkin, shuning uchun ajratish qoidalari kodda emas, manba
 sozlamasida (`tender_sources.settings`): ro'yxat manzili, elementlar yo'li, maydonlar xaritasi.
 Standart sozlamalar shablonda; portal javob formati tasdiqlangach yoqiladi (`active`).
+
+So'rov turi ham sozlamada: `method` (GET/POST), POST uchun `body` (JSON), sahifalash
+`page_mode` = `page` (`page_param`=1,2,3...) yoki `from_to` (`From`/`To`, 1 dan, `page_size`).
+Vaqt zonasisiz sanalar `timezone` bo'yicha o'qiladi (portallar Toshkent vaqtida beradi).
 """
 
 from __future__ import annotations
 
 import asyncio
-from datetime import UTC, datetime
+from datetime import UTC, datetime, tzinfo
 from decimal import Decimal, InvalidOperation
 from typing import Any
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from platform_connectors import http
 from platform_core.schemas.radar import AwardItem, TenderItem
@@ -48,24 +53,39 @@ def _amount(value: Any) -> Decimal | None:
         return None
 
 
-def _date(value: Any, fmt: str | None) -> datetime | None:
+def _zone(config: dict[str, Any]) -> tzinfo:
+    """Vaqt zonasisiz sanalar uchun zona (`timezone` sozlamasi, standart UTC)."""
+    name = config.get("timezone")
+    if not name:
+        return UTC
+    try:
+        return ZoneInfo(str(name))
+    except (ZoneInfoNotFoundError, ValueError):
+        return UTC
+
+
+def _date(value: Any, fmt: str | None, zone: tzinfo = UTC) -> datetime | None:
     if not value:
         return None
     text = str(value)
-    try:
-        parsed = (
-            datetime.strptime(text, fmt)
-            if fmt
-            else datetime.fromisoformat(text.replace("Z", "+00:00"))
-        )
-    except ValueError:
-        return None
-    return parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)
+    parsed: datetime | None = None
+    if fmt:
+        try:
+            parsed = datetime.strptime(text, fmt)
+        except ValueError:
+            parsed = None
+    if parsed is None:
+        try:
+            parsed = datetime.fromisoformat(text.replace("Z", "+00:00"))
+        except ValueError:
+            return None
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=zone)
 
 
 def parse_items(payload: Any, config: dict[str, Any]) -> list[TenderItem]:
     fields: dict[str, str] = config.get("fields") or {}
     date_format = config.get("date_format")
+    zone = _zone(config)
     rows = _dig(payload, config.get("items_path", "")) if config.get("items_path") else payload
     items: list[TenderItem] = []
     for row in rows if isinstance(rows, list) else []:
@@ -104,8 +124,12 @@ def parse_items(payload: Any, config: dict[str, Any]) -> list[TenderItem]:
                 currency=str(_dig(row, fields["currency"]) or "UZS")
                 if fields.get("currency")
                 else "UZS",
-                published_at=_date(_dig(row, fields.get("published_at", "")), date_format),
-                deadline_at=_date(_dig(row, fields.get("deadline_at", "")), date_format),
+                published_at=_date(
+                    _dig(row, fields.get("published_at", "")), date_format, zone
+                ),
+                deadline_at=_date(
+                    _dig(row, fields.get("deadline_at", "")), date_format, zone
+                ),
                 url=url_template.format(id=external_id) if url_template else None,
             )
         )
@@ -135,7 +159,9 @@ def parse_awards(payload: Any, config: dict[str, Any]) -> list[AwardItem]:
                 else None,
                 amount=_amount(_dig(row, fields.get("amount", "amount"))),
                 awarded_at=_date(
-                    _dig(row, fields.get("awarded_at", "")), config.get("date_format")
+                    _dig(row, fields.get("awarded_at", "")),
+                    config.get("date_format"),
+                    _zone(config),
                 ),
                 participants=int(_dig(row, fields["participants"]) or 0) or None
                 if fields.get("participants")
@@ -148,37 +174,66 @@ def parse_awards(payload: Any, config: dict[str, Any]) -> list[AwardItem]:
     return awards
 
 
+async def _fetch(
+    url: str,
+    method: str,
+    params: dict[str, Any],
+    body: dict[str, Any] | None,
+) -> Any:
+    response = await http.request(
+        PROVIDER,
+        method,
+        url,
+        params=params or None,
+        json=body if method == "POST" else None,
+        headers={"Accept": "application/json"},
+    )
+    return http.ensure_ok(PROVIDER, response)
+
+
+def _page_request(
+    config: dict[str, Any], page: int, method: str
+) -> tuple[dict[str, Any], dict[str, Any] | None]:
+    """Sahifa raqamini so'rovga qo'yadi: query (GET) yoki JSON tanasi (POST)."""
+    params: dict[str, Any] = dict(config.get("params") or {})
+    body: dict[str, Any] | None = dict(config.get("body") or {}) if method == "POST" else None
+    target = body if body is not None else params
+    if config.get("page_mode") == "from_to":
+        size = max(1, min(int(config.get("page_size", 50)), 200))
+        target[config.get("from_param", "From")] = (page - 1) * size + 1
+        target[config.get("to_param", "To")] = page * size
+    else:
+        target[config.get("page_param", "page")] = page
+    return params, body
+
+
 async def collect(
     base_url: str, config: dict[str, Any]
 ) -> tuple[list[TenderItem], list[AwardItem]]:
-    """Ro'yxat sahifalarini yumshoq tezlikda oladi. Sozlanmagan manba — bo'sh natija."""
+    """Ro'yxat sahifalarini yumshoq tezlikda oladi. Sozlanmagan manba — xato `not_configured`."""
     list_url = config.get("list_url")
     if not list_url:
         raise http.ConnectorError(PROVIDER, "not_configured")
     delay = max(float(config.get("delay_seconds", 3)), 1.0)
     pages = max(1, min(int(config.get("max_pages", 3)), 20))
-    page_param = config.get("page_param", "page")
+    method = str(config.get("method", "GET")).upper()
     items: list[TenderItem] = []
     for page in range(1, pages + 1):
-        response = await http.request(
-            PROVIDER,
-            "GET",
-            base_url.rstrip("/") + list_url,
-            params={page_param: page, **(config.get("params") or {})},
-            headers={"Accept": "application/json"},
-        )
-        batch = parse_items(http.ensure_ok(PROVIDER, response), config)
+        params, body = _page_request(config, page, method)
+        payload = await _fetch(base_url.rstrip("/") + list_url, method, params, body)
+        batch = parse_items(payload, config)
         items.extend(batch)
         if not batch:
             break
         await asyncio.sleep(delay)
     awards: list[AwardItem] = []
     if config.get("awards_url"):
-        response = await http.request(
-            PROVIDER,
-            "GET",
+        awards_method = str(config.get("awards_method", "GET")).upper()
+        payload = await _fetch(
             base_url.rstrip("/") + config["awards_url"],
-            headers={"Accept": "application/json"},
+            awards_method,
+            dict(config.get("awards_params") or {}),
+            dict(config.get("awards_body") or {}),
         )
-        awards = parse_awards(http.ensure_ok(PROVIDER, response), config)
+        awards = parse_awards(payload, config)
     return items, awards

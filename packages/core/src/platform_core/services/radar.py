@@ -904,9 +904,31 @@ async def event_lead(
 
 
 async def sources_seed(session: AsyncSession, tenant_id: UUID, rows: list[Any]) -> int:
-    return await template_data.insert_missing(
-        session, TenderSource, tenant_id, [r.model_dump() for r in rows]
-    )
+    """Yo'q manbalarni qo'shadi; mavjud, lekin hali sozlanmagan (`settings` bo'sh) manbaga
+    shablondagi tayyor sozlamani yozadi. Tenant o'zi sozlagan manbaga tegilmaydi."""
+    data = [r.model_dump() for r in rows]
+    added = await template_data.insert_missing(session, TenderSource, tenant_id, data)
+    configured = {r["code"]: r for r in data if r.get("settings")}
+    if configured:
+        existing = (
+            await session.scalars(
+                select(TenderSource).where(
+                    TenderSource.tenant_id == tenant_id,
+                    TenderSource.code.in_(configured),
+                    TenderSource.deleted_at.is_(None),
+                )
+            )
+        ).all()
+        for source in existing:
+            if source.settings:
+                continue
+            row = configured[source.code]
+            source.base_url = row["base_url"]
+            source.settings = row["settings"]
+            source.active = row["active"]
+            added += 1
+        await session.flush()
+    return added
 
 
 class _SourceRow(template_data.Row):

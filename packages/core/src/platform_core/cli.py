@@ -45,6 +45,12 @@ def _parser() -> argparse.ArgumentParser:
     sub.add_argument("--plan", required=True)
     sub.add_argument("--status", choices=("trial", "active"), default="active")
 
+    reapply = commands.add_parser(
+        "reapply-template",
+        help="shablondagi yangi bo'lim va sozlamalarni mavjud tenantga qo'shadi (o'zgartirilganlarga tegmaydi)",
+    )
+    reapply.add_argument("--slug", required=True)
+
     admin = commands.add_parser(
         "platform-admin",
         help="shaxsni platforma admini (super admin) qiladi yoki bu huquqni oladi",
@@ -123,6 +129,21 @@ async def _subscribe(args: argparse.Namespace) -> str:
         return f"{args.slug}: {sub.plan_code} ({sub.status}), {sub.period_end:%Y-%m-%d} gacha"
 
 
+async def _reapply_template(args: argparse.Namespace) -> str:
+    from sqlalchemy import select
+
+    from platform_core.db.session import db_context
+    from platform_core.models import Tenant
+
+    async with db_context(login_lookup=f"slug:{args.slug}") as session:
+        tenant_id = await session.scalar(select(Tenant.id).where(Tenant.slug == args.slug))
+    if tenant_id is None:
+        return f"Tenant topilmadi: {args.slug}"
+    counts = await tenants.reapply_template(tenant_id)
+    changed = ", ".join(f"{name}: {n}" for name, n in counts.items() if n) or "o'zgarish yo'q"
+    return f"{args.slug}: shablon qo'llandi ({changed})"
+
+
 async def _create_tenant(args: argparse.Namespace) -> str:
     if args.owner_telegram_id is not None:
         lookup = AccountLookup.telegram(args.owner_telegram_id)
@@ -165,6 +186,8 @@ def main(argv: list[str] | None = None) -> int:
             print(asyncio.run(_create_tenant(args)))
         elif args.command == "subscribe":
             print(asyncio.run(_subscribe(args)))
+        elif args.command == "reapply-template":
+            print(asyncio.run(_reapply_template(args)))
         elif args.command == "platform-admin":
             print(asyncio.run(_platform_admin(args)))
     except AppError as exc:

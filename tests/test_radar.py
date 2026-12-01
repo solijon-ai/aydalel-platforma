@@ -104,7 +104,8 @@ async def test_tender_filter_score_estimate_and_notification(client: httpx.Async
     assert filters and "bruschatka" in filters[0]["keywords"]
     sources = await _items(client, "tender-sources", owner)
     assert {s["code"] for s in sources} >= {"xarid_uzex", "etender_uzex", "xt_xarid", "tender_mc"}
-    assert all(s["active"] is False for s in sources)  # format tasdiqlanmaguncha o'chiq
+    # Ochiq API'si tekshirilgan manbalar yoqilgan, qolganlari operator ruxsatigacha o'chiq
+    assert {s["code"] for s in sources if s["active"]} == {"etender_uzex", "tender_mc"}
 
     async with db_context(tenant_id=company.tenant_id) as session:
         matched = await radar.ingest(
@@ -328,6 +329,97 @@ async def test_tender_collector_uses_source_mapping(fake_http: FakeHttp) -> None
     async with db_context(tenant_id=company.tenant_id) as session:
         tender = (await session.scalars(select(Tender))).one()
     assert tender.url == "https://tender.mc.uz/lot/77" and tender.region == "Navoiy"
+
+
+async def test_tender_collector_post_from_to_and_tashkent_time(fake_http: FakeHttp) -> None:
+    """etender.uzex.uz: shablondagi tayyor sozlama — POST, From/To sahifalash, Toshkent vaqti."""
+    from platform_core.models.radar import TenderAward, TenderSource
+
+    company = await make_company()
+    async with db_context(tenant_id=company.tenant_id) as session:
+        sources = {s.code: s for s in (await session.scalars(select(TenderSource))).all()}
+        etender = sources["etender_uzex"]
+        assert etender.active and etender.base_url == "https://apietender.uzex.uz"
+        assert not sources["xarid_uzex"].active and not sources["xt_xarid"].active
+        etender.settings = {**etender.settings, "delay_seconds": 1}
+        sources["tender_mc"].active = False
+
+    bodies: list[dict[str, Any]] = []
+
+    def trade_list(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        bodies.append(body)
+        rows = [
+            {
+                "id": 9001,
+                "display_no": "26-111",
+                "name": "Granit plitka yetkazib berish",
+                "seller_name": "Navoiy shahar hokimligi",
+                "seller_tin": "200000001",
+                "region_name": "Navoiy viloyati",
+                "cost": 150000000.5,
+                "currency_codeabc": "UZS",
+                "start_date": "2026-11-24T10:00:00",
+                "end_date": "2026-12-20T18:00:00",
+            }
+        ]
+        return httpx.Response(200, json=rows if body["From"] == 1 else [])
+
+    fake_http.on("apietender.uzex.uz/api/common/TradeList", trade_list)
+    fake_http.on(
+        "apietender.uzex.uz/api/common/DealsList",
+        [
+            {
+                "trade_id": 8001,
+                "display_no": "26-099",
+                "provider_name": "Tosh Qurilish MChJ",
+                "provider_inn": "300000002",
+                "deal_cost": 90000000,
+                "deal_date": "2026-11-20T12:00:00",
+                "participants_count": 3,
+            }
+        ],
+    )
+    async with db_context(tenant_id=company.tenant_id) as session:
+        assert await handlers.collect_tenders(session, company.tenant_id) == 1
+
+    sent = fake_http.sent("api/common/TradeList")
+    assert all(r.method == "POST" for r in sent)
+    assert bodies[0] == {"System_Id": 0, "From": 1, "To": 50}
+    assert bodies[1] == {"System_Id": 0, "From": 51, "To": 100}
+    deals = fake_http.sent("api/common/DealsList")
+    assert deals[0].method == "POST" and json.loads(deals[0].content)["To"] == 100
+
+    async with db_context(tenant_id=company.tenant_id) as session:
+        tender = (await session.scalars(select(Tender))).one()
+        award = (await session.scalars(select(TenderAward))).one()
+    assert tender.url == "https://etender.uzex.uz/lot/9001" and tender.lot_number == "26-111"
+    # 18:00 Toshkent = 13:00 UTC
+    assert tender.deadline_at == datetime(2026, 12, 20, 13, 0, tzinfo=UTC)
+    assert award.winner_name == "Tosh Qurilish MChJ"
+
+
+async def test_reapply_template_fills_unconfigured_sources_only() -> None:
+    from platform_core.models.radar import TenderSource
+    from platform_core.services import tenants
+
+    company = await make_company()
+    async with db_context(tenant_id=company.tenant_id) as session:
+        sources = {s.code: s for s in (await session.scalars(select(TenderSource))).all()}
+        # Eski tenant: manbalar sozlanmagan holda yaratilgan
+        sources["tender_mc"].settings = {}
+        sources["tender_mc"].active = False
+        sources["tender_mc"].base_url = "https://tender.mc.uz"
+        # Tenant o'zi sozlagan manba
+        sources["etender_uzex"].settings = {"list_url": "/custom"}
+    await tenants.reapply_template(company.tenant_id)
+    async with db_context(tenant_id=company.tenant_id) as session:
+        sources = {s.code: s for s in (await session.scalars(select(TenderSource))).all()}
+    assert sources["tender_mc"].active
+    assert sources["tender_mc"].base_url == "https://apisitender.mc.uz"
+    assert sources["tender_mc"].settings["items_path"] == "result.data"
+    assert sources["etender_uzex"].settings == {"list_url": "/custom"}
+    assert not sources["xarid_uzex"].active
 
 
 async def test_tender_reminders_and_event_leads(client: httpx.AsyncClient) -> None:

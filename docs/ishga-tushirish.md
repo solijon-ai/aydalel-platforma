@@ -39,7 +39,7 @@ platform-admin --email ... --revoke`.
 | Telefoniya | provayder tanlanadi (CLAUDE.md 16); umumiy webhook + HMAC | `extensions` sozlamasi: ichki raqam → xodim |
 | SMTP | eksport xatlari uchun | Faqat rozilik bergan kontaktlarga |
 | LLM | Panel → Platforma → "Platforma sozlamalari" (umumiy kalit), tenant `llm` ulanishi yoki `LLM_API_KEY` (.env) | Yo'q bo'lsa: bot suhbatni odamga beradi, xulosa qoidalardan |
-| Tender portallari | `tender_sources.settings` (list_url, maydonlar xaritasi) portal bilan tekshirilgach `active=true` | Yumshoq tezlik, ToS |
+| Tender portallari | etender.uzex.uz va tender.mc.uz yoqilgan; mavjud kompaniyaga `make prod-reapply-template`. xarid.uzex.uz va xt-xarid.uz — operator ruxsati kerak | `docs/tenderlar.md` |
 | 1C | kunlik eksport fayli → Import (mahsulotlar, narxlar) | HTTP-servis keyinroq |
 
 ## 3. Aydalel ma'lumotlari
