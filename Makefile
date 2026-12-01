@@ -2,7 +2,7 @@
 COMPOSE = docker compose --env-file .env -f infra/compose.yaml
 
 .PHONY: dev infra down test lint fmt migrate seed-demo backup backup-test platform-admin \
-	prod-up prod-down prod-logs prod-create-tenant prod-platform-admin prod-backup prod-backup-test server-setup
+	prod-up prod-down prod-logs prod-create-tenant prod-platform-admin prod-backup prod-backup-test server-setup indexnow
 
 dev:            ## barcha xizmatlar (baza, Redis, API, worker)
 	$(COMPOSE) --profile app up -d --build --wait
@@ -70,3 +70,6 @@ prod-backup-test:
 # Serverni bir marta sozlash: vaqt zonasi, faervol, fail2ban, yangilanishlar, swap, zaxira jadvali
 server-setup:
 	bash infra/server/setup.sh
+
+indexnow:       ## sayt sahifalarini Yandex/Bing'ga yuborish (IndexNow), deploy'dan keyin
+	SITE=$(or $(SITE),https://aydalel.uz) bash infra/server/indexnow.sh

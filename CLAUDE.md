@@ -485,6 +485,7 @@ make prod-create-tenant OWNER_EMAIL=... OWNER_NAME="..."   # serverda kompaniya 
 make prod-platform-admin EMAIL=...  # serverda platforma admini
 make prod-backup  # serverda zaxira
 make server-setup # serverni bir marta sozlash: vaqt zonasi, faervol, fail2ban, swap, zaxira jadvali
+make indexnow     # sayt sahifalarini Yandex/Bing'ga yuborish (IndexNow), deploy'dan keyin
 ```
 (Buyruqlar `Makefile`da; yangisini qo'shsangiz shu ro'yxatni yangilang. Windows'da `make` o'rniga `./make.ps1 <buyruq>`.)
 

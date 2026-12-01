@@ -109,6 +109,9 @@ LocalBusiness, WebSite, FAQPage, Product) ni o'zi beradi. Qidiruvda chiqishi uch
    Keyin Sitemaps → `https://aydalel.uz/sitemap.xml`.
 2. **Yandex Webmaster** (webmaster.yandex.ru): xuddi shunday, `YANDEX_VERIFICATION`.
 3. **Bing Webmaster** (ixtiyoriy): `BING_VERIFICATION`.
+   **IndexNow** (akkauntsiz): `make indexnow` — sitemap'dagi barcha URL'larni Yandex va Bing'ga
+   yuboradi. Kalit fayli `apps/site/public/<kalit>.txt` saytda ochiq turadi. Har deploy'dan yoki
+   ko'p mahsulot qo'shilgandan keyin bir marta ishga tushiring.
 4. **Google Business Profile** (business.google.com): kompaniya kartasi va xaritadagi joy — "granit plitka
    Navoiy" kabi mahalliy qidiruvlarda eng ko'p ta'sir qiladi. Yandex Biznes ham xuddi shunday.
 5. **Panelda to'ldiring** (Marketing → Sayt kontenti): telefonlar, manzil, xarita nuqtasi, ijtimoiy
@@ -124,7 +127,7 @@ zaxira ham yo'qoladi.
 ## 8. Yangilash
 
 ```bash
-cd /opt/aydalel && git pull && make prod-up
+cd /srv/aydalel-platforma && git pull && make prod-up && make indexnow
 ```
 
 Loglar: `make prod-logs S=api` (yoki `web`, `site`, `worker`, `caddy`).
