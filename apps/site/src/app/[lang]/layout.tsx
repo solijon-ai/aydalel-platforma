@@ -22,7 +22,9 @@ import { siteName } from "@/lib/site";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import { alternates, organizationJsonLd, siteVerification, social } from "@/lib/seo";
 
-export const dynamicParams = false;
+// `dynamicParams = false` bu yerda qo'yilmaydi: Next uni butun yo'lga qo'llaydi va build'dan
+// keyin qo'shilgan mahsulot sahifalari (`/products/[sku]`) 404 bo'lib qoladi. Noma'lum til
+// quyidagi `notFound()` bilan rad etiladi.
 export const revalidate = 300;
 
 export function generateStaticParams(): { lang: Locale }[] {
