@@ -120,11 +120,16 @@ async def test_funnel_shows_bottleneck(client: httpx.AsyncClient) -> None:
         headers=owner,
         json={"stage_id": stages["lost"]["id"], "lost_reason_id": reasons["price_high"]["id"]},
     )
-    today = date.today()
+    # Davr kompaniya vaqt zonasida (Toshkent, UTC+5) hisoblanadi: UTC kechqurun u yerda ertangi
+    # kun boshlangan bo'ladi, shuning uchun oraliq ikki tomonga bir kun kengaytiriladi.
+    today = datetime.now(UTC).date()
     funnel = await client.get(
         f"{API}/analytics/funnel",
         headers=owner,
-        params={"start": (today - timedelta(days=1)).isoformat(), "end": today.isoformat()},
+        params={
+            "start": (today - timedelta(days=1)).isoformat(),
+            "end": (today + timedelta(days=1)).isoformat(),
+        },
     )
     assert funnel.status_code == 200, funnel.text
     data = funnel.json()

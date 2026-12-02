@@ -124,12 +124,8 @@ def parse_items(payload: Any, config: dict[str, Any]) -> list[TenderItem]:
                 currency=str(_dig(row, fields["currency"]) or "UZS")
                 if fields.get("currency")
                 else "UZS",
-                published_at=_date(
-                    _dig(row, fields.get("published_at", "")), date_format, zone
-                ),
-                deadline_at=_date(
-                    _dig(row, fields.get("deadline_at", "")), date_format, zone
-                ),
+                published_at=_date(_dig(row, fields.get("published_at", "")), date_format, zone),
+                deadline_at=_date(_dig(row, fields.get("deadline_at", "")), date_format, zone),
                 url=url_template.format(id=external_id) if url_template else None,
             )
         )
