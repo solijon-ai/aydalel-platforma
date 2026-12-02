@@ -23,6 +23,14 @@ if [ "$(curl -s "$SITE/$KEY.txt")" != "$KEY" ]; then
   exit 1
 fi
 
+# Deploy'dan so'ng sitemap bir necha daqiqa qisqa bo'ladi (build paytida API yo'q, mahsulotlar
+# keyin qo'shiladi). Mahsulot sahifalari chiqquncha kutamiz (5 daqiqagacha), aks holda borini yuboramiz.
+for _ in $(seq 1 20); do
+  curl -fsS "$SITE/sitemap.xml" | grep '/products/[^<]' >/dev/null && break  # -q emas: pipefail'da curl SIGPIPE olmasin
+  echo "sitemap hali to'liq emas, kutilmoqda..."
+  sleep 15
+done
+
 PAYLOAD="$(curl -fsS "$SITE/sitemap.xml" | python3 -c '
 import json, re, sys
 from urllib.parse import urlparse
