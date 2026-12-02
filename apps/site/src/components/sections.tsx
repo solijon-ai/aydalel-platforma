@@ -119,12 +119,21 @@ export function HeroCopy({
         <p data-hero-item className="eyebrow relative z-30 text-accent-light">
           {eyebrow}
         </p>
-        <h1
-          id="hero-title"
-          data-hero-title
-          className="display relative z-10 max-w-4xl text-[clamp(3.25rem,11vw,8.5rem)] text-white"
-        >
-          {hero.title}
+        {/* H1 = shior + kalit so'zli qator (SEO: mahsulot turlari sarlavhada). Stacking context
+            ochilmasin (z-index yo'q) — shior tosh ortida, kalit qator tosh ustida qoladi. */}
+        <h1 id="hero-title" className="max-w-4xl text-white">
+          <span
+            data-hero-title
+            className="display relative z-10 block text-[clamp(3.25rem,11vw,8.5rem)]"
+          >
+            {hero.title}
+          </span>{" "}
+          <span
+            data-hero-item
+            className="relative z-30 mt-4 block max-w-xl text-base font-semibold leading-snug text-white/90 [text-shadow:0_2px_18px_rgb(0_0_0/0.55)] sm:text-lg"
+          >
+            {hero.keywords}
+          </span>
         </h1>
         <p
           data-hero-item
@@ -548,7 +557,11 @@ export function Contacts({
     <section id="contacts" className="bg-stone-paper" data-configurator-hide>
       <div className="section grid gap-10 lg:grid-cols-2">
         <div>
-          <SectionHeading title={dict.contacts.title} eyebrow={dict.eyebrows.contacts} />
+          <SectionHeading
+            title={dict.contacts.title}
+            subtitle={dict.contacts.subtitle}
+            eyebrow={dict.eyebrows.contacts}
+          />
           <dl className="grid gap-5">
             {settings.phones.length ? (
               <div>

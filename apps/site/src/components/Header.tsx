@@ -20,8 +20,9 @@ export function Header({
   logoUrl?: string;
   modules: string[];
 }) {
-  const links: { href: string; label: string }[] = [
-    { href: `/${lang}#products`, label: dict.nav.products },
+  // Katalog — alohida sahifa (Next <Link>); qolganlari bosh sahifa bo'limlariga havola
+  const links: { href: string; label: string; route?: boolean }[] = [
+    { href: `/${lang}/products`, label: dict.nav.products, route: true },
     ...(modules.includes("stone_tools")
       ? [{ href: `/${lang}#calculator`, label: dict.nav.calculator }]
       : []),
@@ -47,11 +48,18 @@ export function Header({
           <span className="truncate">{name}</span>
         </Link>
         <nav aria-label={dict.nav.menu} className="hidden items-center gap-5 text-sm lg:flex">
-          {links.map((link) => (
-            <a key={link.href} href={link.href} className="text-white/80 hover:text-white">
-              {link.label}
-            </a>
-          ))}
+          {links.map((link) => {
+            const className = "text-white/80 hover:text-white";
+            return link.route ? (
+              <Link key={link.href} href={link.href} className={className}>
+                {link.label}
+              </Link>
+            ) : (
+              <a key={link.href} href={link.href} className={className}>
+                {link.label}
+              </a>
+            );
+          })}
         </nav>
         <div className="flex items-center gap-2">
           <ThemeToggle labels={dict.theme} />
@@ -66,15 +74,18 @@ export function Header({
               aria-label={dict.nav.menu}
               className="absolute right-0 mt-2 flex w-56 flex-col rounded-lg bg-surface p-2 text-stone-ink shadow-xl ring-1 ring-black/5"
             >
-              {links.map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  className="rounded px-3 py-2.5 hover:bg-stone-soft"
-                >
-                  {link.label}
-                </a>
-              ))}
+              {links.map((link) => {
+                const className = "rounded px-3 py-2.5 hover:bg-stone-soft";
+                return link.route ? (
+                  <Link key={link.href} href={link.href} className={className}>
+                    {link.label}
+                  </Link>
+                ) : (
+                  <a key={link.href} href={link.href} className={className}>
+                    {link.label}
+                  </a>
+                );
+              })}
             </nav>
           </DetailsMenu>
         </div>

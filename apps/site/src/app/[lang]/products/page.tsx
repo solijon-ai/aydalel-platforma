@@ -2,11 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { JsonLd } from "@/components/JsonLd";
 import { ProductCard } from "@/components/ProductCard";
 import { getCatalog, getProfile } from "@/lib/api";
+import { categoryLabel } from "@/lib/category";
 import { getDictionary } from "@/lib/i18n";
 import { isLocale } from "@/lib/i18n/locales";
-import { alternates, social } from "@/lib/seo";
+import { productFallbackImage } from "@/lib/media";
+import { alternates, itemListJsonLd, social } from "@/lib/seo";
 import { siteName } from "@/lib/site";
 
 export const revalidate = 300;
@@ -18,17 +21,12 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!isLocale(lang)) return {};
   const dict = getDictionary(lang);
   const name = siteName(await getProfile(lang));
+  const { catalogMetaTitle: title, catalogMetaDescription: description } = dict.product;
   return {
-    title: dict.product.catalogTitle,
-    description: dict.products.subtitle,
+    title,
+    description,
     alternates: alternates(lang, "/products"),
-    ...social(
-      lang,
-      "/products",
-      `${dict.product.catalogTitle} — ${name}`,
-      dict.products.subtitle,
-      name,
-    ),
+    ...social(lang, "/products", `${title} — ${name}`, description, name),
   };
 }
 
@@ -39,6 +37,15 @@ export default async function ProductsPage({ params }: Params) {
   const [profile, catalog] = await Promise.all([getProfile(lang), getCatalog(lang)]);
   const currency = profile?.currency ?? "USD";
   const categories = Array.from(new Set(catalog.map((p) => p.category ?? ""))).sort();
+  // Ko'rinish tartibida (kategoriya bo'yicha) — ItemList pozitsiyalari sahifadagi bilan bir xil
+  const ordered = categories.flatMap((category) =>
+    catalog.filter((p) => (p.category ?? "") === category),
+  );
+  const itemList = itemListJsonLd(
+    lang,
+    ordered.map((p) => ({ sku: p.sku, name: p.name })),
+    dict.product.catalogH1,
+  );
 
   return (
     <div className="section">
@@ -47,14 +54,18 @@ export default async function ProductsPage({ params }: Params) {
           {dict.common.home}
         </Link>
       </nav>
-      <h1 className="section-title">{dict.product.catalogTitle}</h1>
+      <h1 className="section-title">{dict.product.catalogH1}</h1>
       <p className="section-subtitle">{dict.products.subtitle}</p>
       {catalog.length ? (
         categories.map((category) => (
           <section key={category || "_"} className="mt-10">
             {category ? (
               <h2 className="mb-4 text-xl font-semibold">
-                {catalog.find((p) => p.category === category)?.categoryName ?? category}
+                {categoryLabel(
+                  category,
+                  catalog.find((p) => p.category === category)?.categoryName,
+                  dict,
+                )}
               </h2>
             ) : null}
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -67,6 +78,11 @@ export default async function ProductsPage({ params }: Params) {
                     lang={lang}
                     dict={dict}
                     currency={currency}
+                    fallback={
+                      product.photos.length
+                        ? null
+                        : productFallbackImage(product, profile, lang, dict)
+                    }
                   />
                 ))}
             </div>
@@ -75,6 +91,7 @@ export default async function ProductsPage({ params }: Params) {
       ) : (
         <p className="mt-8 rounded-2xl bg-surface p-6 text-stone-mid">{dict.products.empty}</p>
       )}
+      {itemList ? <JsonLd data={itemList} /> : null}
     </div>
   );
 }

@@ -186,6 +186,8 @@ function text(source: Json, key: string, lang: Locale, fallback: string): string
 
 export interface HeroBlock {
   title: string;
+  /** H1 ichidagi kalit so'zli qator (shior ostida): mahsulot turlari */
+  keywords: string;
   subtitle: string;
   ctaPrice: string;
   ctaWhatsapp: string;
@@ -197,6 +199,7 @@ export function heroBlock(content: unknown, lang: Locale, dict: Dictionary): Her
   const b = block(content, "home.hero");
   const hero: HeroBlock = {
     title: text(b, "title", lang, dict.hero.title),
+    keywords: text(b, "keywords", lang, dict.hero.h1Keywords),
     subtitle: text(b, "subtitle", lang, dict.hero.subtitle),
     ctaPrice: text(b, "cta_price", lang, dict.hero.ctaPrice),
     ctaWhatsapp: text(b, "cta_whatsapp", lang, dict.hero.ctaWhatsapp),
@@ -497,6 +500,11 @@ const UZ_CURRENCY: Record<string, string> = {
   TRY: "TRY",
 };
 
+/** Rus tilida qidiruvda "сум" yoziladi ("UZS" emas); boshqa valyutalar Intl'ga qoladi. */
+const RU_CURRENCY: Record<string, string> = {
+  UZS: "сум",
+};
+
 function formatUz(value: string | number, maxFraction: number): string {
   // Satr ustida (float'siz): "1234567.505" → "1 234 567,51".
   const raw = String(value).trim();
@@ -528,6 +536,11 @@ export function formatNumber(value: string | number, intlLocale: string, maxFrac
 export function formatMoney(amount: string, currency: string, intlLocale: string): string {
   if (intlLocale.startsWith("uz")) {
     return `${formatUz(amount, 2)}\u00a0${UZ_CURRENCY[currency] ?? currency}`;
+  }
+  const ruLabel = intlLocale.startsWith("ru") ? RU_CURRENCY[currency] : undefined;
+  if (ruLabel) {
+    // Rus guruhlashi ham NBSP + vergul \u2014 formatUz bilan bir xil, brauzer ICU'siga bog'liq emas
+    return `${formatUz(amount, 2)}\u00a0${ruLabel}`;
   }
   try {
     return new Intl.NumberFormat(intlLocale, {

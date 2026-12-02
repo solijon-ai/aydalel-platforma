@@ -13,6 +13,7 @@ import {
   whatsappDigits,
 } from "@/lib/content";
 import { getDictionary } from "@/lib/i18n";
+import { LOCALES, type Locale } from "@/lib/i18n/locales";
 import { jsonLd } from "@/lib/seo";
 
 const uz = getDictionary("uz");
@@ -38,8 +39,39 @@ describe("kontent bloklari", () => {
     );
     expect(hero.title).toBe("Yangi sarlavha");
     expect(hero.subtitle).toBe(uz.hero.subtitle);
+    expect(hero.keywords).toBe(uz.hero.h1Keywords);
     expect(hero.videoUrl).toBeUndefined();
     expect(hero.posterUrl).toBe("https://cdn.example.com/p.jpg");
+  });
+
+  it("bosh sahifa SEO: qisqa title, 130–165 belgili tavsif, H1da mahsulot so'zi", () => {
+    const keyword: Record<Locale, RegExp> = {
+      uz: /bruschatka|granit/i,
+      ru: /брусчатк|гранитн/i,
+      en: /paving|granite/i,
+      tr: /granit|parke/i,
+      zh: /花岗岩|铺路石/,
+    };
+    const country: Record<Locale, string> = {
+      uz: "O'zbekiston",
+      ru: "Узбекистан",
+      en: "Uzbekistan",
+      tr: "Özbekistan",
+      zh: "乌兹别克斯坦",
+    };
+    for (const lang of LOCALES) {
+      const dict = getDictionary(lang);
+      // layout.tsx: `${meta.title} | ${name}`
+      expect(`${dict.meta.title} | Aydalel Group`.length).toBeLessThanOrEqual(62);
+      expect(dict.meta.title).toMatch(keyword[lang]);
+      if (lang !== "zh") {
+        expect(dict.meta.description.length).toBeGreaterThanOrEqual(130);
+        expect(dict.meta.description.length).toBeLessThanOrEqual(165);
+      }
+      expect(dict.meta.description).toContain(country[lang]);
+      const hero = heroBlock({}, lang, dict);
+      expect(`${hero.title} ${hero.keywords}`).toMatch(keyword[lang]);
+    }
   });
 
   it("noto'g'ri elementlar tashlanadi", () => {
@@ -126,6 +158,21 @@ describe("narx va rasm", () => {
   it("formatMoney (satrdan, float'siz)", () => {
     expect(formatMoney("30.00", "USD", "en-US")).toBe("$30");
     expect(formatMoney("1234.5", "USD", "en-US")).toBe("$1,234.5");
+  });
+
+  it("formatMoney ru: UZS o'rniga 'сум', NBSP bilan", () => {
+    expect(formatMoney("78400", "UZS", "ru-RU")).toBe("78 400 сум");
+    expect(formatMoney("1234567.50", "UZS", "ru-RU")).toBe("1 234 567,5 сум");
+    expect(formatMoney("78400.00", "UZS", "ru-RU")).not.toContain("UZS");
+    // Boshqa valyuta — Intl natijasi o'zgarmaydi
+    expect(formatMoney("30.00", "USD", "ru-RU")).toBe(
+      new Intl.NumberFormat("ru-RU", {
+        style: "currency",
+        currency: "USD",
+        maximumFractionDigits: 2,
+        minimumFractionDigits: 0,
+      }).format(30),
+    );
   });
 
   it("photoUrl", () => {

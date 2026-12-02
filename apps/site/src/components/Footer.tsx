@@ -36,6 +36,9 @@ export function Footer({
           © {year} {settings.legalName ?? name}. {dict.footer.rights}
         </p>
         <div className="flex flex-wrap gap-4">
+          <Link href={`/${lang}/products`} className="hover:text-white">
+            {dict.nav.products}
+          </Link>
           {settings.phones[0] ? (
             <a href={telLink(settings.phones[0])} className="hover:text-white">
               {settings.phones[0]}

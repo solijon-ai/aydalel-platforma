@@ -3,9 +3,9 @@ import type { Dictionary } from "./uz";
 
 const tr: Dictionary = {
   meta: {
-    title: "Doğal taş: granit plaka, parke taşı, bordür — fabrika fiyatına",
+    title: "Granit plaka, parke taşı, bordür — fabrikadan",
     description:
-      "Kendi ocağımız ve fabrikamız. Granit plaka, parke taşı, bordür ve şerit: fiyat, stok, teslimat ve ihracat.",
+      "Üreticiden parke taşı, bordür, briket ve granit plaka: Navoi bölgesinde kendi ocağımız ve fabrikamız. Özbekistan genelinde teslimat ve ihracat.",
   },
   nav: {
     products: "Ürünler",
@@ -23,6 +23,7 @@ const tr: Dictionary = {
   hero: {
     eyebrow: "Kendi ocağımız · Kendi fabrikamız · Fabrika fiyatı",
     title: "Taş sonsuzdur.",
+    h1Keywords: "Üreticiden granit plaka, parke taşı ve bordür",
     subtitle:
       "10 yıllık deneyim. Granit plaka, parke taşı ve bordür — kendi ocağımızdan, kendi fabrikamızda, fabrika fiyatına.",
     ctaPrice: "Fiyat öğren",
@@ -256,6 +257,7 @@ const tr: Dictionary = {
   },
   contacts: {
     title: "İletişim",
+    subtitle: "Kendi ocağımız ve fabrikamız: Navoi bölgesi (Karmana), Özbekistan.",
     phones: "Telefonlar",
     address: "Adres",
     hours: "Çalışma saatleri",
@@ -346,6 +348,37 @@ const tr: Dictionary = {
     sku: "Stok kodu",
     notFound: "Ürün bulunamadı",
     catalogTitle: "Katalog",
+    catalogMetaTitle: "Parke taşı, bordür, briket: katalog ve fiyatlar",
+    catalogMetaDescription:
+      "Üreticiden parke taşı, bordür ve briket: m² ve adet fiyatları, stok durumu ve teknik özellikler. Özbekistan genelinde teslimat, talep üzerine fiyat hesabı.",
+    catalogH1: "Katalog ve fiyatlar: parke taşı, bordür, bloklar",
+    seo: {
+      title: "{name} — fiyat ve stok",
+      titlePriced: "{name} — fiyat: {price} ve üzeri",
+      price: "{price} ve üzeri",
+      priceUnit: "{unit} başına {price} ve üzeri",
+      lead: "{name}: fiyat {price}.",
+      leadNoPrice: "{name}: fiyat talep üzerine.",
+      inStock: "Stokta mevcut.",
+      onOrder: "Siparişe göre üretilir.",
+      claim: "Fabrika fiyatı, Özbekistan geneline teslimat.",
+      cta: "Kesin fiyat için talep bırakın.",
+      introCategory: "{name}, “{category}” kategorisinden, doğrudan üreticiden.",
+      introPlain: "{name}, doğrudan üreticiden.",
+      introUnit: "Fiyat 1 {unit} içindir.",
+      introCost: "Nihai fiyat sipariş hacmine ve Özbekistan içindeki teslimat mesafesine bağlıdır.",
+    },
+  },
+  /** Umumiy kategoriya kodlari nomi (API tarjima bermasa) — `categoryLabel`. */
+  categories: {
+    paving: "Parke taşı",
+    curbs: "Bordür",
+    blocks: "Bloklar",
+    boards: "Levhalar",
+    granite: "Granit",
+    tiles: "Plakalar",
+    strip: "Şerit taşlar",
+    houses: "Modüler evler",
   },
   footer: { rights: "Tüm hakları saklıdır.", privacy: "Gizlilik politikası" },
   errors: ERROR_LABELS.tr,

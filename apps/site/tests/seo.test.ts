@@ -136,3 +136,201 @@ describe("qidiruv tizimlari uchun tuzilgan ma'lumot", () => {
     process.env = saved;
   });
 });
+
+describe("katalog ItemList JSON-LD", () => {
+  it("har bir mahsulot — ListItem, tartib raqami va mutlaq havola", async () => {
+    const { itemListJsonLd } = await import("@/lib/seo");
+    const { siteUrl } = await import("@/lib/config");
+    const data = itemListJsonLd(
+      "ru",
+      [
+        { sku: "SHB-390", name: "Шлакоблок" },
+        { sku: "BRS 1/2", name: "Брусчатка" },
+      ],
+      "Каталог",
+    ) as Record<string, unknown>;
+    expect(data).toMatchObject({
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      name: "Каталог",
+      numberOfItems: 2,
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          url: `${siteUrl}/ru/products/SHB-390`,
+          name: "Шлакоблок",
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          url: `${siteUrl}/ru/products/BRS%201%2F2`,
+          name: "Брусчатка",
+        },
+      ],
+    });
+    expect(String((data.itemListElement as { url: string }[])[0]?.url)).toMatch(/^https?:\/\//);
+  });
+
+  it("bo'sh katalog — null", async () => {
+    const { itemListJsonLd } = await import("@/lib/seo");
+    expect(itemListJsonLd("uz", [])).toBeNull();
+  });
+});
+
+describe("katalog metama'lumoti", () => {
+  it("sarlavha, tavsif va H1 barcha tillarda to'ldirilgan", () => {
+    for (const lang of LOCALES) {
+      const p = getDictionary(lang).product;
+      expect(p.catalogMetaTitle.length).toBeGreaterThan(15);
+      expect(p.catalogH1).not.toBe(p.catalogTitle);
+      if (lang !== "zh") {
+        expect(p.catalogMetaTitle.length).toBeLessThanOrEqual(56);
+        expect(p.catalogMetaDescription.length).toBeGreaterThanOrEqual(120);
+        expect(p.catalogMetaDescription.length).toBeLessThanOrEqual(165);
+      }
+    }
+  });
+});
+
+describe("Product va Organization JSON-LD to'g'riligi", () => {
+  const base = {
+    lang: "ru" as const,
+    sku: "BRS-1",
+    name: "Брусчатка",
+    description: "",
+    fallbackDescription: "Брусчатка от производителя",
+    category: null,
+    images: [],
+    availability: null,
+    brand: "Brand",
+  };
+
+  it("narxsiz mahsulot uchun Product JSON-LD chiqmaydi (null)", async () => {
+    const { productJsonLd } = await import("@/lib/seo");
+    expect(productJsonLd({ ...base, price: null, unit: "m2" })).toBeNull();
+  });
+
+  it("narxli mahsulot: Offer + UnitPriceSpecification (m² → MTK), AggregateOffer yo'q", async () => {
+    const { jsonLd, productJsonLd } = await import("@/lib/seo");
+    // JSON sifatida chiqarib qayta o'qiladi — haqiqiy JSON ekanini ham tekshiradi
+    const ld = JSON.parse(
+      jsonLd(
+        productJsonLd({
+          ...base,
+          price: { amount: "12.50", currency: "USD" },
+          unit: "m2",
+          availability: "in_stock",
+        }),
+      ),
+    );
+    expect(ld["@type"]).toBe("Product");
+    expect(ld.description).toBe("Брусчатка от производителя");
+    expect(ld.offers["@type"]).toBe("Offer");
+    expect(ld.offers.price).toBe("12.50");
+    expect(ld.offers.priceCurrency).toBe("USD");
+    expect(ld.offers.itemCondition).toBe("https://schema.org/NewCondition");
+    expect(ld.offers.availability).toBe("https://schema.org/InStock");
+    expect(ld.offers.seller["@id"]).toMatch(/\/#organization$/);
+    expect(ld.offers.priceSpecification).toEqual({
+      "@type": "UnitPriceSpecification",
+      price: "12.50",
+      priceCurrency: "USD",
+      referenceQuantity: { "@type": "QuantitativeValue", value: 1, unitCode: "MTK" },
+    });
+    expect(JSON.stringify(ld)).not.toContain("AggregateOffer");
+    // Noma'lum birlikda referenceQuantity qo'yilmaydi
+    const unknown = JSON.parse(
+      jsonLd(
+        productJsonLd({
+          ...base,
+          price: { amount: "1", currency: "USD" },
+          unit: "house",
+        }),
+      ),
+    );
+    expect(unknown.offers.priceSpecification.referenceQuantity).toBeUndefined();
+    expect(unknown.offers.availability).toBeUndefined();
+  });
+
+  it("API tavsifi bo'sh: JSON-LD description = sahifadagi intro, meta CTA'si yo'q", async () => {
+    const { jsonLd, productJsonLd } = await import("@/lib/seo");
+    const { buildProductMeta } = await import("@/lib/productMeta");
+    for (const lang of LOCALES) {
+      const t = getDictionary(lang).product.seo;
+      const meta = buildProductMeta(
+        {
+          name: "Брусчатка",
+          description: "",
+          price: "12.50 USD",
+          unit: "m²",
+          category: "Брусчатка",
+          availability: "in_stock",
+          brand: "Brand",
+        },
+        t,
+      );
+      // Sahifa (products/[sku]/page.tsx) API tavsifi bo'sh bo'lsa aynan `intro`ni ko'rsatadi
+      const ld = JSON.parse(
+        jsonLd(
+          productJsonLd({
+            ...base,
+            lang,
+            fallbackDescription: meta.intro,
+            price: { amount: "12.50", currency: "USD" },
+            unit: "m2",
+          }),
+        ),
+      );
+      expect(ld.description).toBe(meta.intro);
+      expect(ld.description).not.toContain(t.cta);
+      expect(meta.description).not.toBe(meta.intro);
+    }
+  });
+
+  it("manzilsiz sozlamada LocalBusiness yo'q; manzil bo'lsa PostalAddress bilan", async () => {
+    const { jsonLd, organizationJsonLd } = await import("@/lib/seo");
+    const { siteUrl } = await import("@/lib/config");
+    const empty = JSON.parse(
+      jsonLd(organizationJsonLd("Brand", { phones: [], trust: [], projects: [] }, "ru")),
+    );
+    const types = empty["@graph"].map((n: { "@type": string }) => n["@type"]);
+    expect(types).toEqual(["Organization", "WebSite"]);
+    expect(empty["@graph"][0].url).toBe(siteUrl);
+
+    const full = JSON.parse(
+      jsonLd(
+        organizationJsonLd(
+          "Brand",
+          {
+            phones: ["+998901234567"],
+            address: "Karmana",
+            hours: "Mo-Sa 09:00-18:00",
+            map: { lat: 40.1, lng: 65.3, zoom: 12 },
+            trust: [],
+            projects: [],
+          },
+          "ru",
+        ),
+      ),
+    );
+    const business = full["@graph"].find(
+      (n: { "@type": string }) => n["@type"] === "LocalBusiness",
+    );
+    expect(business?.address).toEqual({ "@type": "PostalAddress", streetAddress: "Karmana" });
+    expect(business?.telephone).toBe("+998901234567");
+    expect(business?.geo).toEqual({ "@type": "GeoCoordinates", latitude: 40.1, longitude: 65.3 });
+    expect(business?.openingHours).toEqual(["Mo-Sa 09:00-18:00"]);
+    expect(business?.url).toBe(siteUrl);
+  });
+
+  it("erkin matnli ish vaqti openingHours'ga qo'yilmaydi", async () => {
+    const { machineOpeningHours } = await import("@/lib/seo");
+    expect(machineOpeningHours("Du–Sha 9:00–18:00")).toBeNull();
+    expect(machineOpeningHours(undefined)).toBeNull();
+    expect(machineOpeningHours("Mo-Fr 09:00-18:00; Sa 10:00-14:00")).toEqual([
+      "Mo-Fr 09:00-18:00",
+      "Sa 10:00-14:00",
+    ]);
+  });
+});

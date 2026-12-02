@@ -5,6 +5,7 @@ import { mediaUrl } from "@/lib/config";
 import { formatMoney, photoUrl, pickPrice } from "@/lib/content";
 import { format, type Dictionary } from "@/lib/i18n";
 import { INTL_LOCALE, type Locale } from "@/lib/i18n/locales";
+import type { PedestalImage } from "@/lib/media";
 
 import { SmartImage } from "./SmartImage";
 
@@ -37,11 +38,14 @@ export function ProductCard({
   lang,
   dict,
   currency,
+  fallback = null,
 }: {
   product: Product;
   lang: Locale;
   dict: Dictionary;
   currency: string;
+  /** Mahsulot surati bo'lmasa — kategoriya surati (`productFallbackImage`). */
+  fallback?: PedestalImage | null;
 }) {
   const photo = product.photos.map((p) => photoUrl(p, mediaUrl)).find(Boolean);
   const price = priceFromText(product, currency, lang, dict);
@@ -55,6 +59,17 @@ export function ProductCard({
             alt={product.name}
             sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
             className="transition duration-500 group-hover:scale-105"
+          />
+        ) : fallback ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={fallback.src}
+            alt={product.name}
+            width={fallback.width}
+            height={fallback.height}
+            loading="lazy"
+            decoding="async"
+            className="absolute inset-0 size-full object-cover object-[50%_62%] transition duration-500 group-hover:scale-105"
           />
         ) : (
           <span aria-hidden className="granite absolute inset-0" />

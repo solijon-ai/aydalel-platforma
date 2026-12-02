@@ -3,9 +3,9 @@ import type { Dictionary } from "./uz";
 
 const en: Dictionary = {
   meta: {
-    title: "Natural stone: granite tiles, paving stones, curbs — at factory prices",
+    title: "Granite tiles, paving & curbs, factory-direct",
     description:
-      "Our own quarry and factory. Granite tiles, paving stones, curbs and strips: prices, stock, delivery and export.",
+      "Paving stones, curbs, cinder blocks and granite tiles from the manufacturer: our own quarry and factory in Navoi region. Delivery across Uzbekistan and export.",
   },
   nav: {
     products: "Products",
@@ -23,6 +23,7 @@ const en: Dictionary = {
   hero: {
     eyebrow: "Our own quarry · Our own factory · Factory price",
     title: "Stone is forever.",
+    h1Keywords: "Granite tiles, paving stones and curbs from the manufacturer",
     subtitle:
       "10 years of experience. Granite tiles, paving stones and curbs — from our own quarry, made in our own factory, at factory prices.",
     ctaPrice: "Get a price",
@@ -259,6 +260,7 @@ const en: Dictionary = {
   },
   contacts: {
     title: "Contacts",
+    subtitle: "Our own quarry and factory in Navoi region (Karmana), Uzbekistan.",
     phones: "Phones",
     address: "Address",
     hours: "Working hours",
@@ -350,6 +352,38 @@ const en: Dictionary = {
     sku: "SKU",
     notFound: "Product not found",
     catalogTitle: "Catalog",
+    catalogMetaTitle: "Paving stones, curbs, cinder blocks: catalog & prices",
+    catalogMetaDescription:
+      "Paving stones, curbs and cinder blocks from the manufacturer: prices per m² and per piece, stock and specs. Delivery across Uzbekistan, quotes on request.",
+    catalogH1: "Catalog and prices: paving stones, curbs, blocks",
+    seo: {
+      title: "{name} — price and stock",
+      titlePriced: "{name} — price from {price}",
+      price: "from {price}",
+      priceUnit: "from {price}/{unit}",
+      lead: "{name}: price {price}.",
+      leadNoPrice: "{name}: price on request.",
+      inStock: "In stock.",
+      onOrder: "Made to order.",
+      claim: "Factory prices and delivery across Uzbekistan.",
+      cta: "Request a quote for the exact cost.",
+      introCategory: "{name} from the “{category}” range, direct from the manufacturer.",
+      introPlain: "{name}, direct from the manufacturer.",
+      introUnit: "The price is given per unit of sale ({unit}).",
+      introCost:
+        "The final cost depends on the order volume and the delivery distance within Uzbekistan.",
+    },
+  },
+  /** Umumiy kategoriya kodlari nomi (API tarjima bermasa) — `categoryLabel`. */
+  categories: {
+    paving: "Paving stones",
+    curbs: "Curbs",
+    blocks: "Blocks",
+    boards: "Boards",
+    granite: "Granite",
+    tiles: "Tiles",
+    strip: "Strips",
+    houses: "Modular houses",
   },
   footer: { rights: "All rights reserved.", privacy: "Privacy policy" },
   errors: ERROR_LABELS.en,

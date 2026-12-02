@@ -3,9 +3,9 @@ import { ERROR_LABELS } from "./errors";
 /** O'zbekcha matnlar — asosiy lug'at (boshqa tillar shu tuzilishga mos bo'lishi shart). */
 const uz = {
   meta: {
-    title: "Tabiiy tosh: granit plitka, bruschatka, bordyur — zavod narxida",
+    title: "Granit plitka, bruschatka, bordyur zavoddan",
     description:
-      "O'z konimiz va zavodimiz. Granit plitka, bruschatka, bordyur va polosa: narx, qoldiq, yetkazib berish va eksport.",
+      "Bruschatka, bordyur, shlakoblok va granit plitka ishlab chiqaruvchidan: Navoiy viloyatida o'z konimiz va zavodimiz. O'zbekiston bo'ylab yetkazish va eksport.",
   },
   nav: {
     products: "Mahsulotlar",
@@ -23,6 +23,7 @@ const uz = {
   hero: {
     eyebrow: "O'z konimiz · O'z zavodimiz · Zavod narxi",
     title: "Tosh — abadiy.",
+    h1Keywords: "Granit plitka, bruschatka va bordyur ishlab chiqaruvchidan",
     subtitle:
       "10 yillik tajriba. Granit plitka, bruschatka va bordyur — o'z konimizdan, o'z zavodimizda, zavod narxida.",
     ctaPrice: "Narxni bilish",
@@ -267,6 +268,7 @@ const uz = {
   },
   contacts: {
     title: "Aloqa",
+    subtitle: "O'z konimiz va zavodimiz — Navoiy viloyati, Karmana tumani.",
     phones: "Telefonlar",
     address: "Manzil",
     hours: "Ish vaqti",
@@ -357,6 +359,38 @@ const uz = {
     sku: "Artikul",
     notFound: "Mahsulot topilmadi",
     catalogTitle: "Katalog",
+    catalogMetaTitle: "Bruschatka, bordyur, shlakoblok: katalog va narxlar",
+    catalogMetaDescription:
+      "Bruschatka, bordyur va shlakoblok ishlab chiqaruvchidan: m² va dona narxlari, mavjudligi va tavsiflari. O'zbekiston bo'ylab yetkazish, hisob so'rov bo'yicha.",
+    catalogH1: "Katalog va narxlar: bruschatka, bordyur, bloklar",
+    seo: {
+      title: "{name} — narx va qoldiq",
+      titlePriced: "{name} narxi — {price} dan",
+      price: "{price} dan",
+      priceUnit: "1 {unit} uchun {price} dan",
+      lead: "{name}: narxi {price}.",
+      leadNoPrice: "{name}: narxi so'rov bo'yicha.",
+      inStock: "Omborda bor.",
+      onOrder: "Buyurtma asosida.",
+      claim: "Zavod narxi, O'zbekiston bo'ylab yetkazish.",
+      cta: "Aniq narx uchun ariza qoldiring.",
+      introCategory: "{name} — «{category}» toifasidan, to'g'ridan-to'g'ri ishlab chiqaruvchidan.",
+      introPlain: "{name} — to'g'ridan-to'g'ri ishlab chiqaruvchidan.",
+      introUnit: "Narx 1 {unit} uchun ko'rsatilgan.",
+      introCost:
+        "Yakuniy narx buyurtma hajmi va O'zbekiston bo'ylab yetkazib berish masofasiga bog'liq.",
+    },
+  },
+  /** Umumiy kategoriya kodlari nomi (API tarjima bermasa) — `categoryLabel`. */
+  categories: {
+    paving: "Bruschatka",
+    curbs: "Bordyur",
+    blocks: "Bloklar",
+    boards: "Plitalar",
+    granite: "Granit",
+    tiles: "Plitkalar",
+    strip: "Polosa",
+    houses: "Modulli uylar",
   },
   footer: {
     rights: "Barcha huquqlar himoyalangan.",

@@ -3,6 +3,11 @@
  * nechta kenglikda (WebP); `srcSet` brauzerga ekranga mosini tanlatadi.
  */
 
+import type { SiteProfile } from "./api";
+import { viewerBlock } from "./content";
+import type { Dictionary } from "./i18n";
+import type { Locale } from "./i18n/locales";
+import { hasModule } from "./site";
 import { stoneSurface, type StoneSource, type StoneVariant } from "./stone";
 
 /** 16:9 suratlar va ularning mavjud kengliklari (kichigidan kattasiga). */
@@ -81,4 +86,35 @@ export function pedestalFor(product: StoneSource, variants: StoneVariant[]): Ped
   if (surface.matched && product.unit === "m") return "strip";
   if (product.category === "blocks" || product.unit === "pcs") return "block";
   return null;
+}
+
+export type PedestalImage = (typeof PEDESTAL)[PedestalKey];
+
+/**
+ * Mahsulotning o'z surati bo'lmaganda ko'rsatiladigan kategoriya surati (katalog kartasi,
+ * mahsulot sahifasi, og:image). Bu aynan shu SKU/rangning surati emas — shuning uchun
+ * structured data'da (Product JSON-LD `image`) ishlatilmaydi. Mos kelmasa — `null`.
+ */
+export function fallbackImageFor(
+  product: StoneSource,
+  variants: StoneVariant[],
+): PedestalImage | null {
+  const key = pedestalFor(product, variants);
+  return key ? PEDESTAL[key] : null;
+}
+
+/**
+ * Katalog va mahsulot sahifasi uchun: kategoriya suratlari tosh mahsulotlariga xos, shuning uchun
+ * faqat `stone_tools` moduli yoqilgan kompaniyada ishlatiladi (boshqa soha tenantida — `null`).
+ * Ranglar bosh sahifadagi galereya bilan bir xil manbadan (`home.viewer` bloki).
+ */
+export function productFallbackImage(
+  product: StoneSource,
+  profile: SiteProfile | null,
+  lang: Locale,
+  dict: Dictionary,
+): PedestalImage | null {
+  if (!hasModule(profile, "stone_tools")) return null;
+  const { variants } = viewerBlock(profile?.content ?? {}, lang, dict);
+  return fallbackImageFor(product, variants);
 }

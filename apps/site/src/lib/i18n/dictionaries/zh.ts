@@ -3,8 +3,9 @@ import type { Dictionary } from "./uz";
 
 const zh: Dictionary = {
   meta: {
-    title: "天然石材：花岗岩板材、路面砖、路缘石 — 工厂价格",
-    description: "自有矿山和工厂。花岗岩板材、路面砖、路缘石和条石：价格、库存、配送与出口。",
+    title: "花岗岩板材、路面砖、路缘石，工厂价格",
+    description:
+      "路面砖、路缘石、空心砌块和花岗岩板材，厂家直供：位于纳沃伊州的自有矿山和工厂。乌兹别克斯坦全境配送，并出口海外。",
   },
   nav: {
     products: "产品",
@@ -22,6 +23,7 @@ const zh: Dictionary = {
   hero: {
     eyebrow: "自有矿山 · 自有工厂 · 工厂价格",
     title: "石，永恒。",
+    h1Keywords: "花岗岩板材、路面砖和路缘石，厂家直供",
     subtitle: "10 年经验。花岗岩板材、路面砖和路缘石 — 出自自有矿山，产自自有工厂，工厂价格。",
     ctaPrice: "询价",
     ctaWhatsapp: "WhatsApp 联系",
@@ -227,6 +229,7 @@ const zh: Dictionary = {
   },
   contacts: {
     title: "联系我们",
+    subtitle: "自有矿山和工厂位于乌兹别克斯坦纳沃伊州（卡尔马纳）。",
     phones: "电话",
     address: "地址",
     hours: "工作时间",
@@ -317,6 +320,37 @@ const zh: Dictionary = {
     sku: "货号",
     notFound: "未找到产品",
     catalogTitle: "产品目录",
+    catalogMetaTitle: "路面砖、路缘石、空心砌块：产品目录与价格",
+    catalogMetaDescription:
+      "厂家直供路面砖、路缘石和空心砌块：按平方米和按件报价，可查看库存情况与规格参数。乌兹别克斯坦全境配送，提交询价即可获得准确报价。",
+    catalogH1: "产品目录与价格：路面砖、路缘石、砌块",
+    seo: {
+      title: "{name} — 价格与库存",
+      titlePriced: "{name} — {price} 起",
+      price: "{price} 起",
+      priceUnit: "每{unit} {price} 起",
+      lead: "{name}：{price}。",
+      leadNoPrice: "{name}：价格面议。",
+      inStock: "现货供应。",
+      onOrder: "按订单生产。",
+      claim: "工厂直供价格，乌兹别克斯坦全境配送。",
+      cta: "留下询价，我们为您计算准确价格。",
+      introCategory: "{name}属于“{category}”类别，由厂家直供。",
+      introPlain: "{name}由厂家直供。",
+      introUnit: "价格按每{unit}计算。",
+      introCost: "最终价格取决于订单数量和乌兹别克斯坦境内的配送距离。",
+    },
+  },
+  /** Umumiy kategoriya kodlari nomi (API tarjima bermasa) — `categoryLabel`. */
+  categories: {
+    paving: "路面砖",
+    curbs: "路缘石",
+    blocks: "砌块",
+    boards: "板材",
+    granite: "花岗岩",
+    tiles: "板材砖",
+    strip: "条石",
+    houses: "模块化房屋",
   },
   footer: { rights: "版权所有。", privacy: "隐私政策" },
   errors: ERROR_LABELS.zh,

@@ -47,13 +47,15 @@ export async function generateMetadata({
   const dict = getDictionary(lang);
   const profile = await getProfile(lang);
   const name = siteName(profile);
+  // Bosh sahifa: avval mahsulot kalit so'zlari, brend oxirida (SERP'da qisqarib ketmasin)
+  const homeTitle = `${dict.meta.title} | ${name}`;
   return {
     metadataBase: new URL(siteUrl),
-    title: { default: `${name} — ${dict.meta.title}`, template: `%s — ${name}` },
+    title: { default: homeTitle, template: `%s — ${name}` },
     description: dict.meta.description,
     alternates: alternates(lang, ""),
     // Standart ulashish rasmi shu yerda; ichki sahifalar o'z `social(...)` ini beradi
-    ...social(lang, "", `${name} — ${dict.meta.title}`, dict.meta.description, name),
+    ...social(lang, "", homeTitle, dict.meta.description, name),
     formatDetection: { telephone: false },
     verification: siteVerification(),
   };

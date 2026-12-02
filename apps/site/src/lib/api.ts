@@ -1,12 +1,16 @@
 /**
- * Ommaviy API (server tomonda, ISR). API ishlamasa yoki tenant topilmasa — `null` / bo'sh katalog:
- * sayt standart matn bilan ochiladi, build ham to'xtamaydi.
+ * Ommaviy API (server tomonda, ISR). Topilmadi (404) — `null`. API ishlamasa (5xx, timeout,
+ * tarmoq) ish paytida `ApiUnavailableError` tashlanadi: ISR oxirgi yaxshi sahifani saqlaydi,
+ * 404 yoki bo'sh katalog keshlanmaydi. Build paytida esa `null` / bo'sh katalog (build to'xtamaydi).
+ * Tasniflash qoidasi: `lib/apiFetch.ts`.
  */
 
 import "server-only";
 
+import { ApiUnavailableError, fetchJson, isBuildPhase } from "./apiFetch";
 import { REVALIDATE_SECONDS, serverApiUrl, tenantSlug } from "./config";
-import type { Locale } from "./i18n/locales";
+import { DEFAULT_LOCALE, LOCALES, type Locale } from "./i18n/locales";
+import { localesWithOwnName } from "./localized";
 
 export interface ProductAttribute {
   key: string;
@@ -41,18 +45,12 @@ export interface SiteProfile {
 
 const TIMEOUT_MS = 6000;
 
-async function getJson(path: string, tags: string[]): Promise<unknown> {
-  try {
-    const response = await fetch(`${serverApiUrl}${path}`, {
-      headers: { Accept: "application/json" },
-      next: { revalidate: REVALIDATE_SECONDS, tags },
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
-    if (!response.ok) return null;
-    return (await response.json()) as unknown;
-  } catch {
-    return null;
-  }
+function getJson(path: string, tags: string[]): Promise<unknown> {
+  return fetchJson(`${serverApiUrl}${path}`, {
+    headers: { Accept: "application/json" },
+    next: { revalidate: REVALIDATE_SECONDS, tags },
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
 }
 
 function asRecord(value: unknown): Record<string, unknown> {
@@ -124,7 +122,12 @@ export async function getCatalog(lang: Locale): Promise<Product[]> {
     `/api/v1/public/${encodeURIComponent(tenantSlug)}/catalog?lang=${lang}`,
     ["site-catalog"],
   );
-  if (!Array.isArray(data)) return [];
+  if (data === null) return [];
+  if (!Array.isArray(data)) {
+    // 200, lekin ro'yxat emas — API buzilgan: bo'sh katalogni keshlamaymiz (build'dan tashqari).
+    if (isBuildPhase()) return [];
+    throw new ApiUnavailableError("API catalog response is not a list");
+  }
   return data.map(parseProduct).filter((p): p is Product => p !== null);
 }
 
@@ -140,4 +143,42 @@ export async function getProduct(lang: Locale, sku: string): Promise<Product | n
     ["site-catalog"],
   );
   return data ? parseProduct(data) : null;
+}
+
+/**
+ * Mahsulot o'z nomi bilan bor tillar (tarjimasiz — inglizcha nusxa — tillar chiqariladi;
+ * qoida: `lib/localized.ts`). So'rovlar keshlangan katalogdan o'qiladi.
+ */
+export async function productLocalesWithOwnName(sku: string): Promise<Locale[]> {
+  const [profile, ...products] = await Promise.all([
+    getProfile(DEFAULT_LOCALE),
+    ...LOCALES.map((locale) => getProduct(locale, sku)),
+  ]);
+  const names: Partial<Record<Locale, string>> = {};
+  LOCALES.forEach((locale, i) => {
+    const product = products[i];
+    if (product) names[locale] = product.name;
+  });
+  return localesWithOwnName(names, profile?.languages ?? []);
+}
+
+/** Butun katalog: SKU → o'z nomi bilan bor tillar (sitemap uchun, har tilga bitta so'rov). */
+export async function catalogLocalesWithOwnName(): Promise<Map<string, Locale[]>> {
+  const [profile, ...catalogs] = await Promise.all([
+    getProfile(DEFAULT_LOCALE),
+    ...LOCALES.map((locale) => getCatalog(locale)),
+  ]);
+  const names = new Map<string, Partial<Record<Locale, string>>>();
+  LOCALES.forEach((locale, i) => {
+    for (const product of catalogs[i] ?? []) {
+      const entry = names.get(product.sku) ?? {};
+      entry[locale] = product.name;
+      names.set(product.sku, entry);
+    }
+  });
+  const result = new Map<string, Locale[]>();
+  for (const [sku, byLocale] of names) {
+    result.set(sku, localesWithOwnName(byLocale, profile?.languages ?? []));
+  }
+  return result;
 }

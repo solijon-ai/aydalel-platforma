@@ -4,19 +4,47 @@ import { notFound } from "next/navigation";
 
 import { JsonLd } from "@/components/JsonLd";
 import { LeadForm } from "@/components/LeadForm";
-import { attributeValue, priceFromText } from "@/components/ProductCard";
+import { attributeValue, priceFromText, unitLabel } from "@/components/ProductCard";
 import { SmartImage } from "@/components/SmartImage";
-import { getCatalog, getProduct, getProfile } from "@/lib/api";
-import { mediaUrl } from "@/lib/config";
-import { photoUrl, pickPrice } from "@/lib/content";
+import {
+  getCatalog,
+  getProduct,
+  getProfile,
+  productLocalesWithOwnName,
+  type Product,
+} from "@/lib/api";
+import { categoryLabel } from "@/lib/category";
+import { mediaUrl, siteUrl } from "@/lib/config";
+import { formatMoney, photoUrl, pickPrice } from "@/lib/content";
 import { getDictionary } from "@/lib/i18n";
-import { isLocale, type Locale } from "@/lib/i18n/locales";
+import { INTL_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
+import { productFallbackImage } from "@/lib/media";
+import { buildProductMeta, type ProductMeta } from "@/lib/productMeta";
 import { alternates, productJsonLd, social } from "@/lib/seo";
 import { siteName } from "@/lib/site";
 
 export const revalidate = 300;
 
 type Params = { params: Promise<{ lang: string; sku: string }> };
+
+/** Sarlavha, meta tavsif va kirish matni — faqat API'dagi faktlar (nom, narx, birlik, kategoriya, qoldiq). */
+function productMeta(product: Product, lang: Locale, currency: string, brand: string): ProductMeta {
+  const dict = getDictionary(lang);
+  const price = pickPrice(product.price_from, currency);
+  return buildProductMeta(
+    {
+      name: product.name,
+      description: product.description,
+      price: price ? formatMoney(price.amount, price.currency, INTL_LOCALE[lang]) : null,
+      unit: unitLabel(dict, product.unit),
+      // Tarjima qilingan nom bo'lmasa xom kod ("boards") matnga qo'shilmaydi
+      category: product.categoryName,
+      availability: product.availability,
+      brand,
+    },
+    dict.product.seo,
+  );
+}
 
 /** Build paytida ma'lum SKU'lar oldindan yaratiladi; yangilari — birinchi so'rovda (ISR). */
 export async function generateStaticParams({
@@ -32,17 +60,29 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { lang, sku: rawSku } = await params;
   if (!isLocale(lang)) return {};
   const sku = decodeURIComponent(rawSku);
-  const [product, profile] = await Promise.all([getProduct(lang, sku), getProfile(lang)]);
+  const [product, profile, ownLocales] = await Promise.all([
+    getProduct(lang, sku),
+    getProfile(lang),
+    productLocalesWithOwnName(sku),
+  ]);
   if (!product) return { title: getDictionary(lang).product.notFound };
+  // Tarjimasiz til (nomi inglizcha nusxa) — indekslanmaydi va hreflang'da ko'rsatilmaydi
+  const translated = ownLocales.includes(lang);
   const path = `/products/${encodeURIComponent(sku)}`;
-  const images = product.photos.map((p) => photoUrl(p, mediaUrl)).filter((u): u is string => !!u);
-  const description = product.description.slice(0, 300) || product.name;
+  const photos = product.photos.map((p) => photoUrl(p, mediaUrl)).filter((u): u is string => !!u);
+  const fallback = photos.length
+    ? null
+    : productFallbackImage(product, profile, lang, getDictionary(lang));
+  // Mahsulotning o'z surati; bo'lmasa — kategoriya surati; u ham bo'lmasa — standart ulashish rasmi
+  const images = photos.length ? photos : fallback ? [`${siteUrl}${fallback.src}`] : undefined;
+  const brand = siteName(profile);
+  const { title, description } = productMeta(product, lang, profile?.currency ?? "USD", brand);
   return {
-    title: product.name,
+    title,
     description,
-    alternates: alternates(lang, path),
-    // Mahsulotning o'z surati; surati yo'q bo'lsa — standart ulashish rasmi
-    ...social(lang, path, product.name, description, siteName(profile), images),
+    alternates: alternates(lang, path, ownLocales),
+    ...(translated ? {} : { robots: { index: false, follow: true } }),
+    ...social(lang, path, `${title} — ${brand}`, description, brand, images),
   };
 }
 
@@ -52,10 +92,32 @@ export default async function ProductPage({ params }: Params) {
   const sku = decodeURIComponent(rawSku);
   const dict = getDictionary(lang);
   const [product, profile] = await Promise.all([getProduct(lang, sku), getProfile(lang)]);
+  // `null` faqat API 404 bergan bo'lsa; API ishlamasa `getProduct` xato tashlaydi va oxirgi
+  // yaxshi sahifa saqlanadi (404 keshlanmaydi).
   if (!product) notFound();
   const currency = profile?.currency ?? "USD";
   const photos = product.photos.map((p) => photoUrl(p, mediaUrl)).filter((u): u is string => !!u);
+  const fallback = photos.length ? null : productFallbackImage(product, profile, lang, dict);
   const price = priceFromText(product, currency, lang, dict);
+  const { intro } = productMeta(product, lang, currency, siteName(profile));
+  // Narxsiz mahsulotda null — Product JSON-LD umuman chiqmaydi (lib/seo.ts)
+  const productLd = productJsonLd({
+    lang,
+    sku: product.sku,
+    name: product.name,
+    description: product.description,
+    // Sahifada ko'rinadigan matn (intro): Google qoidasi — structured data ko'rinadigan kontentga mos bo'lsin;
+    // meta description ichidagi chaqiriq (CTA) bu yerga tushmaydi
+    fallbackDescription: intro,
+    category: categoryLabel(product.category, product.categoryName, dict),
+    // Faqat API'dagi haqiqiy suratlar: kategoriya surati aynan shu SKU/rang emas, uni
+    // mahsulot surati deb da'vo qilish noto'g'ri structured data bo'lardi
+    images: photos,
+    price: pickPrice(product.price_from, currency),
+    unit: product.unit,
+    availability: product.availability,
+    brand: siteName(profile),
+  });
   const attributes = product.attributes
     .map((attr) => ({ ...attr, text: attributeValue(attr.value) }))
     .filter((attr) => attr.text);
@@ -77,6 +139,18 @@ export default async function ProductPage({ params }: Params) {
                 sizes="(min-width: 1024px) 50vw, 100vw"
                 priority
               />
+            ) : fallback ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={fallback.src}
+                alt={product.name}
+                width={fallback.width}
+                height={fallback.height}
+                loading="eager"
+                decoding="async"
+                fetchPriority="high"
+                className="absolute inset-0 size-full object-cover object-[50%_62%]"
+              />
             ) : (
               <span aria-hidden className="granite absolute inset-0" />
             )}
@@ -94,7 +168,7 @@ export default async function ProductPage({ params }: Params) {
         <div>
           {product.category ? (
             <p className="text-sm font-medium uppercase tracking-wide text-accent-dark">
-              {product.categoryName ?? product.category}
+              {categoryLabel(product.category, product.categoryName, dict)}
             </p>
           ) : null}
           <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">{product.name}</h1>
@@ -107,6 +181,7 @@ export default async function ProductPage({ params }: Params) {
               {product.availability === "in_stock" ? dict.products.inStock : dict.products.onOrder}
             </p>
           ) : null}
+          {!product.description.trim() ? <p className="mt-4 text-stone-dark">{intro}</p> : null}
           {attributes.length ? (
             <section className="mt-6">
               <h2 className="mb-2 font-semibold">{dict.product.attributes}</h2>
@@ -120,7 +195,7 @@ export default async function ProductPage({ params }: Params) {
               </dl>
             </section>
           ) : null}
-          {product.description ? (
+          {product.description.trim() ? (
             <section className="mt-6">
               <h2 className="mb-2 font-semibold">{dict.product.description}</h2>
               <p className="whitespace-pre-line text-stone-dark">{product.description}</p>
@@ -138,19 +213,7 @@ export default async function ProductPage({ params }: Params) {
           </section>
         </div>
       </div>
-      <JsonLd
-        data={productJsonLd({
-          lang,
-          sku: product.sku,
-          name: product.name,
-          description: product.description,
-          category: product.categoryName ?? product.category,
-          images: photos,
-          price: pickPrice(product.price_from, currency),
-          availability: product.availability,
-          brand: siteName(profile),
-        })}
-      />
+      {productLd ? <JsonLd data={productLd} /> : null}
     </div>
   );
 }
