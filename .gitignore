@@ -26,6 +26,11 @@ node_modules/
 backups/
 *.dump
 *.dump.enc
+*.tar.gz.enc
+
+# Mijozlarning haqiqiy jadvallari (import uchun) — repoga hech qachon
+import/
+import/**/*.xlsx
 
 # Muharrirlar va OT
 .idea/

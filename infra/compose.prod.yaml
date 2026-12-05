@@ -1,5 +1,12 @@
 # Server (production): docker compose --env-file .env.prod -f infra/compose.prod.yaml up -d --build --wait
 # Batafsil: docs/server-deploy.md. Tashqariga faqat Caddy (80, 443) ochiq; qolganlari ichki tarmoqda.
+#
+# Tarmoqlar:
+#   edge    — caddy, web, site, api (ommaviy qatlam; internetga chiqish bor)
+#   backend — postgres, redis, storage, clamav + ularga ulanadigan api/worker/beat/migrate (internal:
+#             internetga chiqish yo'q). site va web bu tarmoqda EMAS: sayt buzilsa ham bazaga yeta olmaydi.
+#   media   — faqat caddy ↔ storage (media domeni orqali ommaviy rasmlar)
+#   egress  — worker, beat, clamav: tashqi API'lar (Meta, Telegram, CBU, tender portallari) va imzo yangilanishi
 name: aydalel
 
 x-app-env: &app-env
@@ -7,7 +14,8 @@ x-app-env: &app-env
   DATABASE_URL: postgresql+asyncpg://app_user:${APP_USER_PASSWORD}@postgres:5432/platform
   DATABASE_OWNER_URL: postgresql+asyncpg://app_owner:${APP_OWNER_PASSWORD}@postgres:5432/platform
   DATABASE_WORKER_URL: postgresql+asyncpg://app_worker:${APP_WORKER_PASSWORD}@postgres:5432/platform
-  REDIS_URL: redis://redis:6379/0
+  # Parol faqat harf va raqam (URL ichida turadi): openssl rand -hex 24
+  REDIS_URL: redis://:${REDIS_PASSWORD:?REDIS_PASSWORD kerak}@redis:6379/0
   JWT_SECRET: ${JWT_SECRET:?JWT_SECRET kerak}
   MASTER_KEY: ${MASTER_KEY:?MASTER_KEY kerak}
   STAFF_BOT_TOKEN: ${STAFF_BOT_TOKEN:-}
@@ -27,6 +35,8 @@ x-app-env: &app-env
   S3_SECRET_KEY: ${STORAGE_SECRET_KEY:?STORAGE_SECRET_KEY kerak}
   CLAMAV_HOST: clamav
   LLM_API_KEY: ${LLM_API_KEY:-}
+  # Hozircha ishlatilmaydi: backend'ga sentry-sdk qo'shilgach o'qiladi (docs/server-deploy.md, 10-bo'lim)
+  SENTRY_DSN: ${SENTRY_DSN:-}
 
 x-app: &app
   build:
@@ -35,6 +45,7 @@ x-app: &app
   image: aydalel/backend:latest
   environment: *app-env
   restart: unless-stopped
+  networks: [backend]
   logging: &logging
     driver: json-file
     options: { max-size: "20m", max-file: "5" }
@@ -42,14 +53,37 @@ x-app: &app
 services:
   postgres:
     image: postgres:18-alpine
+    # WAL arxivi papkasi (host: BACKUP_DIR/wal) postgres foydalanuvchisiga tegishli bo'lsin, keyin
+    # odatdagi entrypoint. Arxivlash faqat offsite sozlanganda ishlaydi (infra/postgres/wal-archive.sh),
+    # aks holda archive_command darhol muvaffaqiyat qaytaradi va WAL odatdagidek qayta ishlatiladi.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - mkdir -p /wal-archive && chown postgres:postgres /wal-archive && chmod 700 /wal-archive && exec docker-entrypoint.sh "$$@"
+      - --
+    command:
+      - postgres
+      - -c
+      - archive_mode=on
+      - -c
+      - archive_command=/bin/sh /etc/postgresql/wal-archive.sh %p %f
+      # Kam yozuvli paytda ham har 15 daqiqada segment yopiladi (PITR yo'qotishi ≤ 15 + 5 daqiqa)
+      - -c
+      - archive_timeout=${WAL_ARCHIVE_TIMEOUT:-900}
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:?POSTGRES_SUPERUSER_PASSWORD kerak}
       APP_OWNER_PASSWORD: ${APP_OWNER_PASSWORD:?APP_OWNER_PASSWORD kerak}
       APP_USER_PASSWORD: ${APP_USER_PASSWORD:?APP_USER_PASSWORD kerak}
       APP_WORKER_PASSWORD: ${APP_WORKER_PASSWORD:?APP_WORKER_PASSWORD kerak}
+      # wal-archive.sh uchun: OFFSITE_TYPE bo'sh yoki WAL_ARCHIVE=off — arxivlanmaydi
+      OFFSITE_TYPE: ${OFFSITE_TYPE:-}
+      WAL_ARCHIVE: ${WAL_ARCHIVE:-on}
     volumes:
       - pgdata:/var/lib/postgresql
       - ./postgres/init:/docker-entrypoint-initdb.d:ro
+      - ./postgres/wal-archive.sh:/etc/postgresql/wal-archive.sh:ro
+      - ${BACKUP_DIR:-../backups}/wal:/wal-archive
+    networks: [backend]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d platform"]
       interval: 5s
@@ -60,9 +94,15 @@ services:
 
   redis:
     image: redis:8-alpine
-    command: ["redis-server", "--appendonly", "yes"]
+    # Birinchi argument redis-server bo'lishi shart: obraz entrypoint'i shunda root'dan redis
+    # foydalanuvchisiga o'tadi.
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:?REDIS_PASSWORD kerak}"]
+    environment:
+      # redis-cli (healthcheck) parolni shu yerdan oladi
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?REDIS_PASSWORD kerak}
     volumes:
       - redisdata:/data
+    networks: [backend]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -85,6 +125,7 @@ services:
     volumes:
       - ./seaweedfs/entrypoint.sh:/entrypoint.sh:ro
       - storagedata:/data
+    networks: [backend, media]
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8333/healthz"]
       interval: 10s
@@ -117,6 +158,8 @@ services:
     image: clamav/clamav:1.4
     volumes:
       - clamavdata:/var/lib/clamav
+    # egress: imzo bazasini yangilash (freshclam)
+    networks: [backend, egress]
     healthcheck:
       test: ["CMD", "clamdcheck.sh"]
       interval: 30s
@@ -143,6 +186,7 @@ services:
       - --workers=${API_WORKERS:-2}
       # Mijoz IP'si X-Forwarded-For'dan ilovaning o'zida olinadi (TRUSTED_PROXY_COUNT=1)
       - --no-proxy-headers
+    networks: [edge, backend]
     depends_on:
       migrate: { condition: service_completed_successfully }
       redis: { condition: service_healthy }
@@ -156,14 +200,22 @@ services:
   worker:
     <<: *app
     command: ["celery", "-A", "platform_workers.celery_app", "worker", "--loglevel=INFO", "--concurrency=${WORKER_CONCURRENCY:-2}"]
+    networks: [backend, egress]
     depends_on:
       migrate: { condition: service_completed_successfully }
       redis: { condition: service_healthy }
 
-  # Rejali vazifalar: faqat bitta nusxa.
+  # Rejali vazifalar: faqat bitta nusxa. Holat fayli (oxirgi ishga tushish vaqtlari) doimiy hajmda —
+  # deploy/qayta ishga tushishda kunlik vazifalar soati nolga qaytmaydi.
   beat:
     <<: *app
     command: ["celery", "-A", "platform_workers.celery_app", "beat", "--loglevel=INFO"]
+    environment:
+      <<: *app-env
+      CELERY_BEAT_SCHEDULE: /var/lib/celery-beat/celerybeat-schedule
+    volumes:
+      - beatdata:/var/lib/celery-beat
+    networks: [backend, egress]
     depends_on:
       migrate: { condition: service_completed_successfully }
       redis: { condition: service_healthy }
@@ -178,6 +230,7 @@ services:
         API_PROXY_TARGET: http://api:8000
     image: aydalel/web:latest
     restart: unless-stopped
+    networks: [edge]
     logging: *logging
     depends_on:
       api: { condition: service_healthy }
@@ -205,6 +258,8 @@ services:
       YANDEX_VERIFICATION: ${YANDEX_VERIFICATION:-}
       BING_VERIFICATION: ${BING_VERIFICATION:-}
     restart: unless-stopped
+    # Faqat edge: sayt baza, Redis va fayl omboriga to'g'ridan-to'g'ri yeta olmaydi (faqat API orqali)
+    networks: [edge]
     logging: *logging
     depends_on:
       api: { condition: service_healthy }
@@ -229,6 +284,7 @@ services:
     volumes:
       - caddydata:/data
       - caddyconfig:/config
+    networks: [edge, media]
     restart: unless-stopped
     logging: *logging
     depends_on:
@@ -249,6 +305,7 @@ services:
       BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-30}
     volumes:
       - ${BACKUP_DIR:-../backups}:/backups
+    networks: [backend]
     depends_on:
       postgres: { condition: service_healthy }
 
@@ -259,3 +316,12 @@ volumes:
   clamavdata:
   caddydata:
   caddyconfig:
+  beatdata:
+
+networks:
+  edge:
+  backend:
+    internal: true
+  media:
+    internal: true
+  egress:

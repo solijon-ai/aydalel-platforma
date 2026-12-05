@@ -480,11 +480,17 @@ make seed-demo    # ikkita demo tenant: Aydalel shabloni va xizmat ko'rsatish sh
 make platform-admin EMAIL=ism@kompaniya.uz   # platforma admini (super admin) tayinlash, faqat serverda
 make backup       # shifrlangan zaxira olish
 make backup-test  # zaxiradan tiklash sinovi
-make prod-up      # serverda: build + ishga tushirish (.env.prod, infra/compose.prod.yaml)
+make prod-deploy  # serverda yangilash (tavsiya): toza git, zaxira, build + SHA teg, ishga tushirish, HTTPS tekshiruv
+make prod-rollback [SHA=...]  # serverda: oldingi versiya obrazlariga qaytish (baza o'zgarmaydi)
+make prod-up      # serverda: build + ishga tushirish, zaxira/tekshiruvsiz (eski usul, moslik uchun)
 make prod-create-tenant OWNER_EMAIL=... OWNER_NAME="..."   # serverda kompaniya ochish (vaqtinchalik parol chiqadi)
 make prod-platform-admin EMAIL=...  # serverda platforma admini
 make prod-backup  # serverda zaxira
-make server-setup # serverni bir marta sozlash: vaqt zonasi, faervol, fail2ban, swap, zaxira jadvali
+make prod-offsite # serverda: zaxiralarni boshqa joyga (OFFSITE_* .env.prod'da; MODE=ls — ro'yxat)
+make prod-basebackup  # serverda: PITR uchun base backup (offsite sozlangan bo'lsa)
+make prod-monitor # serverda: monitoring tekshiruvlari (sayt, panel, API, Mini App, konteynerlar, disk)
+make server-setup # serverni sozlash: vaqt zonasi, faervol, fail2ban, swap, zaxira/monitoring jadvali (qayta ishga tushirsa bo'ladi)
+make server-ssh-harden  # ixtiyoriy: SSH faqat kalit bilan (authorized_keys'da kalit bo'lmasa rad etadi)
 make indexnow     # sayt sahifalarini Yandex/Bing'ga yuborish (IndexNow), deploy'dan keyin
 make prod-reapply-template  # serverda: shablondagi yangi sozlamalarni (tender manbalari) mavjud kompaniyaga qo'llash
 ```

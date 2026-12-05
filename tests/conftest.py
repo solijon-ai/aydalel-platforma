@@ -63,6 +63,8 @@ ClientFactory = Callable[[], AbstractAsyncContextManager[httpx.AsyncClient]]
 def _database() -> None:
     config = Config(str(ROOT / "alembic.ini"))
     config.set_main_option("script_location", str(ROOT / "packages" / "core" / "migrations"))
+    # Yangi (bo'sh) bazada ham downgrade haqiqatan yurishi uchun: avval head, keyin base, yana head.
+    command.upgrade(config, "head")
     command.downgrade(config, "base")
     command.upgrade(config, "head")
 

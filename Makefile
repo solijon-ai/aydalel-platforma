@@ -2,7 +2,7 @@
 COMPOSE = docker compose --env-file .env -f infra/compose.yaml
 
 .PHONY: dev infra down test lint fmt migrate seed-demo backup backup-test platform-admin \
-	prod-up prod-down prod-logs prod-create-tenant prod-platform-admin prod-backup prod-backup-test server-setup indexnow prod-reapply-template
+	prod-up prod-deploy prod-rollback prod-down prod-logs prod-create-tenant prod-platform-admin prod-backup prod-backup-test prod-offsite prod-basebackup prod-monitor server-setup server-ssh-harden indexnow prod-reapply-template
 
 dev:            ## barcha xizmatlar (baza, Redis, API, worker)
 	$(COMPOSE) --profile app up -d --build --wait
@@ -45,7 +45,17 @@ backup-test:
 PROD = docker compose --env-file .env.prod -f infra/compose.prod.yaml
 CLI = $(PROD) run --rm --no-deps api python -m platform_core.cli
 
-prod-up:        ## build + ishga tushirish (migratsiya o'zi bajariladi)
+# Tavsiya etilgan yangilash: toza git daraxti, deploy oldidan zaxira, obrazlar SHA bilan belgilanadi,
+# HTTPS tekshiruvi. Batafsil: infra/server/deploy.sh
+prod-deploy:
+	bash infra/server/deploy.sh deploy
+
+# Oldingi versiya obrazlariga qaytish (baza o'zgarmaydi): make prod-rollback [SHA=abc1234]
+prod-rollback:
+	SHA="$(SHA)" bash infra/server/deploy.sh rollback
+
+prod-up:        ## eski usul (moslik uchun): build + ishga tushirish, zaxira va tekshiruvsiz
+	bash infra/server/ensure-env.sh
 	$(PROD) up -d --build --wait
 
 prod-down:
@@ -71,9 +81,25 @@ prod-backup:
 prod-backup-test:
 	$(PROD) --profile tools run --rm --build backup restore_test.sh
 
+# Zaxiralarni boshqa joyga nusxalash (OFFSITE_* .env.prod'da; sozlanmagan bo'lsa faqat ogohlantiradi)
+prod-offsite:
+	bash infra/backup/offsite.sh $(or $(MODE),daily)
+
+# PITR uchun base backup (offsite sozlangan bo'lsa; cron haftada bir)
+prod-basebackup:
+	bash infra/backup/basebackup.sh
+
+# Monitoring tekshiruvlarini qo'lda ko'rish (sayt, panel, API, Mini App, konteynerlar, disk)
+prod-monitor:
+	bash infra/server/monitor.sh -v
+
 # Serverni bir marta sozlash: vaqt zonasi, faervol, fail2ban, yangilanishlar, swap, zaxira jadvali
 server-setup:
 	bash infra/server/setup.sh
+
+# IXTIYORIY: SSH'ga faqat kalit bilan kirish. /root/.ssh/authorized_keys'da kalit bo'lmasa rad etadi.
+server-ssh-harden:
+	bash infra/server/ssh-harden.sh
 
 indexnow:       ## sayt sahifalarini Yandex/Bing'ga yuborish (IndexNow), deploy'dan keyin
 	SITE=$(or $(SITE),https://aydalel.uz) bash infra/server/indexnow.sh

@@ -33,5 +33,8 @@ COPY apps/workers ./apps/workers
 COPY templates ./templates
 RUN uv sync --frozen --no-dev
 
-RUN useradd --system --uid 10001 --no-create-home app
+# Celery beat holati: compose.prod.yaml'dagi beatdata hajmi shu yerga ulanadi va egasini shu papkadan oladi
+RUN useradd --system --uid 10001 --no-create-home app \
+    && mkdir -p /var/lib/celery-beat \
+    && chown app: /var/lib/celery-beat
 USER app

@@ -7,10 +7,12 @@ Prod'da beat alohida va bitta nusxada ishlaydi.
 
 from __future__ import annotations
 
+import os
 import tempfile
 from pathlib import Path
 
 from celery import Celery
+from celery.schedules import crontab
 from celery.signals import setup_logging
 
 from platform_core.config import get_settings
@@ -29,9 +31,11 @@ app.conf.update(
     timezone="UTC",
     enable_utc=True,
     broker_connection_retry_on_startup=True,
-    # Konteynerda ilova root bo'lmagan foydalanuvchi bilan ishlaydi: ilova papkasiga yoza
-    # olmaydi, shuning uchun beat holati vaqtinchalik papkada saqlanadi.
-    beat_schedule_filename=str(Path(tempfile.gettempdir()) / "celerybeat-schedule"),
+    # Beat holati (har vazifaning oxirgi ishga tushgan vaqti). Prod'da doimiy hajmda
+    # (CELERY_BEAT_SCHEDULE, compose.prod.yaml) — aks holda har deploy'da oraliqlar nolga qaytadi.
+    # Dev'da: vaqtinchalik papka (ilova root emas, ilova papkasiga yoza olmaydi).
+    beat_schedule_filename=os.environ.get("CELERY_BEAT_SCHEDULE")
+    or str(Path(tempfile.gettempdir()) / "celerybeat-schedule"),
     beat_schedule={
         "relay-outbox": {"task": "platform.relay_outbox", "schedule": 10.0},
         "inbox-sla": {"task": "platform.inbox_sla", "schedule": 60.0},
@@ -43,9 +47,15 @@ app.conf.update(
         "daily-report": {"task": "platform.daily_report", "schedule": 3600.0},
         "expire-reservations": {"task": "platform.expire_reservations", "schedule": 3600.0},
         "speed-to-lead": {"task": "platform.speed_to_lead", "schedule": 60.0},
-        "kpi-alerts": {"task": "platform.kpi_alerts", "schedule": 24 * 3600.0},
-        "retention": {"task": "platform.retention", "schedule": 24 * 3600.0},
-        "partners-year": {"task": "platform.partners_year", "schedule": 24 * 3600.0},
+        # Kunlik vazifalar aniq soatda (crontab, UTC: enable_utc=True). Toshkent = UTC+5.
+        # Har vazifa ichida tenant vaqt zonasi bo'yicha sana/hafta kuni tekshiriladi.
+        # 09:00 Toshkent — dushanba kuni ish boshida (vazifa o'zi faqat dushanbada yuboradi)
+        "kpi-alerts": {"task": "platform.kpi_alerts", "schedule": crontab(hour=4, minute=0)},
+        # 02:30 Toshkent — tunda, yuklama kam paytda
+        "retention": {"task": "platform.retention", "schedule": crontab(hour=21, minute=30)},
+        # 00:05 Toshkent — kuniga bir marta; har vaqt zonasidagi tenant o'z 1-yanvarini aynan bir
+        # marta ko'radi (vazifa tenant sanasini tekshiradi)
+        "partners-year": {"task": "platform.partners_year", "schedule": crontab(hour=19, minute=5)},
         "sync-content": {"task": "platform.sync_content", "schedule": 12 * 3600.0},
         "collect-tenders": {"task": "platform.collect_tenders", "schedule": 15 * 60.0},
         "radar-reminders": {"task": "platform.radar_reminders", "schedule": 6 * 3600.0},

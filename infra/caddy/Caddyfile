@@ -4,11 +4,20 @@
 	email {$ACME_EMAIL}
 }
 
+# Hamma saytlar uchun umumiy xavfsizlik sarlavhalari.
+# Qat'iy CSP (script-src va h.k.) sayt/panelga hozircha qo'yilmagan: Meta Pixel va GTM'ni buzmaslik
+# uchun avval Report-Only rejimda sinaladi (docs/server-deploy.md, 10-bo'lim).
 (common) {
 	encode zstd gzip
 	header {
 		Strict-Transport-Security "max-age=63072000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		# Ichki tafsilotlarni oshkor qilmaslik (server, proksi, Next.js kesh holati)
 		-Server
+		-Via
+		-X-Powered-By
+		-X-Nextjs-*
 	}
 	log {
 		output stdout
@@ -18,6 +27,7 @@
 
 # www -> asosiy domen
 {$SITE_WWW_DOMAINS} {
+	import common
 	redir https://{labels.1}.{labels.0}{uri} permanent
 }
 
@@ -30,6 +40,8 @@
 # Veb-panel. API so'rovlari panelning o'zi orqali (refresh cookie bir xil domenda qoladi).
 {$PANEL_DOMAIN} {
 	import common
+	# Panelni boshqa saytlar iframe ichiga ola olmaydi (clickjacking). Skriptlarni cheklamaydi.
+	header Content-Security-Policy "frame-ancestors 'self'"
 	reverse_proxy web:3000
 }
 
@@ -42,6 +54,8 @@
 # Telegram Mini App: statik fayllar, API shu domen orqali.
 {$TMA_DOMAIN} {
 	import common
+	# Mini App'ni faqat Telegram (web.telegram.org va boshqa telegram.org klientlari) iframe'da ochadi
+	header Content-Security-Policy "frame-ancestors 'self' https://web.telegram.org https://*.telegram.org"
 	handle /api/* {
 		reverse_proxy api:8000
 	}

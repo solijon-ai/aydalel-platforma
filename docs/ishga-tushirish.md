@@ -14,7 +14,9 @@ tegishli funksiya o'chiq turadi (qolgan tizim ishlayveradi).
       Lokalda MinIO 2025.7 bilan sinalgan: kalitsiz — xato, kalit bilan — yozish/o'qish ishlaydi (AES256).
 - [ ] Antivirus: `CLAMAV_HOST` (clamd, 3310-port). Bo'sh bo'lsa fayllar tekshirilmaydi — prod'da majburiy.
       Haqiqiy ClamAV bilan lokalda sinalmagan (imzo bazasini yuklab olish kerak).
-- [ ] Zaxira: `make backup` cron + boshqa joyga nusxa; oyiga bir marta `make backup-test`.
+- [ ] Zaxira: `make server-setup` cron'i (kunlik zaxira, oylik tiklash sinovi) + **offsite** (`OFFSITE_*` .env.prod'da,
+      WAL arxivi/PITR shu bilan yoqiladi) + Telegram ogohlantirishlar (`ALERT_TELEGRAM_CHAT_ID`).
+      `MASTER_KEY`, `STORAGE_SSE_KEK`, `BACKUP_PASSPHRASE` — parol menejerida alohida. Batafsil: `docs/server-deploy.md`, 7–9.
 - [ ] Mustaqil xavfsizlik tekshiruvi (pentest).
 - [ ] Huquqshunos: Meta CAPI va LLM'ga ma'lumot yuborish, maxfiylik siyosati matni.
 
