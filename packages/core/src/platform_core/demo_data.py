@@ -103,7 +103,9 @@ class _Loader:
 
     async def records(self, sections: dict[str, list[dict[str, Any]]]) -> None:
         """Istalgan ro'yxatdan o'tgan resurs: `{resurs: [qatorlar]}`. `$contact: c01` va
-        `$deal: <sarlavha>` — oldin yaratilgan mijoz/bitimga havola; `$product: SKU`.
+        `$deal: <sarlavha>` — oldin yaratilgan mijoz/bitimga havola; `$product: SKU`;
+        `$ref:<maydon>: <resurs>:<kod>` — kodi bor istalgan resurs yozuvi (masalan,
+        `$ref:room_id: furniture-nodes:bedroom`).
         """
         load_all_resources()
         for key, rows in sections.items():
@@ -115,7 +117,22 @@ class _Loader:
                     data["deal_id"] = self.deals[row["$deal"]]
                 if "$product" in row:
                     data["product_id"] = self.products[row["$product"]].id
+                for ref_key, ref in row.items():
+                    if ref_key.startswith("$ref:"):
+                        data[ref_key.removeprefix("$ref:")] = await self._by_code(str(ref))
                 await self._create(key, data)
+
+    async def _by_code(self, ref: str) -> UUID:
+        resource, _, code = ref.partition(":")
+        model: Any = resources.REGISTRY[resource].model
+        found = await self.session.scalar(
+            select(model.id).where(
+                model.tenant_id == self.tenant_id, model.code == code, model.deleted_at.is_(None)
+            )
+        )
+        if found is None:
+            raise ValueError(f"demo: topilmadi: {ref}")
+        return UUID(str(found))
 
     async def member(self, short: str | None) -> UUID | None:
         if not short:

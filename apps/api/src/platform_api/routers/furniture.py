@@ -10,7 +10,7 @@ from __future__ import annotations
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Request, Response
+from fastapi import APIRouter, Depends, Query, Request, Response
 
 from platform_api.deps import PUBLIC, SessionDep, require_permission
 from platform_api.routers.public import Lang, _limit
@@ -26,9 +26,16 @@ from platform_core.schemas.furniture import (
     FurnitureSettingsIn,
     NasiyaCredentialsIn,
     NasiyaProviderOut,
+    PublicCollectionCardOut,
+    PublicCollectionOut,
     PublicFurnitureOut,
+    PublicNodeOut,
+    PublicNodePageOut,
+    SetOrderIn,
+    SetQuoteIn,
+    SetQuoteOut,
 )
-from platform_core.services import furniture, public_site
+from platform_core.services import furniture, furniture_catalog, public_site
 
 router = APIRouter(tags=["furniture"])
 
@@ -109,6 +116,14 @@ async def nasiya_check(preorder_id: UUID, session: SessionDep, principal: Furnit
     return await furniture.request_nasiya(session, principal, preorder_id, "check")
 
 
+@router.post("/furniture/collections/{collection_id}/quote", response_model=SetQuoteOut)
+async def staff_collection_quote(
+    collection_id: UUID, body: SetQuoteIn, session: SessionDep, principal: FurnitureRead
+) -> dict[str, Any]:
+    """To'plam narxi (saytdagi bilan bir xil qoida: ommaviy narx turlari, joriy narx)."""
+    return await furniture_catalog.staff_quote(session, principal, collection_id, body)
+
+
 # --- Sayt (kirishsiz, IP limit) ---------------------------------------------------------------
 
 
@@ -155,4 +170,124 @@ async def public_preorder(
     async with db_context(tenant_id=tenant_id) as session:
         return await furniture.create_preorder(
             session, tenant_id, body, ip=get_request_context().ip
+        )
+
+
+# --- Sayt: katalog (xonalar, modullar, to'plamlar) --------------------------------------------
+
+
+@router.get(
+    "/public/{slug}/furniture/rooms",
+    openapi_extra=PUBLIC,
+    response_model=list[PublicNodeOut],
+)
+async def public_rooms(slug: str, request: Request, lang: Lang = "uz") -> list[dict[str, Any]]:
+    """Xonalar kartalari (yotoqxona, mehmonxona...)."""
+    await _limit(request, "read", 120)
+    tenant_id = await _tenant(slug)
+    async with db_context(tenant_id=tenant_id) as session:
+        return await furniture_catalog.public_nodes(session, tenant_id, "room", lang)
+
+
+@router.get(
+    "/public/{slug}/furniture/categories",
+    openapi_extra=PUBLIC,
+    response_model=list[PublicNodeOut],
+)
+async def public_categories(slug: str, request: Request, lang: Lang = "uz") -> list[dict[str, Any]]:
+    """Modullar (kategoriyalar) kartalari: karavotlar, tumbalar..."""
+    await _limit(request, "read", 120)
+    tenant_id = await _tenant(slug)
+    async with db_context(tenant_id=tenant_id) as session:
+        return await furniture_catalog.public_nodes(session, tenant_id, "category", lang)
+
+
+@router.get(
+    "/public/{slug}/furniture/nodes/{code}",
+    openapi_extra=PUBLIC,
+    response_model=PublicNodePageOut,
+)
+async def public_node(
+    slug: str,
+    code: str,
+    request: Request,
+    lang: Lang = "uz",
+    page: Annotated[int, Query(ge=1, le=1000)] = 1,
+    page_size: Annotated[int, Query(ge=1, le=furniture_catalog.MAX_PAGE_SIZE)] = 24,
+) -> dict[str, Any]:
+    """Xona yoki modul sahifasi: mahsulotlar (raqamli sahifalash) va tegishli to'plamlar."""
+    await _limit(request, "read", 120)
+    tenant_id = await _tenant(slug)
+    async with db_context(tenant_id=tenant_id) as session:
+        return await furniture_catalog.public_node_page(
+            session, tenant_id, code, lang, page=page, page_size=page_size
+        )
+
+
+@router.get(
+    "/public/{slug}/furniture/collections",
+    openapi_extra=PUBLIC,
+    response_model=list[PublicCollectionCardOut],
+)
+async def public_collections(
+    slug: str,
+    request: Request,
+    lang: Lang = "uz",
+    room: Annotated[str | None, Query(max_length=63)] = None,
+    popular: bool | None = None,
+) -> list[dict[str, Any]]:
+    """To'plamlar kartalari (`popular=true` — "Ommabop modellar", `room` — xona bo'yicha)."""
+    await _limit(request, "read", 120)
+    tenant_id = await _tenant(slug)
+    async with db_context(tenant_id=tenant_id) as session:
+        return await furniture_catalog.public_collections(
+            session, tenant_id, lang, room=room, popular=popular
+        )
+
+
+@router.get(
+    "/public/{slug}/furniture/collections/{code}",
+    openapi_extra=PUBLIC,
+    response_model=PublicCollectionOut,
+)
+async def public_collection(
+    slug: str, code: str, request: Request, lang: Lang = "uz"
+) -> dict[str, Any]:
+    """To'plam sahifasi: rasmlar, tarkib (narx, miqdor chegaralari), xususiyatlar, standart hisob."""
+    await _limit(request, "read", 120)
+    tenant_id = await _tenant(slug)
+    async with db_context(tenant_id=tenant_id) as session:
+        return await furniture_catalog.public_collection(session, tenant_id, code, lang)
+
+
+@router.post(
+    "/public/{slug}/furniture/collections/{code}/quote",
+    openapi_extra=PUBLIC,
+    response_model=SetQuoteOut,
+)
+async def public_collection_quote(
+    slug: str, code: str, body: SetQuoteIn, request: Request
+) -> dict[str, Any]:
+    """Tanlangan miqdorlar → jami va oylik to'lov (sayt −/+ tugmalari, debounce bilan)."""
+    await _limit(request, "furniture-calc", 60)
+    tenant_id = await _tenant(slug)
+    async with db_context(tenant_id=tenant_id) as session:
+        return await furniture_catalog.public_quote(session, tenant_id, code, body)
+
+
+@router.post(
+    "/public/{slug}/furniture/collections/{code}/order",
+    openapi_extra=PUBLIC,
+    response_model=FurniturePreorderOut,
+    status_code=201,
+)
+async def public_collection_order(
+    slug: str, code: str, body: SetOrderIn, request: Request
+) -> FurniturePreorderOut:
+    """To'plam buyurtmasi → mijoz + bitim (mahsulotlar, manba) + menejerga vazifa; Nasiya tanlovi."""
+    await _limit(request, "lead", 10)
+    tenant_id = await _tenant(slug)
+    async with db_context(tenant_id=tenant_id) as session:
+        return await furniture_catalog.create_order(
+            session, tenant_id, code, body, ip=get_request_context().ip
         )

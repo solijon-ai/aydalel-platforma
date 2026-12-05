@@ -127,6 +127,7 @@ class LeadIn(In):
         "house_request",
         "chat",
         "furniture_preorder",
+        "furniture_set",
     ]
     name: Name
     phone: RawPhone | None = None

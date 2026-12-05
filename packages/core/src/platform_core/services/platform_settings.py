@@ -66,6 +66,12 @@ def _env_value(key: str) -> str:
     return settings.staff_bot_username
 
 
+def staff_webhook_url() -> str | None:
+    """Xodimlar boti webhooki manzili (`PUBLIC_API_URL` sozlanmagan bo'lsa — None)."""
+    base = get_settings().public_api_url.rstrip("/")
+    return f"{base}/api/v1/webhooks/staff-bot" if base else None
+
+
 def _context(key: str) -> str:
     return f"platform:{key}"
 

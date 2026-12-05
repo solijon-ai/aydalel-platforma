@@ -489,6 +489,7 @@ make prod-rollback [SHA=...]  # serverda: oldingi versiya obrazlariga qaytish (b
 make prod-up      # serverda: build + ishga tushirish, zaxira/tekshiruvsiz (eski usul, moslik uchun)
 make prod-create-tenant OWNER_EMAIL=... OWNER_NAME="..."   # serverda kompaniya ochish (vaqtinchalik parol chiqadi)
 make prod-platform-admin EMAIL=...  # serverda platforma admini
+make prod-bot-setup  # serverda: xodimlar boti webhooki, Mini App menyu tugmasi va buyruqlarini qayta o'rnatish
 make prod-backup  # serverda zaxira
 make prod-offsite # serverda: zaxiralarni boshqa joyga (OFFSITE_* .env.prod'da; MODE=ls — ro'yxat)
 make prod-basebackup  # serverda: PITR uchun base backup (offsite sozlangan bo'lsa)

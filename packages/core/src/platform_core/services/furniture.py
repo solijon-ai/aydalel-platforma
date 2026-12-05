@@ -145,6 +145,7 @@ PREORDERS = resources.register(
             "contact_id": UUID,
             "owner_id": UUID,
             "template_code": str,
+            "collection_id": UUID,
             "style_code": str,
             "params": dict[str, int],
             "calc": dict[str, Any],
@@ -196,6 +197,10 @@ async def _tenant(session: AsyncSession, tenant_id: UUID) -> Tenant:
     if tenant is None:
         raise NotFound()
     return tenant
+
+
+async def get_tenant(session: AsyncSession, tenant_id: UUID) -> Tenant:
+    return await _tenant(session, tenant_id)
 
 
 def parse_settings(raw: Any) -> FurnitureSettingsIn:
@@ -369,6 +374,13 @@ async def _in_currency(
     except ValidationFailed:
         return None  # kurs yo'q — narx noma'lum deb hisoblanadi (menejer aniqlaydi)
     return converted
+
+
+async def convert_amount(
+    session: AsyncSession, tenant_id: UUID, amount: Decimal, source: str, target: str
+) -> Decimal | None:
+    """Hisob valyutasiga (kun kursi bilan). Kurs yo'q — `None` (narx noma'lum)."""
+    return await _in_currency(session, tenant_id, amount, source, target)
 
 
 async def _materials(
@@ -590,22 +602,77 @@ async def create_preorder(
         consent=body.consent,
     )
     reference = await public_site.submit_lead(session, tenant_id, lead, ip=ip)
-    touch = await session.get(Touchpoint, UUID(reference))
-    deal = await session.get(Deal, touch.deal_id) if touch and touch.deal_id else None
     total = Decimal(result["total"]) if result and result["total"] is not None else None
-    preorder = FurniturePreorder(
-        tenant_id=tenant_id,
-        deal_id=deal.id if deal else None,
-        contact_id=touch.contact_id if touch else None,
-        owner_id=deal.owner_id if deal else None,
+    await finish_preorder(
+        session,
+        tenant_id,
+        reference,
+        settings,
         template_code=row.code,
         style_code=body.style or (result["style"] if result else None),
         params={"L": body.L, "H": body.H, "D": body.D},
         calc=result or {"mode": "consult"},
         total=total,
         currency=currency,
-        payment_method=body.payment,
-        nasiya_status="not_applicable" if body.payment == "cash" else "requested",
+        payment=body.payment,
+        subject=template_name,
+        customer_name=body.name,
+        summary=summary,
+        staff_lang=staff_lang,
+    )
+    return FurniturePreorderOut(
+        reference=reference,
+        total=None if total is None else str(total),
+        currency=currency,
+        payment=body.payment,
+    )
+
+
+async def lead_deal(session: AsyncSession, reference: str) -> tuple[Touchpoint | None, Deal | None]:
+    """`submit_lead` ma'lumot raqami → tegish va bitim (bot tuzog'ida — ikkalasi ham yo'q)."""
+    touch = await session.get(Touchpoint, UUID(reference))
+    deal = await session.get(Deal, touch.deal_id) if touch and touch.deal_id else None
+    return touch, deal
+
+
+async def finish_preorder(
+    session: AsyncSession,
+    tenant_id: UUID,
+    reference: str,
+    settings: FurnitureSettingsIn,
+    *,
+    template_code: str,
+    style_code: str | None,
+    params: dict[str, Any],
+    calc: dict[str, Any],
+    total: Decimal | None,
+    currency: str,
+    payment: str,
+    subject: str,
+    customer_name: str,
+    summary: str,
+    staff_lang: str,
+    collection_id: UUID | None = None,
+) -> FurniturePreorder:
+    """Oldindan buyurtma yozuvi (hisob nusxasi bilan) + audit + hodisa + menejerga vazifa.
+
+    Shablon bo'yicha buyurtma ham, to'plam buyurtmasi ham shu yerdan o'tadi (Nasiya oqimi bir xil).
+    """
+    touch, deal = await lead_deal(session, reference)
+    preorder = FurniturePreorder(
+        tenant_id=tenant_id,
+        deal_id=deal.id if deal else None,
+        contact_id=touch.contact_id if touch else None,
+        owner_id=deal.owner_id if deal else None,
+        template_code=template_code,
+        collection_id=collection_id,
+        style_code=style_code,
+        params=params,
+        calc=calc,
+        total=total,
+        currency=currency,
+        payment_method=payment,
+        nasiya_status="not_applicable" if payment == "cash" else "requested",
     )
     session.add(preorder)
     await session.flush()
@@ -616,10 +683,11 @@ async def create_preorder(
         object_type="furniture_preorder",
         object_id=preorder.id,
         new={
-            "template": row.code,
+            "template": template_code,
+            "collection_id": str(collection_id) if collection_id else None,
             "params": preorder.params,
             "total": str(total) if total is not None else None,
-            "payment": body.payment,
+            "payment": payment,
             "deal_id": str(preorder.deal_id) if preorder.deal_id else None,
         },
     )
@@ -630,7 +698,7 @@ async def create_preorder(
         payload={
             "id": str(preorder.id),
             "deal_id": str(preorder.deal_id) if preorder.deal_id else None,
-            "payment": body.payment,
+            "payment": payment,
         },
     )
     await tasks.create_auto_task(
@@ -639,7 +707,7 @@ async def create_preorder(
         title=translate(
             "furniture.task_title",
             staff_lang,
-            {"template": template_name, "name": body.name},
+            {"template": subject, "name": customer_name},
         ),
         description=summary,
         assignee_id=preorder.owner_id,
@@ -652,12 +720,7 @@ async def create_preorder(
         related_id=preorder.id,
         dedupe_key=f"furniture_preorder:{preorder.id}",
     )
-    return FurniturePreorderOut(
-        reference=reference,
-        total=None if total is None else str(total),
-        currency=currency,
-        payment=body.payment,
-    )
+    return preorder
 
 
 # --- Nasiya (bo'lib to'lash) --------------------------------------------------------------------

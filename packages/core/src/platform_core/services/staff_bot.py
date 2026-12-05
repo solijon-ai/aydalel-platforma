@@ -4,6 +4,7 @@ Bu modul faqat mantiq: Telegram yangilanishi → javoblar ro'yxati (`BotReply`).
 ulagich orqali (connectors/telegram). Imkoniyatlar:
 
 - /start — Mini App tugmasi va kompaniyalar ro'yxati;
+- /app — faqat Mini App tugmasi (bot menyusidagi tugma ham shu ilovani ochadi);
 - /tasks — bugungi va muddati o'tgan vazifalar (har bir kompaniya bo'yicha);
 - xabarnomalar (vazifa, SLA, tasdiq so'rovi) — tasdiq uchun "Tasdiqlash / Rad etish" tugmalari.
 """
@@ -31,6 +32,13 @@ from platform_core.services.accounts import (
     TELEGRAM_LINK_PREFIX,
     link_telegram,
     parse_telegram_link_token,
+)
+
+# Bot menyusidagi buyruqlar (Telegram `setMyCommands`): buyruq → tavsif kaliti (i18n).
+STAFF_COMMANDS: tuple[tuple[str, str], ...] = (
+    ("start", "bot.cmd_start"),
+    ("app", "bot.cmd_app"),
+    ("tasks", "bot.cmd_tasks"),
 )
 
 
@@ -108,8 +116,10 @@ async def handle_update(
     command = text.split()[0].split("@")[0].lower() if text else ""
     if command == "/tasks":
         return [await _tasks_reply(chat_id, account, memberships, lang, engine)]
-    companies = "\n".join(f"• {t.name} — {m.display_name}" for m, t in memberships) or "—"
     buttons = [[BotButton(translate("bot.open_app", lang), web_app_url=tma_url)]] if tma_url else []
+    if command == "/app" and buttons:
+        return [BotReply(chat_id, translate("bot.app_hint", lang), buttons)]
+    companies = "\n".join(f"• {t.name} — {m.display_name}" for m, t in memberships) or "—"
     return [
         BotReply(
             chat_id,

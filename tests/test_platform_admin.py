@@ -170,6 +170,7 @@ async def test_bot_token_is_checked_with_telegram_and_switches_login(
     telegram_id = uuid4().int % 10**12 + 10**6
     await add_staff(company, ["manager"], telegram_id=telegram_id)
     monkeypatch.setattr(get_settings(), "public_api_url", "https://api.example.uz/")
+    monkeypatch.setattr(get_settings(), "tma_url", "https://tma.example.uz")
 
     # Telegram rad etgan token saqlanmaydi
     fake_http.on("/getMe", lambda _req: httpx.Response(401, json={"ok": False, "error_code": 401}))
@@ -195,6 +196,10 @@ async def test_bot_token_is_checked_with_telegram_and_switches_login(
     webhook = fake_http.sent("/setWebhook")[-1]
     assert BOT_TOKEN in str(webhook.url)
     assert b"https://api.example.uz/api/v1/webhooks/staff-bot" in webhook.content
+    # Mini App bot menyusidagi tugmadan ham ochiladi
+    menu = fake_http.sent("/setChatMenuButton")[-1]
+    assert BOT_TOKEN in str(menu.url)
+    assert b"https://tma.example.uz" in menu.content
 
     # Mini App'ga kirish endi yangi bot imzosi bilan; eski (.env) token imzosi o'tmaydi
     async with client_factory() as member:

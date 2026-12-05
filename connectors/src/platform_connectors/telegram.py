@@ -8,15 +8,23 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import logging
+from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, Literal
 
 from platform_connectors import http
+from platform_core.i18n import DEFAULT, SUPPORTED, translate
 from platform_core.schemas.inbox import InboundMessage
-from platform_core.services.staff_bot import BotButton, BotReply
+from platform_core.services.staff_bot import STAFF_COMMANDS, BotButton, BotReply
+
+logger = logging.getLogger(__name__)
 
 API = "https://api.telegram.org"
 PROVIDER = "telegram"
+# Telegram cheklovlari: menyu tugmasi matni va buyruq tavsifi uzunligi.
+MENU_TEXT_MAX = 64
+COMMAND_DESCRIPTION_MAX = 256
 
 
 def webhook_secret(bot_token: str, scope: str) -> str:
@@ -126,6 +134,96 @@ class TelegramBot:
     async def get_me(self) -> dict[str, Any]:
         result = await self.call("getMe", {})
         return result if isinstance(result, dict) else {}
+
+    async def set_chat_menu_button(self, text: str, web_app_url: str) -> None:
+        """Bot menyusi tugmasi (barcha suhbatlar uchun standart) — Mini App'ni ochadi."""
+        await self.call(
+            "setChatMenuButton",
+            {
+                "menu_button": {
+                    "type": "web_app",
+                    "text": text[:MENU_TEXT_MAX],
+                    "web_app": {"url": web_app_url},
+                }
+            },
+        )
+
+    async def set_my_commands(
+        self, commands: list[tuple[str, str]], *, language_code: str | None = None
+    ) -> None:
+        """Buyruqlar ro'yxati ("/" menyusi). `language_code` bo'lmasa — standart ro'yxat."""
+        payload: dict[str, Any] = {
+            "commands": [
+                {"command": name, "description": description[:COMMAND_DESCRIPTION_MAX]}
+                for name, description in commands
+            ]
+        }
+        if language_code:
+            payload["language_code"] = language_code
+        await self.call("setMyCommands", payload)
+
+
+SetupState = Literal["set", "skipped", "failed"]
+
+
+@dataclass(frozen=True, slots=True)
+class StaffBotSetup:
+    """Xodimlar botini sozlash natijasi (har qadam alohida: biri ishlamasa boshqasi davom etadi)."""
+
+    webhook: SetupState
+    menu_button: SetupState
+    commands: SetupState
+
+
+def _https(url: str) -> bool:
+    return url.startswith("https://") and len(url) > len("https://")
+
+
+async def configure_staff_bot(
+    bot: TelegramBot,
+    *,
+    webhook_url: str | None,
+    secret_token: str,
+    tma_url: str | None,
+) -> StaffBotSetup:
+    """Webhook + Mini App menyu tugmasi + buyruqlar ro'yxati.
+
+    Webhook asosiy qadam; menyu tugmasi va buyruqlar — qulaylik: ular rad etilsa ham webhook
+    holati o'zgarmaydi va xato tashqariga chiqmaydi (faqat logga, tokensiz). Mini App manzili
+    HTTPS bo'lmasa (Telegram talabi) menyu tugmasi qo'yilmaydi.
+    """
+    webhook: SetupState = "skipped"
+    if webhook_url:
+        try:
+            await bot.set_webhook(webhook_url, secret_token)
+            webhook = "set"
+        except http.ConnectorError as exc:
+            logger.warning("xodimlar boti webhooki o'rnatilmadi", extra={"error": exc.code})
+            webhook = "failed"
+
+    menu: SetupState = "skipped"
+    if tma_url and _https(tma_url):
+        try:
+            await bot.set_chat_menu_button(translate("bot.open_app", DEFAULT), tma_url)
+            menu = "set"
+        except http.ConnectorError as exc:
+            logger.warning("xodimlar boti menyu tugmasi o'rnatilmadi", extra={"error": exc.code})
+            menu = "failed"
+
+    commands: SetupState = "set"
+    # Standart ro'yxat (asosiy til) va har bir til uchun alohida (Telegram ilovasi tiliga qarab)
+    for language in (None, *SUPPORTED):
+        lang = language or DEFAULT
+        try:
+            await bot.set_my_commands(
+                [(name, translate(key, lang)) for name, key in STAFF_COMMANDS],
+                language_code=language,
+            )
+        except http.ConnectorError as exc:
+            logger.warning("xodimlar boti buyruqlari o'rnatilmadi", extra={"error": exc.code})
+            commands = "failed"
+            break
+    return StaffBotSetup(webhook=webhook, menu_button=menu, commands=commands)
 
 
 def parse_update(update: dict[str, Any]) -> InboundMessage | None:

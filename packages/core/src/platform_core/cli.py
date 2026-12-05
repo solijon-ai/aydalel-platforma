@@ -6,6 +6,7 @@
     python -m platform_core.cli templates
     python -m platform_core.cli platform-admin --email admin@kompaniya.uz
     python -m platform_core.cli platform-admin --email admin@kompaniya.uz --revoke
+    python -m platform_core.cli bot-setup
 """
 
 from __future__ import annotations
@@ -61,6 +62,11 @@ def _parser() -> argparse.ArgumentParser:
     who.add_argument("--telegram-id", type=int)
     admin.add_argument("--revoke", action="store_true", help="huquqni bekor qilish")
     admin.add_argument("--note", default=None, help="izoh (kim, nima uchun)")
+
+    commands.add_parser(
+        "bot-setup",
+        help="xodimlar boti: webhook, Mini App menyu tugmasi va buyruqlarni qayta o'rnatadi",
+    )
     return parser
 
 
@@ -111,6 +117,46 @@ async def _platform_admin(args: argparse.Namespace) -> str:
             return f"{account.full_name}: platforma admini{hint}"
     finally:
         await engine.dispose()
+
+
+async def _bot_setup() -> tuple[str, int]:
+    """Xodimlar botini qayta sozlash (token panelda yoki `.env`da; tokenning o'zi chiqmaydi).
+
+    Telegram chaqiruvlari `platform_connectors` orqali (CLAUDE.md 12): u yadroga bog'liq, shuning
+    uchun bu yerda faqat buyruq ichida import qilinadi — buyruq api konteynerida ishlaydi.
+    """
+    try:
+        from platform_connectors import telegram
+    except ImportError:
+        return "platform_connectors o'rnatilmagan — buyruqni api konteynerida ishga tushiring", 1
+
+    from platform_core.config import get_settings
+    from platform_core.services import platform_settings
+
+    token = await platform_settings.get("staff_bot_token")
+    if not token:
+        return (
+            "Xodimlar boti tokeni kiritilmagan: panel → Platforma sozlamalari (yoki STAFF_BOT_TOKEN)",
+            1,
+        )
+    tma_url = get_settings().tma_url.strip()
+    setup = await telegram.configure_staff_bot(
+        telegram.TelegramBot(token),
+        webhook_url=platform_settings.staff_webhook_url(),
+        secret_token=telegram.webhook_secret(token, "staff"),
+        tma_url=tma_url or None,
+    )
+    lines = [
+        f"webhook: {setup.webhook}",
+        f"menyu tugmasi (Mini App): {setup.menu_button}",
+        f"buyruqlar (/start, /app, /tasks): {setup.commands}",
+    ]
+    if setup.webhook == "skipped":
+        lines.append("PUBLIC_API_URL sozlanmagan — webhook o'rnatilmadi")
+    if setup.menu_button == "skipped":
+        lines.append("TMA_URL bo'sh yoki https:// emas — menyu tugmasi qo'yilmadi")
+    failed = "failed" in (setup.webhook, setup.menu_button, setup.commands)
+    return "\n".join(lines), 1 if failed or setup.webhook == "skipped" else 0
 
 
 async def _subscribe(args: argparse.Namespace) -> str:
@@ -190,6 +236,10 @@ def main(argv: list[str] | None = None) -> int:
             print(asyncio.run(_reapply_template(args)))
         elif args.command == "platform-admin":
             print(asyncio.run(_platform_admin(args)))
+        elif args.command == "bot-setup":
+            report, code = asyncio.run(_bot_setup())
+            print(report)
+            return code
     except AppError as exc:
         print(f"Xato: {translate(exc.code)} {exc.details or ''}".rstrip(), file=sys.stderr)
         return 1

@@ -133,7 +133,11 @@ make prod-platform-admin EMAIL=direktor@aydalel.uz
 
 ## 6. Telegram
 
-1. Panel → Platforma → "Platforma sozlamalari": xodimlar boti tokeni. Webhook o'zi o'rnatiladi.
+1. Panel → Platforma → "Platforma sozlamalari": xodimlar boti tokeni. Webhook, bot menyusidagi
+   "Ilovani ochish" tugmasi (Mini App, `TMA_URL` — faqat `https://`) va buyruqlar ro'yxati
+   (/start, /app, /tasks) o'zi o'rnatiladi. Menyu tugmasi yoki buyruqlar o'rnatilmasa ham
+   webhook ishlayveradi. Qayta o'rnatish (masalan `TMA_URL` yoki `PUBLIC_API_URL` o'zgarganda,
+   token `.env`da bo'lsa): `make prod-bot-setup`.
 2. BotFather → `/newapp` (yoki bot sozlamalari → Mini App): URL = `https://tma.aydalel.uz`.
 
 Qolgan ulanishlar (Meta, Payme, Click, 1C): `docs/ishga-tushirish.md`, 2-bo'lim.

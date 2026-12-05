@@ -38,6 +38,13 @@ PUBLIC = {
     ("GET", "/api/v1/public/{slug}/furniture"),
     ("POST", "/api/v1/public/{slug}/furniture/calculate"),
     ("POST", "/api/v1/public/{slug}/furniture/preorders"),
+    ("GET", "/api/v1/public/{slug}/furniture/rooms"),
+    ("GET", "/api/v1/public/{slug}/furniture/categories"),
+    ("GET", "/api/v1/public/{slug}/furniture/nodes/{code}"),
+    ("GET", "/api/v1/public/{slug}/furniture/collections"),
+    ("GET", "/api/v1/public/{slug}/furniture/collections/{code}"),
+    ("POST", "/api/v1/public/{slug}/furniture/collections/{code}/quote"),
+    ("POST", "/api/v1/public/{slug}/furniture/collections/{code}/order"),
     # Modulli uylar: katalog, kalkulyator, so'rov — modul yoqilgan bo'lsa (test_lego.py).
     ("GET", "/api/v1/public/{slug}/houses"),
     ("POST", "/api/v1/public/{slug}/houses/calculate"),

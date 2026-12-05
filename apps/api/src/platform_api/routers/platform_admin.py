@@ -52,8 +52,7 @@ class SecretIn(BaseModel):
 
 
 def _staff_webhook_url() -> str | None:
-    base = get_settings().public_api_url.rstrip("/")
-    return f"{base}/api/v1/webhooks/staff-bot" if base else None
+    return platform_settings.staff_webhook_url()
 
 
 async def _out(session: SessionDep, webhook: WebhookState | None = None) -> SettingsOut:
@@ -99,16 +98,18 @@ async def put_setting(
     if username:
         await platform_settings.put_plain(session, principal, "staff_bot_username", username)
 
-    webhook: WebhookState = "skipped"
-    url = _staff_webhook_url()
-    if url is not None:
-        try:
-            await bot.set_webhook(url, telegram.webhook_secret(value, "staff"))
-            webhook = "set"
-        except ConnectorError:
-            logger.warning("xodimlar boti webhooki o'rnatilmadi")
-            webhook = "failed"
-    return await _out(session, webhook)
+    # Webhook + Mini App menyu tugmasi + buyruqlar; menyu/buyruqlar xatosi webhookni buzmaydi
+    setup = await telegram.configure_staff_bot(
+        bot,
+        webhook_url=_staff_webhook_url(),
+        secret_token=telegram.webhook_secret(value, "staff"),
+        tma_url=get_settings().tma_url or None,
+    )
+    logger.info(
+        "xodimlar boti sozlandi",
+        extra={"menu_button": setup.menu_button, "commands": setup.commands},
+    )
+    return await _out(session, setup.webhook)
 
 
 @router.delete("/settings/{key}", response_model=SettingsOut)

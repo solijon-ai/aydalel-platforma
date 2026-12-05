@@ -76,7 +76,9 @@ class FurniturePreorder(BusinessMixin, Base):
     deal_id: Mapped[UUID | None]
     contact_id: Mapped[UUID | None]
     owner_id: Mapped[UUID | None]
+    # To'plam buyurtmasida — to'plam kodi (`collection_id` bilan).
     template_code: Mapped[str]
+    collection_id: Mapped[UUID | None]
     style_code: Mapped[str | None]
     params: Mapped[dict[str, Any]] = mapped_column(default=dict)
     calc: Mapped[dict[str, Any]] = mapped_column(default=dict)
@@ -88,3 +90,59 @@ class FurniturePreorder(BusinessMixin, Base):
     nasiya_application_id: Mapped[str | None]
     nasiya_checked_at: Mapped[datetime | None]
     note: Mapped[str | None]
+
+
+class FurnitureNode(BusinessMixin, Base):
+    """Katalog taksonomiyasi: xona (`room`) yoki modul/kategoriya (`category`). Tenant sozlaydi."""
+
+    __tablename__ = "furniture_nodes"
+
+    kind: Mapped[str]
+    code: Mapped[str]
+    name: Mapped[dict[str, Any]]
+    description: Mapped[dict[str, Any]] = mapped_column(default=dict)
+    image_key: Mapped[str | None]
+    position: Mapped[int] = mapped_column(default=0)
+    active: Mapped[bool] = mapped_column(default=True)
+
+
+class FurnitureProductLink(BusinessMixin, Base):
+    """Katalog mahsuloti → xona/modul (ko'p-ko'pga)."""
+
+    __tablename__ = "furniture_product_links"
+
+    node_id: Mapped[UUID]
+    product_id: Mapped[UUID]
+    position: Mapped[int] = mapped_column(default=0)
+
+
+class FurnitureCollection(BusinessMixin, Base):
+    """To'plam (garnitur): rasmlar, guruhlangan xususiyatlar. Narx — tarkibdagi mahsulotlardan."""
+
+    __tablename__ = "furniture_collections"
+
+    code: Mapped[str]
+    name: Mapped[dict[str, Any]]
+    description: Mapped[dict[str, Any]] = mapped_column(default=dict)
+    room_id: Mapped[UUID | None]
+    photo_keys: Mapped[list[str]] = mapped_column(default=list)
+    # [{"title": {"uz": ...}, "items": [{"label": {"uz": ...}, "value": {"uz": ...}}]}]
+    characteristics: Mapped[list[dict[str, Any]]] = mapped_column(default=list)
+    delivery_note: Mapped[dict[str, Any]] = mapped_column(default=dict)
+    is_popular: Mapped[bool] = mapped_column(default=False)
+    is_public: Mapped[bool] = mapped_column(default=True)
+    active: Mapped[bool] = mapped_column(default=True)
+    position: Mapped[int] = mapped_column(default=0)
+
+
+class FurnitureCollectionItem(BusinessMixin, Base):
+    """To'plam tarkibi: mahsulot va miqdor chegaralari (`min_qty = 0` — ixtiyoriy)."""
+
+    __tablename__ = "furniture_collection_items"
+
+    collection_id: Mapped[UUID]
+    product_id: Mapped[UUID]
+    default_qty: Mapped[int] = mapped_column(default=1)
+    min_qty: Mapped[int] = mapped_column(default=0)
+    max_qty: Mapped[int] = mapped_column(default=1)
+    position: Mapped[int] = mapped_column(default=0)

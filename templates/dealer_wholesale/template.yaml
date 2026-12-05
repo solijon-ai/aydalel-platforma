@@ -76,6 +76,9 @@ settings:
     rounding: 1
     payment_methods: [cash, uzum_nasiya, alif_nasiya]
     task_due_minutes: 15
+    # Saytdagi "N so'm/oy — 12 oyga bo'lib to'lash" satri (faqat ko'rsatish). Ustama % —
+    # Nasiya shartnomasi bo'yicha kompaniya panelda kiritadi; standart 0.
+    installment: { enabled: true, months: 12, markup_percent: 0 }
 
 roles:
   - code: owner
@@ -732,3 +735,20 @@ seed:
       calc_mode: consult
       name: { uz: "Kreslo", ru: "Кресло", en: "Armchair", tr: "Koltuk", zh: "扶手椅" }
       description: { uz: "Yumshoq mebel listlar bo'yicha hisoblanmaydi — menejer maslahat beradi.", ru: "Мягкая мебель не считается по листам — консультация менеджера.", en: "Upholstered furniture is not sheet-based — a manager will advise." }
+
+  # "Mening mebelim" katalogi: xonalar (room) va modullar (category). Rasm YO'Q — kompaniya
+  # panelda o'z rasmini yuklaydi. Mebelning o'zi — oddiy katalog mahsuloti (narx turlari bilan),
+  # panelda xona/modulga bog'lanadi.
+  furniture_nodes:
+    - { kind: room, code: bedroom, name: { uz: "Yotoqxona", ru: "Спальня", en: "Bedroom", tr: "Yatak odası", zh: "卧室" } }
+    - { kind: room, code: kids-room, name: { uz: "Bolalar xonasi", ru: "Детская", en: "Kids' room", tr: "Çocuk odası", zh: "儿童房" } }
+    - { kind: room, code: living-room, name: { uz: "Mehmonxona", ru: "Гостиная", en: "Living room", tr: "Oturma odası", zh: "客厅" } }
+    - { kind: room, code: hallway, name: { uz: "Dahliz", ru: "Прихожая", en: "Hallway", tr: "Antre", zh: "玄关" } }
+    - { kind: room, code: kitchen, name: { uz: "Oshxona garniturlari", ru: "Кухонные гарнитуры", en: "Kitchen sets", tr: "Mutfak takımları", zh: "整体厨房" } }
+    - { kind: category, code: beds, name: { uz: "Karavotlar", ru: "Кровати", en: "Beds", tr: "Yataklar", zh: "床" } }
+    - { kind: category, code: wardrobes-shelving, name: { uz: "Javonlar, ilgichlar, stellajlar", ru: "Шкафы, вешалки, стеллажи", en: "Wardrobes, hangers and shelving", tr: "Dolaplar, askılıklar, raflar", zh: "衣柜、衣架和置物架" } }
+    - { kind: category, code: nightstands-dressers, name: { uz: "Tumbalar, komodlar, ko'zgular", ru: "Тумбы, комоды, зеркала", en: "Nightstands, dressers and mirrors", tr: "Komodinler, şifonyerler, aynalar", zh: "床头柜、五斗柜和镜子" } }
+    - { kind: category, code: desks, name: { uz: "Yozuv stollari va tokchalar", ru: "Письменные столы и полки", en: "Desks and wall shelves", tr: "Çalışma masaları ve raflar", zh: "书桌和搁板" } }
+    - { kind: category, code: tv-coffee, name: { uz: "TV tumbalar va jurnal stollari", ru: "ТВ-тумбы и журнальные столики", en: "TV stands and coffee tables", tr: "TV üniteleri ve sehpalar", zh: "电视柜和茶几" } }
+    - { kind: category, code: upholstered, name: { uz: "Yumshoq mebel", ru: "Мягкая мебель", en: "Upholstered furniture", tr: "Döşemeli mobilya", zh: "软体家具" } }
+    - { kind: category, code: mattresses, name: { uz: "Matraslar va topperlar", ru: "Матрасы и топперы", en: "Mattresses and toppers", tr: "Yataklar ve toperler", zh: "床垫和床褥" } }

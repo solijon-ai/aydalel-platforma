@@ -2,7 +2,7 @@
 COMPOSE = docker compose --env-file .env -f infra/compose.yaml
 
 .PHONY: dev infra down test lint fmt migrate seed-demo backup backup-test platform-admin \
-	prod-up prod-deploy prod-rollback prod-down prod-logs prod-create-tenant prod-platform-admin prod-backup prod-backup-test prod-offsite prod-basebackup prod-monitor server-setup server-ssh-harden indexnow prod-reapply-template
+	prod-up prod-deploy prod-rollback prod-down prod-logs prod-create-tenant prod-platform-admin prod-bot-setup prod-backup prod-backup-test prod-offsite prod-basebackup prod-monitor server-setup server-ssh-harden indexnow prod-reapply-template
 
 dev:            ## barcha xizmatlar (baza, Redis, API, worker)
 	$(COMPOSE) --profile app up -d --build --wait
@@ -74,6 +74,10 @@ prod-reapply-template:
 
 prod-platform-admin:
 	$(CLI) platform-admin --email $(EMAIL)
+
+# Xodimlar boti: webhook, Mini App menyu tugmasi va buyruqlar (/start, /app, /tasks) qayta o'rnatiladi
+prod-bot-setup:
+	$(CLI) bot-setup
 
 prod-backup:
 	$(PROD) --profile tools run --rm --build backup backup.sh

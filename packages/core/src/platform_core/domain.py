@@ -22,6 +22,7 @@ from platform_core.services import (  # noqa: F401
     files,
     finance,
     furniture,
+    furniture_catalog,
     fx,
     gateways,
     imports,

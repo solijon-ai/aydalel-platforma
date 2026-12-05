@@ -4,12 +4,13 @@ from __future__ import annotations
 
 from decimal import Decimal
 from typing import Annotated, Any, Literal
+from uuid import UUID
 
 from pydantic import BaseModel, Field, SecretStr, StringConstraints, model_validator
 
 from platform_core.money import Currency, Percent, PositiveMoney
 from platform_core.schemas.ads import Attribution, Consent
-from platform_core.schemas.common import Code, In, Localized, Name, RawPhone
+from platform_core.schemas.common import Code, ContentLanguage, In, Localized, Name, RawPhone
 
 MaterialKind = Literal["ldsp", "plywood", "mdf", "hdf", "chipboard", "worktop", "other"]
 TemplateKind = Literal[
@@ -151,6 +152,17 @@ class FurniturePreorderPatch(In):
     note: Annotated[str, StringConstraints(max_length=4000)] | None = None
 
 
+class FurnitureInstallmentIn(In):
+    """Saytdagi "N so'm/oy" satri: muddat va ustama foizi (shartnoma bo'yicha, standart 0 %).
+
+    Bu faqat ko'rsatish uchun: haqiqiy shartlarni Nasiya provayderi belgilaydi.
+    """
+
+    enabled: bool = True
+    months: Annotated[int, Field(ge=1, le=60)] = 12
+    markup_percent: Percent = Decimal(0)
+
+
 class FurnitureSettingsIn(In):
     """Hisob parametrlari (tenant sozlamasi `furniture`)."""
 
@@ -171,6 +183,7 @@ class FurnitureSettingsIn(In):
     payment_methods: list[PaymentMethod] = Field(
         default_factory=lambda: list(ALL_PAYMENTS), min_length=1, max_length=3
     )
+    installment: FurnitureInstallmentIn = Field(default_factory=FurnitureInstallmentIn)
 
 
 class FurnitureCalcIn(In):
@@ -251,3 +264,199 @@ class PublicFurnitureOut(BaseModel):
     currency: str
     payment_methods: list[PaymentMethod]
     templates: list[PublicTemplateOut]
+
+
+# --- Katalog: xonalar, modullar, to'plamlar ---------------------------------------------------
+
+NodeKind = Literal["room", "category"]
+PhotoKey = Annotated[str, StringConstraints(min_length=10, max_length=300)]
+Qty = Annotated[int, Field(ge=0, le=99)]
+LocalizedText = dict[ContentLanguage, Annotated[str, StringConstraints(max_length=4000)]]
+Sku = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
+
+
+class FurnitureNodeIn(In):
+    """Xona (`room`) yoki modul (`category`): saytdagi rasmli karta."""
+
+    kind: NodeKind
+    code: Code
+    name: Localized
+    description: LocalizedText = Field(default_factory=dict)
+    image_key: PhotoKey | None = None
+    position: int = Field(default=0, ge=0, le=10000)
+    active: bool = True
+
+
+class FurnitureProductLinkIn(In):
+    """Katalog mahsulotini xona/modulga bog'lash."""
+
+    node_id: UUID
+    product_id: UUID
+    position: int = Field(default=0, ge=0, le=10000)
+
+
+class CharacteristicItem(BaseModel):
+    label: Localized
+    value: Localized
+
+
+class CharacteristicGroup(BaseModel):
+    """Xususiyatlar guruhi (Materiallar, Uslub, Kafolat...)."""
+
+    title: Localized
+    items: list[CharacteristicItem] = Field(default_factory=list, max_length=40)
+
+
+class FurnitureCollectionIn(In):
+    code: Code
+    name: Localized
+    description: LocalizedText = Field(default_factory=dict)
+    room_id: UUID | None = None
+    photo_keys: list[PhotoKey] = Field(default_factory=list, max_length=20)
+    characteristics: list[CharacteristicGroup] = Field(default_factory=list, max_length=12)
+    delivery_note: LocalizedText = Field(default_factory=dict)
+    is_popular: bool = False
+    is_public: bool = True
+    active: bool = True
+    position: int = Field(default=0, ge=0, le=10000)
+
+
+class FurnitureCollectionItemIn(In):
+    """To'plam tarkibi: `min_qty = 0` — ixtiyoriy (mijoz olib tashlay oladi)."""
+
+    collection_id: UUID
+    product_id: UUID
+    default_qty: Qty = 1
+    min_qty: Qty = 0
+    max_qty: Annotated[int, Field(ge=1, le=99)] = 1
+    position: int = Field(default=0, ge=0, le=10000)
+
+    @model_validator(mode="after")
+    def _bounds(self) -> FurnitureCollectionItemIn:
+        if not self.min_qty <= self.default_qty <= self.max_qty:
+            raise ValueError("min_qty <= default_qty <= max_qty bo'lishi kerak")
+        return self
+
+
+class SetLineIn(BaseModel):
+    sku: Sku
+    qty: Qty
+
+
+class SetQuoteIn(In):
+    """Tanlangan miqdorlar. Ko'rsatilmagan mahsulot — standart miqdorda (`default_qty`)."""
+
+    items: list[SetLineIn] = Field(default_factory=list, max_length=60)
+    lang: Literal["uz", "ru", "en", "tr", "zh"] = "uz"
+
+
+class SetOrderIn(SetQuoteIn):
+    name: Name
+    phone: RawPhone
+    payment: PaymentMethod = "cash"
+    city: Annotated[str, StringConstraints(strip_whitespace=True, max_length=300)] | None = None
+    message: str | None = Field(default=None, max_length=2000)
+    attribution: Attribution = Field(default_factory=Attribution)
+    consent: Consent = Field(default_factory=Consent)
+    website: str | None = Field(default=None, max_length=200)
+
+
+class InstallmentOut(BaseModel):
+    months: int
+    markup_percent: str
+    total: str
+    monthly_payment: str
+
+
+class SetQuoteLineOut(BaseModel):
+    sku: str
+    name: str
+    qty: int
+    unit_price: str | None
+    line_total: str | None
+
+
+class SetQuoteOut(BaseModel):
+    collection: str
+    currency: str
+    lines: list[SetQuoteLineOut]
+    items_count: int
+    total: str | None
+    price_complete: bool
+    installment: InstallmentOut | None
+
+
+class PublicNodeOut(BaseModel):
+    kind: NodeKind
+    code: str
+    name: str
+    description: str
+    image: str | None
+    products_count: int
+    collections_count: int
+
+
+class PublicFurnitureProductOut(BaseModel):
+    sku: str
+    name: str
+    description: str
+    unit: str
+    photos: list[str]
+    price: str | None
+    currency: str
+
+
+class PublicCollectionCardOut(BaseModel):
+    code: str
+    name: str
+    room: str | None
+    room_name: str | None
+    photo: str | None
+    photos_count: int
+    items_count: int
+    is_popular: bool
+    price_from: str | None
+    currency: str
+    installment: InstallmentOut | None
+
+
+class PublicNodePageOut(BaseModel):
+    node: PublicNodeOut
+    products: list[PublicFurnitureProductOut]
+    total: int
+    page: int
+    page_size: int
+    pages: int
+    collections: list[PublicCollectionCardOut]
+
+
+class PublicCollectionItemOut(BaseModel):
+    sku: str
+    name: str
+    unit: str
+    photo: str | None
+    unit_price: str | None
+    default_qty: int
+    min_qty: int
+    max_qty: int
+    optional: bool
+
+
+class PublicCharacteristicItemOut(BaseModel):
+    label: str
+    value: str
+
+
+class PublicCharacteristicGroupOut(BaseModel):
+    title: str
+    items: list[PublicCharacteristicItemOut]
+
+
+class PublicCollectionOut(PublicCollectionCardOut):
+    description: str
+    photos: list[str]
+    characteristics: list[PublicCharacteristicGroupOut]
+    delivery_note: str
+    items: list[PublicCollectionItemOut]
+    payment_methods: list[PaymentMethod]
+    quote: SetQuoteOut

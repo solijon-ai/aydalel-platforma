@@ -86,6 +86,53 @@ products:
     is_public: false
     prices: {cash_usd: "5.00"}
 
+  # "Mening mebelim" katalogi: mebel — oddiy katalog mahsuloti. Nom va narxlar TO'QIMA (demo),
+  # haqiqiy narx emas; rasm yo'q (kompaniya panelda yuklaydi).
+  - sku: DEMO-BED-160
+    name: {uz: "Karavot 160×200 (demo)", ru: "Кровать 160×200 (демо)", en: "Bed 160×200 (demo)"}
+    unit_code: pcs
+    prices: {cash_usd: "320.00"}
+  - sku: DEMO-NIGHTSTAND
+    name: {uz: "Tumba (demo)", ru: "Тумба прикроватная (демо)", en: "Nightstand (demo)"}
+    unit_code: pcs
+    prices: {cash_usd: "60.00"}
+  - sku: DEMO-WARDROBE-3
+    name: {uz: "Uch eshikli shkaf (demo)", ru: "Шкаф трёхдверный (демо)", en: "Three-door wardrobe (demo)"}
+    unit_code: pcs
+    prices: {cash_usd: "450.00"}
+  - sku: DEMO-DRESSER
+    name: {uz: "Komod (demo)", ru: "Комод (демо)", en: "Dresser (demo)"}
+    unit_code: pcs
+    prices: {cash_usd: "180.00"}
+  - sku: DEMO-MIRROR
+    name: {uz: "Ko'zgu (demo)", ru: "Зеркало (демо)", en: "Mirror (demo)"}
+    unit_code: pcs
+    prices: {cash_usd: "55.00"}
+  - sku: DEMO-MATTRESS-160
+    name: {uz: "Matras 160×200 (demo)", ru: "Матрас 160×200 (демо)", en: "Mattress 160×200 (demo)"}
+    unit_code: pcs
+    prices: {cash_usd: "210.00"}
+  - sku: DEMO-TV-STAND
+    name: {uz: "TV tumba (demo)", ru: "ТВ-тумба (демо)", en: "TV stand (demo)"}
+    unit_code: pcs
+    prices: {cash_usd: "150.00"}
+  - sku: DEMO-COFFEE-TABLE
+    name: {uz: "Jurnal stoli (demo)", ru: "Журнальный столик (демо)", en: "Coffee table (demo)"}
+    unit_code: pcs
+    prices: {cash_usd: "70.00"}
+  - sku: DEMO-SHELVING
+    name: {uz: "Stellaj (demo)", ru: "Стеллаж (демо)", en: "Shelving unit (demo)"}
+    unit_code: pcs
+    prices: {cash_usd: "120.00"}
+  - sku: DEMO-SOFA
+    name: {uz: "Divan (demo)", ru: "Диван (демо)", en: "Sofa (demo)"}
+    unit_code: pcs
+    prices: {cash_usd: "480.00"}
+  - sku: DEMO-DESK
+    name: {uz: "Yozuv stoli (demo)", ru: "Письменный стол (демо)", en: "Desk (demo)"}
+    unit_code: pcs
+    prices: {cash_usd: "140.00"}
+
 ad_campaigns:
   - {key: ig_main, platform: meta, name: "Instagram — granit plitka (Navoiy)", utm_campaign: ig_granit, daily_spend: "18.00", daily_clicks: 140}
   - {key: g_search, platform: google, name: "Google qidiruv — bruschatka", utm_campaign: g_bruschatka, daily_spend: "9.00", daily_clicks: 45}
@@ -180,3 +227,60 @@ records:
   house-plans:
     - {code: demo-cash, name: {uz: "To'liq to'lov (demo)", ru: "Полная оплата (демо)", en: "Full payment (demo)"}, months: 0}
     - {code: demo-12m, name: {uz: "12 oy (demo)", ru: "12 месяцев (демо)", en: "12 months (demo)"}, months: 12, down_payment_pct: "30", markup_pct: "10"}
+
+  # "Mening mebelim" katalogi (demo): mahsulot → xona/modul, ikki namunaviy to'plam.
+  furniture-product-links:
+    - {$product: DEMO-BED-160, "$ref:node_id": "furniture-nodes:bedroom"}
+    - {$product: DEMO-BED-160, "$ref:node_id": "furniture-nodes:beds"}
+    - {$product: DEMO-NIGHTSTAND, "$ref:node_id": "furniture-nodes:bedroom"}
+    - {$product: DEMO-NIGHTSTAND, "$ref:node_id": "furniture-nodes:nightstands-dressers"}
+    - {$product: DEMO-WARDROBE-3, "$ref:node_id": "furniture-nodes:bedroom"}
+    - {$product: DEMO-WARDROBE-3, "$ref:node_id": "furniture-nodes:hallway"}
+    - {$product: DEMO-WARDROBE-3, "$ref:node_id": "furniture-nodes:wardrobes-shelving"}
+    - {$product: DEMO-DRESSER, "$ref:node_id": "furniture-nodes:bedroom"}
+    - {$product: DEMO-DRESSER, "$ref:node_id": "furniture-nodes:nightstands-dressers"}
+    - {$product: DEMO-MIRROR, "$ref:node_id": "furniture-nodes:bedroom"}
+    - {$product: DEMO-MIRROR, "$ref:node_id": "furniture-nodes:hallway"}
+    - {$product: DEMO-MIRROR, "$ref:node_id": "furniture-nodes:nightstands-dressers"}
+    - {$product: DEMO-MATTRESS-160, "$ref:node_id": "furniture-nodes:bedroom"}
+    - {$product: DEMO-MATTRESS-160, "$ref:node_id": "furniture-nodes:mattresses"}
+    - {$product: DEMO-TV-STAND, "$ref:node_id": "furniture-nodes:living-room"}
+    - {$product: DEMO-TV-STAND, "$ref:node_id": "furniture-nodes:tv-coffee"}
+    - {$product: DEMO-COFFEE-TABLE, "$ref:node_id": "furniture-nodes:living-room"}
+    - {$product: DEMO-COFFEE-TABLE, "$ref:node_id": "furniture-nodes:tv-coffee"}
+    - {$product: DEMO-SHELVING, "$ref:node_id": "furniture-nodes:living-room"}
+    - {$product: DEMO-SHELVING, "$ref:node_id": "furniture-nodes:kids-room"}
+    - {$product: DEMO-SHELVING, "$ref:node_id": "furniture-nodes:wardrobes-shelving"}
+    - {$product: DEMO-SOFA, "$ref:node_id": "furniture-nodes:living-room"}
+    - {$product: DEMO-SOFA, "$ref:node_id": "furniture-nodes:upholstered"}
+    - {$product: DEMO-DESK, "$ref:node_id": "furniture-nodes:kids-room"}
+    - {$product: DEMO-DESK, "$ref:node_id": "furniture-nodes:desks"}
+  furniture-collections:
+    - code: demo-bedroom
+      "$ref:room_id": "furniture-nodes:bedroom"
+      name: {uz: "Yotoqxona to'plami (demo)", ru: "Спальный гарнитур (демо)", en: "Bedroom set (demo)"}
+      description: {uz: "Namuna to'plam: tarkib va narxlar to'qima (demo).", ru: "Пример комплекта: состав и цены условные (демо).", en: "Sample set: items and prices are made up (demo)."}
+      is_popular: true
+      characteristics:
+        - title: {uz: "Materiallar", ru: "Материалы", en: "Materials"}
+          items:
+            - {label: {uz: "Korpus", ru: "Корпус", en: "Body"}, value: {uz: "LDSP 16 mm (demo)", ru: "ЛДСП 16 мм (демо)", en: "Chipboard 16 mm (demo)"}}
+        - title: {uz: "Uslub", ru: "Стиль", en: "Style"}
+          items:
+            - {label: {uz: "Uslub", ru: "Стиль", en: "Style"}, value: {uz: "Zamonaviy (demo)", ru: "Современный (демо)", en: "Modern (demo)"}}
+    - code: demo-living
+      "$ref:room_id": "furniture-nodes:living-room"
+      name: {uz: "Mehmonxona to'plami (demo)", ru: "Гостиный гарнитур (демо)", en: "Living room set (demo)"}
+      description: {uz: "Namuna to'plam: tarkib va narxlar to'qima (demo).", ru: "Пример комплекта: состав и цены условные (демо).", en: "Sample set: items and prices are made up (demo)."}
+      is_popular: true
+  furniture-collection-items:
+    - {"$ref:collection_id": "furniture-collections:demo-bedroom", $product: DEMO-BED-160, default_qty: 1, min_qty: 1, max_qty: 1, position: 0}
+    - {"$ref:collection_id": "furniture-collections:demo-bedroom", $product: DEMO-NIGHTSTAND, default_qty: 2, min_qty: 0, max_qty: 2, position: 1}
+    - {"$ref:collection_id": "furniture-collections:demo-bedroom", $product: DEMO-WARDROBE-3, default_qty: 1, min_qty: 0, max_qty: 1, position: 2}
+    - {"$ref:collection_id": "furniture-collections:demo-bedroom", $product: DEMO-DRESSER, default_qty: 1, min_qty: 0, max_qty: 1, position: 3}
+    - {"$ref:collection_id": "furniture-collections:demo-bedroom", $product: DEMO-MIRROR, default_qty: 0, min_qty: 0, max_qty: 1, position: 4}
+    - {"$ref:collection_id": "furniture-collections:demo-bedroom", $product: DEMO-MATTRESS-160, default_qty: 0, min_qty: 0, max_qty: 1, position: 5}
+    - {"$ref:collection_id": "furniture-collections:demo-living", $product: DEMO-SOFA, default_qty: 1, min_qty: 0, max_qty: 1, position: 6}
+    - {"$ref:collection_id": "furniture-collections:demo-living", $product: DEMO-TV-STAND, default_qty: 1, min_qty: 1, max_qty: 1, position: 7}
+    - {"$ref:collection_id": "furniture-collections:demo-living", $product: DEMO-COFFEE-TABLE, default_qty: 1, min_qty: 0, max_qty: 1, position: 8}
+    - {"$ref:collection_id": "furniture-collections:demo-living", $product: DEMO-SHELVING, default_qty: 0, min_qty: 0, max_qty: 2, position: 9}

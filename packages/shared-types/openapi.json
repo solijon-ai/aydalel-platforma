@@ -4785,6 +4785,65 @@
     }
    }
   },
+  "/api/v1/furniture/collections/{collection_id}/quote": {
+   "post": {
+    "tags": [
+     "furniture"
+    ],
+    "summary": "Staff Collection Quote",
+    "description": "To'plam narxi (saytdagi bilan bir xil qoida: ommaviy narx turlari, joriy narx).",
+    "operationId": "staff_collection_quote_api_v1_furniture_collections__collection_id__quote_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "collection_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Collection Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SetQuoteIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SetQuoteOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/public/{slug}/furniture": {
    "get": {
     "tags": [
@@ -4919,6 +4978,494 @@
       "application/json": {
        "schema": {
         "$ref": "#/components/schemas/FurniturePreorderIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FurniturePreorderOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "x-access": "public"
+   }
+  },
+  "/api/v1/public/{slug}/furniture/rooms": {
+   "get": {
+    "tags": [
+     "furniture"
+    ],
+    "summary": "Public Rooms",
+    "description": "Xonalar kartalari (yotoqxona, mehmonxona...).",
+    "operationId": "public_rooms_api_v1_public__slug__furniture_rooms_get",
+    "parameters": [
+     {
+      "name": "slug",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Slug"
+      }
+     },
+     {
+      "name": "lang",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^(uz|ru|en|tr|zh)$",
+       "default": "uz",
+       "title": "Lang"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/PublicNodeOut"
+         },
+         "title": "Response Public Rooms Api V1 Public  Slug  Furniture Rooms Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "x-access": "public"
+   }
+  },
+  "/api/v1/public/{slug}/furniture/categories": {
+   "get": {
+    "tags": [
+     "furniture"
+    ],
+    "summary": "Public Categories",
+    "description": "Modullar (kategoriyalar) kartalari: karavotlar, tumbalar...",
+    "operationId": "public_categories_api_v1_public__slug__furniture_categories_get",
+    "parameters": [
+     {
+      "name": "slug",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Slug"
+      }
+     },
+     {
+      "name": "lang",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^(uz|ru|en|tr|zh)$",
+       "default": "uz",
+       "title": "Lang"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/PublicNodeOut"
+         },
+         "title": "Response Public Categories Api V1 Public  Slug  Furniture Categories Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "x-access": "public"
+   }
+  },
+  "/api/v1/public/{slug}/furniture/nodes/{code}": {
+   "get": {
+    "tags": [
+     "furniture"
+    ],
+    "summary": "Public Node",
+    "description": "Xona yoki modul sahifasi: mahsulotlar (raqamli sahifalash) va tegishli to'plamlar.",
+    "operationId": "public_node_api_v1_public__slug__furniture_nodes__code__get",
+    "parameters": [
+     {
+      "name": "slug",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Slug"
+      }
+     },
+     {
+      "name": "code",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Code"
+      }
+     },
+     {
+      "name": "lang",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^(uz|ru|en|tr|zh)$",
+       "default": "uz",
+       "title": "Lang"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 1000,
+       "minimum": 1,
+       "default": 1,
+       "title": "Page"
+      }
+     },
+     {
+      "name": "page_size",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 48,
+       "minimum": 1,
+       "default": 24,
+       "title": "Page Size"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PublicNodePageOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "x-access": "public"
+   }
+  },
+  "/api/v1/public/{slug}/furniture/collections": {
+   "get": {
+    "tags": [
+     "furniture"
+    ],
+    "summary": "Public Collections",
+    "description": "To'plamlar kartalari (`popular=true` — \"Ommabop modellar\", `room` — xona bo'yicha).",
+    "operationId": "public_collections_api_v1_public__slug__furniture_collections_get",
+    "parameters": [
+     {
+      "name": "slug",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Slug"
+      }
+     },
+     {
+      "name": "lang",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^(uz|ru|en|tr|zh)$",
+       "default": "uz",
+       "title": "Lang"
+      }
+     },
+     {
+      "name": "room",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 63
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Room"
+      }
+     },
+     {
+      "name": "popular",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Popular"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/PublicCollectionCardOut"
+         },
+         "title": "Response Public Collections Api V1 Public  Slug  Furniture Collections Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "x-access": "public"
+   }
+  },
+  "/api/v1/public/{slug}/furniture/collections/{code}": {
+   "get": {
+    "tags": [
+     "furniture"
+    ],
+    "summary": "Public Collection",
+    "description": "To'plam sahifasi: rasmlar, tarkib (narx, miqdor chegaralari), xususiyatlar, standart hisob.",
+    "operationId": "public_collection_api_v1_public__slug__furniture_collections__code__get",
+    "parameters": [
+     {
+      "name": "slug",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Slug"
+      }
+     },
+     {
+      "name": "code",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Code"
+      }
+     },
+     {
+      "name": "lang",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^(uz|ru|en|tr|zh)$",
+       "default": "uz",
+       "title": "Lang"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PublicCollectionOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "x-access": "public"
+   }
+  },
+  "/api/v1/public/{slug}/furniture/collections/{code}/quote": {
+   "post": {
+    "tags": [
+     "furniture"
+    ],
+    "summary": "Public Collection Quote",
+    "description": "Tanlangan miqdorlar → jami va oylik to'lov (sayt −/+ tugmalari, debounce bilan).",
+    "operationId": "public_collection_quote_api_v1_public__slug__furniture_collections__code__quote_post",
+    "parameters": [
+     {
+      "name": "slug",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Slug"
+      }
+     },
+     {
+      "name": "code",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Code"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SetQuoteIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SetQuoteOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "x-access": "public"
+   }
+  },
+  "/api/v1/public/{slug}/furniture/collections/{code}/order": {
+   "post": {
+    "tags": [
+     "furniture"
+    ],
+    "summary": "Public Collection Order",
+    "description": "To'plam buyurtmasi → mijoz + bitim (mahsulotlar, manba) + menejerga vazifa; Nasiya tanlovi.",
+    "operationId": "public_collection_order_api_v1_public__slug__furniture_collections__code__order_post",
+    "parameters": [
+     {
+      "name": "slug",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Slug"
+      }
+     },
+     {
+      "name": "code",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Code"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SetOrderIn"
        }
       }
      }
@@ -20500,6 +21047,1303 @@
         }
        }
       }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/furniture-nodes": {
+   "get": {
+    "tags": [
+     "furniture"
+    ],
+    "summary": "furniture-nodes: ro'yxat",
+    "description": "Mebel katalogi: xonalar (room) va modullar (category).\n\nFiltrlar: kind, active",
+    "operationId": "list_furniture_nodes_api_v1_furniture_nodes_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Cursor"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 200,
+       "minimum": 1,
+       "default": 50,
+       "title": "Limit"
+      }
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 100
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Q"
+      }
+     },
+     {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
+     },
+     {
+      "name": "kind",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "active",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FurnitureNodeOutPage"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "furniture"
+    ],
+    "summary": "Create Furniture Nodes",
+    "operationId": "create_furniture_nodes_api_v1_furniture_nodes_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FurnitureNodeIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FurnitureNodeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/furniture-nodes/{item_id}": {
+   "get": {
+    "tags": [
+     "furniture"
+    ],
+    "summary": "Get Furniture Nodes",
+    "operationId": "get_furniture_nodes_api_v1_furniture_nodes__item_id__get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "item_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Item Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FurnitureNodeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "patch": {
+    "tags": [
+     "furniture"
+    ],
+    "summary": "Update Furniture Nodes",
+    "operationId": "update_furniture_nodes_api_v1_furniture_nodes__item_id__patch",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "item_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Item Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FurnitureNodeInPatch"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FurnitureNodeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "furniture"
+    ],
+    "summary": "Delete Furniture Nodes",
+    "operationId": "delete_furniture_nodes_api_v1_furniture_nodes__item_id__delete",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "item_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Item Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/furniture-product-links": {
+   "get": {
+    "tags": [
+     "furniture"
+    ],
+    "summary": "furniture-product-links: ro'yxat",
+    "description": "Katalog mahsulotini xona yoki modulga bog'lash.\n\nFiltrlar: node_id, product_id",
+    "operationId": "list_furniture_product_links_api_v1_furniture_product_links_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Cursor"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 200,
+       "minimum": 1,
+       "default": 50,
+       "title": "Limit"
+      }
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 100
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Q"
+      }
+     },
+     {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
+     },
+     {
+      "name": "node_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "product_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FurnitureProductLinkOutPage"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "furniture"
+    ],
+    "summary": "Create Furniture Product Links",
+    "operationId": "create_furniture_product_links_api_v1_furniture_product_links_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FurnitureProductLinkIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FurnitureProductLinkOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/furniture-product-links/{item_id}": {
+   "get": {
+    "tags": [
+     "furniture"
+    ],
+    "summary": "Get Furniture Product Links",
+    "operationId": "get_furniture_product_links_api_v1_furniture_product_links__item_id__get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "item_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Item Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FurnitureProductLinkOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "patch": {
+    "tags": [
+     "furniture"
+    ],
+    "summary": "Update Furniture Product Links",
+    "operationId": "update_furniture_product_links_api_v1_furniture_product_links__item_id__patch",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "item_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Item Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FurnitureProductLinkInPatch"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FurnitureProductLinkOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "furniture"
+    ],
+    "summary": "Delete Furniture Product Links",
+    "operationId": "delete_furniture_product_links_api_v1_furniture_product_links__item_id__delete",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "item_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Item Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/furniture-collections": {
+   "get": {
+    "tags": [
+     "furniture"
+    ],
+    "summary": "furniture-collections: ro'yxat",
+    "description": "Mebel to'plamlari: rasmlar, xususiyatlar, ommabop belgisi.\n\nFiltrlar: room_id, is_popular, is_public, active",
+    "operationId": "list_furniture_collections_api_v1_furniture_collections_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Cursor"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 200,
+       "minimum": 1,
+       "default": 50,
+       "title": "Limit"
+      }
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 100
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Q"
+      }
+     },
+     {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
+     },
+     {
+      "name": "room_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "is_popular",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "is_public",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "active",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FurnitureCollectionOutPage"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "furniture"
+    ],
+    "summary": "Create Furniture Collections",
+    "operationId": "create_furniture_collections_api_v1_furniture_collections_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FurnitureCollectionIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FurnitureCollectionOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/furniture-collections/{item_id}": {
+   "get": {
+    "tags": [
+     "furniture"
+    ],
+    "summary": "Get Furniture Collections",
+    "operationId": "get_furniture_collections_api_v1_furniture_collections__item_id__get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "item_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Item Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FurnitureCollectionOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "patch": {
+    "tags": [
+     "furniture"
+    ],
+    "summary": "Update Furniture Collections",
+    "operationId": "update_furniture_collections_api_v1_furniture_collections__item_id__patch",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "item_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Item Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FurnitureCollectionInPatch"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FurnitureCollectionOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "furniture"
+    ],
+    "summary": "Delete Furniture Collections",
+    "operationId": "delete_furniture_collections_api_v1_furniture_collections__item_id__delete",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "item_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Item Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/furniture-collection-items": {
+   "get": {
+    "tags": [
+     "furniture"
+    ],
+    "summary": "furniture-collection-items: ro'yxat",
+    "description": "To'plam tarkibi: mahsulot va miqdor chegaralari (0 — ixtiyoriy).\n\nFiltrlar: collection_id, product_id",
+    "operationId": "list_furniture_collection_items_api_v1_furniture_collection_items_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "cursor",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Cursor"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 200,
+       "minimum": 1,
+       "default": 50,
+       "title": "Limit"
+      }
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 100
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Q"
+      }
+     },
+     {
+      "name": "ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 7400
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar.",
+       "title": "Ids"
+      },
+      "description": "Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar."
+     },
+     {
+      "name": "with_total",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish.",
+       "default": false,
+       "title": "With Total"
+      },
+      "description": "Javobga filtrga mos yozuvlar jami sonini qo'shish."
+     },
+     {
+      "name": "collection_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "product_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FurnitureCollectionItemOutPage"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "furniture"
+    ],
+    "summary": "Create Furniture Collection Items",
+    "operationId": "create_furniture_collection_items_api_v1_furniture_collection_items_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FurnitureCollectionItemIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FurnitureCollectionItemOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/furniture-collection-items/{item_id}": {
+   "get": {
+    "tags": [
+     "furniture"
+    ],
+    "summary": "Get Furniture Collection Items",
+    "operationId": "get_furniture_collection_items_api_v1_furniture_collection_items__item_id__get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "item_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Item Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FurnitureCollectionItemOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "patch": {
+    "tags": [
+     "furniture"
+    ],
+    "summary": "Update Furniture Collection Items",
+    "operationId": "update_furniture_collection_items_api_v1_furniture_collection_items__item_id__patch",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "item_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Item Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FurnitureCollectionItemInPatch"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FurnitureCollectionItemOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "furniture"
+    ],
+    "summary": "Delete Furniture Collection Items",
+    "operationId": "delete_furniture_collection_items_api_v1_furniture_collection_items__item_id__delete",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "item_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Item Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
      },
      "422": {
       "description": "Validation Error",
@@ -36406,6 +38250,85 @@
     ],
     "title": "ChannelOutPage"
    },
+   "CharacteristicGroup": {
+    "properties": {
+     "title": {
+      "additionalProperties": {
+       "type": "string",
+       "maxLength": 2000
+      },
+      "propertyNames": {
+       "enum": [
+        "uz",
+        "ru",
+        "en",
+        "tr",
+        "zh"
+       ]
+      },
+      "type": "object",
+      "title": "Title"
+     },
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/CharacteristicItem"
+      },
+      "type": "array",
+      "maxItems": 40,
+      "title": "Items"
+     }
+    },
+    "type": "object",
+    "required": [
+     "title"
+    ],
+    "title": "CharacteristicGroup",
+    "description": "Xususiyatlar guruhi (Materiallar, Uslub, Kafolat...)."
+   },
+   "CharacteristicItem": {
+    "properties": {
+     "label": {
+      "additionalProperties": {
+       "type": "string",
+       "maxLength": 2000
+      },
+      "propertyNames": {
+       "enum": [
+        "uz",
+        "ru",
+        "en",
+        "tr",
+        "zh"
+       ]
+      },
+      "type": "object",
+      "title": "Label"
+     },
+     "value": {
+      "additionalProperties": {
+       "type": "string",
+       "maxLength": 2000
+      },
+      "propertyNames": {
+       "enum": [
+        "uz",
+        "ru",
+        "en",
+        "tr",
+        "zh"
+       ]
+      },
+      "type": "object",
+      "title": "Value"
+     }
+    },
+    "type": "object",
+    "required": [
+     "label",
+     "value"
+    ],
+    "title": "CharacteristicItem"
+   },
    "ChecklistIn": {
     "properties": {
      "index": {
@@ -46366,6 +48289,911 @@
     ],
     "title": "FurnitureCalcOut"
    },
+   "FurnitureCollectionIn": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_.-]{0,62}$",
+      "title": "Code"
+     },
+     "name": {
+      "additionalProperties": {
+       "type": "string",
+       "maxLength": 2000
+      },
+      "propertyNames": {
+       "enum": [
+        "uz",
+        "ru",
+        "en",
+        "tr",
+        "zh"
+       ]
+      },
+      "type": "object",
+      "title": "Name"
+     },
+     "description": {
+      "additionalProperties": {
+       "type": "string",
+       "maxLength": 4000
+      },
+      "propertyNames": {
+       "enum": [
+        "uz",
+        "ru",
+        "en",
+        "tr",
+        "zh"
+       ]
+      },
+      "type": "object",
+      "title": "Description"
+     },
+     "room_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Room Id"
+     },
+     "photo_keys": {
+      "items": {
+       "type": "string",
+       "maxLength": 300,
+       "minLength": 10
+      },
+      "type": "array",
+      "maxItems": 20,
+      "title": "Photo Keys"
+     },
+     "characteristics": {
+      "items": {
+       "$ref": "#/components/schemas/CharacteristicGroup"
+      },
+      "type": "array",
+      "maxItems": 12,
+      "title": "Characteristics"
+     },
+     "delivery_note": {
+      "additionalProperties": {
+       "type": "string",
+       "maxLength": 4000
+      },
+      "propertyNames": {
+       "enum": [
+        "uz",
+        "ru",
+        "en",
+        "tr",
+        "zh"
+       ]
+      },
+      "type": "object",
+      "title": "Delivery Note"
+     },
+     "is_popular": {
+      "type": "boolean",
+      "title": "Is Popular",
+      "default": false
+     },
+     "is_public": {
+      "type": "boolean",
+      "title": "Is Public",
+      "default": true
+     },
+     "active": {
+      "type": "boolean",
+      "title": "Active",
+      "default": true
+     },
+     "position": {
+      "type": "integer",
+      "maximum": 10000.0,
+      "minimum": 0.0,
+      "title": "Position",
+      "default": 0
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "code",
+     "name"
+    ],
+    "title": "FurnitureCollectionIn"
+   },
+   "FurnitureCollectionInPatch": {
+    "properties": {
+     "code": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9_.-]{0,62}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Code"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "string",
+         "maxLength": 2000
+        },
+        "propertyNames": {
+         "enum": [
+          "uz",
+          "ru",
+          "en",
+          "tr",
+          "zh"
+         ]
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "string",
+         "maxLength": 4000
+        },
+        "propertyNames": {
+         "enum": [
+          "uz",
+          "ru",
+          "en",
+          "tr",
+          "zh"
+         ]
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     },
+     "room_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Room Id"
+     },
+     "photo_keys": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string",
+         "maxLength": 300,
+         "minLength": 10
+        },
+        "type": "array",
+        "maxItems": 20
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Photo Keys"
+     },
+     "characteristics": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/CharacteristicGroup"
+        },
+        "type": "array",
+        "maxItems": 12
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Characteristics"
+     },
+     "delivery_note": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "string",
+         "maxLength": 4000
+        },
+        "propertyNames": {
+         "enum": [
+          "uz",
+          "ru",
+          "en",
+          "tr",
+          "zh"
+         ]
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Delivery Note"
+     },
+     "is_popular": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Is Popular"
+     },
+     "is_public": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Is Public"
+     },
+     "active": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Active"
+     },
+     "position": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 10000.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Position"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "FurnitureCollectionInPatch"
+   },
+   "FurnitureCollectionItemIn": {
+    "properties": {
+     "collection_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Collection Id"
+     },
+     "product_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Product Id"
+     },
+     "default_qty": {
+      "type": "integer",
+      "maximum": 99.0,
+      "minimum": 0.0,
+      "title": "Default Qty",
+      "default": 1
+     },
+     "min_qty": {
+      "type": "integer",
+      "maximum": 99.0,
+      "minimum": 0.0,
+      "title": "Min Qty",
+      "default": 0
+     },
+     "max_qty": {
+      "type": "integer",
+      "maximum": 99.0,
+      "minimum": 1.0,
+      "title": "Max Qty",
+      "default": 1
+     },
+     "position": {
+      "type": "integer",
+      "maximum": 10000.0,
+      "minimum": 0.0,
+      "title": "Position",
+      "default": 0
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "collection_id",
+     "product_id"
+    ],
+    "title": "FurnitureCollectionItemIn",
+    "description": "To'plam tarkibi: `min_qty = 0` — ixtiyoriy (mijoz olib tashlay oladi)."
+   },
+   "FurnitureCollectionItemInPatch": {
+    "properties": {
+     "default_qty": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 99.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Default Qty"
+     },
+     "min_qty": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 99.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Min Qty"
+     },
+     "max_qty": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 99.0,
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Max Qty"
+     },
+     "position": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 10000.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Position"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "FurnitureCollectionItemInPatch"
+   },
+   "FurnitureCollectionItemOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "updated_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Updated At"
+     },
+     "created_by": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Created By"
+     },
+     "collection_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Collection Id"
+     },
+     "product_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Product Id"
+     },
+     "default_qty": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Default Qty"
+     },
+     "min_qty": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Min Qty"
+     },
+     "max_qty": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Max Qty"
+     },
+     "position": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Position"
+     },
+     "product_sku": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Product Sku"
+     },
+     "product_name": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Product Name"
+     },
+     "product_photo": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Product Photo"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "created_at"
+    ],
+    "title": "FurnitureCollectionItemOut"
+   },
+   "FurnitureCollectionItemOutPage": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/FurnitureCollectionItemOut"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "next_cursor": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items"
+    ],
+    "title": "FurnitureCollectionItemOutPage"
+   },
+   "FurnitureCollectionOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "updated_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Updated At"
+     },
+     "created_by": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Created By"
+     },
+     "code": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Code"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "string",
+         "maxLength": 2000
+        },
+        "propertyNames": {
+         "enum": [
+          "uz",
+          "ru",
+          "en",
+          "tr",
+          "zh"
+         ]
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "string",
+         "maxLength": 4000
+        },
+        "propertyNames": {
+         "enum": [
+          "uz",
+          "ru",
+          "en",
+          "tr",
+          "zh"
+         ]
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     },
+     "room_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Room Id"
+     },
+     "photo_keys": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string",
+         "maxLength": 300,
+         "minLength": 10
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Photo Keys"
+     },
+     "characteristics": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/CharacteristicGroup"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Characteristics"
+     },
+     "delivery_note": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "string",
+         "maxLength": 4000
+        },
+        "propertyNames": {
+         "enum": [
+          "uz",
+          "ru",
+          "en",
+          "tr",
+          "zh"
+         ]
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Delivery Note"
+     },
+     "is_popular": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Is Popular"
+     },
+     "is_public": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Is Public"
+     },
+     "active": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Active"
+     },
+     "position": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Position"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "created_at"
+    ],
+    "title": "FurnitureCollectionOut"
+   },
+   "FurnitureCollectionOutPage": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/FurnitureCollectionOut"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "next_cursor": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items"
+    ],
+    "title": "FurnitureCollectionOutPage"
+   },
+   "FurnitureInstallmentIn-Input": {
+    "properties": {
+     "enabled": {
+      "type": "boolean",
+      "title": "Enabled",
+      "default": true
+     },
+     "months": {
+      "type": "integer",
+      "maximum": 60.0,
+      "minimum": 1.0,
+      "title": "Months",
+      "default": 12
+     },
+     "markup_percent": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 100.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "title": "Markup Percent",
+      "default": "0"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "FurnitureInstallmentIn",
+    "description": "Saytdagi \"N so'm/oy\" satri: muddat va ustama foizi (shartnoma bo'yicha, standart 0 %).\n\nBu faqat ko'rsatish uchun: haqiqiy shartlarni Nasiya provayderi belgilaydi."
+   },
+   "FurnitureInstallmentIn-Output": {
+    "properties": {
+     "enabled": {
+      "type": "boolean",
+      "title": "Enabled",
+      "default": true
+     },
+     "months": {
+      "type": "integer",
+      "maximum": 60.0,
+      "minimum": 1.0,
+      "title": "Months",
+      "default": 12
+     },
+     "markup_percent": {
+      "type": "string",
+      "title": "Markup Percent",
+      "default": "0"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "FurnitureInstallmentIn",
+    "description": "Saytdagi \"N so'm/oy\" satri: muddat va ustama foizi (shartnoma bo'yicha, standart 0 %).\n\nBu faqat ko'rsatish uchun: haqiqiy shartlarni Nasiya provayderi belgilaydi."
+   },
    "FurnitureMaterialIn": {
     "properties": {
      "code": {
@@ -46884,6 +49712,387 @@
     ],
     "title": "FurnitureMaterialOutPage"
    },
+   "FurnitureNodeIn": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "enum": [
+       "room",
+       "category"
+      ],
+      "title": "Kind"
+     },
+     "code": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_.-]{0,62}$",
+      "title": "Code"
+     },
+     "name": {
+      "additionalProperties": {
+       "type": "string",
+       "maxLength": 2000
+      },
+      "propertyNames": {
+       "enum": [
+        "uz",
+        "ru",
+        "en",
+        "tr",
+        "zh"
+       ]
+      },
+      "type": "object",
+      "title": "Name"
+     },
+     "description": {
+      "additionalProperties": {
+       "type": "string",
+       "maxLength": 4000
+      },
+      "propertyNames": {
+       "enum": [
+        "uz",
+        "ru",
+        "en",
+        "tr",
+        "zh"
+       ]
+      },
+      "type": "object",
+      "title": "Description"
+     },
+     "image_key": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 300,
+        "minLength": 10
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Image Key"
+     },
+     "position": {
+      "type": "integer",
+      "maximum": 10000.0,
+      "minimum": 0.0,
+      "title": "Position",
+      "default": 0
+     },
+     "active": {
+      "type": "boolean",
+      "title": "Active",
+      "default": true
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "kind",
+     "code",
+     "name"
+    ],
+    "title": "FurnitureNodeIn",
+    "description": "Xona (`room`) yoki modul (`category`): saytdagi rasmli karta."
+   },
+   "FurnitureNodeInPatch": {
+    "properties": {
+     "code": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9_.-]{0,62}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Code"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "string",
+         "maxLength": 2000
+        },
+        "propertyNames": {
+         "enum": [
+          "uz",
+          "ru",
+          "en",
+          "tr",
+          "zh"
+         ]
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "string",
+         "maxLength": 4000
+        },
+        "propertyNames": {
+         "enum": [
+          "uz",
+          "ru",
+          "en",
+          "tr",
+          "zh"
+         ]
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     },
+     "image_key": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 300,
+        "minLength": 10
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Image Key"
+     },
+     "position": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 10000.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Position"
+     },
+     "active": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Active"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "FurnitureNodeInPatch"
+   },
+   "FurnitureNodeOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "updated_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Updated At"
+     },
+     "created_by": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Created By"
+     },
+     "kind": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "room",
+         "category"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Kind"
+     },
+     "code": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Code"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "string",
+         "maxLength": 2000
+        },
+        "propertyNames": {
+         "enum": [
+          "uz",
+          "ru",
+          "en",
+          "tr",
+          "zh"
+         ]
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "string",
+         "maxLength": 4000
+        },
+        "propertyNames": {
+         "enum": [
+          "uz",
+          "ru",
+          "en",
+          "tr",
+          "zh"
+         ]
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     },
+     "image_key": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 300,
+        "minLength": 10
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Image Key"
+     },
+     "position": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Position"
+     },
+     "active": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Active"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "created_at"
+    ],
+    "title": "FurnitureNodeOut"
+   },
+   "FurnitureNodeOutPage": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/FurnitureNodeOut"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "next_cursor": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items"
+    ],
+    "title": "FurnitureNodeOutPage"
+   },
    "FurniturePreorderIn": {
     "properties": {
      "template": {
@@ -47166,6 +50375,18 @@
       ],
       "title": "Template Code"
      },
+     "collection_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Collection Id"
+     },
      "style_code": {
       "anyOf": [
        {
@@ -47353,6 +50574,207 @@
     "type": "object",
     "title": "FurniturePreorderPatchPatch"
    },
+   "FurnitureProductLinkIn": {
+    "properties": {
+     "node_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Node Id"
+     },
+     "product_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Product Id"
+     },
+     "position": {
+      "type": "integer",
+      "maximum": 10000.0,
+      "minimum": 0.0,
+      "title": "Position",
+      "default": 0
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "node_id",
+     "product_id"
+    ],
+    "title": "FurnitureProductLinkIn",
+    "description": "Katalog mahsulotini xona/modulga bog'lash."
+   },
+   "FurnitureProductLinkInPatch": {
+    "properties": {
+     "position": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 10000.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Position"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "FurnitureProductLinkInPatch"
+   },
+   "FurnitureProductLinkOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "updated_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Updated At"
+     },
+     "created_by": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Created By"
+     },
+     "node_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Node Id"
+     },
+     "product_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Product Id"
+     },
+     "position": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Position"
+     },
+     "product_sku": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Product Sku"
+     },
+     "product_name": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Product Name"
+     },
+     "product_photo": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Product Photo"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "created_at"
+    ],
+    "title": "FurnitureProductLinkOut"
+   },
+   "FurnitureProductLinkOutPage": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/FurnitureProductLinkOut"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "next_cursor": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next Cursor"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items"
+    ],
+    "title": "FurnitureProductLinkOutPage"
+   },
    "FurnitureSettingsIn-Input": {
     "properties": {
      "waste_pct": {
@@ -47470,6 +50892,9 @@
       "maxItems": 3,
       "minItems": 1,
       "title": "Payment Methods"
+     },
+     "installment": {
+      "$ref": "#/components/schemas/FurnitureInstallmentIn-Input"
      }
     },
     "additionalProperties": false,
@@ -47563,6 +50988,9 @@
       "maxItems": 3,
       "minItems": 1,
       "title": "Payment Methods"
+     },
+     "installment": {
+      "$ref": "#/components/schemas/FurnitureInstallmentIn-Output"
      }
     },
     "additionalProperties": false,
@@ -50281,6 +53709,34 @@
     ],
     "title": "InsightOut"
    },
+   "InstallmentOut": {
+    "properties": {
+     "months": {
+      "type": "integer",
+      "title": "Months"
+     },
+     "markup_percent": {
+      "type": "string",
+      "title": "Markup Percent"
+     },
+     "total": {
+      "type": "string",
+      "title": "Total"
+     },
+     "monthly_payment": {
+      "type": "string",
+      "title": "Monthly Payment"
+     }
+    },
+    "type": "object",
+    "required": [
+     "months",
+     "markup_percent",
+     "total",
+     "monthly_payment"
+    ],
+    "title": "InstallmentOut"
+   },
    "IntegrationIn": {
     "properties": {
      "kind": {
@@ -51561,7 +55017,8 @@
        "export_inquiry",
        "house_request",
        "chat",
-       "furniture_preorder"
+       "furniture_preorder",
+       "furniture_set"
       ],
       "title": "Kind"
      },
@@ -57537,6 +60994,357 @@
     ],
     "title": "ProductRecommendationOut"
    },
+   "PublicCharacteristicGroupOut": {
+    "properties": {
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/PublicCharacteristicItemOut"
+      },
+      "type": "array",
+      "title": "Items"
+     }
+    },
+    "type": "object",
+    "required": [
+     "title",
+     "items"
+    ],
+    "title": "PublicCharacteristicGroupOut"
+   },
+   "PublicCharacteristicItemOut": {
+    "properties": {
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "value": {
+      "type": "string",
+      "title": "Value"
+     }
+    },
+    "type": "object",
+    "required": [
+     "label",
+     "value"
+    ],
+    "title": "PublicCharacteristicItemOut"
+   },
+   "PublicCollectionCardOut": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "room": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Room"
+     },
+     "room_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Room Name"
+     },
+     "photo": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Photo"
+     },
+     "photos_count": {
+      "type": "integer",
+      "title": "Photos Count"
+     },
+     "items_count": {
+      "type": "integer",
+      "title": "Items Count"
+     },
+     "is_popular": {
+      "type": "boolean",
+      "title": "Is Popular"
+     },
+     "price_from": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Price From"
+     },
+     "currency": {
+      "type": "string",
+      "title": "Currency"
+     },
+     "installment": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/InstallmentOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "name",
+     "room",
+     "room_name",
+     "photo",
+     "photos_count",
+     "items_count",
+     "is_popular",
+     "price_from",
+     "currency",
+     "installment"
+    ],
+    "title": "PublicCollectionCardOut"
+   },
+   "PublicCollectionItemOut": {
+    "properties": {
+     "sku": {
+      "type": "string",
+      "title": "Sku"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "unit": {
+      "type": "string",
+      "title": "Unit"
+     },
+     "photo": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Photo"
+     },
+     "unit_price": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Unit Price"
+     },
+     "default_qty": {
+      "type": "integer",
+      "title": "Default Qty"
+     },
+     "min_qty": {
+      "type": "integer",
+      "title": "Min Qty"
+     },
+     "max_qty": {
+      "type": "integer",
+      "title": "Max Qty"
+     },
+     "optional": {
+      "type": "boolean",
+      "title": "Optional"
+     }
+    },
+    "type": "object",
+    "required": [
+     "sku",
+     "name",
+     "unit",
+     "photo",
+     "unit_price",
+     "default_qty",
+     "min_qty",
+     "max_qty",
+     "optional"
+    ],
+    "title": "PublicCollectionItemOut"
+   },
+   "PublicCollectionOut": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "room": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Room"
+     },
+     "room_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Room Name"
+     },
+     "photo": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Photo"
+     },
+     "photos_count": {
+      "type": "integer",
+      "title": "Photos Count"
+     },
+     "items_count": {
+      "type": "integer",
+      "title": "Items Count"
+     },
+     "is_popular": {
+      "type": "boolean",
+      "title": "Is Popular"
+     },
+     "price_from": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Price From"
+     },
+     "currency": {
+      "type": "string",
+      "title": "Currency"
+     },
+     "installment": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/InstallmentOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "description": {
+      "type": "string",
+      "title": "Description"
+     },
+     "photos": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Photos"
+     },
+     "characteristics": {
+      "items": {
+       "$ref": "#/components/schemas/PublicCharacteristicGroupOut"
+      },
+      "type": "array",
+      "title": "Characteristics"
+     },
+     "delivery_note": {
+      "type": "string",
+      "title": "Delivery Note"
+     },
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/PublicCollectionItemOut"
+      },
+      "type": "array",
+      "title": "Items"
+     },
+     "payment_methods": {
+      "items": {
+       "type": "string",
+       "enum": [
+        "cash",
+        "uzum_nasiya",
+        "alif_nasiya"
+       ]
+      },
+      "type": "array",
+      "title": "Payment Methods"
+     },
+     "quote": {
+      "$ref": "#/components/schemas/SetQuoteOut"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "name",
+     "room",
+     "room_name",
+     "photo",
+     "photos_count",
+     "items_count",
+     "is_popular",
+     "price_from",
+     "currency",
+     "installment",
+     "description",
+     "photos",
+     "characteristics",
+     "delivery_note",
+     "items",
+     "payment_methods",
+     "quote"
+    ],
+    "title": "PublicCollectionOut"
+   },
    "PublicFurnitureOut": {
     "properties": {
      "currency": {
@@ -57570,6 +61378,59 @@
      "templates"
     ],
     "title": "PublicFurnitureOut"
+   },
+   "PublicFurnitureProductOut": {
+    "properties": {
+     "sku": {
+      "type": "string",
+      "title": "Sku"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "description": {
+      "type": "string",
+      "title": "Description"
+     },
+     "unit": {
+      "type": "string",
+      "title": "Unit"
+     },
+     "photos": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Photos"
+     },
+     "price": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Price"
+     },
+     "currency": {
+      "type": "string",
+      "title": "Currency"
+     }
+    },
+    "type": "object",
+    "required": [
+     "sku",
+     "name",
+     "description",
+     "unit",
+     "photos",
+     "price",
+     "currency"
+    ],
+    "title": "PublicFurnitureProductOut"
    },
    "PublicHouseOption": {
     "properties": {
@@ -57725,6 +61586,108 @@
      "plans"
     ],
     "title": "PublicHousesOut"
+   },
+   "PublicNodeOut": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "enum": [
+       "room",
+       "category"
+      ],
+      "title": "Kind"
+     },
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "description": {
+      "type": "string",
+      "title": "Description"
+     },
+     "image": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Image"
+     },
+     "products_count": {
+      "type": "integer",
+      "title": "Products Count"
+     },
+     "collections_count": {
+      "type": "integer",
+      "title": "Collections Count"
+     }
+    },
+    "type": "object",
+    "required": [
+     "kind",
+     "code",
+     "name",
+     "description",
+     "image",
+     "products_count",
+     "collections_count"
+    ],
+    "title": "PublicNodeOut"
+   },
+   "PublicNodePageOut": {
+    "properties": {
+     "node": {
+      "$ref": "#/components/schemas/PublicNodeOut"
+     },
+     "products": {
+      "items": {
+       "$ref": "#/components/schemas/PublicFurnitureProductOut"
+      },
+      "type": "array",
+      "title": "Products"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     },
+     "page": {
+      "type": "integer",
+      "title": "Page"
+     },
+     "page_size": {
+      "type": "integer",
+      "title": "Page Size"
+     },
+     "pages": {
+      "type": "integer",
+      "title": "Pages"
+     },
+     "collections": {
+      "items": {
+       "$ref": "#/components/schemas/PublicCollectionCardOut"
+      },
+      "type": "array",
+      "title": "Collections"
+     }
+    },
+    "type": "object",
+    "required": [
+     "node",
+     "products",
+     "total",
+     "page",
+     "page_size",
+     "pages",
+     "collections"
+    ],
+    "title": "PublicNodePageOut"
    },
    "PublicStyleOut": {
     "properties": {
@@ -60336,6 +64299,256 @@
      "body"
     ],
     "title": "SequenceStep"
+   },
+   "SetLineIn": {
+    "properties": {
+     "sku": {
+      "type": "string",
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Sku"
+     },
+     "qty": {
+      "type": "integer",
+      "maximum": 99.0,
+      "minimum": 0.0,
+      "title": "Qty"
+     }
+    },
+    "type": "object",
+    "required": [
+     "sku",
+     "qty"
+    ],
+    "title": "SetLineIn"
+   },
+   "SetOrderIn": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/SetLineIn"
+      },
+      "type": "array",
+      "maxItems": 60,
+      "title": "Items"
+     },
+     "lang": {
+      "type": "string",
+      "enum": [
+       "uz",
+       "ru",
+       "en",
+       "tr",
+       "zh"
+      ],
+      "title": "Lang",
+      "default": "uz"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 300,
+      "minLength": 1,
+      "title": "Name"
+     },
+     "phone": {
+      "type": "string",
+      "maxLength": 40,
+      "title": "Phone"
+     },
+     "payment": {
+      "type": "string",
+      "enum": [
+       "cash",
+       "uzum_nasiya",
+       "alif_nasiya"
+      ],
+      "title": "Payment",
+      "default": "cash"
+     },
+     "city": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 300
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "City"
+     },
+     "message": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 2000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Message"
+     },
+     "attribution": {
+      "$ref": "#/components/schemas/Attribution"
+     },
+     "consent": {
+      "$ref": "#/components/schemas/Consent"
+     },
+     "website": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 200
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Website"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "name",
+     "phone"
+    ],
+    "title": "SetOrderIn"
+   },
+   "SetQuoteIn": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/SetLineIn"
+      },
+      "type": "array",
+      "maxItems": 60,
+      "title": "Items"
+     },
+     "lang": {
+      "type": "string",
+      "enum": [
+       "uz",
+       "ru",
+       "en",
+       "tr",
+       "zh"
+      ],
+      "title": "Lang",
+      "default": "uz"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "SetQuoteIn",
+    "description": "Tanlangan miqdorlar. Ko'rsatilmagan mahsulot — standart miqdorda (`default_qty`)."
+   },
+   "SetQuoteLineOut": {
+    "properties": {
+     "sku": {
+      "type": "string",
+      "title": "Sku"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "qty": {
+      "type": "integer",
+      "title": "Qty"
+     },
+     "unit_price": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Unit Price"
+     },
+     "line_total": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Line Total"
+     }
+    },
+    "type": "object",
+    "required": [
+     "sku",
+     "name",
+     "qty",
+     "unit_price",
+     "line_total"
+    ],
+    "title": "SetQuoteLineOut"
+   },
+   "SetQuoteOut": {
+    "properties": {
+     "collection": {
+      "type": "string",
+      "title": "Collection"
+     },
+     "currency": {
+      "type": "string",
+      "title": "Currency"
+     },
+     "lines": {
+      "items": {
+       "$ref": "#/components/schemas/SetQuoteLineOut"
+      },
+      "type": "array",
+      "title": "Lines"
+     },
+     "items_count": {
+      "type": "integer",
+      "title": "Items Count"
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
+     },
+     "price_complete": {
+      "type": "boolean",
+      "title": "Price Complete"
+     },
+     "installment": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/InstallmentOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "collection",
+     "currency",
+     "lines",
+     "items_count",
+     "total",
+     "price_complete",
+     "installment"
+    ],
+    "title": "SetQuoteOut"
    },
    "SettingOut": {
     "properties": {
