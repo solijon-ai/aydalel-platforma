@@ -7,7 +7,7 @@ import { request } from "@/api/client";
 import type { FurnitureSettings, NasiyaProvider } from "@/api/types";
 import { useAuth } from "@/auth/AuthProvider";
 import { Money } from "@/components/data/display";
-import type { FormField } from "@/components/data/fields";
+import type { FormField, FormValues } from "@/components/data/fields";
 import { ConfirmDialog, ResourceForm } from "@/components/data/Form";
 import { CodeRefName } from "@/components/data/refs";
 import { Button } from "@/components/ui/button";
@@ -76,7 +76,51 @@ const FIELDS: FormField[] = [
     hint: "page.furnitureSettings.paymentHint",
     wide: true,
   },
+  // Saytdagi "N so'm/oy" satri — `installment` obyekti formada tekis maydonlarga yoyiladi
+  {
+    name: "installment_enabled",
+    kind: "bool",
+    label: "page.furnitureSettings.installmentEnabled",
+    hint: "page.furnitureSettings.installmentHint",
+    wide: true,
+  },
+  {
+    name: "installment_months",
+    kind: "int",
+    required: true,
+    label: "page.furnitureSettings.installmentMonths",
+  },
+  {
+    name: "installment_markup_percent",
+    kind: "decimal",
+    required: true,
+    label: "field.markup_percent",
+  },
 ];
+
+/** Sozlama → forma qiymatlari (bo'lib to'lash bloki tekis maydonlarga). */
+function settingsToForm(data: FurnitureSettings): FormValues {
+  return {
+    ...data,
+    installment_enabled: data.installment?.enabled ?? true,
+    installment_months: data.installment?.months ?? 12,
+    installment_markup_percent: data.installment?.markup_percent ?? "0",
+  };
+}
+
+/** Forma → PUT tanasi: to'liq sozlama, `installment` qayta yig'iladi (boshqa maydonlar saqlanadi). */
+function formToSettings(body: FormValues): FormValues {
+  const {
+    installment_enabled: enabled,
+    installment_months: months,
+    installment_markup_percent: markup,
+    ...rest
+  } = body;
+  return {
+    ...rest,
+    installment: { enabled: Boolean(enabled), months, markup_percent: markup },
+  };
+}
 
 /** Hisob parametrlari: chiqindi %, arra qalinligi, ish haqi %, yaxlitlash, to'lov usullari. */
 function SettingsCard() {
@@ -105,13 +149,13 @@ function SettingsCard() {
             // Saqlangandan keyin forma serverdagi (normallashgan) qiymatlardan qayta ochiladi
             key={JSON.stringify(query.data)}
             fields={FIELDS}
-            source={query.data}
+            source={settingsToForm(query.data)}
             mode="create"
             submitLabel={t("common.save")}
             onSubmit={async (body) => {
               // PUT — to'liq sozlama: bo'sh qoldirilgan ixtiyoriy maydon standart qiymatga qaytadi
               const saved = await request<FurnitureSettings>("PUT", "/furniture/settings", {
-                body,
+                body: formToSettings(body),
               });
               qc.setQueryData(SETTINGS_KEY, saved);
               toast.success(t("common.saved"));
@@ -139,6 +183,12 @@ function SettingsCard() {
                 value: <CodeRefName resource="price-lists" code={query.data.price_list ?? null} />,
               },
               { label: t("field.task_due_minutes"), value: query.data.task_due_minutes ?? "—" },
+              {
+                label: t("page.furnitureSettings.installmentTitle"),
+                value: query.data.installment?.enabled
+                  ? `${query.data.installment.months} × (${query.data.installment.markup_percent}%)`
+                  : t("common.no"),
+              },
               {
                 label: t("field.payment_methods"),
                 value: (query.data.payment_methods ?? [])

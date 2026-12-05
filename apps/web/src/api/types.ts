@@ -250,6 +250,26 @@ export interface ResourceTypes {
     create: S["FurnitureTemplateIn"];
     patch: S["FurnitureTemplateInPatch"];
   };
+  "furniture-nodes": {
+    out: S["FurnitureNodeOut"];
+    create: S["FurnitureNodeIn"];
+    patch: S["FurnitureNodeInPatch"];
+  };
+  "furniture-product-links": {
+    out: S["FurnitureProductLinkOut"];
+    create: S["FurnitureProductLinkIn"];
+    patch: S["FurnitureProductLinkInPatch"];
+  };
+  "furniture-collections": {
+    out: S["FurnitureCollectionOut"];
+    create: S["FurnitureCollectionIn"];
+    patch: S["FurnitureCollectionInPatch"];
+  };
+  "furniture-collection-items": {
+    out: S["FurnitureCollectionItemOut"];
+    create: S["FurnitureCollectionItemIn"];
+    patch: S["FurnitureCollectionItemInPatch"];
+  };
   /** Saytdan keladi (yaratish yo'q); menejer faqat holat va izohni o'zgartiradi */
   "furniture-preorders": {
     out: S["FurniturePreorderPatchOut"];
@@ -363,3 +383,9 @@ export type Onboarding = S["OnboardingOut"];
 export type FurniturePreorder = S["FurniturePreorderPatchOut"];
 export type FurnitureSettings = S["FurnitureSettingsIn-Output"];
 export type NasiyaProvider = S["NasiyaProviderOut"];
+export type FurnitureNode = S["FurnitureNodeOut"];
+export type FurnitureCollection = S["FurnitureCollectionOut"];
+export type FurnitureCollectionItem = S["FurnitureCollectionItemOut"];
+export type FurnitureProductLink = S["FurnitureProductLinkOut"];
+export type CharacteristicGroup = S["CharacteristicGroup"];
+export type SetQuote = S["SetQuoteOut"];

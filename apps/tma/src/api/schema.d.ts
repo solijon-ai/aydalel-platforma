@@ -1517,6 +1517,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/furniture/collections/{collection_id}/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Staff Collection Quote
+         * @description To'plam narxi (saytdagi bilan bir xil qoida: ommaviy narx turlari, joriy narx).
+         */
+        post: operations["staff_collection_quote_api_v1_furniture_collections__collection_id__quote_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/public/{slug}/furniture": {
         parameters: {
             query?: never;
@@ -1571,6 +1591,146 @@ export interface paths {
          * @description Oldindan buyurtma → mijoz + bitim (manba) + menejerga vazifa; Nasiya — tanlov sifatida.
          */
         post: operations["public_preorder_api_v1_public__slug__furniture_preorders_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/{slug}/furniture/rooms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Public Rooms
+         * @description Xonalar kartalari (yotoqxona, mehmonxona...).
+         */
+        get: operations["public_rooms_api_v1_public__slug__furniture_rooms_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/{slug}/furniture/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Public Categories
+         * @description Modullar (kategoriyalar) kartalari: karavotlar, tumbalar...
+         */
+        get: operations["public_categories_api_v1_public__slug__furniture_categories_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/{slug}/furniture/nodes/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Public Node
+         * @description Xona yoki modul sahifasi: mahsulotlar (raqamli sahifalash) va tegishli to'plamlar.
+         */
+        get: operations["public_node_api_v1_public__slug__furniture_nodes__code__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/{slug}/furniture/collections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Public Collections
+         * @description To'plamlar kartalari (`popular=true` — "Ommabop modellar", `room` — xona bo'yicha).
+         */
+        get: operations["public_collections_api_v1_public__slug__furniture_collections_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/{slug}/furniture/collections/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Public Collection
+         * @description To'plam sahifasi: rasmlar, tarkib (narx, miqdor chegaralari), xususiyatlar, standart hisob.
+         */
+        get: operations["public_collection_api_v1_public__slug__furniture_collections__code__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/{slug}/furniture/collections/{code}/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Public Collection Quote
+         * @description Tanlangan miqdorlar → jami va oylik to'lov (sayt −/+ tugmalari, debounce bilan).
+         */
+        post: operations["public_collection_quote_api_v1_public__slug__furniture_collections__code__quote_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/{slug}/furniture/collections/{code}/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Public Collection Order
+         * @description To'plam buyurtmasi → mijoz + bitim (mahsulotlar, manba) + menejerga vazifa; Nasiya tanlovi.
+         */
+        post: operations["public_collection_order_api_v1_public__slug__furniture_collections__code__order_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4180,6 +4340,174 @@ export interface paths {
         head?: never;
         /** Update Furniture Preorders */
         patch: operations["update_furniture_preorders_api_v1_furniture_preorders__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/furniture-nodes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * furniture-nodes: ro'yxat
+         * @description Mebel katalogi: xonalar (room) va modullar (category).
+         *
+         *     Filtrlar: kind, active
+         */
+        get: operations["list_furniture_nodes_api_v1_furniture_nodes_get"];
+        put?: never;
+        /** Create Furniture Nodes */
+        post: operations["create_furniture_nodes_api_v1_furniture_nodes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/furniture-nodes/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Furniture Nodes */
+        get: operations["get_furniture_nodes_api_v1_furniture_nodes__item_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Furniture Nodes */
+        delete: operations["delete_furniture_nodes_api_v1_furniture_nodes__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Furniture Nodes */
+        patch: operations["update_furniture_nodes_api_v1_furniture_nodes__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/furniture-product-links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * furniture-product-links: ro'yxat
+         * @description Katalog mahsulotini xona yoki modulga bog'lash.
+         *
+         *     Filtrlar: node_id, product_id
+         */
+        get: operations["list_furniture_product_links_api_v1_furniture_product_links_get"];
+        put?: never;
+        /** Create Furniture Product Links */
+        post: operations["create_furniture_product_links_api_v1_furniture_product_links_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/furniture-product-links/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Furniture Product Links */
+        get: operations["get_furniture_product_links_api_v1_furniture_product_links__item_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Furniture Product Links */
+        delete: operations["delete_furniture_product_links_api_v1_furniture_product_links__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Furniture Product Links */
+        patch: operations["update_furniture_product_links_api_v1_furniture_product_links__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/furniture-collections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * furniture-collections: ro'yxat
+         * @description Mebel to'plamlari: rasmlar, xususiyatlar, ommabop belgisi.
+         *
+         *     Filtrlar: room_id, is_popular, is_public, active
+         */
+        get: operations["list_furniture_collections_api_v1_furniture_collections_get"];
+        put?: never;
+        /** Create Furniture Collections */
+        post: operations["create_furniture_collections_api_v1_furniture_collections_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/furniture-collections/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Furniture Collections */
+        get: operations["get_furniture_collections_api_v1_furniture_collections__item_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Furniture Collections */
+        delete: operations["delete_furniture_collections_api_v1_furniture_collections__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Furniture Collections */
+        patch: operations["update_furniture_collections_api_v1_furniture_collections__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/furniture-collection-items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * furniture-collection-items: ro'yxat
+         * @description To'plam tarkibi: mahsulot va miqdor chegaralari (0 — ixtiyoriy).
+         *
+         *     Filtrlar: collection_id, product_id
+         */
+        get: operations["list_furniture_collection_items_api_v1_furniture_collection_items_get"];
+        put?: never;
+        /** Create Furniture Collection Items */
+        post: operations["create_furniture_collection_items_api_v1_furniture_collection_items_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/furniture-collection-items/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Furniture Collection Items */
+        get: operations["get_furniture_collection_items_api_v1_furniture_collection_items__item_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Furniture Collection Items */
+        delete: operations["delete_furniture_collection_items_api_v1_furniture_collection_items__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Furniture Collection Items */
+        patch: operations["update_furniture_collection_items_api_v1_furniture_collection_items__item_id__patch"];
         trace?: never;
     };
     "/api/v1/house-types": {
@@ -6815,6 +7143,29 @@ export interface components {
             /** Total */
             total?: number | null;
         };
+        /**
+         * CharacteristicGroup
+         * @description Xususiyatlar guruhi (Materiallar, Uslub, Kafolat...).
+         */
+        CharacteristicGroup: {
+            /** Title */
+            title: {
+                [key: string]: string;
+            };
+            /** Items */
+            items?: components["schemas"]["CharacteristicItem"][];
+        };
+        /** CharacteristicItem */
+        CharacteristicItem: {
+            /** Label */
+            label: {
+                [key: string]: string;
+            };
+            /** Value */
+            value: {
+                [key: string]: string;
+            };
+        };
         /** ChecklistIn */
         ChecklistIn: {
             /** Index */
@@ -9239,6 +9590,273 @@ export interface components {
                 [key: string]: unknown;
             }[];
         };
+        /** FurnitureCollectionIn */
+        FurnitureCollectionIn: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: {
+                [key: string]: string;
+            };
+            /** Description */
+            description?: {
+                [key: string]: string;
+            };
+            /** Room Id */
+            room_id?: string | null;
+            /** Photo Keys */
+            photo_keys?: string[];
+            /** Characteristics */
+            characteristics?: components["schemas"]["CharacteristicGroup"][];
+            /** Delivery Note */
+            delivery_note?: {
+                [key: string]: string;
+            };
+            /**
+             * Is Popular
+             * @default false
+             */
+            is_popular?: boolean;
+            /**
+             * Is Public
+             * @default true
+             */
+            is_public?: boolean;
+            /**
+             * Active
+             * @default true
+             */
+            active?: boolean;
+            /**
+             * Position
+             * @default 0
+             */
+            position?: number;
+        };
+        /** FurnitureCollectionInPatch */
+        FurnitureCollectionInPatch: {
+            /** Code */
+            code?: string | null;
+            /** Name */
+            name?: {
+                [key: string]: string;
+            } | null;
+            /** Description */
+            description?: {
+                [key: string]: string;
+            } | null;
+            /** Room Id */
+            room_id?: string | null;
+            /** Photo Keys */
+            photo_keys?: string[] | null;
+            /** Characteristics */
+            characteristics?: components["schemas"]["CharacteristicGroup"][] | null;
+            /** Delivery Note */
+            delivery_note?: {
+                [key: string]: string;
+            } | null;
+            /** Is Popular */
+            is_popular?: boolean | null;
+            /** Is Public */
+            is_public?: boolean | null;
+            /** Active */
+            active?: boolean | null;
+            /** Position */
+            position?: number | null;
+        };
+        /**
+         * FurnitureCollectionItemIn
+         * @description To'plam tarkibi: `min_qty = 0` — ixtiyoriy (mijoz olib tashlay oladi).
+         */
+        FurnitureCollectionItemIn: {
+            /**
+             * Collection Id
+             * Format: uuid
+             */
+            collection_id: string;
+            /**
+             * Product Id
+             * Format: uuid
+             */
+            product_id: string;
+            /**
+             * Default Qty
+             * @default 1
+             */
+            default_qty?: number;
+            /**
+             * Min Qty
+             * @default 0
+             */
+            min_qty?: number;
+            /**
+             * Max Qty
+             * @default 1
+             */
+            max_qty?: number;
+            /**
+             * Position
+             * @default 0
+             */
+            position?: number;
+        };
+        /** FurnitureCollectionItemInPatch */
+        FurnitureCollectionItemInPatch: {
+            /** Default Qty */
+            default_qty?: number | null;
+            /** Min Qty */
+            min_qty?: number | null;
+            /** Max Qty */
+            max_qty?: number | null;
+            /** Position */
+            position?: number | null;
+        };
+        /** FurnitureCollectionItemOut */
+        FurnitureCollectionItemOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Created By */
+            created_by?: string | null;
+            /** Collection Id */
+            collection_id?: string | null;
+            /** Product Id */
+            product_id?: string | null;
+            /** Default Qty */
+            default_qty?: number | null;
+            /** Min Qty */
+            min_qty?: number | null;
+            /** Max Qty */
+            max_qty?: number | null;
+            /** Position */
+            position?: number | null;
+            /** Product Sku */
+            product_sku?: string | null;
+            /** Product Name */
+            product_name?: {
+                [key: string]: unknown;
+            } | null;
+            /** Product Photo */
+            product_photo?: string | null;
+        };
+        /** FurnitureCollectionItemOutPage */
+        FurnitureCollectionItemOutPage: {
+            /** Items */
+            items: components["schemas"]["FurnitureCollectionItemOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
+        };
+        /** FurnitureCollectionOut */
+        FurnitureCollectionOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Created By */
+            created_by?: string | null;
+            /** Code */
+            code?: string | null;
+            /** Name */
+            name?: {
+                [key: string]: string;
+            } | null;
+            /** Description */
+            description?: {
+                [key: string]: string;
+            } | null;
+            /** Room Id */
+            room_id?: string | null;
+            /** Photo Keys */
+            photo_keys?: string[] | null;
+            /** Characteristics */
+            characteristics?: components["schemas"]["CharacteristicGroup"][] | null;
+            /** Delivery Note */
+            delivery_note?: {
+                [key: string]: string;
+            } | null;
+            /** Is Popular */
+            is_popular?: boolean | null;
+            /** Is Public */
+            is_public?: boolean | null;
+            /** Active */
+            active?: boolean | null;
+            /** Position */
+            position?: number | null;
+        };
+        /** FurnitureCollectionOutPage */
+        FurnitureCollectionOutPage: {
+            /** Items */
+            items: components["schemas"]["FurnitureCollectionOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
+        };
+        /**
+         * FurnitureInstallmentIn
+         * @description Saytdagi "N so'm/oy" satri: muddat va ustama foizi (shartnoma bo'yicha, standart 0 %).
+         *
+         *     Bu faqat ko'rsatish uchun: haqiqiy shartlarni Nasiya provayderi belgilaydi.
+         */
+        "FurnitureInstallmentIn-Input": {
+            /**
+             * Enabled
+             * @default true
+             */
+            enabled?: boolean;
+            /**
+             * Months
+             * @default 12
+             */
+            months?: number;
+            /**
+             * Markup Percent
+             * @default 0
+             */
+            markup_percent?: number | string;
+        };
+        /**
+         * FurnitureInstallmentIn
+         * @description Saytdagi "N so'm/oy" satri: muddat va ustama foizi (shartnoma bo'yicha, standart 0 %).
+         *
+         *     Bu faqat ko'rsatish uchun: haqiqiy shartlarni Nasiya provayderi belgilaydi.
+         */
+        "FurnitureInstallmentIn-Output": {
+            /**
+             * Enabled
+             * @default true
+             */
+            enabled?: boolean;
+            /**
+             * Months
+             * @default 12
+             */
+            months?: number;
+            /**
+             * Markup Percent
+             * @default 0
+             */
+            markup_percent?: string;
+        };
         /** FurnitureMaterialIn */
         FurnitureMaterialIn: {
             /** Code */
@@ -9352,6 +9970,102 @@ export interface components {
             /** Total */
             total?: number | null;
         };
+        /**
+         * FurnitureNodeIn
+         * @description Xona (`room`) yoki modul (`category`): saytdagi rasmli karta.
+         */
+        FurnitureNodeIn: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "room" | "category";
+            /** Code */
+            code: string;
+            /** Name */
+            name: {
+                [key: string]: string;
+            };
+            /** Description */
+            description?: {
+                [key: string]: string;
+            };
+            /** Image Key */
+            image_key?: string | null;
+            /**
+             * Position
+             * @default 0
+             */
+            position?: number;
+            /**
+             * Active
+             * @default true
+             */
+            active?: boolean;
+        };
+        /** FurnitureNodeInPatch */
+        FurnitureNodeInPatch: {
+            /** Code */
+            code?: string | null;
+            /** Name */
+            name?: {
+                [key: string]: string;
+            } | null;
+            /** Description */
+            description?: {
+                [key: string]: string;
+            } | null;
+            /** Image Key */
+            image_key?: string | null;
+            /** Position */
+            position?: number | null;
+            /** Active */
+            active?: boolean | null;
+        };
+        /** FurnitureNodeOut */
+        FurnitureNodeOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Created By */
+            created_by?: string | null;
+            /** Kind */
+            kind?: ("room" | "category") | null;
+            /** Code */
+            code?: string | null;
+            /** Name */
+            name?: {
+                [key: string]: string;
+            } | null;
+            /** Description */
+            description?: {
+                [key: string]: string;
+            } | null;
+            /** Image Key */
+            image_key?: string | null;
+            /** Position */
+            position?: number | null;
+            /** Active */
+            active?: boolean | null;
+        };
+        /** FurnitureNodeOutPage */
+        FurnitureNodeOutPage: {
+            /** Items */
+            items: components["schemas"]["FurnitureNodeOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
+        };
         /** FurniturePreorderIn */
         FurniturePreorderIn: {
             /** Template */
@@ -9436,6 +10150,8 @@ export interface components {
             owner_id?: string | null;
             /** Template Code */
             template_code?: string | null;
+            /** Collection Id */
+            collection_id?: string | null;
             /** Style Code */
             style_code?: string | null;
             /** Params */
@@ -9474,6 +10190,72 @@ export interface components {
             status?: ("new" | "in_progress" | "ordered" | "canceled") | null;
             /** Note */
             note?: string | null;
+        };
+        /**
+         * FurnitureProductLinkIn
+         * @description Katalog mahsulotini xona/modulga bog'lash.
+         */
+        FurnitureProductLinkIn: {
+            /**
+             * Node Id
+             * Format: uuid
+             */
+            node_id: string;
+            /**
+             * Product Id
+             * Format: uuid
+             */
+            product_id: string;
+            /**
+             * Position
+             * @default 0
+             */
+            position?: number;
+        };
+        /** FurnitureProductLinkInPatch */
+        FurnitureProductLinkInPatch: {
+            /** Position */
+            position?: number | null;
+        };
+        /** FurnitureProductLinkOut */
+        FurnitureProductLinkOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Created By */
+            created_by?: string | null;
+            /** Node Id */
+            node_id?: string | null;
+            /** Product Id */
+            product_id?: string | null;
+            /** Position */
+            position?: number | null;
+            /** Product Sku */
+            product_sku?: string | null;
+            /** Product Name */
+            product_name?: {
+                [key: string]: unknown;
+            } | null;
+            /** Product Photo */
+            product_photo?: string | null;
+        };
+        /** FurnitureProductLinkOutPage */
+        FurnitureProductLinkOutPage: {
+            /** Items */
+            items: components["schemas"]["FurnitureProductLinkOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /**
          * FurnitureSettingsIn
@@ -9518,6 +10300,7 @@ export interface components {
             task_due_minutes?: number;
             /** Payment Methods */
             payment_methods?: ("cash" | "uzum_nasiya" | "alif_nasiya")[];
+            installment?: components["schemas"]["FurnitureInstallmentIn-Input"];
         };
         /**
          * FurnitureSettingsIn
@@ -9562,6 +10345,7 @@ export interface components {
             task_due_minutes?: number;
             /** Payment Methods */
             payment_methods?: ("cash" | "uzum_nasiya" | "alif_nasiya")[];
+            installment?: components["schemas"]["FurnitureInstallmentIn-Output"];
         };
         /** FurnitureTemplateIn */
         FurnitureTemplateIn: {
@@ -10280,6 +11064,17 @@ export interface components {
              */
             created_at: string;
         };
+        /** InstallmentOut */
+        InstallmentOut: {
+            /** Months */
+            months: number;
+            /** Markup Percent */
+            markup_percent: string;
+            /** Total */
+            total: string;
+            /** Monthly Payment */
+            monthly_payment: string;
+        };
         /** IntegrationIn */
         IntegrationIn: {
             /**
@@ -10621,7 +11416,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "price_request" | "sample_request" | "catalog_download" | "partner_request" | "callback" | "calculator" | "export_inquiry" | "house_request" | "chat" | "furniture_preorder";
+            kind: "price_request" | "sample_request" | "catalog_download" | "partner_request" | "callback" | "calculator" | "export_inquiry" | "house_request" | "chat" | "furniture_preorder" | "furniture_set";
             /** Name */
             name: string;
             /** Phone */
@@ -12266,6 +13061,102 @@ export interface components {
             /** Buyers */
             buyers: number;
         };
+        /** PublicCharacteristicGroupOut */
+        PublicCharacteristicGroupOut: {
+            /** Title */
+            title: string;
+            /** Items */
+            items: components["schemas"]["PublicCharacteristicItemOut"][];
+        };
+        /** PublicCharacteristicItemOut */
+        PublicCharacteristicItemOut: {
+            /** Label */
+            label: string;
+            /** Value */
+            value: string;
+        };
+        /** PublicCollectionCardOut */
+        PublicCollectionCardOut: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Room */
+            room: string | null;
+            /** Room Name */
+            room_name: string | null;
+            /** Photo */
+            photo: string | null;
+            /** Photos Count */
+            photos_count: number;
+            /** Items Count */
+            items_count: number;
+            /** Is Popular */
+            is_popular: boolean;
+            /** Price From */
+            price_from: string | null;
+            /** Currency */
+            currency: string;
+            installment: components["schemas"]["InstallmentOut"] | null;
+        };
+        /** PublicCollectionItemOut */
+        PublicCollectionItemOut: {
+            /** Sku */
+            sku: string;
+            /** Name */
+            name: string;
+            /** Unit */
+            unit: string;
+            /** Photo */
+            photo: string | null;
+            /** Unit Price */
+            unit_price: string | null;
+            /** Default Qty */
+            default_qty: number;
+            /** Min Qty */
+            min_qty: number;
+            /** Max Qty */
+            max_qty: number;
+            /** Optional */
+            optional: boolean;
+        };
+        /** PublicCollectionOut */
+        PublicCollectionOut: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Room */
+            room: string | null;
+            /** Room Name */
+            room_name: string | null;
+            /** Photo */
+            photo: string | null;
+            /** Photos Count */
+            photos_count: number;
+            /** Items Count */
+            items_count: number;
+            /** Is Popular */
+            is_popular: boolean;
+            /** Price From */
+            price_from: string | null;
+            /** Currency */
+            currency: string;
+            installment: components["schemas"]["InstallmentOut"] | null;
+            /** Description */
+            description: string;
+            /** Photos */
+            photos: string[];
+            /** Characteristics */
+            characteristics: components["schemas"]["PublicCharacteristicGroupOut"][];
+            /** Delivery Note */
+            delivery_note: string;
+            /** Items */
+            items: components["schemas"]["PublicCollectionItemOut"][];
+            /** Payment Methods */
+            payment_methods: ("cash" | "uzum_nasiya" | "alif_nasiya")[];
+            quote: components["schemas"]["SetQuoteOut"];
+        };
         /** PublicFurnitureOut */
         PublicFurnitureOut: {
             /** Currency */
@@ -12274,6 +13165,23 @@ export interface components {
             payment_methods: ("cash" | "uzum_nasiya" | "alif_nasiya")[];
             /** Templates */
             templates: components["schemas"]["PublicTemplateOut"][];
+        };
+        /** PublicFurnitureProductOut */
+        PublicFurnitureProductOut: {
+            /** Sku */
+            sku: string;
+            /** Name */
+            name: string;
+            /** Description */
+            description: string;
+            /** Unit */
+            unit: string;
+            /** Photos */
+            photos: string[];
+            /** Price */
+            price: string | null;
+            /** Currency */
+            currency: string;
         };
         /** PublicHouseOption */
         PublicHouseOption: {
@@ -12328,6 +13236,42 @@ export interface components {
             types: components["schemas"]["PublicHouseType"][];
             /** Plans */
             plans: components["schemas"]["PublicHousePlan"][];
+        };
+        /** PublicNodeOut */
+        PublicNodeOut: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "room" | "category";
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Description */
+            description: string;
+            /** Image */
+            image: string | null;
+            /** Products Count */
+            products_count: number;
+            /** Collections Count */
+            collections_count: number;
+        };
+        /** PublicNodePageOut */
+        PublicNodePageOut: {
+            node: components["schemas"]["PublicNodeOut"];
+            /** Products */
+            products: components["schemas"]["PublicFurnitureProductOut"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Pages */
+            pages: number;
+            /** Collections */
+            collections: components["schemas"]["PublicCollectionCardOut"][];
         };
         /** PublicStyleOut */
         PublicStyleOut: {
@@ -13042,6 +13986,85 @@ export interface components {
             body: {
                 [key: string]: string;
             };
+        };
+        /** SetLineIn */
+        SetLineIn: {
+            /** Sku */
+            sku: string;
+            /** Qty */
+            qty: number;
+        };
+        /** SetOrderIn */
+        SetOrderIn: {
+            /** Items */
+            items?: components["schemas"]["SetLineIn"][];
+            /**
+             * Lang
+             * @default uz
+             * @enum {string}
+             */
+            lang?: "uz" | "ru" | "en" | "tr" | "zh";
+            /** Name */
+            name: string;
+            /** Phone */
+            phone: string;
+            /**
+             * Payment
+             * @default cash
+             * @enum {string}
+             */
+            payment?: "cash" | "uzum_nasiya" | "alif_nasiya";
+            /** City */
+            city?: string | null;
+            /** Message */
+            message?: string | null;
+            attribution?: components["schemas"]["Attribution"];
+            consent?: components["schemas"]["Consent"];
+            /** Website */
+            website?: string | null;
+        };
+        /**
+         * SetQuoteIn
+         * @description Tanlangan miqdorlar. Ko'rsatilmagan mahsulot — standart miqdorda (`default_qty`).
+         */
+        SetQuoteIn: {
+            /** Items */
+            items?: components["schemas"]["SetLineIn"][];
+            /**
+             * Lang
+             * @default uz
+             * @enum {string}
+             */
+            lang?: "uz" | "ru" | "en" | "tr" | "zh";
+        };
+        /** SetQuoteLineOut */
+        SetQuoteLineOut: {
+            /** Sku */
+            sku: string;
+            /** Name */
+            name: string;
+            /** Qty */
+            qty: number;
+            /** Unit Price */
+            unit_price: string | null;
+            /** Line Total */
+            line_total: string | null;
+        };
+        /** SetQuoteOut */
+        SetQuoteOut: {
+            /** Collection */
+            collection: string;
+            /** Currency */
+            currency: string;
+            /** Lines */
+            lines: components["schemas"]["SetQuoteLineOut"][];
+            /** Items Count */
+            items_count: number;
+            /** Total */
+            total: string | null;
+            /** Price Complete */
+            price_complete: boolean;
+            installment: components["schemas"]["InstallmentOut"] | null;
         };
         /** SettingOut */
         SettingOut: {
@@ -18180,6 +19203,41 @@ export interface operations {
             };
         };
     };
+    staff_collection_quote_api_v1_furniture_collections__collection_id__quote_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetQuoteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetQuoteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     public_templates_api_v1_public__slug__furniture_get: {
         parameters: {
             query?: {
@@ -18260,6 +19318,249 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["FurniturePreorderIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FurniturePreorderOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_rooms_api_v1_public__slug__furniture_rooms_get: {
+        parameters: {
+            query?: {
+                lang?: string;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicNodeOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_categories_api_v1_public__slug__furniture_categories_get: {
+        parameters: {
+            query?: {
+                lang?: string;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicNodeOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_node_api_v1_public__slug__furniture_nodes__code__get: {
+        parameters: {
+            query?: {
+                lang?: string;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path: {
+                slug: string;
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicNodePageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_collections_api_v1_public__slug__furniture_collections_get: {
+        parameters: {
+            query?: {
+                lang?: string;
+                room?: string | null;
+                popular?: boolean | null;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicCollectionCardOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_collection_api_v1_public__slug__furniture_collections__code__get: {
+        parameters: {
+            query?: {
+                lang?: string;
+            };
+            header?: never;
+            path: {
+                slug: string;
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicCollectionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_collection_quote_api_v1_public__slug__furniture_collections__code__quote_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetQuoteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetQuoteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_collection_order_api_v1_public__slug__furniture_collections__code__order_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetOrderIn"];
             };
         };
         responses: {
@@ -26082,6 +27383,676 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FurniturePreorderPatchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_furniture_nodes_api_v1_furniture_nodes_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
+                kind?: string;
+                active?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FurnitureNodeOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_furniture_nodes_api_v1_furniture_nodes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FurnitureNodeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FurnitureNodeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_furniture_nodes_api_v1_furniture_nodes__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FurnitureNodeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_furniture_nodes_api_v1_furniture_nodes__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_furniture_nodes_api_v1_furniture_nodes__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FurnitureNodeInPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FurnitureNodeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_furniture_product_links_api_v1_furniture_product_links_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
+                node_id?: string;
+                product_id?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FurnitureProductLinkOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_furniture_product_links_api_v1_furniture_product_links_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FurnitureProductLinkIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FurnitureProductLinkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_furniture_product_links_api_v1_furniture_product_links__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FurnitureProductLinkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_furniture_product_links_api_v1_furniture_product_links__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_furniture_product_links_api_v1_furniture_product_links__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FurnitureProductLinkInPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FurnitureProductLinkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_furniture_collections_api_v1_furniture_collections_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
+                room_id?: string;
+                is_popular?: boolean;
+                is_public?: boolean;
+                active?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FurnitureCollectionOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_furniture_collections_api_v1_furniture_collections_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FurnitureCollectionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FurnitureCollectionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_furniture_collections_api_v1_furniture_collections__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FurnitureCollectionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_furniture_collections_api_v1_furniture_collections__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_furniture_collections_api_v1_furniture_collections__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FurnitureCollectionInPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FurnitureCollectionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_furniture_collection_items_api_v1_furniture_collection_items_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
+                collection_id?: string;
+                product_id?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FurnitureCollectionItemOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_furniture_collection_items_api_v1_furniture_collection_items_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FurnitureCollectionItemIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FurnitureCollectionItemOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_furniture_collection_items_api_v1_furniture_collection_items__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FurnitureCollectionItemOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_furniture_collection_items_api_v1_furniture_collection_items__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_furniture_collection_items_api_v1_furniture_collection_items__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FurnitureCollectionItemInPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FurnitureCollectionItemOut"];
                 };
             };
             /** @description Validation Error */

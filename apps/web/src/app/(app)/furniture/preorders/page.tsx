@@ -1,6 +1,7 @@
 "use client";
 
 import { CrudPage } from "@/components/data/CrudPage";
+import { CodeRefName, RefName } from "@/components/data/refs";
 import {
   DimsText,
   FURNITURE_PAYMENTS,
@@ -44,12 +45,26 @@ export default function FurniturePreordersPage() {
       ]}
       columns={[
         { key: "created_at", kind: "datetime" },
-        { key: "template_code", kind: "codeRef", ref: "furniture-templates" },
+        {
+          key: "template_code",
+          sortable: false,
+          render: (row) =>
+            row.collection_id ? (
+              <RefName resource="furniture-collections" id={row.collection_id} link={false} />
+            ) : (
+              <CodeRefName resource="furniture-templates" code={row.template_code ?? null} />
+            ),
+        },
         {
           key: "params",
           label: "page.furniturePreorder.size",
           sortable: false,
-          render: (row) => <DimsText params={row.params} />,
+          render: (row) =>
+            row.collection_id ? (
+              t("page.furniturePreorder.setOrder")
+            ) : (
+              <DimsText params={row.params} />
+            ),
         },
         { key: "total", kind: "money", currencyKey: "currency" },
         { key: "payment_method", kind: "enum", enumGroup: "furniturePayment" },

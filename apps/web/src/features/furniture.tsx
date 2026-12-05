@@ -10,6 +10,7 @@ import { Money, Num } from "@/components/data/display";
 import { Alert } from "@/components/ui/alert";
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 import { useI18n } from "@/i18n/I18nProvider";
+import { formatMoney } from "@/lib/money";
 import { isRecord, localized } from "@/lib/utils";
 
 export const FURNITURE_MATERIAL_KINDS = [
@@ -250,6 +251,69 @@ export function CalcSnapshot({ calc, currency }: { calc: Row; currency: string |
         <dd className="font-semibold">
           {calc.total ? <Money value={text(calc.total)} currency={cur} /> : "—"}
         </dd>
+      </dl>
+    </div>
+  );
+}
+
+/** To'plam buyurtmasi nusxasi (`calc.mode == "collection"`): tanlangan mahsulotlar va jami. */
+export function CollectionSnapshot({ calc, currency }: { calc: Row; currency: string | null }) {
+  const { t, lang } = useI18n();
+  const cur = currency ?? text(calc.currency);
+  const lines = rows(calc.lines).filter((l) => Number(l.qty) > 0);
+  const installment = isRecord(calc.installment) ? calc.installment : null;
+  return (
+    <div className="flex flex-col gap-3">
+      {calc.price_complete === false ? (
+        <Alert variant="warning">{t("page.furniturePreorder.priceIncomplete")}</Alert>
+      ) : null}
+      <h3 className="text-sm font-semibold">{t("page.furniturePreorder.setLines")}</h3>
+      <Table>
+        <THead>
+          <tr>
+            <TH>{t("field.name")}</TH>
+            <TH className="text-right">{t("page.furniturePreorder.count")}</TH>
+            <TH className="text-right">{t("page.furniturePreorder.unitPrice")}</TH>
+            <TH className="text-right">{t("page.furniturePreorder.lineTotal")}</TH>
+          </tr>
+        </THead>
+        <TBody>
+          {lines.map((line, i) => (
+            <TR key={i}>
+              <TD>
+                {text(line.name)}{" "}
+                <span className="font-mono text-xs text-muted-foreground">{text(line.sku)}</span>
+              </TD>
+              <TD className="text-right tabular-nums">{text(line.qty)}</TD>
+              <TD className="text-right">
+                {line.unit_price ? <Money value={text(line.unit_price)} currency={cur} /> : "—"}
+              </TD>
+              <TD className="text-right">
+                {line.line_total ? <Money value={text(line.line_total)} currency={cur} /> : "—"}
+              </TD>
+            </TR>
+          ))}
+        </TBody>
+      </Table>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+        <dt className="font-medium">{t("field.total")}</dt>
+        <dd className="font-semibold">
+          {calc.total ? <Money value={text(calc.total)} currency={cur} /> : "—"}
+        </dd>
+        {installment ? (
+          <>
+            <dt className="text-muted-foreground">
+              {t("page.furnitureSettings.installmentTitle")}
+            </dt>
+            <dd>
+              {t("page.furnitureCollection.installment", {
+                monthly: formatMoney(text(installment.monthly_payment), cur, lang),
+                months: text(installment.months),
+                total: formatMoney(text(installment.total), cur, lang),
+              })}
+            </dd>
+          </>
+        ) : null}
       </dl>
     </div>
   );

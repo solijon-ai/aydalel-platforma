@@ -327,6 +327,22 @@ export const NAV: readonly NavGroup[] = [
         anyOf: ["furniture.read"],
       },
       {
+        key: "furniture-collections",
+        href: "/furniture/collections",
+        label: "nav.furnitureCollections",
+        icon: "package",
+        module: "furniture",
+        anyOf: ["furniture.read"],
+      },
+      {
+        key: "furniture-nodes",
+        href: "/furniture/nodes",
+        label: "nav.furnitureNodes",
+        icon: "folder",
+        module: "furniture",
+        anyOf: ["furniture.read"],
+      },
+      {
         key: "furniture-templates",
         href: "/furniture/templates",
         label: "nav.furnitureTemplates",

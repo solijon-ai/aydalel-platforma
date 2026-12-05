@@ -101,6 +101,16 @@ export const REFS: Partial<Record<ResourceKey, RefSpec>> = {
     label: (r, l) => `${localized(r.name, l, str(r.code))} · ${str(r.code)}`,
     searchable: true,
   },
+  "furniture-nodes": {
+    label: (r, l) => localized(r.name, l, str(r.code)),
+    searchable: false,
+    href: (id) => `/furniture/nodes/${id}`,
+  },
+  "furniture-collections": {
+    label: (r, l) => localized(r.name, l, str(r.code)),
+    searchable: false,
+    href: (id) => `/furniture/collections/${id}`,
+  },
 };
 
 function truncate(text: string, max: number): string {
@@ -139,6 +149,10 @@ const READ_PERMISSION: Record<string, string> = {
   "furniture-materials": "furniture.read",
   "furniture-templates": "furniture.read",
   "furniture-preorders": "furniture.read",
+  "furniture-nodes": "furniture.read",
+  "furniture-product-links": "furniture.read",
+  "furniture-collections": "furniture.read",
+  "furniture-collection-items": "furniture.read",
 };
 
 export function canReadRef(resource: string, can: (permission: string) => boolean): boolean {

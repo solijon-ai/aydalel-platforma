@@ -26,6 +26,7 @@ import { useToast } from "@/components/ui/toast";
 import {
   CalcSnapshot,
   canSubmitNasiya,
+  CollectionSnapshot,
   DimsText,
   FURNITURE_PREORDER_STATUSES,
   nasiyaPending,
@@ -95,18 +96,26 @@ export default function FurniturePreorderPage() {
   const p = query.data;
   const isNasiya = Boolean(p.payment_method && p.payment_method !== "cash");
   const calc = isRecord(p.calc) ? p.calc : null;
+  // To'plam buyurtmasi: o'lcham yo'q, hisob — tanlangan mahsulotlar ro'yxati
+  const isSet = Boolean(p.collection_id) || calc?.mode === "collection";
 
   return (
     <div className="flex flex-col gap-4">
       <PageHeader
         back={{ href: "/furniture/preorders", label: t("nav.furniturePreorders") }}
         title={
-          <>
-            <CodeRefName resource="furniture-templates" code={p.template_code ?? null} />
-            {p.style_code ? <span className="text-muted-foreground"> · {p.style_code}</span> : null}
-          </>
+          isSet ? (
+            <RefName resource="furniture-collections" id={p.collection_id} />
+          ) : (
+            <>
+              <CodeRefName resource="furniture-templates" code={p.template_code ?? null} />
+              {p.style_code ? (
+                <span className="text-muted-foreground"> · {p.style_code}</span>
+              ) : null}
+            </>
+          )
         }
-        description={<DimsText params={p.params} />}
+        description={isSet ? t("page.furniturePreorder.setOrder") : <DimsText params={p.params} />}
         actions={
           canManage ? (
             <Button variant="outline" onClick={() => setEditing(true)}>
@@ -220,7 +229,9 @@ export default function FurniturePreorderPage() {
             <CardTitle>{t("page.furniturePreorder.calc")}</CardTitle>
           </CardHeader>
           <CardContent>
-            {calc ? (
+            {calc && isSet ? (
+              <CollectionSnapshot calc={calc} currency={p.currency ?? null} />
+            ) : calc ? (
               <CalcSnapshot calc={calc} currency={p.currency ?? null} />
             ) : (
               <p className="text-sm text-muted-foreground">{t("page.furniturePreorder.noCalc")}</p>
