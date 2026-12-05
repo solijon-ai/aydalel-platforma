@@ -3,16 +3,29 @@
 | Ko'rsatkich      | Formula                                                              |
 |------------------|----------------------------------------------------------------------|
 | So'rovlar        | davr ichida yaratilgan bitimlar                                      |
-| Konversiya       | won / leads                                                          |
-| O'rtacha bitim   | sum(won.amount) / count(won)                                         |
+| Konversiya       | davrda yaratilgan so'rovlardan yutilganlari / so'rovlar (kogorta)    |
+| O'rtacha bitim   | sum(won.amount) / count(won) — davrda yopilgan (won) bitimlar        |
 | CAC              | (reklama + jalb qilish xarajati) / yangi mijozlar                     |
 | ROAS             | bitimlar foydasi / reklama xarajati                                  |
 | Bitim foydasi    | sotuv − tannarx − chegirma − keshbek − yetkazish (deals.profit_amount) |
 | Marja            | bitim foydasi / sotuv (gross)                                        |
+| Sof foyda        | bitim foydasi − operatsion xarajatlar − reklama xarajati             |
+| Sof pul oqimi    | kirim − qaytarilgan − xarajatlar (reklamasiz) − reklama xarajati     |
 | Javob tezligi    | birinchi kiruvchi xabar → birinchi javob (ish vaqtida)                |
 | Speed to lead    | so'rov yaratilishi → birinchi aloqa (daqiqa)                          |
 
 Hammasi tenantning asosiy valyutasida; boshqa valyuta o'sha kundagi kurs bo'yicha o'giriladi.
+
+Har bir xarajat bir marta ayiriladi:
+- Reklama xarajatining yagona manbai — `ad_spend_daily` (sinxronlangan yoki qo'lda kiritilgan).
+  `ads` turidagi xarajat yozuvlari shu summaning to'lovi hisoblanadi va sof foyda, CAC va pul
+  oqimida qayta ayirilmaydi (ROAS ham faqat `ad_spend_daily`ga tayanadi). Platformadan tashqari
+  reklama (banner, kanal posti) `ad-spend` orqali yoki `acquisition` turida kiritiladi.
+- `cogs` turidagi xarajat (xomashyo) bitim tannarxida bor — sof foydadan qayta ayirilmaydi,
+  pul oqimida esa (haqiqiy chiqim) hisoblanadi.
+- Hamkor keshbeki (`cashback` kodli kategoriya, `partners.payout` yozadi) bitim foydasida
+  allaqachon ayirilgan — sof foydadan qayta ayirilmaydi; pul oqimi va CAC'da hisoblanadi.
+  Kod bo'yicha aniqlanadi: mavjud tenantlarda bu kategoriya turi `acquisition`.
 """
 
 from __future__ import annotations
@@ -36,7 +49,14 @@ from platform_core.models.inbox import Conversation
 from platform_core.money import ZERO, q2, ratio
 from platform_core.services import fx
 
-ACQUISITION_KINDS = ("acquisition", "ads")
+# CAC'ga qo'shiladigan xarajat turlari. `ads` bu yerda yo'q: reklama `ad_spend` orqali kiradi.
+ACQUISITION_KINDS = ("acquisition",)
+# Bitim foydasida (tannarx) allaqachon bor — sof foydadan qayta ayirilmaydi.
+COGS_KINDS = ("cogs",)
+# `ad_spend` bilan bir xil pul — hech qayerda qayta ayirilmaydi.
+ADS_KINDS = ("ads",)
+# Hamkor keshbeki to'lovi (partners.payout) — bitim foydasidagi keshbek bilan bir xil pul.
+CASHBACK_CATEGORY_CODE = "cashback"
 
 
 @dataclass(frozen=True, slots=True)
@@ -113,7 +133,11 @@ class BaseConverter:
 
 @dataclass
 class Bucket:
+    # Davrda yaratilgan so'rovlar (kogorta).
     leads: int = 0
+    # Kogortadan hozir yutilgan holatdagilar — konversiya surati (≤ leads).
+    leads_won: int = 0
+    # Davrda yopilgan bitimlar (qaysi davrda yaratilganidan qat'i nazar) — tushum shulardan.
     won: int = 0
     lost: int = 0
     revenue: Decimal = ZERO
@@ -122,12 +146,18 @@ class Bucket:
     spend: Decimal = ZERO
     quantity: Decimal = ZERO
 
+    @property
+    def conversion(self) -> Decimal | None:
+        """won / leads bitta kogortada: 100% dan oshmaydi."""
+        return ratio(self.leads_won, self.leads)
+
     def out(self, *, show_margin: bool) -> dict[str, Any]:
         data: dict[str, Any] = {
             "leads": self.leads,
             "won": self.won,
             "lost": self.lost,
-            "conversion": _s(ratio(self.won, self.leads)),
+            "leads_won": self.leads_won,
+            "conversion": _s(self.conversion),
             "revenue": str(q2(self.revenue)),
             "avg_deal": _s(q2(self.revenue / self.won) if self.won else None),
             "spend": str(q2(self.spend)),
@@ -157,8 +187,12 @@ class Report:
     by_market: dict[str, Bucket] = field(default_factory=dict)
     cash_in: Decimal = ZERO
     refunds: Decimal = ZERO
+    # Barcha yozilgan xarajatlar (ko'rsatish uchun); quyidagilar uning qismlari.
     expenses: Decimal = ZERO
     acquisition_expenses: Decimal = ZERO
+    ads_expenses: Decimal = ZERO
+    cogs_expenses: Decimal = ZERO
+    cashback_expenses: Decimal = ZERO
     ad_spend: Decimal = ZERO
     new_customers: int = 0
     avg_first_response_seconds: int | None = None
@@ -167,18 +201,29 @@ class Report:
     fx_missing: set[str] = field(default_factory=set)
 
     @property
+    def operating_expenses(self) -> Decimal:
+        """Bitim foydasi va `ad_spend`da yo'q xarajatlar (oylik, ijara, jalb qilish...)."""
+        return self.expenses - self.ads_expenses - self.cogs_expenses - self.cashback_expenses
+
+    @property
     def cac(self) -> Decimal | None:
+        """(reklama + jalb qilish xarajati) / yangi mijozlar; yangi mijoz yo'q bo'lsa None."""
         spend = self.ad_spend + self.acquisition_expenses
         return q2(spend / self.new_customers) if self.new_customers and spend else None
 
     @property
     def net_profit(self) -> Decimal:
-        return q2(self.totals.profit - self.expenses - self.ad_spend)
+        # Tannarx va keshbek bitim foydasida, reklama `ad_spend`da — ular qayta ayirilmaydi.
+        return q2(self.totals.profit - self.operating_expenses - self.ad_spend)
 
     @property
     def net_cash(self) -> Decimal:
-        """Sof pul oqimi: kirim − qaytarilgan − xarajatlar − reklama xarajati (foyda emas)."""
-        return q2(self.cash_in - self.refunds - self.expenses - self.ad_spend)
+        """Sof pul oqimi: kirim − qaytarilgan − xarajatlar − reklama xarajati (foyda emas).
+
+        Har bir haqiqiy chiqim bir marta: xomashyo va keshbek to'lovi shu yerda hisoblanadi,
+        `ads` turidagi xarajat esa `ad_spend` bilan bir xil pul bo'lgani uchun olib tashlanadi.
+        """
+        return q2(self.cash_in - self.refunds - (self.expenses - self.ads_expenses) - self.ad_spend)
 
 
 async def build(
@@ -216,6 +261,9 @@ async def build(
             bucket(report.by_market, deal.market),
         ):
             target.leads += 1
+            # Konversiya kogortasi (sales_method.funnel kabi): shu davr so'rovlaridan yutilganlar.
+            if deal.stage_kind == "won":
+                target.leads_won += 1
     speeds = [
         (d.first_contact_at - d.created_at).total_seconds() / 60
         for d in created
@@ -307,7 +355,11 @@ async def build(
 
     expense_rows = (
         await session.execute(
-            select(ExpenseCategory.kind, func.coalesce(func.sum(Expense.amount_base), 0))
+            select(
+                ExpenseCategory.kind,
+                Expense.category_code,
+                func.coalesce(func.sum(Expense.amount_base), 0),
+            )
             .join(
                 ExpenseCategory,
                 (ExpenseCategory.code == Expense.category_code)
@@ -320,14 +372,24 @@ async def build(
                 Expense.spent_on < period.end.date(),
                 Expense.deleted_at.is_(None),
             )
-            .group_by(ExpenseCategory.kind)
+            .group_by(ExpenseCategory.kind, Expense.category_code)
         )
     ).all()
-    for kind, total in expense_rows:
-        report.expenses += Decimal(total)
-        if kind in ACQUISITION_KINDS:
-            report.acquisition_expenses += Decimal(total)
+    for kind, code, total in expense_rows:
+        amount = Decimal(total)
+        report.expenses += amount
+        # Har bir qator bitta guruhga tushadi: keshbek kodi turidan ustun (eski tenantlarda
+        # uning turi `acquisition`), shuning uchun hech narsa ikki marta ayirilmaydi.
+        if code == CASHBACK_CATEGORY_CODE:
+            report.cashback_expenses += amount
+        elif kind in ADS_KINDS:
+            report.ads_expenses += amount
+        elif kind in COGS_KINDS:
+            report.cogs_expenses += amount
+        if code == CASHBACK_CATEGORY_CODE or kind in ACQUISITION_KINDS:
+            report.acquisition_expenses += amount
 
+    # Yangi mijoz — birinchi xaridi shu davrga tushgan kontakt (yagona ta'rif, zaxira yo'q).
     report.new_customers = int(
         await session.scalar(
             select(func.count())
@@ -336,10 +398,11 @@ async def build(
                 Contact.tenant_id == tenant_id,
                 Contact.first_purchase_at >= period.start,
                 Contact.first_purchase_at < period.end,
+                Contact.deleted_at.is_(None),
             )
         )
         or 0
-    ) or len({d.contact_id for d in closed if d.stage_kind == "won" and d.contact_id})
+    )
 
     response = await session.scalar(
         select(func.avg(Conversation.first_response_seconds)).where(
@@ -388,7 +451,10 @@ def report_out(
         "by_source": [
             {
                 "source_id": str(sid) if sid else None,
-                **(sources.get(sid) if sid else {"name": "—", "channel": "unknown", "code": ""}),  # type: ignore[dict-item]
+                **(
+                    (sources.get(sid) if sid else None)
+                    or {"name": "—", "channel": "unknown", "code": ""}
+                ),
                 **b.out(show_margin=show_margin),
             }
             for sid, b in sorted(report.by_source.items(), key=lambda kv: -kv[1].revenue)

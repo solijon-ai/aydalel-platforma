@@ -23,9 +23,10 @@ from platform_core.formatting import fmt_date, fmt_number
 from platform_core.models import Membership, Tenant
 from platform_core.models.crm import Deal
 from platform_core.models.finance import AggDealsDaily, Payment
-from platform_core.money import ZERO, q2, ratio
+from platform_core.money import ZERO, q2
 from platform_core.rbac import Principal
 from platform_core.services import finance, notifications, settings
+from platform_core.timeutil import tenant_today_for
 
 
 def _delta(current: Decimal | int, previous: Decimal | int) -> str | None:
@@ -46,8 +47,8 @@ def recommendations(
 ) -> list[dict[str, Any]]:
     """Qoidaga asoslangan tavsiyalar. Har biri: nima (what), nega (why), nima qilish (action)."""
     tips: list[dict[str, Any]] = []
-    conv_now = ratio(report.totals.won, report.totals.leads)
-    conv_prev = ratio(previous.totals.won, previous.totals.leads)
+    conv_now = report.totals.conversion
+    conv_prev = previous.totals.conversion
     if conv_now is not None and conv_prev is not None and conv_now < conv_prev * Decimal("0.8"):
         tips.append(
             {
@@ -283,7 +284,7 @@ async def trend(
     session: AsyncSession, principal: Principal, days: int = 30
 ) -> list[dict[str, Any]]:
     """Kunlik qator (yig'ma jadvaldan) — grafik uchun."""
-    start = date.today() - timedelta(days=days - 1)
+    start = await tenant_today_for(session, principal.tenant_id) - timedelta(days=days - 1)
     rows = await session.execute(
         select(
             AggDealsDaily.day,
