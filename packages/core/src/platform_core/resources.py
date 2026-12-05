@@ -33,26 +33,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from platform_core.db.base import Base
 from platform_core.errors import Conflict, NotFound, PermissionDenied, ValidationFailed
 from platform_core.rbac import Principal, Scope
+from platform_core.security.masking import SENSITIVE_FINANCE_FIELDS
 from platform_core.services import audit, outbox
 
 MARGIN_PERMISSION = "finance.view_margin"
 # Tannarx, marja, foyda: ruxsatsiz rolga hech qachon qaytarilmaydi (serializer darajasida).
-SENSITIVE_FIELDS = frozenset(
-    {
-        "cost_price",
-        "cost_amount",
-        "cost_base",
-        "unit_cost",
-        "margin",
-        "margin_pct",
-        "profit",
-        "profit_amount",
-        "profit_base",
-        "min_price",
-        "lifetime_profit_base",
-        "profit_estimate",
-    }
-)
+# Yagona ro'yxat `security.masking`da — audit maskalash ham aynan shu maydonlarni yashiradi.
+SENSITIVE_FIELDS = SENSITIVE_FINANCE_FIELDS
 _BASE_OUT = ("id", "created_at", "updated_at", "created_by")
 
 BeforeSave = Callable[[AsyncSession, Principal, dict[str, Any], Any], Awaitable[dict[str, Any]]]

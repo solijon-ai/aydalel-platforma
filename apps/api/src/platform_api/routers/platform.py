@@ -7,12 +7,14 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, Form, Query, Response, UploadFile
 from pydantic import BaseModel, Field
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from platform_api.deps import AUTHENTICATED, PUBLIC, PrincipalDep, SessionDep, require_permission
+from platform_core import resources
 from platform_core.db.session import db_context
 from platform_core.errors import AuthError, NotFound, PermissionDenied
 from platform_core.models.ai import AiInsight, StoredFile
-from platform_core.rbac import Principal
+from platform_core.rbac import Principal, Scope
 from platform_core.schemas.ai import (
     BillingOut,
     InsightOut,
@@ -82,7 +84,7 @@ async def upload_file(
 async def file_info(file_id: UUID, session: SessionDep, principal: PrincipalDep) -> Any:
     """Fayl ma'lumoti va yangi vaqtli havola (10 daqiqa)."""
     item = await session.get(StoredFile, file_id)
-    return _authorized_file(principal, item)
+    return await _authorized_file(session, principal, item)
 
 
 @router.get("/files-by-key", response_model=FileOut, openapi_extra=AUTHENTICATED)
@@ -95,18 +97,130 @@ async def file_by_key(
     item = await session.scalar(
         select(StoredFile).where(StoredFile.tenant_id == principal.tenant_id, StoredFile.key == key)
     )
-    return _authorized_file(principal, item)
+    return await _authorized_file(session, principal, item)
 
 
-def _authorized_file(principal: Principal, item: StoredFile | None) -> Any:
-    """Fayl maqsadiga mos o'qish ruxsati (tashrif rasmi — visits, yozuv — calls ...)."""
+async def _authorized_file(
+    session: AsyncSession, principal: Principal, item: StoredFile | None
+) -> Any:
+    """Fayl maqsadiga mos o'qish ruxsati (tashrif rasmi — visits, yozuv — calls ...) va
+    ruxsat doirasi (`own`/`team`): fayl bog'langan yozuvni ko'ra olgan xodimgina ochadi."""
     if item is None or item.tenant_id != principal.tenant_id or item.deleted_at is not None:
         raise NotFound()
     permission = _PURPOSE_PERMISSION.get(item.purpose, "tenant.manage")
     read_permission = permission.replace(".manage", ".read").replace(".reply", ".read")
     if not (principal.can(permission) or principal.can(read_permission)):
         raise PermissionDenied()
+    if item.purpose not in _UNSCOPED_PURPOSES:
+        await _assert_file_in_scope(session, principal, item, (permission, read_permission))
     return FileOut.model_validate(files.file_out(item))
+
+
+# Katalog rasmlari mas'ulga bog'lanmaydi (catalog.read — hamma uchun bir xil).
+_UNSCOPED_PURPOSES = frozenset({"product_photo"})
+
+
+def _best_scope(principal: Principal, permissions: tuple[str, ...]) -> Scope | None:
+    scopes = [s for p in permissions if (s := principal.scope_of(p)) is not None]
+    return max(scopes, key=lambda s: s.rank) if scopes else None
+
+
+async def _file_links(
+    session: AsyncSession, item: StoredFile
+) -> list[tuple[tuple[str, ...], UUID | None]]:
+    """Fayl kaliti saqlangan yozuvlar: (o'qish ruxsatlari, mas'ul xodim)."""
+    from sqlalchemy import and_, select
+
+    from platform_core.models.crm import Deal
+    from platform_core.models.finance import Contract
+    from platform_core.models.inbox import Conversation, Message
+    from platform_core.models.sales import Call, Visit
+
+    tenant_id, key = item.tenant_id, item.key
+    links: list[tuple[tuple[str, ...], UUID | None]] = []
+    visits = await session.scalars(
+        select(Visit.membership_id).where(
+            Visit.tenant_id == tenant_id,
+            Visit.deleted_at.is_(None),
+            Visit.photo_keys.contains([key]),
+        )
+    )
+    links += [(("visits.read", "visits.manage"), owner) for owner in visits]
+    calls = await session.scalars(
+        select(Call.membership_id).where(
+            Call.tenant_id == tenant_id, Call.deleted_at.is_(None), Call.recording_key == key
+        )
+    )
+    links += [(("calls.read", "calls.manage"), owner) for owner in calls]
+    # Shartnoma fayli: shartnomani (doira — `created_by`) yoki uning bitimini (`owner_id`) ko'ra
+    # oladigan xodim ochadi.
+    contracts = await session.execute(
+        select(Contract.created_by, Deal.owner_id)
+        .select_from(Contract)
+        .join(Deal, and_(Deal.tenant_id == Contract.tenant_id, Deal.id == Contract.deal_id))
+        .where(
+            Contract.tenant_id == tenant_id,
+            Contract.deleted_at.is_(None),
+            Contract.file_key == key,
+        )
+    )
+    for creator, deal_owner in contracts:
+        links += [
+            (("deals.read", "deals.manage"), creator),
+            (("deals.read", "deals.manage"), deal_owner),
+        ]
+    messages = await session.scalars(
+        select(Conversation.assignee_id)
+        .select_from(Message)
+        .join(
+            Conversation,
+            and_(
+                Conversation.tenant_id == Message.tenant_id,
+                Conversation.id == Message.conversation_id,
+            ),
+        )
+        .where(
+            Message.tenant_id == tenant_id,
+            Message.deleted_at.is_(None),
+            Message.attachments.contains([{"key": key}]),
+        )
+    )
+    links += [(("inbox.read", "inbox.reply", "inbox.manage"), owner) for owner in messages]
+    return links
+
+
+async def _assert_file_in_scope(
+    session: AsyncSession,
+    principal: Principal,
+    item: StoredFile,
+    purpose_permissions: tuple[str, ...],
+) -> None:
+    """Bog'langan yozuvlardan birortasi xodim doirasida bo'lsa — ruxsat (bitim/tashrif/qo'ng'iroq/
+    suhbatni o'qish qoidasi bilan bir xil). Hech qayerga bog'lanmagan fayl — faqat yuklagan
+    xodimga yoki maqsad ruxsati `all` doirasida bo'lganga."""
+    links = await _file_links(session, item)
+    team: list[UUID] | None = None
+    for permissions, owner_id in links:
+        scope = _best_scope(principal, permissions)
+        if scope is None:
+            continue
+        if scope is Scope.ALL:
+            return
+        if owner_id is None:
+            continue
+        if scope is Scope.OWN and owner_id == principal.membership_id:
+            return
+        if scope is Scope.TEAM:
+            if team is None:
+                team = await resources.team_ids(session, principal)
+            if owner_id in team:
+                return
+    if not links:
+        if item.created_by is not None and item.created_by == principal.membership_id:
+            return
+        if _best_scope(principal, purpose_permissions) is Scope.ALL:
+            return
+    raise PermissionDenied()
 
 
 @router.get("/files-download", openapi_extra=PUBLIC)
@@ -153,8 +267,16 @@ async def list_insights(
     )
     if kind:
         query = query.where(AiInsight.kind == kind)
+    if not resources.can_view_margin(principal):
+        query = query.where(AiInsight.kind.not_in(MARGIN_INSIGHT_KINDS))
     rows = (await session.scalars(query.order_by(AiInsight.id.desc()).limit(50))).all()
     return [_insight_out(i) for i in rows]
+
+
+# Haftalik xulosa `show_margin=True` hisobot asosida quriladi (foyda, marja, ROAS — AI matnida
+# ham). Matnni ishonchli "tozalab" bo'lmaydi, shuning uchun bunday xulosalar faqat
+# `finance.view_margin` egasiga ko'rinadi (4.2); boshqalarga ro'yxatda chiqmaydi, ochilsa 403.
+MARGIN_INSIGHT_KINDS = ("weekly_summary", "ads")
 
 
 def _insight_out(i: AiInsight) -> dict[str, Any]:
@@ -176,6 +298,8 @@ async def get_insight(
     item = await session.get(AiInsight, insight_id)
     if item is None or item.tenant_id != principal.tenant_id or item.deleted_at is not None:
         raise NotFound()
+    if item.kind in MARGIN_INSIGHT_KINDS and not resources.can_view_margin(principal):
+        raise PermissionDenied("finance.margin_forbidden")
     return _insight_out(item)
 
 
