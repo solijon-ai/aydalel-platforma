@@ -166,8 +166,9 @@ class Visit(BusinessMixin, Base):
     contact_id: Mapped[UUID | None]
     site_object_id: Mapped[UUID | None]
     membership_id: Mapped[UUID | None]
-    lat: Mapped[Decimal] = mapped_column(Coord)
-    lng: Mapped[Decimal] = mapped_column(Coord)
+    lat: Mapped[Decimal | None] = mapped_column(Coord)
+    lng: Mapped[Decimal | None] = mapped_column(Coord)
+    location_source: Mapped[str] = mapped_column(default="gps")
     accuracy_m: Mapped[int | None]
     result: Mapped[str]
     notes: Mapped[str | None]

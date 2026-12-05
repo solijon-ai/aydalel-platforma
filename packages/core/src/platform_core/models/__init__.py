@@ -55,6 +55,8 @@ class Account(IdMixin, TimestampMixin, Base):
     full_name: Mapped[str]
     password_hash: Mapped[str | None]
     totp_secret_enc: Mapped[str | None]
+    # 2FA sozlash boshlangan vaqt: tasdiqlanmagan sir `mfa_pending_ttl_minutes` dan keyin eskiradi.
+    totp_pending_at: Mapped[datetime | None]
     totp_enabled_at: Mapped[datetime | None]
     locale: Mapped[str] = mapped_column(default="uz")
     status: Mapped[str] = mapped_column(default="active")
@@ -166,8 +168,11 @@ from platform_core.models import ads as ads  # noqa: E402
 from platform_core.models import ai as ai  # noqa: E402
 from platform_core.models import crm as crm  # noqa: E402
 from platform_core.models import finance as finance  # noqa: E402
+from platform_core.models import furniture as furniture  # noqa: E402
 from platform_core.models import inbox as inbox  # noqa: E402
+from platform_core.models import lego as lego  # noqa: E402
 from platform_core.models import marketing as marketing  # noqa: E402
 from platform_core.models import platform as platform  # noqa: E402
 from platform_core.models import radar as radar  # noqa: E402
+from platform_core.models import reports as reports  # noqa: E402
 from platform_core.models import sales as sales  # noqa: E402

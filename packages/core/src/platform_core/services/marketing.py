@@ -48,7 +48,7 @@ from platform_core.services import (
     outbox,
     tasks,
 )
-from platform_core.timeutil import tenant_today_for
+from platform_core.timeutil import local_date, tenant_today_for
 
 
 async def ensure_content_source(session: AsyncSession, item: ContentItem) -> UUID:
@@ -381,19 +381,25 @@ async def content_report(
         )
     ).all()
     stats = {
-        content_id: (views, dms, retention)
-        for content_id, views, dms, retention in (
+        row.content_id: row
+        for row in (
             await session.execute(
                 select(
                     ContentStatsDaily.content_id,
-                    func.max(ContentStatsDaily.views),
-                    func.max(ContentStatsDaily.direct_messages),
-                    func.avg(ContentStatsDaily.retention_3s),
+                    func.max(ContentStatsDaily.views).label("views"),
+                    func.max(ContentStatsDaily.reach).label("reach"),
+                    func.max(ContentStatsDaily.shares).label("shares"),
+                    func.max(ContentStatsDaily.saves).label("saves"),
+                    func.max(ContentStatsDaily.direct_messages).label("dms"),
+                    func.avg(ContentStatsDaily.retention_3s).label("retention"),
+                    func.avg(ContentStatsDaily.completion_rate).label("completion"),
+                    func.avg(ContentStatsDaily.avg_watch_time_ms).label("watch_ms"),
                 )
                 .where(
                     ContentStatsDaily.tenant_id == tenant_id,
                     ContentStatsDaily.day >= start,
                     ContentStatsDaily.day <= end,
+                    ContentStatsDaily.deleted_at.is_(None),
                 )
                 .group_by(ContentStatsDaily.content_id)
             )
@@ -416,23 +422,42 @@ async def content_report(
         revenue = ZERO
         for deal in won:
             revenue += await to_base(
-                deal.amount, deal.currency, (deal.won_at or deal.created_at).date()
+                deal.amount,
+                deal.currency,
+                local_date(deal.won_at or deal.created_at, tenant.timezone),
             )
-        views, dms, retention = stats.get(item.id, (0, 0, None))
+        stat = stats.get(item.id)
+        retention = stat.retention if stat else None
+        completion = stat.completion if stat else None
+        watch_ms = Decimal(stat.watch_ms) if stat and stat.watch_ms is not None else None
         rows.append(
             {
                 "content_id": str(item.id),
                 "kind": item.kind,
                 "hook_text": item.hook_text,
-                "views": int(views or 0),
-                "direct_messages": int(dms or 0),
+                "views": int(stat.views or 0) if stat else 0,
+                "reach": int(stat.reach or 0) if stat else 0,
+                "shares": int(stat.shares or 0) if stat else 0,
+                "saves": int(stat.saves or 0) if stat else 0,
+                "direct_messages": int(stat.dms or 0) if stat else 0,
                 "retention_3s": str(q2(Decimal(retention))) if retention is not None else None,
+                "completion_rate": str(q2(Decimal(completion))) if completion is not None else None,
+                "avg_watch_time_sec": str(q2(watch_ms / 1000)) if watch_ms is not None else None,
+                "avg_view_pct": _avg_view_pct(watch_ms, item.duration_sec),
                 "leads": len(deals_rows),
                 "won": len(won),
                 "revenue": str(q2(revenue)),
             }
         )
     return sorted(rows, key=lambda r: -Decimal(r["revenue"]))
+
+
+def _avg_view_pct(watch_ms: Decimal | None, duration_sec: int | None) -> str | None:
+    """O'rtacha ko'rilgan ulush (%) = o'rtacha ko'rish vaqti / davomiylik; qayta ko'rish sabab
+    100% dan oshishi mumkin — 100 bilan cheklanadi. Davomiylik bo'lmasa — hisoblanmaydi."""
+    if watch_ms is None or not duration_sec:
+        return None
+    return str(q2(min(Decimal(100), watch_ms / Decimal(duration_sec * 10))))
 
 
 def weekly_rules(rows: list[dict[str, Any]]) -> dict[str, Any]:
@@ -518,18 +543,38 @@ async def upsert_media(
             comments=item.comments,
             shares=item.shares,
             saves=item.saves,
+            profile_visits=getattr(item, "profile_visits", 0),
+            avg_watch_time_ms=getattr(item, "avg_watch_time_ms", None),
+            total_watch_time_ms=getattr(item, "total_watch_time_ms", None),
+            skip_rate=getattr(item, "skip_rate", None),
+            retention_3s=getattr(item, "retention_3s", None),
         )
+        excluded = statement.excluded
         await session.execute(
             statement.on_conflict_do_update(
                 index_elements=["tenant_id", "content_id", "day"],
                 index_where=None,
                 set_={
-                    "views": statement.excluded.views,
-                    "reach": statement.excluded.reach,
-                    "likes": statement.excluded.likes,
-                    "comments": statement.excluded.comments,
-                    "shares": statement.excluded.shares,
-                    "saves": statement.excluded.saves,
+                    "views": excluded.views,
+                    "reach": excluded.reach,
+                    "likes": excluded.likes,
+                    "comments": excluded.comments,
+                    "shares": excluded.shares,
+                    "saves": excluded.saves,
+                    "profile_visits": func.greatest(
+                        excluded.profile_visits, ContentStatsDaily.profile_visits
+                    ),
+                    # API qiymat bermasa, qo'lda kiritilgani saqlanib qoladi.
+                    "avg_watch_time_ms": func.coalesce(
+                        excluded.avg_watch_time_ms, ContentStatsDaily.avg_watch_time_ms
+                    ),
+                    "total_watch_time_ms": func.coalesce(
+                        excluded.total_watch_time_ms, ContentStatsDaily.total_watch_time_ms
+                    ),
+                    "skip_rate": func.coalesce(excluded.skip_rate, ContentStatsDaily.skip_rate),
+                    "retention_3s": func.coalesce(
+                        excluded.retention_3s, ContentStatsDaily.retention_3s
+                    ),
                 },
             )
         )

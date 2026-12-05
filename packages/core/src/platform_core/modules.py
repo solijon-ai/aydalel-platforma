@@ -149,6 +149,12 @@ _MANIFESTS: tuple[ModuleManifest, ...] = (
         depends_on=("crm",),
         permissions=("houses.read", "houses.manage"),
     ),
+    # "Mening mebelim": mebel shablonlari, LDSP/fanera listlari hisobi, oldindan buyurtma, Nasiya
+    ModuleManifest(
+        key="furniture",
+        depends_on=("crm",),
+        permissions=("furniture.read", "furniture.manage"),
+    ),
 )
 
 MODULES: dict[str, ModuleManifest] = {m.key: m for m in _MANIFESTS}

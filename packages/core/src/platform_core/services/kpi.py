@@ -28,7 +28,7 @@ from platform_core.money import ZERO, q2
 from platform_core.rbac import Principal, Scope
 from platform_core.schemas.sales import BonusIn, CompensationIn, KpiMeOut, KpiPlanIn
 from platform_core.services import notifications, settings
-from platform_core.timeutil import tenant_today
+from platform_core.timeutil import local_date, tenant_today
 
 METRICS = ("leads", "contracts", "quantity", "revenue", "profit", "visits", "calls")
 _VISIBLE_TO_STAFF = ("leads", "contracts", "quantity", "revenue", "visits", "calls")
@@ -146,7 +146,7 @@ async def facts(
         )
     ).all()
     for deal in won:
-        day = (deal.won_at or deal.created_at).date()
+        day = local_date(deal.won_at or deal.created_at, tenant.timezone)
         revenue = await to_base(deal.amount, deal.currency, day)
         profit = await to_base(deal.profit_amount, deal.currency, day)
         for key in (deal.owner_id, None):

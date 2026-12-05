@@ -17,15 +17,19 @@ from platform_api.routers import (
     auth,
     crm,
     finance,
+    furniture,
     health,
+    houses,
     inbox,
     marketing,
     me,
     members,
+    panel,
     platform,
     platform_admin,
     public,
     radar,
+    reports,
     roles,
     sales,
     tenant,
@@ -34,12 +38,14 @@ from platform_api.routers import (
 from platform_core.config import get_settings
 from platform_core.db.session import default_engine
 from platform_core.logging import configure_logging
+from platform_core.observability import init_sentry
 from platform_core.security.ratelimit import MemoryRateLimiter, RedisRateLimiter
 
 
 def create_app() -> FastAPI:
     settings = get_settings()
     configure_logging()
+    init_sentry("api")  # SENTRY_DSN + sentry_sdk bo'lsa; aks holda no-op
 
     redis: Redis | None = None if settings.env == "test" else Redis.from_url(settings.redis_url)
 
@@ -90,9 +96,13 @@ def create_app() -> FastAPI:
         webhooks,
         public,
         finance,
+        furniture,
         sales,
         marketing,
         radar,
+        panel,
+        houses,
+        reports,
         platform,
         platform_admin,
     ):

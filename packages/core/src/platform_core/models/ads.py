@@ -7,7 +7,7 @@ from decimal import Decimal
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import BigInteger
+from sqlalchemy import BigInteger, Numeric
 from sqlalchemy.orm import Mapped, mapped_column
 
 from platform_core.db.base import Base, BusinessMixin
@@ -126,3 +126,25 @@ class Consent(BusinessMixin, Base):
     source: Mapped[str]
     ip: Mapped[str | None]
     revoked_at: Mapped[datetime | None]
+
+
+class AdAudience(BusinessMixin, Base):
+    """Savdo ma'lumotidan reklama auditoriyasi (7.16): xaridorlar, yuqori LTV (lookalike urug'i),
+    xavf ostidagilar. Faqat marketing roziligi borlar, SHA-256 xesh ko'rinishida. DDL — 0017."""
+
+    __tablename__ = "ad_audiences"
+
+    ad_account_id: Mapped[UUID]
+    kind: Mapped[str]
+    name: Mapped[str]
+    top_pct: Mapped[int] = mapped_column(default=20)
+    lookalike_country: Mapped[str | None]
+    lookalike_ratio: Mapped[Decimal | None] = mapped_column(Numeric(4, 2))
+    auto_sync: Mapped[bool] = mapped_column(default=True)
+    external_id: Mapped[str | None]
+    lookalike_external_id: Mapped[str | None]
+    status: Mapped[str] = mapped_column(default="new")
+    member_count: Mapped[int] = mapped_column(default=0)
+    last_session_id: Mapped[int | None] = mapped_column(BigInteger)
+    last_synced_at: Mapped[datetime | None]
+    last_error: Mapped[str | None]

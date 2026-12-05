@@ -34,6 +34,7 @@ class ContentItem(BusinessMixin, Base):
     collab_partner_id: Mapped[UUID | None]
     source_id: Mapped[UUID | None]
     script_id: Mapped[UUID | None]
+    duration_sec: Mapped[int | None]
 
 
 class ContentStatsDaily(BusinessMixin, Base):
@@ -51,6 +52,10 @@ class ContentStatsDaily(BusinessMixin, Base):
     saves: Mapped[int] = mapped_column(BigInteger, default=0)
     profile_visits: Mapped[int] = mapped_column(BigInteger, default=0)
     direct_messages: Mapped[int] = mapped_column(BigInteger, default=0)
+    # Reels (Graph API, 0017): o'rtacha / jami ko'rish vaqti (ms), 3 s ichida o'tkazib yuborish (%).
+    avg_watch_time_ms: Mapped[int | None] = mapped_column(BigInteger)
+    total_watch_time_ms: Mapped[int | None] = mapped_column(BigInteger)
+    skip_rate: Mapped[Decimal | None] = mapped_column(Pct)
 
 
 class ContentScript(BusinessMixin, Base):

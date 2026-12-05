@@ -505,6 +505,12 @@ async def handoff_to_human(
 
 async def check_sla(session: AsyncSession, tenant_id: UUID) -> int:
     """Javobsiz suhbatlar: SLA oshsa mas'ulga, 2 baravar oshsa rahbar va egaga xabar."""
+    from platform_core.services import automation
+
+    # Daqiqalar va kimga xabar — `automation_rules` da (tenant sozlaydi). Quyidagisi qoidasi
+    # hali qo'shilmagan kompaniyalar uchun (`make prod-reapply-template` gacha).
+    if await automation.has_rules(session, tenant_id, "schedule.conversation_unanswered"):
+        return await automation.run_schedule(session, tenant_id, "schedule.conversation_unanswered")
     tenant = await session.get(Tenant, tenant_id)
     if tenant is None:
         return 0

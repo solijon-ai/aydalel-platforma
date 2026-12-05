@@ -4,12 +4,21 @@ from typing import Annotated
 
 from fastapi import APIRouter, Cookie, Depends, Request, Response
 
-from platform_api.deps import AUTHENTICATED, PUBLIC, AnyPrincipalDep, SessionDep, auth_rate_limit
+from platform_api.deps import (
+    AUTHENTICATED,
+    PUBLIC,
+    AnyPrincipalDep,
+    PrincipalDep,
+    SessionDep,
+    auth_rate_limit,
+)
 from platform_api.schemas import (
     PasswordLoginIn,
     TelegramLoginIn,
     TokenOut,
+    TotpDisableIn,
     TotpEnableIn,
+    TotpSetupIn,
     TotpSetupOut,
 )
 from platform_core.config import get_settings
@@ -104,12 +113,28 @@ async def logout(request: Request, response: Response, refresh_token: RefreshCoo
 
 
 @router.post("/2fa/setup", response_model=TotpSetupOut, openapi_extra=AUTHENTICATED)
-async def totp_setup(session: SessionDep, principal: AnyPrincipalDep) -> TotpSetupOut:
-    """2FA sozlashni boshlaydi: autentifikator ilovasiga qo'shiladigan havolani qaytaradi."""
-    return TotpSetupOut(otpauth_uri=await auth_service.totp_setup(session, principal))
+async def totp_setup(
+    session: SessionDep, principal: AnyPrincipalDep, body: TotpSetupIn | None = None
+) -> TotpSetupOut:
+    """2FA sozlashni boshlaydi: autentifikator ilovasiga qo'shiladigan havolani qaytaradi.
+
+    Joriy parol yoki yaqinda (`MFA_FRESH_LOGIN_MINUTES`) ochilgan sessiya talab qilinadi.
+    """
+    uri = await auth_service.totp_setup(
+        session, principal, current_password=body.current_password if body else None
+    )
+    return TotpSetupOut(otpauth_uri=uri)
 
 
 @router.post("/2fa/enable", status_code=204, openapi_extra=AUTHENTICATED)
 async def totp_enable(body: TotpEnableIn, session: SessionDep, principal: AnyPrincipalDep) -> None:
     """Ilovadagi kod bilan 2FA'ni yoqadi; joriy sessiya to'liq huquqli bo'ladi."""
     await auth_service.totp_enable(session, principal, body.code)
+
+
+@router.post("/2fa/disable", status_code=204, openapi_extra=AUTHENTICATED)
+async def totp_disable(body: TotpDisableIn, session: SessionDep, principal: PrincipalDep) -> None:
+    """2FA'ni o'chiradi (parol/yangi kirish + amaldagi kod). 2FA majburiy rolda — mumkin emas."""
+    await auth_service.totp_disable(
+        session, principal, current_password=body.current_password, code=body.code
+    )

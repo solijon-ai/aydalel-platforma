@@ -31,6 +31,8 @@ DEFAULTS: dict[str, Any] = {
     "work_hours": {"start": "09:00", "end": "18:00", "weekdays": [1, 2, 3, 4, 5, 6]},
     # Hisobotlar
     "daily_report_hour": 19,
+    # Oylik PDF hisobot: oyning 1-kuni shu soatda (tenant vaqti), o'tgan oy uchun (7.6).
+    "monthly_report_hour": 9,
     "weekly_report_weekday": 1,
     # Retention (7.16)
     "risk_interval_multiplier": 1.5,

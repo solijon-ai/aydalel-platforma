@@ -90,7 +90,7 @@ async def profile(session: AsyncSession, tenant_id: UUID, lang: str) -> dict[str
         "modules": [
             m
             for m in tenant.enabled_modules
-            if m in {"stone_tools", "modular_houses", "export", "partners"}
+            if m in {"stone_tools", "modular_houses", "export", "partners", "furniture"}
         ],
         "site": {k: v for k, v in site.items() if not k.startswith("_")},
         "content": {c.key: c.content for c in content},

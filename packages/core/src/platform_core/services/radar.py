@@ -404,7 +404,9 @@ async def ingest(
                 "amount": str(tender.amount or "—"),
                 "currency": tender.currency,
                 "score": score,
-                "deadline": tender.deadline_at.date().isoformat() if tender.deadline_at else "—",
+                "deadline": local_date(tender.deadline_at, tenant.timezone).isoformat()
+                if tender.deadline_at
+                else "—",
                 "region": tender.region or "—",
             },
             link=f"/tenders/{tender.id}",

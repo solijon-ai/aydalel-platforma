@@ -15,7 +15,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Query, Request, Response
 from pydantic import BaseModel, create_model
 
-from platform_api.deps import SessionDep, require_permission
+from platform_api.deps import SessionDep, page_limit, require_permission, track_rows
 from platform_core import resources
 from platform_core.errors import ValidationFailed
 from platform_core.rbac import Principal
@@ -131,11 +131,13 @@ def crud_router(spec: ResourceSpec) -> APIRouter:
             principal,
             spec,
             cursor=cursor,
-            limit=limit,
+            limit=page_limit(limit),
             q=q,
             filters=filters,
             extra=extra,
         )
+        # Sahifama-sahifa yig'ib olish — amalda eksport: qatorlar sanaladi (CLAUDE.md 4.2, 4.4).
+        await track_rows(request, principal, len(items))
         total = (
             await resources.count_items(session, principal, spec, q=q, filters=filters, extra=extra)
             if with_total

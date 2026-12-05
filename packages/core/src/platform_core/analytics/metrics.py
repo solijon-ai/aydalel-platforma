@@ -363,7 +363,8 @@ async def build(
             .join(
                 ExpenseCategory,
                 (ExpenseCategory.code == Expense.category_code)
-                & (ExpenseCategory.tenant_id == Expense.tenant_id),
+                & (ExpenseCategory.tenant_id == Expense.tenant_id)
+                & ExpenseCategory.deleted_at.is_(None),
                 isouter=True,
             )
             .where(

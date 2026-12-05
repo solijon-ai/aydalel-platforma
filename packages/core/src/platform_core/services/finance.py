@@ -54,7 +54,7 @@ from platform_core.services import (
     tasks,
     template_data,
 )
-from platform_core.timeutil import tenant_today, tenant_today_for
+from platform_core.timeutil import local_date, tenant_timezone, tenant_today, tenant_today_for
 
 
 async def next_number(session: AsyncSession, tenant_id: UUID, key: str, prefix: str) -> str:
@@ -297,7 +297,7 @@ async def allocate(
     if amount <= 0 or amount > remaining:
         raise ValidationFailed("finance.allocation_exceeds", details={"available": str(remaining)})
     sign = Decimal(1) if payment.direction == "in" else Decimal(-1)
-    day = payment.received_at.date()
+    day = local_date(payment.received_at, await tenant_timezone(session, payment.tenant_id))
     invoice = None
     if invoice_id is not None:
         invoice = await session.scalar(
@@ -367,7 +367,7 @@ async def record_payment(
         data["amount"],
         data["currency"],
         tenant.base_currency,
-        received_at.date(),
+        local_date(received_at, tenant.timezone),
     )
     contact_id = data.get("contact_id")
     if contact_id is None and data.get("deal_id"):
@@ -547,7 +547,7 @@ async def debtors(
             today,
         )
         term = await credit_term(session, tenant_id, deal.contact_id)
-        won_day = (deal.won_at or deal.created_at).date()
+        won_day = local_date(deal.won_at or deal.created_at, tenant.timezone)
         due = due_by_deal.get(deal.id) or won_day + timedelta(days=term)
         days = (today - due).days
         entry = result.setdefault(

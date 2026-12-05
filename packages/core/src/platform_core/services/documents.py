@@ -267,7 +267,13 @@ _DOC_LABELS = (
 async def load_quote_doc(session: AsyncSession, principal: Principal, quote_id: UUID) -> QuoteDoc:
     """Mijozga yuboriladigan narx taklifi: kompaniya aloqasi, menejer, shartlar, tildagi format."""
     quote: Quote = await resources.load(session, principal, QUOTES, quote_id)
-    tenant_id = principal.tenant_id
+    return await build_quote_doc(session, quote)
+
+
+async def build_quote_doc(session: AsyncSession, quote: Quote) -> QuoteDoc:
+    """Yuklangan (ruxsati tekshirilgan) taklifdan hujjat ko'rinishi. Mijozlar boti ham ishlatadi:
+    u yerda taklif mijozning o'z bitimlariga tegishliligi oldin tekshiriladi."""
+    tenant_id = quote.tenant_id
     tenant = await session.get(Tenant, tenant_id)
     contact = await session.get(Contact, quote.contact_id) if quote.contact_id else None
     company = (

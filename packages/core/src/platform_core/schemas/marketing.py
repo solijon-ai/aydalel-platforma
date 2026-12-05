@@ -29,6 +29,7 @@ class ContentItemIn(In):
     assignee_id: UUID | None = None
     collab_partner_id: UUID | None = None
     script_id: UUID | None = None
+    duration_sec: int | None = Field(default=None, ge=1, le=7200)
 
 
 class ContentStatsIn(In):
@@ -44,6 +45,9 @@ class ContentStatsIn(In):
     saves: int = Field(default=0, ge=0)
     profile_visits: int = Field(default=0, ge=0)
     direct_messages: int = Field(default=0, ge=0)
+    avg_watch_time_ms: int | None = Field(default=None, ge=0)
+    total_watch_time_ms: int | None = Field(default=None, ge=0)
+    skip_rate: Percent | None = None
 
 
 class ContentScriptIn(In):
@@ -135,8 +139,18 @@ class ContentRowOut(BaseModel):
     kind: str
     hook_text: str | None
     views: int
+    reach: int = 0
+    shares: int = 0
+    saves: int = 0
     direct_messages: int
+    # 3 s ushlab qolish (%) = 100 − reels_skip_rate (yoki qo'lda kiritilgan qiymat).
     retention_3s: Decimal | None
+    # Oxirigacha ko'rish (%) — Graph API bermaydi, qo'lda (Instagram ilovasidagi statistika).
+    completion_rate: Decimal | None = None
+    # O'rtacha ko'rish vaqti (s) — `ig_reels_avg_watch_time`.
+    avg_watch_time_sec: Decimal | None = None
+    # O'rtacha ko'rilgan ulush (%) = o'rtacha ko'rish vaqti / video davomiyligi (taxminiy).
+    avg_view_pct: Decimal | None = None
     leads: int
     won: int
     revenue: Decimal

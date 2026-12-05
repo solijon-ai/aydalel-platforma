@@ -4,9 +4,9 @@ from dataclasses import asdict
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request
 
-from platform_api.deps import SessionDep, require_permission
+from platform_api.deps import SessionDep, page_limit, require_permission, track_rows
 from platform_api.schemas import AuditEntryOut, AuditPage
 from platform_core.rbac import Principal, Scope
 from platform_core.services import audit
@@ -16,6 +16,7 @@ router = APIRouter(prefix="/audit", tags=["audit"])
 
 @router.get("", response_model=AuditPage)
 async def list_audit(
+    request: Request,
     session: SessionDep,
     principal: Annotated[Principal, Depends(require_permission("audit.read", Scope.ALL))],
     cursor: UUID | None = None,
@@ -29,9 +30,10 @@ async def list_audit(
         session,
         principal,
         cursor=cursor,
-        limit=limit,
+        limit=page_limit(limit),
         action=action,
         object_type=object_type,
         object_id=object_id,
     )
+    await track_rows(request, principal, len(entries))
     return AuditPage(items=[AuditEntryOut(**asdict(e)) for e in entries], next_cursor=next_cursor)

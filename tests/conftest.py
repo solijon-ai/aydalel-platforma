@@ -25,7 +25,8 @@ def _setting(name: str) -> str:
 
 
 def _test_database(url: str) -> str:
-    return url.rsplit("/", 1)[0] + "/platform_test"
+    # TEST_DB_NAME — parallel ishlash uchun alohida test bazasi (standart: platform_test)
+    return url.rsplit("/", 1)[0] + "/" + os.environ.get("TEST_DB_NAME", "platform_test")
 
 
 # Sozlamalar import qilinishidan OLDIN o'rnatiladi.

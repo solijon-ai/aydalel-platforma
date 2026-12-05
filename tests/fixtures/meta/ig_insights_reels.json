@@ -1,0 +1,11 @@
+{
+  "data": [
+    {"name": "views", "period": "lifetime", "values": [{"value": 12000}], "title": "Views", "id": "17900000000000001/insights/views/lifetime"},
+    {"name": "reach", "period": "lifetime", "values": [{"value": 9100}], "title": "Accounts reached", "id": "17900000000000001/insights/reach/lifetime"},
+    {"name": "saved", "period": "lifetime", "values": [{"value": 140}], "title": "Saved", "id": "17900000000000001/insights/saved/lifetime"},
+    {"name": "shares", "period": "lifetime", "values": [{"value": 85}], "title": "Shares", "id": "17900000000000001/insights/shares/lifetime"},
+    {"name": "ig_reels_avg_watch_time", "period": "lifetime", "values": [{"value": 6400}], "title": "Average watch time", "id": "17900000000000001/insights/ig_reels_avg_watch_time/lifetime"},
+    {"name": "ig_reels_video_view_total_time", "period": "lifetime", "values": [{"value": 76800000}], "title": "Total watch time", "id": "17900000000000001/insights/ig_reels_video_view_total_time/lifetime"},
+    {"name": "reels_skip_rate", "period": "lifetime", "values": [{"value": 42.5}], "title": "Skip rate", "id": "17900000000000001/insights/reels_skip_rate/lifetime"}
+  ]
+}

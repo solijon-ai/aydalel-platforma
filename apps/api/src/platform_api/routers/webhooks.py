@@ -25,7 +25,14 @@ from platform_core.config import get_settings
 from platform_core.db.session import db_context
 from platform_core.errors import AuthError, NotFound
 from platform_core.models.inbox import Channel
-from platform_core.services import inbox, integrations, platform_settings, staff_bot, webhooks
+from platform_core.services import (
+    client_cabinet,
+    inbox,
+    integrations,
+    platform_settings,
+    staff_bot,
+    webhooks,
+)
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/webhooks", tags=["webhooks"])
@@ -75,6 +82,13 @@ async def telegram_client_bot(
         )
         if event_id is None:
             return {"ok": True}
+        if client_cabinet.is_cabinet_update(update):
+            # Mijoz kabineti (/orders, /docs, /debt, /repeat, /manager va tugmalar) — 7.18.
+            replies = await client_cabinet.handle_update(session, tenant_id, channel, update)
+            await _deliver_client(token, replies)
+            await integrations.record_success(session, integration)
+            await webhooks.finish(session, event_id)
+            return {"ok": True}
         inbound = telegram.parse_update(update)
         if inbound is None:
             await webhooks.finish(session, event_id, status="ignored")
@@ -83,6 +97,15 @@ async def telegram_client_bot(
         await integrations.record_success(session, integration)
         await webhooks.finish(session, event_id)
     return {"ok": True}
+
+
+async def _deliver_client(token: str, replies: list[staff_bot.BotReply]) -> None:
+    bot = telegram.TelegramBot(token)
+    for reply in replies:
+        try:
+            await bot.deliver(reply)
+        except ConnectorError:
+            logger.warning("mijozlar boti javobi yuborilmadi")
 
 
 @router.post("/staff-bot", openapi_extra=PUBLIC, status_code=200)

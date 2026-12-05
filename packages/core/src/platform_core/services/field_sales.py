@@ -14,7 +14,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from platform_core import resources
-from platform_core.errors import PermissionDenied
+from platform_core.errors import PermissionDenied, ValidationFailed
 from platform_core.models import Tenant
 from platform_core.models.crm import Deal, Task
 from platform_core.models.sales import SiteObject, Visit
@@ -38,6 +38,42 @@ SITE_OBJECTS = resources.register(
     )
 )
 
+
+async def _resolve_location(
+    session: AsyncSession, principal: Principal, data: dict[str, Any], existing: Visit | None
+) -> dict[str, Any]:
+    """Tashrif joylashuvi manbasi (gps | object | none). `object` bo'lsa koordinata mijoz
+    yuborganidan emas, tanlangan obyekt yozuvidan olinadi (soxtalashtirib bo'lmaydi)."""
+    keys = ("location_source", "lat", "lng", "site_object_id")
+    if existing is not None and not any(k in data for k in keys):
+        return data
+    merged = {
+        k: data[k] if k in data else (getattr(existing, k) if existing is not None else None)
+        for k in keys
+    }
+    source = data.get("location_source")
+    if source is None:
+        if "lat" in data or "lng" in data or existing is None:
+            has_gps = merged["lat"] is not None and merged["lng"] is not None
+            source = "gps" if has_gps else ("object" if merged["site_object_id"] else "none")
+        else:
+            source = existing.location_source
+    if source == "gps":
+        if merged["lat"] is None or merged["lng"] is None:
+            raise ValidationFailed("visits.gps_required")
+    elif source == "object":
+        if merged["site_object_id"] is None:
+            raise ValidationFailed("visits.object_required")
+        site = await resources.load(session, principal, SITE_OBJECTS, merged["site_object_id"])
+        data["lat"], data["lng"] = site.lat, site.lng
+        data["accuracy_m"] = None
+    else:
+        data["lat"] = data["lng"] = None
+        data["accuracy_m"] = None
+    data["location_source"] = source
+    return data
+
+
 VISITS = resources.register(
     resources.ResourceSpec(
         key="visits",
@@ -53,6 +89,7 @@ VISITS = resources.register(
         readonly={"membership_id": UUID},
         creatable=False,
         immutable=("client_ref",),
+        before_save=_resolve_location,
     )
 )
 
@@ -81,6 +118,7 @@ async def record_visit(
         if existing.membership_id != principal.membership_id:
             raise PermissionDenied()
         return existing, False
+    data = await _resolve_location(session, principal, data, None)
     deal = None
     if data.get("deal_id"):
         deal = await deals.load_deal(session, principal, data["deal_id"])
@@ -240,7 +278,11 @@ async def _visit_timeline(
             object_type="visit",
             object_id=v.id,
             title=v.notes or v.result,
-            data={"lat": str(v.lat), "lng": str(v.lng)},
+            data={
+                "lat": str(v.lat) if v.lat is not None else None,
+                "lng": str(v.lng) if v.lng is not None else None,
+                "location_source": v.location_source,
+            },
         )
         for v in rows
     ]

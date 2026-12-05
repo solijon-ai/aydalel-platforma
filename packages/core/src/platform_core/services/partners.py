@@ -29,7 +29,7 @@ from platform_core.money import ZERO, q2
 from platform_core.rbac import Principal
 from platform_core.schemas.marketing import PartnerIn, ReferralIn
 from platform_core.services import audit, deals, fx, outbox, settings
-from platform_core.timeutil import tenant_today, tenant_today_for
+from platform_core.timeutil import local_date, tenant_today, tenant_today_for
 
 _PREFIX = {
     "master": "U",
@@ -187,7 +187,7 @@ async def _accrue(session: AsyncSession, deal: Deal) -> None:
     assert tenant is not None  # noqa: S101
     config = await settings.get_settings_for(session, deal.tenant_id)
     per_unit = Decimal(str(config["points_per_unit"]))
-    day = (deal.won_at or deal.created_at).date()
+    day = local_date(deal.won_at or deal.created_at, tenant.timezone)
     if config["points_unit"] == "amount":
         amount_base = await BaseConverter(session, tenant)(deal.amount, deal.currency, day)
         points = int((amount_base * per_unit).to_integral_value(rounding=ROUND_FLOOR))

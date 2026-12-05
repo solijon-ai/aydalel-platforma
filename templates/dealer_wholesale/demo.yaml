@@ -73,6 +73,18 @@ products:
     prices: {cash_usd: "0.45", wholesale: "0.40", transfer_uzs: "6000.00"}
     cost: "0.28"
     stock: [{batch_code: "SHB-2611", location: "Hovli", quantity: "42000"}]
+  # "Mening mebelim" materiallari ulangan SKU'lar. Narx — DEMO uchun shartli (haqiqiy emas), saytda
+  # ko'rinmaydi (is_public: false), faqat mebel kalkulyatori uchun.
+  - sku: LDSP-16
+    name: {uz: "LDSP 16 mm, list (demo narx)", ru: "ЛДСП 16 мм, лист (демо-цена)", en: "Chipboard 16 mm, sheet (demo price)"}
+    unit_code: pcs
+    is_public: false
+    prices: {cash_usd: "10.00"}
+  - sku: FANERA-4
+    name: {uz: "Fanera 4 mm, list (demo narx)", ru: "Фанера 4 мм, лист (демо-цена)", en: "Plywood 4 mm, sheet (demo price)"}
+    unit_code: pcs
+    is_public: false
+    prices: {cash_usd: "5.00"}
 
 ad_campaigns:
   - {key: ig_main, platform: meta, name: "Instagram — granit plitka (Navoiy)", utm_campaign: ig_granit, daily_spend: "18.00", daily_clicks: 140}
@@ -161,3 +173,10 @@ records:
     - {platform: instagram, account_ref: "aydalel_demo", kind: before_after, hook_text: "Hovli 3 kunda qanday o'zgardi?", status: published, published_at: "-8d@18:00"}
     - {platform: instagram, account_ref: "aydalel_demo", kind: expert, hook_text: "Granit qalinligini qanday tanlash kerak", status: planned, planned_on: "+3d"}
 
+  # Modulli uylar (7.18): narx va shartlar — namuna uchun to'qima (demo), haqiqiy narx emas.
+  house-types:
+    - {code: demo-house-1, name: {uz: "Modulli uy A (demo)", ru: "Модульный дом A (демо)", en: "Modular house A (demo)"}, area_m2: "60", rooms: 2, floors: 1, base_price: "10000.00", currency: USD, options: [{code: terrace, name: {uz: "Ayvon (demo)", ru: "Терраса (демо)", en: "Terrace (demo)"}, price: "1000.00"}, {code: heating, name: {uz: "Isitish (demo)", ru: "Отопление (демо)", en: "Heating (demo)"}, price: "500.00"}]}
+    - {code: demo-house-2, name: {uz: "Modulli uy B (demo)", ru: "Модульный дом B (демо)", en: "Modular house B (demo)"}, area_m2: "110", rooms: 4, floors: 2, base_price: "20000.00", currency: USD, options: [{code: terrace, name: {uz: "Ayvon (demo)", ru: "Терраса (демо)", en: "Terrace (demo)"}, price: "1500.00"}]}
+  house-plans:
+    - {code: demo-cash, name: {uz: "To'liq to'lov (demo)", ru: "Полная оплата (демо)", en: "Full payment (demo)"}, months: 0}
+    - {code: demo-12m, name: {uz: "12 oy (demo)", ru: "12 месяцев (демо)", en: "12 months (demo)"}, months: 12, down_payment_pct: "30", markup_pct: "10"}

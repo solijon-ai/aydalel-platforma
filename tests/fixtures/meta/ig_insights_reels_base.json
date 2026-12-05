@@ -1,0 +1,8 @@
+{
+  "data": [
+    {"name": "views", "period": "lifetime", "values": [{"value": 150}]},
+    {"name": "reach", "period": "lifetime", "values": [{"value": 140}]},
+    {"name": "saved", "period": "lifetime", "values": [{"value": 1}]},
+    {"name": "shares", "period": "lifetime", "values": [{"value": 0}]}
+  ]
+}

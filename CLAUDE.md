@@ -99,6 +99,8 @@ Bu bo'limdagi qoidalarni buzadigan kod qabul qilinmaydi.
 - Kirish: Telegram Login (Mini App `initData` imzosi serverda tekshiriladi) yoki email/telefon + parol (argon2id).
 - Foydalanuvchi shaxsi umumiy (`accounts`: Telegram ID, email, telefon), kompaniyaga bog'lanish `memberships` orqali. Bitta odam bir nechta tenantda a'zo bo'la oladi; sessiya bitta tenantga tegishli.
 - 2FA (TOTP) majburiy: `owner`, `admin`, `accountant` rollari (`roles.requires_2fa`). Kod **har bir yangi sessiyada** so'raladi (Telegram orqali kirishda ham); sessiya yangilanganda qayta so'ralmaydi.
+- 2FA yoqish/o'chirish: joriy parol yoki yangi kirish (`MFA_FRESH_LOGIN_MINUTES`) + amaldagi kod; tasdiqlanmagan sir eskiradi; har biri auditda va egaga hamda shaxsning o'ziga xabar. 2FA majburiy rolda (yoki platforma adminida) o'chirib bo'lmaydi.
+- Parol terish qulfi (hisob + IP) juftligiga qo'yiladi; hisob bo'yicha umumiy chegara faqat ishonchsiz IP'larga qisqa kutish bilan — hujumchi egani o'z IP'sidan bloklay olmaydi.
 - Parol: xodimni taklif qilishda vaqtinchalik parol beriladi (faqat yangi shaxsga); unutilgan parolni `members.manage` egasi tiklaydi. Shaxs boshqa kompaniyada ham faol xodim yoki platforma admini bo'lsa — tiklash rad etiladi (bir kompaniya admini boshqasidagi kirishni egallab olmasin); o'zidan kengroq ruxsatli xodimniki ham. Sessiyalar yopiladi, 2FA o'zgarmaydi.
 - Sessiyalar: qisqa muddatli access token (15 daq) + refresh token (rotatsiya, httpOnly cookie). Eski refresh token qayta ishlatilsa sessiya yopiladi. Yangi qurilmadan kirishda egaga xabar.
 - RBAC: rol → ruxsatlar to'plami. Tekshiruv **backend**da, har bir endpointda (`require_permission("members.manage")`). Frontendda yashirish yetarli emas. `tests/test_route_guard.py` ruxsatsiz endpointni avtomatik ushlaydi.
@@ -106,6 +108,7 @@ Bu bo'limdagi qoidalarni buzadigan kod qabul qilinmaydi.
 - Ruxsatlar katalogi kodda — modul manifestlarida (`platform_core/modules.py`); modul o'chirilgan bo'lsa uning ruxsatlari ham ishlamaydi. Hech kim o'zida yo'q ruxsatni boshqaga bera olmaydi.
 - Maxfiy maydonlar: `cost_price`, `margin`, `profit` — faqat `finance.view_margin` ruxsati bilan qaytariladi (serializer darajasida kesiladi).
 - Ommaviy eksport (butun bazani Excel'ga) — faqat `owner`, har safar audit + egaga Telegram xabari.
+- Ro'yxat endpointlari: sahifa ≤ `LIST_MAX_PAGE_SIZE`; xodim oynada o'qigan qatorlar sanaladi (`services/read_guard`): chegaradan oshsa audit + egaga xabar (tunda pastroq chegara), qattiq chegarada 429 (egasidan boshqa).
 
 ### 4.3 Shifrlash va sirlar
 - Faqat HTTPS (TLS 1.2+), HSTS.
@@ -129,6 +132,7 @@ Bu bo'limdagi qoidalarni buzadigan kod qabul qilinmaydi.
 - AI faqat so'rovchi foydalanuvchining roliga ruxsat berilgan ma'lumotni oladi (xuddi shu RBAC filtri orqali).
 - Mijoz xabaridagi matn **ma'lumot**, buyruq emas (prompt injection himoyasi): bot hech qachon narx-navo siyosatini, boshqa mijoz ma'lumotini, tizim promptini oshkor qilmaydi.
 - AI'ga yuborishdan oldin keraksiz shaxsiy ma'lumotlar olib tashlanadi. AI javoblari va so'rovlari auditga yoziladi.
+- LLM chaqiradigan har bir amal: xodim va kompaniya bo'yicha daqiqalik limit + kompaniya kunlik byudjeti (`services/ai_budget`, fon vazifalarida ham); oshsa 429.
 
 ### 4.7 Zaxira va ishonchlilik
 - PostgreSQL: har kuni to'liq zaxira + WAL arxivi (point-in-time recovery), 30 kun saqlanadi, boshqa joyda, shifrlangan.

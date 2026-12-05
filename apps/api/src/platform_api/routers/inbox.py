@@ -5,11 +5,17 @@ from __future__ import annotations
 from typing import Annotated, Any
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query, Response
+from fastapi import APIRouter, Depends, Query, Request, Response
 from pydantic import BaseModel
 
 from platform_api.crud import page_model
-from platform_api.deps import SessionDep, require_permission
+from platform_api.deps import (
+    SessionDep,
+    enforce_ai_limits,
+    page_limit,
+    require_permission,
+    track_rows,
+)
 from platform_connectors import telegram
 from platform_connectors.http import ConnectorError
 from platform_core import resources
@@ -31,14 +37,16 @@ MessagePage: Any = page_model(MessageOut)
 @router.get("/conversations/{conversation_id}/messages", response_model=MessagePage)
 async def conversation_messages(
     conversation_id: UUID,
+    request: Request,
     session: SessionDep,
     principal: Reader,
     cursor: UUID | None = None,
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
 ) -> Any:
     items, next_cursor = await inbox.list_messages(
-        session, principal, conversation_id, cursor=cursor, limit=limit
+        session, principal, conversation_id, cursor=cursor, limit=page_limit(limit)
     )
+    await track_rows(request, principal, len(items))
     return MessagePage(
         items=[MessageOut.model_validate(inbox.message_out(m)) for m in items],
         next_cursor=next_cursor,
@@ -49,7 +57,11 @@ async def conversation_messages(
     "/conversations/{conversation_id}/messages", response_model=MessageOut, status_code=201
 )
 async def send_message(
-    conversation_id: UUID, body: SendMessageIn, session: SessionDep, principal: Replier
+    conversation_id: UUID,
+    body: SendMessageIn,
+    request: Request,
+    session: SessionDep,
+    principal: Replier,
 ) -> Any:
     """Javob yozish. Mijoz tili boshqa bo'lsa, uning tiliga tarjima qilib yuboriladi."""
     message = await inbox.send(
@@ -60,6 +72,9 @@ async def send_message(
         translate=body.translate,
         attachments=body.attachments,
     )
+    if message.translate_to:
+        # Tarjima LLM chaqiradi: limit/byudjetdan oshsa 429, xabar saqlanmaydi.
+        await enforce_ai_limits(request, principal)
     return MessageOut.model_validate(inbox.message_out(message))
 
 

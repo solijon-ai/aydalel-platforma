@@ -4,10 +4,10 @@ from dataclasses import asdict
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request
 from pydantic import BaseModel
 
-from platform_api.deps import SessionDep, require_permission
+from platform_api.deps import SessionDep, page_limit, require_permission, track_rows
 from platform_api.schemas import (
     MemberCreateIn,
     MemberOut,
@@ -36,13 +36,17 @@ def _lookup(body: MemberCreateIn) -> AccountLookup:
 
 @router.get("", response_model=MemberPage)
 async def list_members(
+    request: Request,
     session: SessionDep,
     principal: Reader,
     cursor: UUID | None = None,
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
 ) -> MemberPage:
     """Xodimlar ro'yxati. Doira ruxsatga bog'liq: o'zi, jamoasi yoki hamma."""
-    items, next_cursor = await members.list_members(session, principal, cursor=cursor, limit=limit)
+    items, next_cursor = await members.list_members(
+        session, principal, cursor=cursor, limit=page_limit(limit)
+    )
+    await track_rows(request, principal, len(items))
     return MemberPage(items=[MemberOut(**asdict(m)) for m in items], next_cursor=next_cursor)
 
 

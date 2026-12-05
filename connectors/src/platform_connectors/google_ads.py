@@ -15,7 +15,10 @@ from platform_connectors import http
 from platform_connectors.meta import AdSpendRow
 
 TOKEN_URL = "https://oauth2.googleapis.com/token"  # noqa: S105 - manzil, sir emas
-API = "https://googleads.googleapis.com/v17"
+# Google Ads API versiyasi — bitta joyda. v17 o'chirilgan (sunset); v26 — 2026-10-14 chiqqan,
+# 2027-noyabrgacha qo'llanadi (developers.google.com/google-ads/api/docs/sunset-dates).
+API_VERSION = "v26"
+API = f"https://googleads.googleapis.com/{API_VERSION}"
 PROVIDER = "google_ads"
 
 

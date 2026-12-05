@@ -30,6 +30,7 @@ optional_modules:
   - sales_method
   - stone_tools
   - modular_houses
+  - furniture
 
 settings:
   phone_country_code: "998"
@@ -65,6 +66,16 @@ settings:
     seller: { address: "Navoiy viloyati, Karmana" }
   # Obyekt bosqichlari: retention keyingi bosqich uchun taklif beradi (7.16).
   object_stages: [floor, stairs, facade, landscaping]
+  # "Mening mebelim": list hisobi parametrlari (taxminiy). Narx — materiallarda / katalogda.
+  furniture:
+    waste_pct: 10
+    kerf_mm: 4
+    trim_mm: 10
+    edge_price_per_m: null
+    labour_pct: 0
+    rounding: 1
+    payment_methods: [cash, uzum_nasiya, alif_nasiya]
+    task_due_minutes: 15
 
 roles:
   - code: owner
@@ -111,6 +122,8 @@ roles:
       - code: export.read
       - code: credit.read
       - code: ai.use
+      - code: furniture.read
+      - code: furniture.manage
 
   - code: manager
     name: { uz: Menejer, ru: Менеджер, en: Sales manager }
@@ -140,6 +153,7 @@ roles:
       - { code: radar.read }
       - code: stone_tools.use
       - code: houses.read
+      - { code: furniture.read, scope: own }
       - code: ai.use
 
   - code: marketer
@@ -351,6 +365,77 @@ seed:
           title_key: notify.deal_lost
           text: "{title}"
 
+    # Vaqtga bog'liq qoidalar (CLAUDE.md 6): daqiqa/kun shu yerda, tenant sozlamada o'zgartiradi.
+    # `{ setting: kalit, times: N }` — qoida qo'shilayotgan paytdagi tenant sozlamasidan olinadi.
+    - code: rethink_reminder
+      name: "\"O'ylab ko'raman\" — eslatma"
+      trigger: manual.deal_rethink
+      actions:
+        - type: create_task
+          kind: follow_up
+          due_in_minutes: { setting: rethink_reminder_days, times: 1440 }
+    - code: speed_to_lead_warn
+      name: Yangi so'rov javobsiz — menejerga ogohlantirish
+      trigger: schedule.deal_no_contact
+      conditions:
+        - { field: minutes_waiting, op: gte, value: { setting: speed_to_lead_warn_minutes } }
+        - { field: minutes_waiting, op: lt, value: { setting: speed_to_lead_escalate_minutes } }
+      actions:
+        - type: notify
+          to: owner
+          kind: sales.speed_1
+          title_key: notify.speed_to_lead_1
+          params: { title: "{title}", minutes: "{minutes_waiting}" }
+          link: "/deals/{id}"
+    - code: speed_to_lead_escalate
+      name: Yangi so'rov javobsiz — rahbarga
+      trigger: schedule.deal_no_contact
+      conditions:
+        - { field: minutes_waiting, op: gte, value: { setting: speed_to_lead_escalate_minutes } }
+      actions:
+        - type: notify
+          to: manager_of_owner
+          fallback: role:owner
+          kind: sales.speed_2
+          title_key: notify.speed_to_lead_2
+          params: { title: "{title}", minutes: "{minutes_waiting}" }
+          link: "/deals/{id}"
+    - code: inbox_sla_warn
+      name: Mijoz xabari javobsiz (SLA) — mas'ulga
+      trigger: schedule.conversation_unanswered
+      conditions:
+        - { field: minutes_waiting, op: gte, value: { setting: sla_minutes } }
+        - { field: minutes_waiting, op: lt, value: { setting: sla_minutes, times: 2 } }
+      actions:
+        - type: notify
+          to: assignee
+          kind: inbox.sla_1
+          title_key: notify.inbox_sla_1
+          params: { minutes: "{minutes_waiting}" }
+          link: "/inbox/{id}"
+    - code: inbox_sla_escalate
+      name: Mijoz xabari javobsiz (2 × SLA) — rahbar va egaga
+      trigger: schedule.conversation_unanswered
+      conditions:
+        - { field: minutes_waiting, op: gte, value: { setting: sla_minutes, times: 2 } }
+      actions:
+        - type: notify
+          to: [assignee, manager_of_owner, "role:owner"]
+          kind: inbox.sla_2
+          title_key: notify.inbox_sla_2
+          params: { minutes: "{minutes_waiting}" }
+          link: "/inbox/{id}"
+    - code: retention_at_risk
+      name: Mijoz xavf ostida — menejerga vazifa
+      trigger: retention.at_risk
+      actions:
+        - type: create_task
+          kind: retention
+          assignee: owner
+          due_in_minutes: 1440
+          title: { uz: "Xavf ostida: {full_name} (oxirgi xarid {last_order_date})", ru: "Под угрозой ухода: {full_name} (последняя покупка {last_order_date})", en: "At risk: {full_name} (last purchase {last_order_date})" }
+          description_key: retention.task_hint
+
   expense_categories:
     - { code: ads, name: { uz: Reklama, ru: Реклама, en: Advertising }, kind: ads }
     - { code: field_sales, name: { uz: Dala savdosi, ru: Полевые продажи, en: Field sales }, kind: acquisition }
@@ -538,3 +623,112 @@ seed:
       keywords: [granit, bruschatka, bordyur, plitka, obodonlashtirish, trotuar, гранит, брусчатка, бордюр, плитка, благоустройство, тротуар]
       exclude_keywords: [keramik, кафель, ламинат]
       regions: []
+
+  # --- "Mening mebelim" (furniture moduli) ---
+  # Narx bu yerda YO'Q (price: null): haqiqiy narxni xodim kiritadi — yoki materialga, yoki
+  # katalogda shu SKU'li mahsulot ochib narx turiga (narx tarixi bilan). Narx yo'q bo'lsa saytda
+  # listlar soni ko'rinadi, narx — "menejer aytadi". O'lchamlar — standart list formatlari.
+  furniture_materials:
+    - { code: ldsp16, name: { uz: "LDSP 16 mm", ru: "ЛДСП 16 мм", en: "Laminated chipboard 16 mm", tr: "Melamin yonga levha 16 mm", zh: "三聚氰胺刨花板 16 毫米" }, kind: ldsp, length_mm: 2750, width_mm: 1830, thickness_mm: 16, product_sku: LDSP-16 }
+    - { code: fanera4, name: { uz: "Fanera 4 mm", ru: "Фанера 4 мм", en: "Plywood 4 mm", tr: "Kontrplak 4 mm", zh: "胶合板 4 毫米" }, kind: plywood, length_mm: 2440, width_mm: 1220, thickness_mm: 4, product_sku: FANERA-4 }
+
+  # Shablonlar — namuna: tenant panelda o'zgartiradi. O'lchamlar mm. Formulada: L, H, D (mijoz
+  # tanlaydi), T (asosiy plita qalinligi), `variables` dagi nomlar; kromkada w, h (detal o'lchami).
+  furniture_templates:
+    - code: wardrobe_2door
+      kind: wardrobe
+      name: { uz: "Ikki eshikli shkaf", ru: "Шкаф с двумя дверями", en: "Two-door wardrobe", tr: "İki kapılı gardırop", zh: "双门衣柜" }
+      description: { uz: "Tokcha, sokol va orqa devor (fanera) bilan.", ru: "С полками, цоколем и задней стенкой (фанера).", en: "With shelves, plinth and plywood back panel." }
+      main_material: ldsp16
+      params:
+        L: { min: 800, max: 2000, default: 1200, step: 10 }
+        H: { min: 1600, max: 2600, default: 2200, step: 10 }
+        D: { min: 400, max: 650, default: 600, step: 10 }
+      variables:
+        - { name: plinth, expr: "80" }
+        - { name: shelves, expr: "max(1, floor((H - plinth - 2*T) / 400) - 1)" }
+        - { name: backs, expr: "ceil((H - 4) / 1190)" }
+      parts:
+        - { code: side, role: side, name: { uz: Yon devor, ru: Боковина, en: Side panel }, material: ldsp16, w: "D", h: "H", count: "2", edge: "h" }
+        - { code: top, role: top, name: { uz: Tom, ru: Крыша, en: Top }, material: ldsp16, w: "L - 2*T", h: "D", edge: "w" }
+        - { code: bottom, role: bottom, name: { uz: Tag, ru: Дно, en: Bottom }, material: ldsp16, w: "L - 2*T", h: "D", edge: "w" }
+        - { code: plinth, role: plinth, name: { uz: Sokol, ru: Цоколь, en: Plinth }, material: ldsp16, w: "L - 2*T", h: "plinth", edge: "w" }
+        - { code: shelf, role: shelf, name: { uz: Tokcha, ru: Полка, en: Shelf }, material: ldsp16, w: "L - 2*T", h: "D - 20", count: "shelves", edge: "w" }
+        - { code: door, role: door, name: { uz: Eshik, ru: Дверь, en: Door }, material: ldsp16, w: "(L - 6) / 2", h: "H - plinth - 4", count: "2", edge: "2*w + 2*h" }
+        - { code: back, role: back, name: { uz: Orqa devor, ru: Задняя стенка, en: Back panel }, material: fanera4, w: "L - 4", h: "(H - 4) / backs", count: "backs" }
+      styles:
+        - { code: modern, name: { uz: Zamonaviy, ru: Современный, en: Modern, tr: Modern, zh: 现代 } }
+        - { code: classic, name: { uz: Klassik, ru: Классика, en: Classic, tr: Klasik, zh: 古典 } }
+        - { code: loft, name: { uz: Loft, ru: Лофт, en: Loft, tr: Loft, zh: 工业风 } }
+
+    - code: kitchen_lower
+      kind: kitchen
+      name: { uz: "Oshxona — pastki modul", ru: "Кухня — нижний модуль", en: "Kitchen base unit", tr: "Mutfak alt modülü", zh: "厨房地柜" }
+      description: { uz: "Stoleshnitsasiz korpus: tokcha, ikki planka, eshik(lar).", ru: "Корпус без столешницы: полка, две планки, фасад(ы).", en: "Carcass without worktop: shelf, two rails, door(s)." }
+      main_material: ldsp16
+      params:
+        L: { min: 300, max: 1200, default: 600, step: 10 }
+        H: { min: 700, max: 900, default: 820, step: 10 }
+        D: { min: 450, max: 600, default: 560, step: 10 }
+      variables:
+        - { name: doors, expr: "1 if L <= 500 else 2" }
+      parts:
+        - { code: side, role: side, name: { uz: Yon devor, ru: Боковина, en: Side panel }, material: ldsp16, w: "D", h: "H", count: "2", edge: "h" }
+        - { code: bottom, role: bottom, name: { uz: Tag, ru: Дно, en: Bottom }, material: ldsp16, w: "L - 2*T", h: "D", edge: "w" }
+        - { code: rail, role: rail, name: { uz: Planka, ru: Планка, en: Rail }, material: ldsp16, w: "L - 2*T", h: "100", count: "2" }
+        - { code: shelf, role: shelf, name: { uz: Tokcha, ru: Полка, en: Shelf }, material: ldsp16, w: "L - 2*T", h: "D - 50", edge: "w" }
+        - { code: door, role: door, name: { uz: Eshik, ru: Фасад, en: Door }, material: ldsp16, w: "(L - 2*doors) / doors", h: "H - 4", count: "doors", edge: "2*w + 2*h" }
+        - { code: back, role: back, name: { uz: Orqa devor, ru: Задняя стенка, en: Back panel }, material: fanera4, w: "L - 4", h: "H - 4" }
+      styles:
+        - { code: modern, name: { uz: Zamonaviy, ru: Современный, en: Modern, tr: Modern, zh: 现代 } }
+        - { code: classic, name: { uz: Klassik, ru: Классика, en: Classic, tr: Klasik, zh: 古典 } }
+
+    - code: kitchen_upper
+      kind: kitchen
+      name: { uz: "Oshxona — yuqori modul", ru: "Кухня — верхний модуль", en: "Kitchen wall unit", tr: "Mutfak üst modülü", zh: "厨房吊柜" }
+      main_material: ldsp16
+      params:
+        L: { min: 300, max: 1200, default: 600, step: 10 }
+        H: { min: 300, max: 1000, default: 720, step: 10 }
+        D: { min: 250, max: 400, default: 300, step: 10 }
+      variables:
+        - { name: doors, expr: "1 if L <= 500 else 2" }
+      parts:
+        - { code: side, role: side, name: { uz: Yon devor, ru: Боковина, en: Side panel }, material: ldsp16, w: "D", h: "H", count: "2", edge: "h" }
+        - { code: top, role: top, name: { uz: Tom, ru: Крыша, en: Top }, material: ldsp16, w: "L - 2*T", h: "D", edge: "w" }
+        - { code: bottom, role: bottom, name: { uz: Tag, ru: Дно, en: Bottom }, material: ldsp16, w: "L - 2*T", h: "D", edge: "w" }
+        - { code: shelf, role: shelf, name: { uz: Tokcha, ru: Полка, en: Shelf }, material: ldsp16, w: "L - 2*T", h: "D - 20", count: "1 if H < 600 else 2", edge: "w" }
+        - { code: door, role: door, name: { uz: Eshik, ru: Фасад, en: Door }, material: ldsp16, w: "(L - 2*doors) / doors", h: "H - 4", count: "doors", edge: "2*w + 2*h" }
+        - { code: back, role: back, name: { uz: Orqa devor, ru: Задняя стенка, en: Back panel }, material: fanera4, w: "L - 4", h: "H - 4" }
+      styles:
+        - { code: modern, name: { uz: Zamonaviy, ru: Современный, en: Modern, tr: Modern, zh: 现代 } }
+        - { code: classic, name: { uz: Klassik, ru: Классика, en: Classic, tr: Klasik, zh: 古典 } }
+
+    - code: table
+      kind: table
+      name: { uz: "Stol", ru: "Стол", en: "Table", tr: "Masa", zh: "桌子" }
+      description: { uz: "Panel oyoqli stol: stol usti, ikki yon oyoq, tsarga.", ru: "Стол на панельных опорах: столешница, две боковины, царга.", en: "Panel-leg table: top, two side legs, apron." }
+      main_material: ldsp16
+      params:
+        L: { min: 600, max: 2000, default: 1200, step: 10 }
+        H: { min: 700, max: 780, default: 750, step: 5 }
+        D: { min: 500, max: 1000, default: 700, step: 10 }
+      parts:
+        - { code: top, role: worktop, name: { uz: Stol usti, ru: Столешница, en: Table top }, material: ldsp16, w: "L", h: "D", edge: "2*w + 2*h" }
+        - { code: leg, role: leg, name: { uz: Yon oyoq, ru: Боковая опора, en: Side leg }, material: ldsp16, w: "D - 60", h: "H - T", count: "2", edge: "2*h + w" }
+        - { code: apron, role: rail, name: { uz: Tsarga, ru: Царга, en: Apron }, material: ldsp16, w: "L - 2*T - 200", h: "120", edge: "w" }
+      styles:
+        - { code: modern, name: { uz: Zamonaviy, ru: Современный, en: Modern, tr: Modern, zh: 现代 } }
+        - { code: loft, name: { uz: Loft, ru: Лофт, en: Loft, tr: Loft, zh: 工业风 } }
+
+    # List mebel emas: hisob yo'q, narxni menejer aytadi (saytda "narx so'rov bo'yicha").
+    - code: sofa
+      kind: sofa
+      calc_mode: consult
+      name: { uz: "Divan", ru: "Диван", en: "Sofa", tr: "Kanepe", zh: "沙发" }
+      description: { uz: "Yumshoq mebel listlar bo'yicha hisoblanmaydi — menejer maslahat beradi.", ru: "Мягкая мебель не считается по листам — консультация менеджера.", en: "Upholstered furniture is not sheet-based — a manager will advise." }
+    - code: armchair
+      kind: armchair
+      calc_mode: consult
+      name: { uz: "Kreslo", ru: "Кресло", en: "Armchair", tr: "Koltuk", zh: "扶手椅" }
+      description: { uz: "Yumshoq mebel listlar bo'yicha hisoblanmaydi — menejer maslahat beradi.", ru: "Мягкая мебель не считается по листам — консультация менеджера.", en: "Upholstered furniture is not sheet-based — a manager will advise." }

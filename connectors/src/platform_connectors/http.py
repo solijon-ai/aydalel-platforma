@@ -51,6 +51,7 @@ async def request(
     params: Mapping[str, Any] | None = None,
     json: Any = None,
     data: Any = None,
+    files: Any = None,
     headers: Mapping[str, str] | None = None,
     timeout: float = 20.0,  # noqa: ASYNC109 - httpx vaqt chegarasi
 ) -> httpx.Response:
@@ -59,7 +60,13 @@ async def request(
         try:
             async with client(timeout) as http:
                 response = await http.request(
-                    method, url, params=params, json=json, data=data, headers=headers
+                    method,
+                    url,
+                    params=params,
+                    json=json,
+                    data=data,
+                    files=files,
+                    headers=headers,
                 )
         except httpx.TransportError as exc:
             last_status = None

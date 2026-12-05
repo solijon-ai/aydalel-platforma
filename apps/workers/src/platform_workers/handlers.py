@@ -17,6 +17,7 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 import platform_core.domain  # noqa: F401 - domen obunachilari
+import platform_workers.furniture  # noqa: F401 - Nasiya arizalari (mebel)
 from platform_connectors import cbu, google_ads, meta, telegram, whatsapp
 from platform_connectors.http import ConnectorError
 from platform_core.config import get_settings
@@ -303,6 +304,115 @@ async def sync_content(session: AsyncSession, tenant_id: UUID) -> int:
     return count
 
 
+# --- Meta Custom Audiences: sotuv → marketing aylanmasi (7.16) ---
+
+
+class _MetaAudienceGateway:
+    """`ad_audiences.AudienceGateway` — Meta ulagichi orqali."""
+
+    def __init__(self, token: str, ad_account_id: str) -> None:
+        self._token = token
+        self._account = ad_account_id
+
+    async def create(self, name: str, description: str) -> str:
+        return await meta.create_custom_audience(
+            self._token, self._account, name=name, description=description
+        )
+
+    async def upload(
+        self, audience_id: str, rows: list[list[str]], *, session_id: int, replace: bool
+    ) -> int:
+        return await meta.upload_audience(
+            self._token, audience_id, rows, session_id=session_id, replace=replace
+        )
+
+    async def delete(self, audience_id: str) -> None:
+        await meta.delete_audience(self._token, audience_id)
+
+    async def lookalike(
+        self, origin_audience_id: str, *, name: str, country: str, ratio: Any
+    ) -> str:
+        return await meta.create_lookalike(
+            self._token,
+            self._account,
+            origin_audience_id=origin_audience_id,
+            name=name,
+            country=country,
+            ratio=ratio,
+        )
+
+
+async def _sync_audience(session: AsyncSession, audience: Any, *, force: bool) -> int:
+    from platform_core.services import ad_audiences
+
+    account = await session.get(AdAccount, audience.ad_account_id)
+    if (
+        account is None
+        or account.deleted_at is not None
+        or not account.active
+        or account.platform != "meta"
+        or account.integration_id is None
+    ):
+        await ad_audiences.mark_failed(session, audience, "no_ad_account")
+        return 0
+    integration = await session.get(Integration, account.integration_id)
+    if integration is None or integration.status == "disabled":
+        await ad_audiences.mark_failed(session, audience, "integration_disabled")
+        return 0
+    if not integration.settings.get("send_pii"):
+        # Mijozlar ro'yxatini Meta'ga yuborish — egasi huquqshunos bilan kelishib yoqadi.
+        await ad_audiences.mark_failed(session, audience, "pii_disabled")
+        return 0
+    token = meta.credentials(await integrations.secret_of(session, integration)).get(
+        "access_token", ""
+    )
+    try:
+        count = await ad_audiences.sync(
+            session,
+            audience,
+            _MetaAudienceGateway(token, account.external_id),
+            meta.audience_row,
+            meta.session_id_for,
+            force=force,
+        )
+    except ConnectorError as exc:
+        await ad_audiences.mark_failed(session, audience, exc.code)
+        await integrations.record_failure(session, integration, str(exc))
+        return 0
+    await integrations.record_success(session, integration)
+    return count
+
+
+async def sync_audiences(session: AsyncSession, tenant_id: UUID) -> int:
+    """Har kuni: `auto_sync` yoqilgan auditoriyalar (tarkib o'zgarmasa — so'rov yuborilmaydi)."""
+    from platform_core.services import ad_audiences
+
+    total = 0
+    for audience in await ad_audiences.active_for_sync(session, tenant_id):
+        total += await _sync_audience(session, audience, force=False)
+    return total
+
+
+@outbox.on("ad_audience.sync_requested")
+async def on_audience_sync_requested(session: AsyncSession, event: OutboxEvent) -> None:
+    from platform_core.models.ads import AdAudience
+
+    audience = await session.get(AdAudience, UUID(event.payload["id"]))
+    if audience is None or audience.deleted_at is not None:
+        return
+    await _sync_audience(session, audience, force=bool(event.payload.get("force")))
+
+
+@outbox.on("contact.unsubscribed")
+async def on_unsubscribed_resync_audiences(session: AsyncSession, event: OutboxEvent) -> None:
+    """Rozilik qaytarib olindi — Meta'dagi auditoriyalardan darhol chiqariladi (GDPR)."""
+    from platform_core.services import ad_audiences
+
+    for audience in await ad_audiences.active_for_sync(session, event.tenant_id, scheduled=False):
+        if audience.external_id:
+            await _sync_audience(session, audience, force=False)
+
+
 # --- Tender portallari (har 1–2 soatda, yumshoq tezlikda) va outbound xatlar ---
 
 
@@ -381,9 +491,14 @@ async def _complete(
 ) -> Any:
     from platform_connectors import llm
     from platform_core.services import ai as ai_service
+    from platform_core.services import ai_budget
 
     credentials = await ai_service.credentials(session, tenant_id)
     if credentials is None and llm._backend is None:
+        return None
+    if not await ai_budget.allowed(session, tenant_id):
+        # Kunlik AI byudjeti tugagan: LLM chaqirilmaydi (bot odamga o'tkazadi).
+        logger.warning("AI kunlik byudjeti tugadi", extra={"tenant_id": str(tenant_id)})
         return None
     key, model = credentials or ("", None)
     try:

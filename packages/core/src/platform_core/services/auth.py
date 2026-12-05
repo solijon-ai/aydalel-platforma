@@ -94,28 +94,78 @@ async def record_event(
     await _record_event(session, key, kind, account_id)
 
 
-async def _recent_failures(session: AsyncSession, key: str) -> int:
-    """Oxirgi muvaffaqiyatli kirishdan keyingi, oyna ichidagi muvaffaqiyatsiz urinishlar."""
-    settings = get_settings()
-    since = datetime.now(UTC) - timedelta(minutes=settings.login_failure_window_minutes)
-    kinds = (
-        await session.scalars(
-            select(AuthEvent.kind)
-            .where(
-                AuthEvent.lookup_hash == _lookup_hash(key),
-                AuthEvent.created_at >= since,
-                AuthEvent.kind.in_((*_FAILURE_KINDS, "login_ok")),
-            )
-            .order_by(AuthEvent.id.desc())
-            .limit(settings.login_max_failures * 4)
+@dataclass(frozen=True, slots=True)
+class _FailureStats:
+    ip_failures: int
+    account_failures: int
+    last_failure_at: datetime | None
+    trusted_ip: bool
+
+
+async def _failures_since_success(
+    session: AsyncSession, key: str, since: datetime, ip: str | None, *, by_ip: bool
+) -> tuple[int, datetime | None]:
+    """Oyna ichidagi, oxirgi muvaffaqiyatli kirishdan keyingi muvaffaqiyatsiz urinishlar.
+
+    `by_ip` — faqat shu IP'dan (va shu IP'dagi muvaffaqiyat hisoblagichni nolga qaytaradi).
+    """
+    lookup = _lookup_hash(key)
+    conditions = [AuthEvent.lookup_hash == lookup, AuthEvent.created_at >= since]
+    if by_ip:
+        conditions.append(AuthEvent.ip.is_(None) if ip is None else AuthEvent.ip == ip)
+    last_ok = await session.scalar(
+        select(AuthEvent.id)
+        .where(*conditions, AuthEvent.kind == "login_ok")
+        .order_by(AuthEvent.id.desc())
+        .limit(1)
+    )
+    failure_conditions = [*conditions, AuthEvent.kind.in_(_FAILURE_KINDS)]
+    if last_ok is not None:
+        failure_conditions.append(AuthEvent.id > last_ok)
+    count, last_at = (
+        await session.execute(
+            select(func.count(), func.max(AuthEvent.created_at)).where(*failure_conditions)
         )
-    ).all()
-    failures = 0
-    for kind in kinds:
-        if kind == "login_ok":
-            break
-        failures += 1
-    return failures
+    ).one()
+    return int(count), last_at
+
+
+async def _failure_stats(session: AsyncSession, key: str) -> _FailureStats:
+    settings = get_settings()
+    ip = get_request_context().ip
+    now = datetime.now(UTC)
+    since = now - timedelta(minutes=settings.login_failure_window_minutes)
+    ip_failures, _ = await _failures_since_success(session, key, since, ip, by_ip=True)
+    account_failures, last_at = await _failures_since_success(session, key, since, ip, by_ip=False)
+    trusted = False
+    if ip is not None:
+        trusted = (
+            await session.scalar(
+                select(AuthEvent.id)
+                .where(
+                    AuthEvent.lookup_hash == _lookup_hash(key),
+                    AuthEvent.kind == "login_ok",
+                    AuthEvent.ip == ip,
+                    AuthEvent.created_at >= now - timedelta(days=settings.login_trusted_ip_days),
+                )
+                .limit(1)
+            )
+        ) is not None
+    return _FailureStats(ip_failures, account_failures, last_at, trusted)
+
+
+def _is_locked(stats: _FailureStats) -> bool:
+    """Qulf: (hisob + IP) bo'yicha `login_max_failures`; hisob bo'yicha umumiy chegaradan
+    oshsa — ishonchsiz IP'lar uchun oxirgi urinishdan keyin qisqa kutish."""
+    settings = get_settings()
+    if stats.ip_failures >= settings.login_max_failures:
+        return True
+    if stats.trusted_ip or stats.account_failures < settings.login_account_max_failures:
+        return False
+    if stats.last_failure_at is None:
+        return False
+    backoff = timedelta(seconds=settings.login_account_backoff_seconds)
+    return datetime.now(UTC) - stats.last_failure_at < backoff
 
 
 async def _alert_account_tenants(
@@ -145,12 +195,17 @@ async def _register_failure(
     session: AsyncSession, key: str, account: Account | None, kind: str
 ) -> None:
     await _record_event(session, key, kind, account.id if account else None)
-    # Chegaraga aynan yetgan paytda bir marta ogohlantiramiz (CLAUDE.md 4.4).
-    if account is not None and await _recent_failures(session, key) == (
-        get_settings().login_max_failures
-    ):
+    if account is None:
+        return
+    # Chegaraga aynan yetgan paytda bir marta ogohlantiramiz (CLAUDE.md 4.4: 5+ noto'g'ri parol).
+    settings = get_settings()
+    stats = await _failure_stats(session, key)
+    ip = get_request_context().ip
+    if stats.ip_failures == settings.login_max_failures:
+        await _alert_account_tenants(session, account, "security.bruteforce_suspected", {"ip": ip})
+    if stats.account_failures == settings.login_account_max_failures:
         await _alert_account_tenants(
-            session, account, "security.bruteforce_suspected", {"ip": get_request_context().ip}
+            session, account, "security.bruteforce_suspected", {"ip": ip, "scope": "account"}
         )
 
 
@@ -297,7 +352,7 @@ async def _authenticate(
     failure: AppError | None = None
     result: LoginResult | None = None
     async with db_context(login_lookup=lookup.key) as session:
-        if await _recent_failures(session, lookup.key) >= get_settings().login_max_failures:
+        if _is_locked(await _failure_stats(session, lookup.key)):
             failure = RateLimited("auth.locked")
         else:
             account = await find_account(session, lookup)
@@ -524,14 +579,135 @@ async def revoke_sessions(
     return len((await session.scalars(statement)).all())
 
 
-async def totp_setup(session: AsyncSession, principal: Principal) -> str:
-    """Yangi TOTP sirini yaratadi va autentifikator ilovasi uchun `otpauth://` havola qaytaradi."""
+async def _reauthenticate(
+    session: AsyncSession, principal: Principal, account: Account, current_password: str | None
+) -> None:
+    """Muhim amaldan oldin shaxsni qayta tasdiqlash: joriy parol yoki yangi ochilgan sessiya.
+
+    Noto'g'ri parol alohida tranzaksiyada jurnalga yoziladi (so'rov tranzaksiyasi xato bilan
+    bekor bo'ladi) va `login_max_failures` dan keyin 429 — sessiya orqali parol terib bo'lmaydi.
+    """
+    settings = get_settings()
+    key = f"reauth:{account.id}"
+    since = datetime.now(UTC) - timedelta(minutes=settings.login_failure_window_minutes)
+    failures = await session.scalar(
+        select(func.count()).where(
+            AuthEvent.lookup_hash == _lookup_hash(key),
+            AuthEvent.account_id == account.id,
+            AuthEvent.kind == "reauth_failed",
+            AuthEvent.created_at >= since,
+        )
+    )
+    if (failures or 0) >= settings.login_max_failures:
+        raise RateLimited("auth.locked")
+    if current_password:
+        if account.password_hash is not None and verify_password(
+            account.password_hash, current_password
+        ):
+            return
+        async with db_context(account_id=account.id) as own:
+            await _record_event(own, key, "reauth_failed", account.id)
+        # 422: sessiya haqiqiy, faqat parol noto'g'ri (401 mijozni tizimdan chiqarib yuboradi).
+        raise ValidationFailed("auth.invalid_credentials")
+    if principal.session_id is not None:
+        created_at = await session.scalar(
+            select(AuthSession.created_at).where(
+                AuthSession.id == principal.session_id,
+                AuthSession.account_id == account.id,
+            )
+        )
+        fresh = timedelta(minutes=settings.mfa_fresh_login_minutes)
+        if created_at is not None and datetime.now(UTC) - created_at <= fresh:
+            return
+    raise PermissionDenied("auth.reauth_required")
+
+
+async def _account_memberships(session: AsyncSession, account_id: UUID) -> list[tuple[UUID, UUID]]:
+    """Shaxsning faol a'zoliklari: (tenant_id, membership_id)."""
+    await set_scope(session, account_id=account_id)
+    rows = await session.execute(
+        select(Membership.tenant_id, Membership.id).where(
+            Membership.account_id == account_id,
+            Membership.status == "active",
+            Membership.deleted_at.is_(None),
+        )
+    )
+    return [(t, m) for t, m in rows.all()]
+
+
+async def _emit_to_account_tenants(
+    session: AsyncSession, principal: Principal, event_type: str, payload: dict[str, str | None]
+) -> None:
+    """Xavfsizlik hodisasini shaxs a'zo bo'lgan har bir kompaniyaga yuboradi (egasiga va
+    shaxsning o'ziga xabar). So'rov tenant konteksti oxirida tiklanadi."""
+    try:
+        for tenant_id, membership_id in await _account_memberships(session, principal.account_id):
+            await set_scope(session, tenant_id=tenant_id)
+            await outbox.emit(
+                session,
+                tenant_id=tenant_id,
+                event_type=event_type,
+                payload={
+                    "account_id": str(principal.account_id),
+                    "membership_id": str(membership_id),
+                    **payload,
+                },
+            )
+    finally:
+        await set_scope(session, tenant_id=principal.tenant_id, account_id=principal.account_id)
+
+
+async def _mfa_required_anywhere(session: AsyncSession, principal: Principal) -> bool:
+    """Shaxs biror kompaniyada 2FA majburiy rolga ega yoki platforma admini."""
+    from platform_core.services import platform_settings
+
+    if await platform_settings.is_admin(session, principal.account_id):
+        return True
+    try:
+        for tenant_id, membership_id in await _account_memberships(session, principal.account_id):
+            await set_scope(session, tenant_id=tenant_id)
+            count = await session.scalar(
+                select(func.count())
+                .select_from(MembershipRole)
+                .join(Role, Role.id == MembershipRole.role_id)
+                .where(
+                    MembershipRole.membership_id == membership_id,
+                    MembershipRole.tenant_id == tenant_id,
+                    Role.requires_2fa.is_(True),
+                    Role.deleted_at.is_(None),
+                )
+            )
+            if count:
+                return True
+        return False
+    finally:
+        await set_scope(session, tenant_id=principal.tenant_id, account_id=principal.account_id)
+
+
+async def totp_setup(
+    session: AsyncSession, principal: Principal, *, current_password: str | None = None
+) -> str:
+    """Yangi TOTP sirini yaratadi va autentifikator ilovasi uchun `otpauth://` havola qaytaradi.
+
+    Faqat qayta tasdiqlangan shaxs (joriy parol yoki yangi kirish) boshlay oladi; sir
+    `mfa_pending_ttl_minutes` ichida kod bilan tasdiqlanmasa yaroqsiz bo'ladi.
+    """
     account = await get_own_account(session, principal.account_id)
     if account.totp_enabled_at is not None:
         raise Conflict("auth.mfa_already_enabled")
+    await _reauthenticate(session, principal, account, current_password)
     secret = totp.new_secret()
     account.totp_secret_enc = encrypt(secret, context=_totp_context(account.id))
+    account.totp_pending_at = datetime.now(UTC)
     await session.flush()
+    await audit.record(
+        session,
+        tenant_id=principal.tenant_id,
+        actor=principal,
+        action="auth.mfa_setup_started",
+        object_type="account",
+        object_id=account.id,
+    )
     tenant = await session.get_one(Tenant, principal.tenant_id)
     label = account.email or account.phone or principal.display_name
     return totp.provisioning_uri(secret, account_label=label, issuer=tenant.name)
@@ -543,6 +719,10 @@ async def totp_enable(session: AsyncSession, principal: Principal, code: str) ->
         raise Conflict("auth.mfa_already_enabled")
     if not account.totp_secret_enc:
         raise Conflict("auth.mfa_not_started")
+    ttl = timedelta(minutes=get_settings().mfa_pending_ttl_minutes)
+    if account.totp_pending_at is None or datetime.now(UTC) - account.totp_pending_at > ttl:
+        # Eskirgan (yoki boshqa joyda boshlangan) sir: sozlashni qaytadan boshlash kerak.
+        raise Conflict("auth.mfa_setup_expired")
     secret = decrypt(account.totp_secret_enc, context=_totp_context(account.id))
     if not totp.verify(secret, code):
         # 422, 401 emas: sessiya haqiqiy, faqat kod noto'g'ri. 401 bo'lsa mijoz uni "sessiya
@@ -550,6 +730,7 @@ async def totp_enable(session: AsyncSession, principal: Principal, code: str) ->
         raise ValidationFailed("auth.mfa_invalid")
 
     account.totp_enabled_at = datetime.now(UTC)
+    account.totp_pending_at = None
     if principal.session_id is not None:
         await session.execute(
             update(AuthSession)
@@ -567,6 +748,40 @@ async def totp_enable(session: AsyncSession, principal: Principal, code: str) ->
         action="auth.mfa_enabled",
         object_type="account",
         object_id=account.id,
+    )
+    await _emit_to_account_tenants(
+        session, principal, "security.mfa_enabled", {"ip": get_request_context().ip}
+    )
+
+
+async def totp_disable(
+    session: AsyncSession, principal: Principal, *, current_password: str | None, code: str
+) -> None:
+    """2FA'ni o'chirish: qayta tasdiqlash + amaldagi kod. 2FA majburiy rol (yoki platforma
+    admini) bo'lsa — hech qachon o'chirilmaydi."""
+    account = await get_own_account(session, principal.account_id)
+    if account.totp_enabled_at is None or not account.totp_secret_enc:
+        raise Conflict("auth.mfa_not_enabled")
+    if await _mfa_required_anywhere(session, principal):
+        raise Conflict("auth.mfa_required_by_role")
+    await _reauthenticate(session, principal, account, current_password)
+    secret = decrypt(account.totp_secret_enc, context=_totp_context(account.id))
+    if not totp.verify(secret, code):
+        raise ValidationFailed("auth.mfa_invalid")
+    account.totp_enabled_at = None
+    account.totp_secret_enc = None
+    account.totp_pending_at = None
+    await session.flush()
+    await audit.record(
+        session,
+        tenant_id=principal.tenant_id,
+        actor=principal,
+        action="auth.mfa_disabled",
+        object_type="account",
+        object_id=account.id,
+    )
+    await _emit_to_account_tenants(
+        session, principal, "security.mfa_disabled", {"ip": get_request_context().ip}
     )
 
 

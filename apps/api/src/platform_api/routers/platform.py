@@ -5,11 +5,18 @@ from __future__ import annotations
 from typing import Annotated, Any
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, File, Form, Query, Response, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Query, Request, Response, UploadFile
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from platform_api.deps import AUTHENTICATED, PUBLIC, PrincipalDep, SessionDep, require_permission
+from platform_api.deps import (
+    AUTHENTICATED,
+    PUBLIC,
+    PrincipalDep,
+    SessionDep,
+    enforce_ai_limits,
+    require_permission,
+)
 from platform_core import resources
 from platform_core.db.session import db_context
 from platform_core.errors import AuthError, NotFound, PermissionDenied
@@ -344,8 +351,14 @@ class AskAnswer(BaseModel):
 
 
 @router.post("/ai/ask", response_model=AskAnswer)
-async def ai_ask(body: AskBody, session: SessionDep, principal: AiUser) -> AskAnswer:
-    """Xodim savoli: AI faqat shu xodimning ruxsatlari doirasidagi ma'lumotni ko'radi (4.6)."""
+async def ai_ask(
+    body: AskBody, request: Request, session: SessionDep, principal: AiUser
+) -> AskAnswer:
+    """Xodim savoli: AI faqat shu xodimning ruxsatlari doirasidagi ma'lumotni ko'radi (4.6).
+
+    Xodim va kompaniya bo'yicha daqiqalik limit + kunlik byudjet (429 `ai.*`).
+    """
+    await enforce_ai_limits(request, principal)
     import json
 
     from platform_connectors import llm

@@ -299,6 +299,12 @@ def _s(value: Decimal | None) -> str | None:
 
 async def check_speed_to_lead(session: AsyncSession, tenant_id: UUID) -> int:
     """Yangi so'rovga birinchi aloqa kechiksa: N daqiqada menejerga, M daqiqada rahbarga."""
+    from platform_core.services import automation
+
+    # Daqiqalar va kimga xabar — `automation_rules` da (tenant sozlaydi). Quyidagisi qoidasi
+    # hali qo'shilmagan kompaniyalar uchun (`make prod-reapply-template` gacha).
+    if await automation.has_rules(session, tenant_id, "schedule.deal_no_contact"):
+        return await automation.run_schedule(session, tenant_id, "schedule.deal_no_contact")
     config = await settings.get_settings_for(session, tenant_id)
     warn = timedelta(minutes=int(config["speed_to_lead_warn_minutes"]))
     escalate = timedelta(minutes=int(config["speed_to_lead_escalate_minutes"]))

@@ -25,6 +25,7 @@ from platform_core.services import (
     warehouse,
 )
 from platform_workers import handlers
+from platform_workers import reports as monthly_reports
 from platform_workers.celery_app import app
 
 
@@ -129,6 +130,12 @@ def sync_content() -> int:
     return _tenant_job(handlers.sync_content, "sync_content")
 
 
+@app.task(name="platform.sync_audiences")
+def sync_audiences() -> int:
+    """Meta Custom Audiences: savdo ma'lumotidan (retention hisobidan keyin, har kuni)."""
+    return _tenant_job(handlers.sync_audiences, "sync_audiences")
+
+
 @app.task(name="platform.collect_tenders")
 def collect_tenders() -> int:
     """Tender portallari (har bir manba o'z oralig'ida: 1–2 soat)."""
@@ -152,3 +159,9 @@ def export_control() -> int:
 def weekly_summary() -> int:
     """Haftalik AI xulosa (dushanba 09:00 tenant vaqti): natija + 3 muammo + 3 tavsiya."""
     return _tenant_job(handlers.weekly_summary, "weekly_summary")
+
+
+@app.task(name="platform.monthly_report")
+def monthly_report() -> int:
+    """Oylik PDF hisobot: har soat tekshiriladi, oyning 1-kuni (tenant vaqti) yaratib egaga yuboradi."""
+    return _tenant_job(monthly_reports.monthly, "monthly_report")

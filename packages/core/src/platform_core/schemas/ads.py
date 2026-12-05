@@ -23,6 +23,31 @@ class AdAccountIn(In):
     active: bool = True
 
 
+AudienceKind = Literal["buyers", "high_ltv", "at_risk", "churned"]
+
+
+class AdAudienceIn(In):
+    """Savdo → marketing (7.16): Meta Custom Audience. `high_ltv` — eng foydali `top_pct`%
+    xaridorlar (lookalike urug'i); `lookalike_country` berilsa, shu urug'dan lookalike yaratiladi."""
+
+    ad_account_id: UUID
+    kind: AudienceKind
+    name: Name
+    top_pct: int = Field(default=20, ge=1, le=100)
+    lookalike_country: str | None = Field(default=None, pattern=r"^[A-Z]{2}$")
+    lookalike_ratio: Decimal | None = Field(default=None, ge=Decimal("0.01"), le=Decimal("0.20"))
+    auto_sync: bool = True
+
+
+class AudienceSyncOut(BaseModel):
+    id: UUID
+    status: str
+    member_count: int
+    external_id: str | None
+    lookalike_external_id: str | None
+    last_error: str | None
+
+
 class AdCampaignIn(In):
     ad_account_id: UUID
     external_id: ShortText
@@ -101,6 +126,7 @@ class LeadIn(In):
         "export_inquiry",
         "house_request",
         "chat",
+        "furniture_preorder",
     ]
     name: Name
     phone: RawPhone | None = None

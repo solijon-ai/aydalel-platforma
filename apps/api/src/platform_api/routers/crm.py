@@ -296,6 +296,21 @@ async def mark_notifications_read(
     return CountOut(count=await notifications.mark_read(session, principal, body.ids))
 
 
+async def _any_importer(request: Request, principal: PrincipalDep) -> Principal:
+    """Import endpointlariga kirish: import turlaridan biriga ruxsat (aniq tur — servisda)."""
+    if not imports.can_upload(principal):
+        from platform_core.errors import PermissionDenied
+        from platform_core.services import audit
+
+        await audit.record_denied(principal, "crm.import", request.url.path)
+        raise PermissionDenied()
+    return principal
+
+
+AnyImporter = Annotated[Principal, Depends(_any_importer)]
+FinanceManage = Annotated[Principal, Depends(require_permission("finance.manage"))]
+
+
 class ImportJobOut(BaseModel):
     id: UUID
     entity: str
@@ -304,6 +319,7 @@ class ImportJobOut(BaseModel):
     headers: list[str]
     sample: list[dict[str, Any]]
     mapping: dict[str, Any]
+    options: dict[str, Any] = Field(default_factory=dict)
     fields: list[str]
     total_rows: int
     created_count: int
@@ -319,30 +335,94 @@ class ImportCommitIn(BaseModel):
     options: dict[str, str | bool | int] = Field(default_factory=dict, max_length=20)
 
 
+_IMPORT_ENTITY = r"^(contacts|companies|products|prices|stock|costs|bank|social)$"
+
+
+class ImportKindsOut(BaseModel):
+    entities: list[str]
+
+
+class ImportProfileOut(BaseModel):
+    profile: str
+    last_used_at: Any = None
+
+
 @router.post("/imports", response_model=ImportJobOut, status_code=201)
 async def upload_import(
     session: SessionDep,
-    principal: Importer,
-    entity: Annotated[str, Form(pattern=r"^(contacts|companies|products|prices)$")],
+    principal: AnyImporter,
+    entity: Annotated[str, Form(pattern=_IMPORT_ENTITY)],
     file: Annotated[UploadFile, File()],
+    profile: Annotated[str | None, Form(max_length=40)] = None,
 ) -> Any:
     """Excel (.xlsx) yoki CSV yuklash. Javobda: sarlavhalar, namunaviy qatorlar, taklif
-    qilingan moslashtirish. Keyin `/imports/{id}/commit`."""
+    qilingan moslashtirish (`profile` berilsa — shu profilda saqlangani, masalan 1C kunlik
+    eksporti). Keyin `/imports/{id}/commit` (`options.dry_run=true` — faqat sinov)."""
     content = await file.read(imports.MAX_BYTES + 1)
     job = await imports.create_job(
-        session, principal, entity=entity, filename=file.filename or "import", content=content
+        session,
+        principal,
+        entity=entity,
+        filename=file.filename or "import",
+        content=content,
+        profile=profile,
     )
     return imports.job_out(job)
 
 
+@router.get("/imports/kinds", response_model=ImportKindsOut)
+async def import_kinds(principal: AnyImporter) -> ImportKindsOut:
+    """Foydalanuvchi ruxsati yetadigan import turlari (ekrandagi tanlov uchun)."""
+    return ImportKindsOut(entities=imports.allowed_entities(principal))
+
+
+@router.get("/imports/profiles", response_model=list[ImportProfileOut])
+async def import_profiles(
+    session: SessionDep,
+    principal: AnyImporter,
+    entity: Annotated[str, Query(pattern=_IMPORT_ENTITY)],
+) -> Any:
+    return await imports.list_profiles(session, principal, entity)
+
+
+class BankCandidateOut(BaseModel):
+    kind: str
+    id: UUID
+    deal_id: UUID | None = None
+    label: str
+    outstanding: str
+    currency: str
+    reasons: list[str]
+    score: int
+
+
+class BankMatchOut(BaseModel):
+    payment_id: UUID
+    reference: str | None = None
+    received_at: Any = None
+    amount: str
+    unallocated: str
+    currency: str
+    note: str | None = None
+    company_id: UUID | None = None
+    candidates: list[BankCandidateOut]
+
+
+@router.get("/imports/bank/matches", response_model=list[BankMatchOut])
+async def bank_matches(session: SessionDep, principal: FinanceManage) -> Any:
+    """Bank ko'chirmasidan kelgan, hali taqsimlanmagan kirimlar va mos invoys/bitimlar.
+    Buxgalter tasdiqlaydi: `POST /payments/{id}/allocate`."""
+    return await imports.bank_matches(session, principal)
+
+
 @router.get("/imports/{job_id}", response_model=ImportJobOut)
-async def get_import(job_id: UUID, session: SessionDep, principal: Importer) -> Any:
+async def get_import(job_id: UUID, session: SessionDep, principal: AnyImporter) -> Any:
     return imports.job_out(await imports.get_job(session, principal, job_id))
 
 
 @router.post("/imports/{job_id}/commit", response_model=ImportJobOut)
 async def commit_import(
-    job_id: UUID, body: ImportCommitIn, session: SessionDep, principal: Importer
+    job_id: UUID, body: ImportCommitIn, session: SessionDep, principal: AnyImporter
 ) -> Any:
     job = await imports.commit(
         session, principal, job_id, mapping=body.mapping, options=dict(body.options)

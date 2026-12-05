@@ -17,8 +17,10 @@ from celery.signals import setup_logging
 
 from platform_core.config import get_settings
 from platform_core.logging import configure_logging
+from platform_core.observability import init_sentry
 
 settings = get_settings()
+init_sentry("workers")  # SENTRY_DSN + sentry_sdk bo'lsa; aks holda no-op
 
 app = Celery("platform", broker=settings.redis_url, include=["platform_workers.tasks"])
 app.conf.update(
@@ -57,10 +59,16 @@ app.conf.update(
         # marta ko'radi (vazifa tenant sanasini tekshiradi)
         "partners-year": {"task": "platform.partners_year", "schedule": crontab(hour=19, minute=5)},
         "sync-content": {"task": "platform.sync_content", "schedule": 12 * 3600.0},
+        "sync-audiences": {
+            "task": "platform.sync_audiences",
+            "schedule": crontab(hour=22, minute=30),
+        },
         "collect-tenders": {"task": "platform.collect_tenders", "schedule": 15 * 60.0},
         "radar-reminders": {"task": "platform.radar_reminders", "schedule": 6 * 3600.0},
         "export-control": {"task": "platform.export_control", "schedule": 3600.0},
         "weekly-summary": {"task": "platform.weekly_summary", "schedule": 3600.0},
+        # Oylik PDF: har soat tekshiriladi, tenant vaqtida 1-kuni sozlamadagi soatdan keyin bir marta
+        "monthly-report": {"task": "platform.monthly_report", "schedule": crontab(minute=20)},
     },
 )
 

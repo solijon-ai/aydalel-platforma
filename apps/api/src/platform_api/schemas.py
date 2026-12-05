@@ -49,6 +49,17 @@ class TotpEnableIn(Strict):
     code: TotpCode
 
 
+class TotpSetupIn(Strict):
+    """Qayta tasdiqlash: joriy parol. Bo'lmasa — sessiya yaqinda ochilgan bo'lishi kerak."""
+
+    current_password: str | None = Field(default=None, max_length=256)
+
+
+class TotpDisableIn(Strict):
+    current_password: str | None = Field(default=None, max_length=256)
+    code: TotpCode
+
+
 class PasswordChangeIn(Strict):
     current_password: str | None = Field(default=None, max_length=1024)
     new_password: str = Field(min_length=10, max_length=1024)
@@ -93,6 +104,8 @@ class MeOut(BaseModel):
     permissions: dict[str, str]
     mfa_setup_required: bool
     telegram_linked: bool = False
+    # 2FA (TOTP) yoqilganmi — profilda "yoqish"/"o'chirish" tugmasini tanlash uchun.
+    mfa_enabled: bool = False
     # Platforma admini (super admin): panelda "Platforma" bo'limi ko'rinadi.
     platform_admin: bool = False
     tenant: TenantOut

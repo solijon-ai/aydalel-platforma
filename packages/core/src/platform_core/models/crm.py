@@ -374,6 +374,15 @@ class AutomationRule(BusinessMixin, Base):
     last_run_at: Mapped[datetime | None]
 
 
+class AutomationRun(BusinessMixin, Base):
+    """Jadvalga bog'liq qoida (`schedule.*`) shu obyekt uchun ishlagani (bir marta ishlashi uchun)."""
+
+    __tablename__ = "automation_runs"
+
+    rule_id: Mapped[UUID]
+    dedupe_key: Mapped[str]
+
+
 class Approval(BusinessMixin, Base):
     """Tasdiq: chegirma, narxdan past sotish, qarz, keskin narx o'zgarishi."""
 

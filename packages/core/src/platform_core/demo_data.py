@@ -70,7 +70,7 @@ class _Loader:
         self.principal = principal
         self.tenant_id = principal.tenant_id
         self.now = datetime.now(UTC)
-        self.today = self.now.date()
+        self.today = tenant_today(None, now=self.now)  # load() tenant zonasiga almashtiradi
         self.products: dict[str, Product] = {}
         self.prices: dict[str, dict[str, Decimal]] = {}
         self.contacts: dict[str, Any] = {}

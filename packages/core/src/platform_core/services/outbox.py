@@ -113,9 +113,17 @@ async def relay_all(engine: AsyncEngine, *, limit_per_tenant: int = 100) -> int:
     return total
 
 
+# Shaxsning o'ziga ham yuboriladigan hodisalar (2FA o'zgarishi: "bu men emasman" deyish uchun).
+_SUBJECT_NOTIFIED = frozenset({"security.mfa_enabled", "security.mfa_disabled"})
+
+
 @on("security.bruteforce_suspected")
 @on("security.refresh_token_reuse")
 @on("auth.new_device_login")
+@on("security.mfa_enabled")
+@on("security.mfa_disabled")
+@on("security.bulk_read")
+@on("security.night_bulk_read")
 async def _log_security_event(session: AsyncSession, event: OutboxEvent) -> None:
     """Xavfsizlik hodisasi: logga va egaga xabarnoma (staff_bot Telegram'ga yetkazadi)."""
     from platform_core.services import notifications
@@ -127,6 +135,7 @@ async def _log_security_event(session: AsyncSession, event: OutboxEvent) -> None
     )
     owners = await notifications.members_with_role(session, event.tenant_id, "owner")
     who = ""
+    recipients = list(owners)
     member_id = event.payload.get("membership_id")
     if member_id:
         from platform_core.models import Membership
@@ -134,12 +143,18 @@ async def _log_security_event(session: AsyncSession, event: OutboxEvent) -> None
         member = await session.get(Membership, UUID(str(member_id)))
         if member is not None and member.tenant_id == event.tenant_id:
             who = member.display_name
+            if event.event_type in _SUBJECT_NOTIFIED:
+                recipients.append(member.id)
     await notifications.notify(
         session,
         tenant_id=event.tenant_id,
-        membership_ids=owners,
+        membership_ids=recipients,
         kind=event.event_type,
         title_key=f"notify.{event.event_type.replace('.', '_')}",
-        params={"ip": str(event.payload.get("ip", "")), "name": who or "—"},
+        params={
+            "ip": str(event.payload.get("ip", "")),
+            "name": who or "—",
+            "rows": str(event.payload.get("rows", "")),
+        },
         link="/settings/audit",
     )

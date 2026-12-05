@@ -132,8 +132,11 @@ class VisitIn(In):
     deal_id: UUID | None = None
     contact_id: UUID | None = None
     site_object_id: UUID | None = None
-    lat: Decimal = Field(ge=-90, le=90, max_digits=9, decimal_places=6)
-    lng: Decimal = Field(ge=-180, le=180, max_digits=9, decimal_places=6)
+    # GPS bo'lmasa (yopiq bino, ruxsat berilmagan): `object` — koordinata tanlangan obyektdan
+    # serverda olinadi; `none` — joylashuvsiz. Berilmasa: lat/lng bor → gps, aks holda obyekt/none.
+    location_source: Literal["gps", "object", "none"] | None = None
+    lat: Decimal | None = Field(default=None, ge=-90, le=90, max_digits=9, decimal_places=6)
+    lng: Decimal | None = Field(default=None, ge=-180, le=180, max_digits=9, decimal_places=6)
     accuracy_m: int | None = Field(default=None, ge=0, le=100000)
     result: Literal["met", "not_met", "offer", "contract", "other"]
     notes: LongText | None = None

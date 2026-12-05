@@ -503,10 +503,25 @@ async def rethink(
     note: str | None,
     days: int | None,
 ) -> Deal:
-    """Mijoz "o'ylab ko'raman" dedi: avtomatik eslatma (standart — sozlamadagi kunlar)."""
-    days = days or int(
-        await settings.get_value(session, principal.tenant_id, "rethink_reminder_days")
-    )
+    """Mijoz "o'ylab ko'raman" dedi: avtomatik eslatma. Muddat — menejer bergan kun, aks holda
+    `manual.deal_rethink` qoidasidan (tenant sozlaydi), qoida yo'q bo'lsa — sozlamadagi kunlar."""
+    from platform_core.services import automation
+
+    if days:
+        delay = timedelta(days=days)
+    else:
+        minutes = await automation.action_minutes(
+            session, principal.tenant_id, "manual.deal_rethink"
+        )
+        delay = (
+            timedelta(minutes=minutes)
+            if minutes is not None
+            else timedelta(
+                days=int(
+                    await settings.get_value(session, principal.tenant_id, "rethink_reminder_days")
+                )
+            )
+        )
     deal = await load_deal(session, principal, deal_id, manage=True)
     title = (note or "").strip() or f"↻ {deal.title}"
     return await set_next_step(
@@ -514,7 +529,7 @@ async def rethink(
         principal,
         deal_id,
         title=title,
-        due_at=datetime.now(UTC) + timedelta(days=days),
+        due_at=datetime.now(UTC) + delay,
         kind="follow_up",
     )
 

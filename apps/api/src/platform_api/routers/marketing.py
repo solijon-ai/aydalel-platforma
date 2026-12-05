@@ -16,6 +16,7 @@ from platform_core import resources
 from platform_core.db.session import db_context
 from platform_core.errors import AuthError, NotFound
 from platform_core.rbac import Principal
+from platform_core.schemas.ads import AudienceSyncOut
 from platform_core.schemas.marketing import (
     AudienceOut,
     ContentReportOut,
@@ -26,6 +27,7 @@ from platform_core.schemas.marketing import (
     RetentionMetricsOut,
 )
 from platform_core.services import (
+    ad_audiences,
     integrations,
     marketing,
     partner_bot,
@@ -38,6 +40,7 @@ logger = logging.getLogger(__name__)
 router = APIRouter(tags=["marketing"])
 
 MarketingRead = Annotated[Principal, Depends(require_permission("marketing.read"))]
+MarketingManage = Annotated[Principal, Depends(require_permission("marketing.manage"))]
 PartnersRead = Annotated[Principal, Depends(require_permission("partners.read"))]
 PartnersPayout = Annotated[Principal, Depends(require_permission("partners.payout"))]
 PartnersManage = Annotated[Principal, Depends(require_permission("partners.manage"))]
@@ -56,6 +59,26 @@ async def content_report(
     """Video → sotuv: har bir post bo'yicha ko'rish, so'rov, sotuv, tushum + haftalik qoidalar."""
     rows = await marketing.content_report(session, principal.tenant_id, start, end)
     return {"items": rows, "analysis": marketing.weekly_rules(rows)}
+
+
+@router.post(
+    "/ad-audiences/{audience_id}/sync",
+    response_model=AudienceSyncOut,
+    status_code=202,
+)
+async def ad_audience_sync(
+    audience_id: UUID, session: SessionDep, principal: MarketingManage
+) -> dict[str, Any]:
+    """Auditoriyani hozir sinxronlash (worker navbatga oladi; natija — holat ustunida)."""
+    audience = await ad_audiences.request_sync(session, principal, audience_id)
+    return {
+        "id": audience.id,
+        "status": audience.status,
+        "member_count": audience.member_count,
+        "external_id": audience.external_id,
+        "lookalike_external_id": audience.lookalike_external_id,
+        "last_error": audience.last_error,
+    }
 
 
 @router.post(

@@ -77,6 +77,24 @@ class TelegramBot:
         result = await self.call("sendMessage", payload)
         return int(result.get("message_id", 0)) if isinstance(result, dict) else 0
 
+    async def send_document(
+        self, chat_id: int | str, filename: str, content: bytes, *, caption: str = ""
+    ) -> int:
+        """Fayl (masalan, oylik PDF hisobot) — multipart orqali, havola tashqariga chiqmaydi."""
+        response = await http.request(
+            PROVIDER,
+            "POST",
+            f"{API}/bot{self._token}/sendDocument",
+            data={"chat_id": str(chat_id), "caption": caption[:1024]},
+            files={"document": (filename, content, "application/pdf")},
+            timeout=60.0,
+        )
+        body = http.ensure_ok(PROVIDER, response)
+        if not body.get("ok"):
+            raise http.ConnectorError(PROVIDER, str(body.get("error_code", "not_ok")))
+        result = body.get("result")
+        return int(result.get("message_id", 0)) if isinstance(result, dict) else 0
+
     async def deliver(self, reply: BotReply) -> None:
         """`staff_bot` javobini yuboradi (yangi xabar yoki tahrir + callback javobi)."""
         if reply.answer_callback_id:

@@ -28,8 +28,10 @@ from platform_core.models.crm import Contact, Deal, DealItem, Product
 from platform_core.models.inbox import Conversation
 from platform_core.money import ZERO, q2, ratio
 from platform_core.rbac import Principal
-from platform_core.services import inbox, outbox, settings, tasks
+from platform_core.services import automation, inbox, outbox, settings, tasks
 from platform_core.timeutil import local_date, tenant_today
+
+AT_RISK_TRIGGER = "retention.at_risk"
 
 
 async def recompute_contact(
@@ -57,7 +59,7 @@ async def recompute_contact(
     dates = [(d.won_at or d.created_at) for d in won]
     revenue = profit = ZERO
     for deal in won:
-        day = (deal.won_at or deal.created_at).date()
+        day = local_date(deal.won_at or deal.created_at, tenant.timezone)
         revenue += await to_base(deal.amount, deal.currency, day)
         profit += await to_base(deal.profit_amount, deal.currency, day)
     intervals = [(b - a).days for a, b in itertools.pairwise(dates) if (b - a).days > 0]
@@ -92,7 +94,7 @@ async def recompute_contact(
     paid_on_time = sum(1 for d in won if d.paid_amount >= d.amount)
     contact.memory = {
         "last_order": {
-            "date": dates[-1].date().isoformat(),
+            "date": local_date(dates[-1], tenant.timezone).isoformat(),
             "amount": str(last.amount),
             "currency": last.currency,
             "items": [{"description": d, "quantity": str(q), "unit": u} for d, q, u in items][:10],
@@ -102,7 +104,7 @@ async def recompute_contact(
         "object_stage": (contact.custom_fields or {}).get("object_stage"),
     }
 
-    days_since = (today - dates[-1].date()).days
+    days_since = (today - local_date(dates[-1], tenant.timezone)).days
     expected = (
         float(contact.avg_interval_days)
         if contact.avg_interval_days
@@ -187,24 +189,43 @@ async def _at_risk_actions(
 ) -> None:
     memory = contact.memory or {}
     last = memory.get("last_order") or {}
-    await tasks.create_auto_task(
-        session,
-        tenant_id=tenant.id,
-        title=f"Xavf ostida: {contact.full_name} (oxirgi xarid {last.get('date', '—')})",
-        description=translate(
-            "retention.task_hint",
-            tenant.default_language,
+    items = ", ".join(memory.get("usual_products") or [])
+    if await automation.has_rules(session, tenant.id, AT_RISK_TRIGGER):
+        # Vazifa (muddat, mas'ul, matn) — `automation_rules` dan, tenant sozlaydi.
+        await automation.run_inline(
+            session,
+            tenant,
+            AT_RISK_TRIGGER,
             {
-                "items": ", ".join(memory.get("usual_products") or []),
+                "id": contact.id,
+                "contact_id": contact.id,
+                "owner_id": contact.owner_id,
+                "full_name": contact.full_name,
+                "retention_status": contact.retention_status,
+                "purchase_count": contact.purchase_count,
+                "last_order_date": last.get("date", "—"),
+                "items": items,
                 "amount": last.get("amount", ""),
             },
-        ),
-        assignee_id=contact.owner_id,
-        due_at=datetime.now(UTC) + timedelta(days=1),
-        kind="retention",
-        contact_id=contact.id,
-        dedupe_key=f"retention:{contact.id}",
-    )
+            entity_key=str(contact.id),
+        )
+    else:
+        # Qoidasi hali qo'shilmagan kompaniya (`make prod-reapply-template` gacha) — eski xatti-harakat.
+        await tasks.create_auto_task(
+            session,
+            tenant_id=tenant.id,
+            title=f"Xavf ostida: {contact.full_name} (oxirgi xarid {last.get('date', '—')})",
+            description=translate(
+                "retention.task_hint",
+                tenant.default_language,
+                {"items": items, "amount": last.get("amount", "")},
+            ),
+            assignee_id=contact.owner_id,
+            due_at=datetime.now(UTC) + timedelta(days=1),
+            kind="retention",
+            contact_id=contact.id,
+            dedupe_key=f"retention:{contact.id}",
+        )
     offer = config.get("retention_offer")
     if not offer or not contact.consent_marketing:
         return

@@ -35,9 +35,41 @@ class Settings(BaseSettings):
     refresh_reuse_grace_seconds: int = 10
     # Mini App ochiq turganda initData qayta yangilanmaydi: kun davomida qayta kirish mumkin.
     telegram_auth_max_age_seconds: int = 86400
+    # Parol terish: qulf (hisob + IP) juftligiga qo'yiladi — hujumchi o'z IP'sidan egani
+    # bloklay olmaydi. Hisob bo'yicha umumiy chegara ancha yuqori va qisqa kutish bilan; u
+    # hisob ilgari muvaffaqiyatli kirgan (ishonchli) IP'larga qo'llanmaydi.
     login_max_failures: int = 5
     login_failure_window_minutes: int = 15
+    login_account_max_failures: int = 50
+    login_account_backoff_seconds: int = 60
+    login_trusted_ip_days: int = 30
     auth_rate_limit_per_minute: int = 20
+
+    # 2FA yoqish: joriy parol yoki shuncha daqiqa ichida ochilgan sessiya talab qilinadi;
+    # yaratilgan, lekin tasdiqlanmagan sir shu muddatdan keyin yaroqsiz.
+    mfa_fresh_login_minutes: int = 10
+    mfa_pending_ttl_minutes: int = 15
+
+    # Ommaviy o'qish (CLAUDE.md 4.2, 4.4): ro'yxat endpointlari orqali bir xodim oynada
+    # o'qigan qatorlar. `alert` → audit + egaga xabar; `block` → 429 (egasidan boshqa).
+    list_max_page_size: int = 200
+    bulk_read_window_seconds: int = 3600
+    bulk_read_alert_rows: int = 3000
+    bulk_read_block_rows: int = 15000
+    # Tunda (tenant vaqt zonasida) pastroq chegara bilan ogohlantirish.
+    bulk_read_night_alert_rows: int = 800
+    night_start_hour: int = 22
+    night_end_hour: int = 6
+
+    # AI (LLM) xarajati: daqiqalik limitlar va tenant uchun kunlik byudjet (0 — cheklanmagan).
+    ai_rate_limit_per_user_per_minute: int = 10
+    ai_rate_limit_per_tenant_per_minute: int = 30
+    ai_daily_calls_per_tenant: int = 2000
+    ai_daily_tokens_per_tenant: int = 2_000_000
+
+    # Sentry (ixtiyoriy): `sentry_sdk` o'rnatilgan va DSN berilgan bo'lsa yoqiladi.
+    sentry_dsn: SecretStr = SecretStr("")
+    sentry_traces_sample_rate: float = 0.0
 
     cors_origins: list[str] = []
     cookie_secure: bool = True

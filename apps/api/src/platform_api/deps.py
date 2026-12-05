@@ -129,3 +129,49 @@ async def auth_rate_limit(request: Request) -> None:
         return
     if not allowed:
         raise RateLimited()
+
+
+async def track_rows(request: Request, principal: Principal, rows: int) -> None:
+    """Ro'yxat endpointi qaytargan qatorlar: ommaviy o'qishni aniqlash (CLAUDE.md 4.2, 4.4)."""
+    from platform_core.services import read_guard
+
+    await read_guard.track_rows_read(
+        request.app.state.rate_limiter, principal, rows, path=request.url.path
+    )
+
+
+def page_limit(limit: int) -> int:
+    """Sahifa hajmi `LIST_MAX_PAGE_SIZE` dan oshmaydi (Query `le=` ga qo'shimcha)."""
+    return max(1, min(limit, get_settings().list_max_page_size))
+
+
+async def enforce_ai_limits(request: Request, principal: Principal) -> None:
+    """LLM chaqiradigan amal: xodim va kompaniya bo'yicha daqiqalik limit + kunlik byudjet.
+
+    Limitdan oshsa 429 `ai.rate_limited` yoki `ai.budget_exceeded` (CLAUDE.md 4.5, 4.6).
+    """
+    from platform_core.services import ai_budget
+
+    settings = get_settings()
+    limiter: RateLimiter = request.app.state.rate_limiter
+    checks = (
+        (f"ai:m:{principal.membership_id}", settings.ai_rate_limit_per_user_per_minute),
+        (f"ai:t:{principal.tenant_id}", settings.ai_rate_limit_per_tenant_per_minute),
+    )
+    for key, limit in checks:
+        if limit <= 0:
+            continue
+        try:
+            allowed = await limiter.allow(key, limit=limit, window_seconds=60)
+        except RedisError:
+            logger.exception("AI rate limiter ishlamayapti")
+            break
+        if not allowed:
+            raise RateLimited("ai.rate_limited")
+    async with db_context(tenant_id=principal.tenant_id, account_id=principal.account_id) as s:
+        await ai_budget.require(s, principal.tenant_id)
+
+
+async def ai_rate_limit(request: Request, principal: PrincipalDep) -> None:
+    """Endpoint bog'liqligi sifatida: `dependencies=[Depends(ai_rate_limit)]`."""
+    await enforce_ai_limits(request, principal)

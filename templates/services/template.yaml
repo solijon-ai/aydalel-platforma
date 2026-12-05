@@ -156,6 +156,77 @@ seed:
           assignee: owner
           due_in_minutes: 10
 
+    # Vaqtga bog'liq qoidalar (CLAUDE.md 6): daqiqa/kun shu yerda, tenant sozlamada o'zgartiradi.
+    # `{ setting: kalit, times: N }` — qoida qo'shilayotgan paytdagi tenant sozlamasidan olinadi.
+    - code: rethink_reminder
+      name: "\"O'ylab ko'raman\" — eslatma"
+      trigger: manual.deal_rethink
+      actions:
+        - type: create_task
+          kind: follow_up
+          due_in_minutes: { setting: rethink_reminder_days, times: 1440 }
+    - code: speed_to_lead_warn
+      name: Yangi so'rov javobsiz — menejerga ogohlantirish
+      trigger: schedule.deal_no_contact
+      conditions:
+        - { field: minutes_waiting, op: gte, value: { setting: speed_to_lead_warn_minutes } }
+        - { field: minutes_waiting, op: lt, value: { setting: speed_to_lead_escalate_minutes } }
+      actions:
+        - type: notify
+          to: owner
+          kind: sales.speed_1
+          title_key: notify.speed_to_lead_1
+          params: { title: "{title}", minutes: "{minutes_waiting}" }
+          link: "/deals/{id}"
+    - code: speed_to_lead_escalate
+      name: Yangi so'rov javobsiz — rahbarga
+      trigger: schedule.deal_no_contact
+      conditions:
+        - { field: minutes_waiting, op: gte, value: { setting: speed_to_lead_escalate_minutes } }
+      actions:
+        - type: notify
+          to: manager_of_owner
+          fallback: role:owner
+          kind: sales.speed_2
+          title_key: notify.speed_to_lead_2
+          params: { title: "{title}", minutes: "{minutes_waiting}" }
+          link: "/deals/{id}"
+    - code: inbox_sla_warn
+      name: Mijoz xabari javobsiz (SLA) — mas'ulga
+      trigger: schedule.conversation_unanswered
+      conditions:
+        - { field: minutes_waiting, op: gte, value: { setting: sla_minutes } }
+        - { field: minutes_waiting, op: lt, value: { setting: sla_minutes, times: 2 } }
+      actions:
+        - type: notify
+          to: assignee
+          kind: inbox.sla_1
+          title_key: notify.inbox_sla_1
+          params: { minutes: "{minutes_waiting}" }
+          link: "/inbox/{id}"
+    - code: inbox_sla_escalate
+      name: Mijoz xabari javobsiz (2 × SLA) — rahbar va egaga
+      trigger: schedule.conversation_unanswered
+      conditions:
+        - { field: minutes_waiting, op: gte, value: { setting: sla_minutes, times: 2 } }
+      actions:
+        - type: notify
+          to: [assignee, manager_of_owner, "role:owner"]
+          kind: inbox.sla_2
+          title_key: notify.inbox_sla_2
+          params: { minutes: "{minutes_waiting}" }
+          link: "/inbox/{id}"
+    - code: retention_at_risk
+      name: Mijoz xavf ostida — menejerga vazifa
+      trigger: retention.at_risk
+      actions:
+        - type: create_task
+          kind: retention
+          assignee: owner
+          due_in_minutes: 1440
+          title: { uz: "Xavf ostida: {full_name} (oxirgi xarid {last_order_date})", ru: "Под угрозой ухода: {full_name} (последняя покупка {last_order_date})", en: "At risk: {full_name} (last purchase {last_order_date})" }
+          description_key: retention.task_hint
+
   expense_categories:
     - { code: ads, name: { uz: Reklama, ru: Реклама, en: Advertising }, kind: ads }
     - { code: salary, name: { uz: Oylik, ru: Зарплата, en: Salaries }, kind: salary }

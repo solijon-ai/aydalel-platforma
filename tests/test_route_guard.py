@@ -34,6 +34,14 @@ PUBLIC = {
     ("POST", "/api/v1/public/{slug}/leads"),
     ("POST", "/api/v1/public/{slug}/visits"),
     ("POST", "/api/v1/public/{slug}/calculate"),
+    # "Mening mebelim": shablonlar, hisob, oldindan buyurtma (test_furniture.py).
+    ("GET", "/api/v1/public/{slug}/furniture"),
+    ("POST", "/api/v1/public/{slug}/furniture/calculate"),
+    ("POST", "/api/v1/public/{slug}/furniture/preorders"),
+    # Modulli uylar: katalog, kalkulyator, so'rov — modul yoqilgan bo'lsa (test_lego.py).
+    ("GET", "/api/v1/public/{slug}/houses"),
+    ("POST", "/api/v1/public/{slug}/houses/calculate"),
+    ("POST", "/api/v1/public/{slug}/houses/request"),
     # To'lov tizimlari: Payme — Basic auth, Click — md5 imzo (test_finance.py).
     ("POST", "/api/v1/webhooks/payme/{tenant_id}"),
     ("POST", "/api/v1/webhooks/click/{tenant_id}/{action}"),
@@ -53,6 +61,7 @@ AUTHENTICATED = {
     ("POST", "/api/v1/me/telegram-link"),
     ("POST", "/api/v1/auth/2fa/setup"),
     ("POST", "/api/v1/auth/2fa/enable"),
+    ("POST", "/api/v1/auth/2fa/disable"),
     ("GET", "/api/v1/notifications"),
     ("GET", "/api/v1/notifications/unread-count"),
     ("POST", "/api/v1/notifications/read"),
