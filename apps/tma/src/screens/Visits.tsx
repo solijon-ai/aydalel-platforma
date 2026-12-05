@@ -189,7 +189,7 @@ function ObjectRow({
 
 export default function Visits() {
   const { t, lang } = useI18n();
-  const { can } = useAuth();
+  const { can, me } = useAuth();
   const toast = useToast();
   const queue = useVisitQueue();
   const { pos, locate, loading } = useMyPosition();
@@ -248,6 +248,12 @@ export default function Visits() {
     toast.show(t("visits.discarded"), "info");
   };
 
+  /** Egasi noma'lum (eski) tashrifni shu kompaniyaga biriktirish — faqat tasdiq bilan. */
+  const claim = async (ref: string) => {
+    if (!(await confirmAction(t("visits.claim_confirm", { company: me.tenant.name })))) return;
+    if (await queue.claim(ref)) void syncNow();
+  };
+
   const errorKey = (code: string | null) => {
     const key = queueErrorKey(code);
     return key ? t(key) : null;
@@ -294,6 +300,7 @@ export default function Visits() {
               title={t(`visit.result.${q.payload.result}` as MessageKey)}
               subtitle={[
                 formatDateTime(q.payload.visited_at, lang),
+                q.no_gps ? t("visits.no_gps_badge") : null,
                 q.payload.photo_keys.length
                   ? t("visits.photos_count", { count: q.payload.photo_keys.length })
                   : null,
@@ -327,6 +334,56 @@ export default function Visits() {
             />
           ))}
         </Section>
+      )}
+
+      {queue.unknown.length > 0 && (
+        <Section title={t("visits.unknown_owner_title", { count: queue.unknown.length })}>
+          <div className="hint" role="note">
+            {t("visits.unknown_owner_hint")}
+          </div>
+          {queue.unknown.map((q) => (
+            <Row
+              key={q.client_ref}
+              left={<Icon name="bell" size={18} />}
+              title={t(`visit.result.${q.payload.result}` as MessageKey)}
+              subtitle={[
+                formatDateTime(q.payload.visited_at, lang),
+                q.payload.photo_keys.length
+                  ? t("visits.photos_count", { count: q.payload.photo_keys.length })
+                  : null,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+              right={
+                <span className="row-actions-inline">
+                  {canLog && (
+                    <button
+                      type="button"
+                      className="link-btn"
+                      onClick={() => void claim(q.client_ref)}
+                    >
+                      {t("visits.claim")}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="icon-btn danger"
+                    aria-label={t("visits.discard")}
+                    onClick={() => void discard(q.client_ref, q.payload.photo_keys.length)}
+                  >
+                    ×
+                  </button>
+                </span>
+              }
+            />
+          ))}
+        </Section>
+      )}
+
+      {queue.otherCount > 0 && (
+        <div className="hint" role="status">
+          {t("visits.other_owner", { count: queue.otherCount })}
+        </div>
       )}
 
       {can("visits.manage") && (

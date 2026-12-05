@@ -45,6 +45,7 @@ describe("queueErrorKey", () => {
     expect(queueErrorKey("http.503")).toBe("visits.error.server");
     expect(queueErrorKey("http.429")).toBe("visits.error.server");
     expect(queueErrorKey("error.not_found")).toBe("visits.error.server");
+    expect(queueErrorKey("session.changed")).toBe("visits.error.session");
   });
 
   it("ruxsat va rad etilgan so'rov", () => {

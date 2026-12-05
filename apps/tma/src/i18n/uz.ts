@@ -451,6 +451,22 @@ export const uz = {
   "visits.planned": "Rejada",
   "auth.offline_banner":
     "Internet yo'q — saqlangan profil bilan ochildi. Tashriflar telefonda saqlanadi, qolgan ma'lumot aloqa tiklangach keladi.",
+  "visits.error.session": "Sessiya yangilanmoqda — keyinroq yuboriladi",
+  "visits.photo_save_failed":
+    "Rasmni telefonga saqlab bo'lmadi. Xotira to'lgan bo'lishi mumkin — qayta urinib ko'ring.",
+  "visits.save_failed": "Tashrifni telefonga saqlab bo'lmadi. Qayta urinib ko'ring.",
+  "visits.no_gps_object": "GPS yo'q — tanlangan obyekt joylashuvi yoziladi",
+  "visits.need_location": "Saqlash uchun joylashuvni yoqing yoki obyektni tanlang",
+  "visits.no_gps_badge": "GPS'siz",
+  "visits.unknown_owner_title": "Egasi noma'lum · {count}",
+  "visits.unknown_owner_hint":
+    "Ilovaning oldingi versiyasida saqlangan. Shu kompaniyada qilingan bo'lsa — yuboring, aks holda o'chiring.",
+  "visits.claim": "Shu kompaniyaga yuborish",
+  "visits.claim_confirm":
+    "Bu tashrif «{company}» kompaniyasiga yuborilsinmi? Faqat shu kompaniyada qilingan bo'lsa tasdiqlang.",
+  "visits.other_owner":
+    "{count} ta tashrif boshqa kompaniya yoki akkauntga tegishli — o'sha yerda kirganingizda yuboriladi",
+  "visits.no_permission": "Tashrif yozishga ruxsatingiz yo'q",
 } as const;
 
 export type MessageKey = keyof typeof uz;

@@ -8,15 +8,30 @@
 // Rasmlar: formada qurilmaga saqlanadi (`local/...`). Yuborishdan oldin har biri serverga
 // yuklanadi va kaliti almashtiriladi; har yuklashdan keyin navbat yozuvi yangilanadi —
 // uzilib qolsa keyingi urinish qolgan rasmdan davom etadi (takror yuklash yo'q).
+//
+// Egasi: har bir yozuvda kompaniya (`tenant_id`) va a'zolik (`membership_id`) saqlanadi. Faqat
+// joriy sessiya egasiniki yuboriladi — kompaniya yoki Telegram akkaunt almashsa, boshqalarniki
+// o'z egasi kirguncha kutadi (boshqa kompaniyaga tushib qolmaydi). Egasi yozilmagan eski
+// yozuvlar (oldingi versiya) avtomatik yuborilmaydi: foydalanuvchi "shu kompaniyaga yuborish"ni
+// tasdiqlaydi (`claim`) yoki o'chiradi.
 
 import { ApiError } from "../api/client";
 import type { VisitIn } from "../api/types";
 import { uuid } from "../lib/uuid";
 import { tx, VISITS_STORE } from "./idb";
 
+export interface QueueOwner {
+  tenant_id: string;
+  membership_id: string;
+}
+
 export interface QueuedVisit {
   client_ref: string;
   payload: VisitIn;
+  /** Eski versiyada yozilgan yozuvlarda yo'q — egasi noma'lum. */
+  owner?: QueueOwner | null;
+  /** Koordinata GPS'dan emas, tanlangan obyektdan olingan (faqat qurilmada). */
+  no_gps?: boolean;
   status: "pending" | "failed";
   attempts: number;
   next_attempt_at: number;
@@ -70,7 +85,19 @@ export class IdbStore implements QueueStore {
   }
 }
 
-export type SendVisit = (payload: VisitIn) => Promise<unknown>;
+/** `owner` — yozuv egasi; yuboruvchi joriy sessiya aynan shu ega ekanini tekshiradi. */
+export type SendVisit = (payload: VisitIn, owner: QueueOwner) => Promise<unknown>;
+
+export function sameOwner(a: QueueOwner | null | undefined, b: QueueOwner | null | undefined) {
+  return Boolean(a && b && a.tenant_id === b.tenant_id && a.membership_id === b.membership_id);
+}
+
+export type OwnerState = "mine" | "other" | "unknown";
+
+export function ownerState(item: QueuedVisit, current: QueueOwner | null): OwnerState {
+  if (!item.owner) return "unknown";
+  return sameOwner(item.owner, current) ? "mine" : "other";
+}
 
 /** Mahalliy rasmlar bilan ishlash (IndexedDB + `/files`); testda soxta bilan almashtiriladi. */
 export interface PhotoSync {
@@ -107,16 +134,29 @@ export function isRetriable(error: unknown): boolean {
 
 export type VisitDraft = Omit<VisitIn, "client_ref"> & { client_ref?: string };
 
+export interface VisitQueueOptions {
+  now?: () => number;
+  photos?: PhotoSync;
+  /** Joriy sessiya egasi (sessiya yo'q — `null`, hech narsa yuborilmaydi). */
+  currentOwner?: () => QueueOwner | null;
+}
+
 export class VisitQueue {
   private syncing: Promise<SyncResult> | null = null;
   private listeners = new Set<() => void>();
+  private readonly now: () => number;
+  private readonly photos: PhotoSync;
+  private readonly currentOwner: () => QueueOwner | null;
 
   constructor(
     private readonly store: QueueStore,
     private readonly send: SendVisit,
-    private readonly now: () => number = Date.now,
-    private readonly photos: PhotoSync = NO_PHOTOS,
-  ) {}
+    options: VisitQueueOptions = {},
+  ) {
+    this.now = options.now ?? Date.now;
+    this.photos = options.photos ?? NO_PHOTOS;
+    this.currentOwner = options.currentOwner ?? (() => null);
+  }
 
   subscribe(listener: () => void): () => void {
     this.listeners.add(listener);
@@ -127,14 +167,23 @@ export class VisitQueue {
     for (const l of this.listeners) l();
   }
 
-  /** Navbatga qo'shish. Shu `client_ref` allaqachon bo'lsa — mavjud yozuv qaytadi (takror yo'q). */
-  async enqueue(draft: VisitDraft): Promise<QueuedVisit> {
+  /**
+   * Navbatga qo'shish. Shu `client_ref` allaqachon bo'lsa — mavjud yozuv qaytadi (takror yo'q).
+   * `owner` — formani to'ldirgan xodim (oflayn rejimda ham saqlangan profildan ma'lum).
+   */
+  async enqueue(
+    draft: VisitDraft,
+    owner: QueueOwner,
+    meta: { noGps?: boolean } = {},
+  ): Promise<QueuedVisit> {
     const client_ref = draft.client_ref ?? uuid();
     const existing = await this.store.get(client_ref);
     if (existing) return existing;
     const item: QueuedVisit = {
       client_ref,
       payload: { ...draft, client_ref },
+      owner: { tenant_id: owner.tenant_id, membership_id: owner.membership_id },
+      ...(meta.noGps ? { no_gps: true } : {}),
       status: "pending",
       attempts: 0,
       next_attempt_at: 0,
@@ -168,20 +217,20 @@ export class VisitQueue {
     for (const item of items) {
       if (item.status !== "pending") continue;
       if (!force && item.next_attempt_at > this.now()) continue;
+      // Faqat joriy sessiya egasiniki (har yozuvdan oldin qayta tekshiriladi: kompaniya
+      // sinxronlash o'rtasida almashishi mumkin). Egasi noma'lum — tasdiqsiz yuborilmaydi.
+      const owner = item.owner;
+      if (!owner || !sameOwner(owner, this.currentOwner())) continue;
       try {
         const payload = await this.uploadPhotos(item);
-        await this.send(payload);
+        await this.send(payload, owner);
         await this.store.delete(item.client_ref);
         sent += 1;
       } catch (e) {
         // Yuklangan rasmlar kaliti navbatda yangilangan — eski nusxa ustidan yozilmasin.
         const current = (await this.store.get(item.client_ref)) ?? item;
-        if (e instanceof ApiError && e.status === 409) {
-          // Server bu client_ref'ni allaqachon qabul qilgan.
-          await this.store.delete(item.client_ref);
-          sent += 1;
-          continue;
-        }
+        // Eslatma: takroriy client_ref'ga server 200 qaytaradi; 409 — haqiqiy ziddiyat,
+        // shuning uchun boshqa rad javoblari kabi "xato" holatiga o'tadi (o'chirilmaydi).
         const code = e instanceof ApiError ? e.code : "network";
         if (isRetriable(e)) {
           const attempts = current.attempts + 1;
@@ -199,9 +248,32 @@ export class VisitQueue {
         }
       }
     }
-    const remaining = (await this.store.all()).length;
+    const owner = this.currentOwner();
+    const remaining = (await this.store.all()).filter((v) => sameOwner(v.owner, owner)).length;
     if (sent || failed || items.length) this.emit();
     return { sent, failed, remaining };
+  }
+
+  /** Shu yozuv hali navbatdami (yuborilmaganmi). */
+  async has(ref: string): Promise<boolean> {
+    return (await this.store.get(ref)) !== undefined;
+  }
+
+  /**
+   * Egasi noma'lum (eski) yozuvni joriy egaga biriktirish — faqat foydalanuvchi tasdiqlaganda.
+   * Egasi bor yozuvni boshqasiga o'tkazib bo'lmaydi.
+   */
+  async claim(ref: string, owner: QueueOwner): Promise<boolean> {
+    const item = await this.store.get(ref);
+    if (!item || item.owner) return false;
+    await this.store.put({
+      ...item,
+      owner: { tenant_id: owner.tenant_id, membership_id: owner.membership_id },
+      status: "pending",
+      next_attempt_at: 0,
+    });
+    this.emit();
+    return true;
   }
 
   /** Mahalliy rasmlarni serverga yuklab, kalitlarini almashtiradi (har qadam saqlanadi). */

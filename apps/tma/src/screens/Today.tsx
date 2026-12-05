@@ -84,7 +84,7 @@ export function Today() {
   const today = sorted.filter((task) => !task.due_at || new Date(task.due_at).getTime() >= now);
   const unread = (convs.data?.items ?? []).reduce((s, c) => s + (c.unread_count ?? 0), 0);
   const waiting = (convs.data?.items ?? []).filter((c) => c.awaiting_since).length;
-  const pendingVisits = queue.items.length;
+  const pendingVisits = queue.items.length + queue.unknown.length;
 
   const taskRow = (task: Task, late: boolean) => (
     <div className="row task-row" key={task.id}>

@@ -1,17 +1,41 @@
-import { useCallback, useEffect, useSyncExternalStore } from "react";
-import { api } from "../api/client";
+import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
+import { api, ApiError } from "../api/client";
 import type { Visit, VisitIn } from "../api/types";
+import { useAuth } from "../auth/AuthProvider";
+import { sessionPrincipal } from "../auth/session";
 import { idbAvailable } from "./idb";
 import { deletePhoto, uploadPhoto } from "./photos";
-import { IdbStore, MemoryStore, VisitQueue, type QueuedVisit } from "./visitQueue";
+import {
+  IdbStore,
+  MemoryStore,
+  ownerState,
+  sameOwner,
+  VisitQueue,
+  type QueuedVisit,
+  type QueueOwner,
+} from "./visitQueue";
 
-const sendVisit = (payload: VisitIn) => api.post<Visit>("/visits", payload);
+/** Joriy sessiya egasi — access token'dan (oflayn rejimda token yo'q: hech narsa yuborilmaydi). */
+function sessionOwner(): QueueOwner | null {
+  const p = sessionPrincipal();
+  return p ? { tenant_id: p.tenantId, membership_id: p.membershipId } : null;
+}
+
+/**
+ * Yuborishdan oldin oxirgi tekshiruv: token aynan yozuv egasiniki. Tekshiruv va so'rov
+ * sarlavhasi bitta sinxron qadamda — oraliqda kompaniya almashib qololmaydi.
+ */
+const sendVisit = (payload: VisitIn, owner: QueueOwner) => {
+  if (!sameOwner(sessionOwner(), owner)) {
+    return Promise.reject(new ApiError(0, "session.changed", ""));
+  }
+  return api.post<Visit>("/visits", payload);
+};
 
 export const visitQueue = new VisitQueue(
   idbAvailable() ? new IdbStore() : new MemoryStore(),
   sendVisit,
-  Date.now,
-  { upload: uploadPhoto, remove: deletePhoto },
+  { photos: { upload: uploadPhoto, remove: deletePhoto }, currentOwner: sessionOwner },
 );
 
 // useSyncExternalStore uchun barqaror snapshot.
@@ -56,15 +80,44 @@ export function startVisitSync(): () => void {
   };
 }
 
+/** Ekrandagi xodim (oflayn rejimda saqlangan profildan) — navbat yozuvlari egasi. */
+export function useQueueOwner(): QueueOwner {
+  const { me } = useAuth();
+  return useMemo(
+    () => ({ tenant_id: me.tenant.id, membership_id: me.membership_id }),
+    [me.tenant.id, me.membership_id],
+  );
+}
+
 export function useVisitQueue() {
-  const items = useSyncExternalStore(subscribe, () => snapshot);
+  const all = useSyncExternalStore(subscribe, () => snapshot);
+  const owner = useQueueOwner();
   useEffect(() => {
     if (!loaded) void refresh();
   }, []);
+  const groups = useMemo(() => {
+    const mine: QueuedVisit[] = [];
+    const unknown: QueuedVisit[] = [];
+    let other = 0;
+    for (const item of all) {
+      const state = ownerState(item, owner);
+      if (state === "mine") mine.push(item);
+      else if (state === "unknown") unknown.push(item);
+      else other += 1;
+    }
+    return { mine, unknown, other };
+  }, [all, owner]);
   const syncNow = useCallback(() => visitQueue.sync({ force: true }), []);
+  const claim = useCallback((ref: string) => visitQueue.claim(ref, owner), [owner]);
   return {
-    items,
+    /** Joriy xodimniki — shu sessiyada yuboriladi. */
+    items: groups.mine,
+    /** Egasi noma'lum (eski versiyadan) — tasdiq bilan shu kompaniyaga biriktiriladi. */
+    unknown: groups.unknown,
+    /** Boshqa kompaniya/akkauntniki — faqat soni (ma'lumoti ko'rsatilmaydi). */
+    otherCount: groups.other,
     syncNow,
+    claim,
     retry: visitQueue.retry.bind(visitQueue),
     discard: visitQueue.discard.bind(visitQueue),
   };

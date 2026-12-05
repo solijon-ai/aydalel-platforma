@@ -9,7 +9,11 @@ export function humanizeCode(code: string | null | undefined): string {
 }
 
 export type QueueErrorKey =
-  "error.network" | "visits.error.server" | "visits.error.denied" | "visits.error.rejected";
+  | "error.network"
+  | "visits.error.server"
+  | "visits.error.denied"
+  | "visits.error.rejected"
+  | "visits.error.session";
 
 /**
  * Oflayn navbatdagi `last_error` kodi ("network", "http.500", "permission.denied",
@@ -18,6 +22,8 @@ export type QueueErrorKey =
 export function queueErrorKey(code: string | null | undefined): QueueErrorKey | null {
   if (!code) return null;
   if (code === "network") return "error.network";
+  // Navbat egasi joriy sessiyaga mos kelmadi (kompaniya/sessiya almashmoqda) — keyin yuboriladi.
+  if (code === "session.changed") return "visits.error.session";
   const http = /^http\.(\d{3})$/.exec(code);
   const status = http ? Number(http[1]) : null;
   if (status !== null && (status >= 500 || status === 408 || status === 429)) {

@@ -47,7 +47,7 @@ export default function More() {
         icon: "pin",
         label: "more.visits",
         show: hasModule("field_sales") && can("visits.read"),
-        badge: queue.items.length,
+        badge: queue.items.length + queue.unknown.length,
       },
       {
         to: "/more/kpi",

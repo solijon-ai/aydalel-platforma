@@ -106,8 +106,11 @@ export function getInitData(): { initData: string; dev: boolean } {
   const wa = webApp();
   if (wa?.initData) return { initData: wa.initData, dev: false };
   if (LAUNCH_INIT_DATA) return { initData: LAUNCH_INIT_DATA, dev: false };
-  const dev = import.meta.env.VITE_DEV_INIT_DATA ?? "";
-  return { initData: dev, dev: true };
+  // Faqat dev serverda: prod build'da bu qiymat o'qilmaydi (bundle'ga ham tushmaydi).
+  if (import.meta.env.DEV) {
+    return { initData: import.meta.env.VITE_DEV_INIT_DATA ?? "", dev: true };
+  }
+  return { initData: "", dev: false };
 }
 
 /** initData ichidagi Telegram foydalanuvchi ID'si (kompaniya tanlovini eslab qolish kaliti). */

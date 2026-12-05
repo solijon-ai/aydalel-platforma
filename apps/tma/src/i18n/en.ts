@@ -452,4 +452,20 @@ export const en: Record<MessageKey, string> = {
   "visits.planned": "Planned",
   "auth.offline_banner":
     "No internet — opened with the saved profile. Visits are stored on the phone; other data loads once you are back online.",
+  "visits.error.session": "Session is being renewed — will be sent later",
+  "visits.photo_save_failed":
+    "Could not save the photo on the phone. Storage may be full — try again.",
+  "visits.save_failed": "Could not save the visit on the phone. Try again.",
+  "visits.no_gps_object": "No GPS — the selected object's location will be recorded",
+  "visits.need_location": "To save, turn on location or pick an object",
+  "visits.no_gps_badge": "No GPS",
+  "visits.unknown_owner_title": "Unknown owner · {count}",
+  "visits.unknown_owner_hint":
+    "Saved by an earlier version of the app. If it was made for this company, send it; otherwise delete it.",
+  "visits.claim": "Send to this company",
+  "visits.claim_confirm":
+    "Send this visit to “{company}”? Confirm only if it was made for this company.",
+  "visits.other_owner":
+    "{count} visit(s) belong to another company or account — they will be sent when you sign in there",
+  "visits.no_permission": "You are not allowed to log visits",
 };

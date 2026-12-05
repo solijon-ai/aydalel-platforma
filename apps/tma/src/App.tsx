@@ -1,6 +1,7 @@
-import { lazy, Suspense, useEffect, type ComponentType } from "react";
+import { lazy, Suspense, useEffect, useRef, type ComponentType } from "react";
 import { Route, Router, Switch } from "wouter";
 import { useHashLocation } from "wouter/use-hash-location";
+import { useAuth } from "./auth/AuthProvider";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { go, goTab } from "./components/nav";
 import { Centered, Spinner } from "./components/ui";
@@ -82,17 +83,24 @@ const ROUTES: [string, ComponentType][] = [
   ["/more/objections", Objections],
 ];
 
-/** Bot havolasidan ochish: `startapp=deal_<id>` | `contact_<id>` | `conv_<id>` | `visit`. */
+/**
+ * Bot havolasidan ochish: `startapp=deal_<id>` | `contact_<id>` | `conv_<id>` | `visit`.
+ * Tashrif formasi faqat `visits.manage` ruxsati bilan (forma o'zi ham tekshiradi).
+ */
 function useStartParam() {
+  const { can } = useAuth();
+  const handled = useRef(false);
   useEffect(() => {
+    if (handled.current) return;
+    handled.current = true;
     const param = webApp()?.initDataUnsafe.start_param;
     if (!param) return;
     const [kind, id] = param.split("_", 2);
     if (kind === "deal" && id) go(`/deals/${id}`);
     else if (kind === "contact" && id) go(`/contacts/${id}`);
     else if (kind === "conv" && id) go(`/inbox/${id}`);
-    else if (kind === "visit") go("/more/visits/new");
-  }, []);
+    else if (kind === "visit" && can("visits.manage")) go("/more/visits/new");
+  }, [can]);
 }
 
 function DevBanner() {

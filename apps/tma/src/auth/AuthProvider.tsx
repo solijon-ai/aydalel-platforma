@@ -301,7 +301,7 @@ function AuthScreen({
         {error.message && error.code !== "tma.no_init_data" && (
           <p className="muted">{error.message}</p>
         )}
-        {error.code === "tma.no_init_data" && (
+        {error.code === "tma.no_init_data" && import.meta.env.DEV && (
           <p className="muted">{t("auth.no_init_data_hint")}</p>
         )}
         {!reopen && error.code !== "auth.no_membership" && (

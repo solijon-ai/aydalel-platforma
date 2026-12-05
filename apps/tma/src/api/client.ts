@@ -92,6 +92,8 @@ interface RequestOptions {
   text?: boolean;
   /** Token qo'shmaslik (kirish endpointi). */
   anonymous?: boolean;
+  /** Cookie yuborish/qabul qilish (refresh token — faqat `/auth/*`). */
+  credentials?: RequestCredentials;
   signal?: AbortSignal;
 }
 
@@ -107,6 +109,7 @@ async function send(method: string, path: string, opts: RequestOptions): Promise
       headers,
       body: opts.form ?? (opts.body !== undefined ? JSON.stringify(opts.body) : undefined),
       signal: opts.signal,
+      ...(opts.credentials ? { credentials: opts.credentials } : {}),
     });
   } catch (e) {
     if (e instanceof DOMException && e.name === "AbortError") throw e;
