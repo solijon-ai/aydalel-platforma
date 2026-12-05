@@ -1,5 +1,6 @@
 import {
   useInfiniteQuery,
+  useQueries,
   useQuery,
   type QueryClient,
   type UseQueryOptions,
@@ -17,6 +18,7 @@ import type {
   Unit,
 } from "./types";
 import { rememberMe } from "../auth/offlineMe";
+import { chunkIds, flattenPages } from "./paging";
 import { storage, userKey } from "../auth/session";
 
 export const keys = {
@@ -58,6 +60,68 @@ export function useInfiniteList<T>(resource: string, query: Query, enabled = tru
     getNextPageParam: (last) => last.next_cursor ?? undefined,
     enabled,
   });
+}
+
+/**
+ * Cursor sahifalash + jami soni: birinchi sahifada `with_total=true` so'raladi, "Ko'proq
+ * yuklash" keyingi sahifani `next_cursor` bilan oladi. Sarlavhadagi son — `total` (yuklangani emas).
+ */
+export function usePagedList<T>(
+  resource: string,
+  query: Query,
+  options: { enabled?: boolean; retry?: boolean; refetchInterval?: number } = {},
+) {
+  const result = useInfiniteQuery({
+    queryKey: ["infinite", resource, query, "paged"],
+    queryFn: ({ pageParam, signal }) =>
+      api.get<Page<T>>(
+        `/${resource}`,
+        { ...query, cursor: pageParam, with_total: pageParam ? undefined : true },
+        signal,
+      ),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (last) => last.next_cursor ?? undefined,
+    enabled: options.enabled ?? true,
+    retry: options.retry,
+    refetchInterval: options.refetchInterval,
+  });
+  const { items, total } = flattenPages(result.data?.pages);
+  return { ...result, items, total };
+}
+
+/** Faqat jami soni (nishonlar uchun): bitta yozuv + `with_total`. */
+export function useCount(
+  resource: string,
+  query: Query,
+  options: { enabled?: boolean; refetchInterval?: number } = {},
+): number | null {
+  const res = useQuery({
+    queryKey: keys.list(resource, { ...query, limit: 1, with_total: true }),
+    queryFn: ({ signal }) =>
+      api.get<Page<unknown>>(`/${resource}`, { ...query, limit: 1, with_total: true }, signal),
+    enabled: options.enabled ?? true,
+    refetchInterval: options.refetchInterval,
+  });
+  return res.data?.total ?? null;
+}
+
+/** ID bo'yicha ma'lumotnoma (nomlar): faqat ekrandagi yozuvlar uchun, 100 talik bo'laklarda. */
+export function useByIds<T extends { id: string }>(
+  resource: string,
+  ids: readonly (string | null | undefined)[],
+): Map<string, T> {
+  const chunks = chunkIds(ids, 100);
+  const results = useQueries({
+    queries: chunks.map((chunk) => ({
+      queryKey: keys.list(resource, { ids: chunk, limit: 100 }),
+      queryFn: ({ signal }: { signal: AbortSignal }) =>
+        api.get<Page<T>>(`/${resource}`, { ids: chunk, limit: 100 }, signal),
+      staleTime: 5 * 60_000,
+    })),
+  });
+  const map = new Map<string, T>();
+  for (const r of results) for (const item of r.data?.items ?? []) map.set(item.id, item);
+  return map;
 }
 
 export function useItem<T>(resource: string, id: string | null | undefined) {

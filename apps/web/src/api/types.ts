@@ -90,6 +90,11 @@ export interface ResourceTypes {
     patch: S["ReplyTemplateInPatch"];
   };
   "ad-accounts": { out: S["AdAccountOut"]; create: S["AdAccountIn"]; patch: S["AdAccountInPatch"] };
+  "ad-audiences": {
+    out: S["AdAudienceOut"];
+    create: S["AdAudienceIn"];
+    patch: S["AdAudienceInPatch"];
+  };
   "ad-campaigns": {
     out: S["AdCampaignOut"];
     create: S["AdCampaignIn"];
@@ -224,6 +229,33 @@ export interface ResourceTypes {
     create: S["EmailSequenceIn"];
     patch: S["EmailSequenceInPatch"];
   };
+  "house-types": {
+    out: S["HouseTypeOut"];
+    create: S["HouseTypeIn"];
+    patch: S["HouseTypeInPatch"];
+  };
+  "house-plans": {
+    out: S["HousePlanOut"];
+    create: S["HousePlanIn"];
+    patch: S["HousePlanInPatch"];
+  };
+  // --- "Mening mebelim" (`furniture` moduli) ---
+  "furniture-materials": {
+    out: S["FurnitureMaterialOut"];
+    create: S["FurnitureMaterialIn"];
+    patch: S["FurnitureMaterialInPatch"];
+  };
+  "furniture-templates": {
+    out: S["FurnitureTemplateOut"];
+    create: S["FurnitureTemplateIn"];
+    patch: S["FurnitureTemplateInPatch"];
+  };
+  /** Saytdan keladi (yaratish yo'q); menejer faqat holat va izohni o'zgartiradi */
+  "furniture-preorders": {
+    out: S["FurniturePreorderPatchOut"];
+    create: never;
+    patch: S["FurniturePreorderPatchPatch"];
+  };
 }
 
 export type ResourceKey = keyof ResourceTypes;
@@ -328,3 +360,6 @@ export type Insight = S["InsightOut"];
 export type Billing = S["BillingOut"];
 export type Plan = S["PlanOut"];
 export type Onboarding = S["OnboardingOut"];
+export type FurniturePreorder = S["FurniturePreorderPatchOut"];
+export type FurnitureSettings = S["FurnitureSettingsIn-Output"];
+export type NasiyaProvider = S["NasiyaProviderOut"];

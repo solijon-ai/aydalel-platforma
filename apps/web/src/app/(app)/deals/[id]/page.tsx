@@ -49,6 +49,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { ENUMS } from "@/lib/enums";
 import { formatRatio } from "@/lib/money";
 import { cn, localized } from "@/lib/utils";
+import { ContactKindName } from "@/features/contactKinds";
 
 const NEXT_STEP_FIELDS: readonly FormField[] = [
   { name: "title", kind: "text", required: true, wide: true },
@@ -398,7 +399,10 @@ export default function DealDetailPage() {
                     value: <RefName resource="lead-sources" id={d.source_id} link={false} />,
                   },
                   { label: t("field.market"), value: te("market", d.market) },
-                  { label: t("field.client_kind"), value: te("contactKind", d.client_kind) },
+                  {
+                    label: t("field.client_kind"),
+                    value: <ContactKindName code={d.client_kind} />,
+                  },
                   {
                     label: t("field.expected_close_on"),
                     value: <DateText value={d.expected_close_on} />,

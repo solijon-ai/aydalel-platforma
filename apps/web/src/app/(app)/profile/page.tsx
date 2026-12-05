@@ -6,8 +6,10 @@ import {
   Clock3,
   Coins,
   KeyRound,
+  LockKeyhole,
   Send,
   ShieldCheck,
+  ShieldOff,
   XCircle,
   type LucideIcon,
 } from "lucide-react";
@@ -20,6 +22,7 @@ import { Field, useDocumentTitle } from "@/components/ui/misc";
 import { PasswordInput } from "@/components/ui/password-input";
 import { InlineError } from "@/components/ui/states";
 import { useToast } from "@/components/ui/toast";
+import { TotpDisableForm, TotpSetupPanel } from "@/features/twoFactor";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -102,6 +105,72 @@ function Section({
       </header>
       <div className="flex flex-1 flex-col gap-4 p-5">{children}</div>
     </section>
+  );
+}
+
+/**
+ * Ikki bosqichli tasdiqlash: yoqish (QR) yoki o'chirish. Holat `me.mfa_enabled` dan olinadi;
+ * eski API (maydon yo'q) bo'lsa ikkala tugma ko'rinadi.
+ */
+function TwoFactorSection({ delay }: { delay: number }) {
+  const { t } = useI18n();
+  const { me, reloadMe, logout } = useAuth();
+  const toast = useToast();
+  const [mode, setMode] = React.useState<"idle" | "setup" | "disable">("idle");
+  const enabled = (me as { mfa_enabled?: boolean } | null)?.mfa_enabled;
+  const relogin = () => void logout();
+  return (
+    <Section
+      icon={LockKeyhole}
+      tone="--color-tone-teal"
+      title={t("mfa.title")}
+      hint={t("mfa.sectionHint")}
+      delay={delay}
+    >
+      {mode === "setup" ? (
+        <TotpSetupPanel
+          onRelogin={relogin}
+          onEnabled={async () => {
+            setMode("idle");
+            toast.success(t("mfa.enabled"));
+            await reloadMe().catch(() => undefined);
+          }}
+          footer={
+            <Button variant="outline" onClick={() => setMode("idle")}>
+              {t("common.cancel")}
+            </Button>
+          }
+        />
+      ) : mode === "disable" ? (
+        <TotpDisableForm
+          onRelogin={relogin}
+          onCancel={() => setMode("idle")}
+          onDisabled={async () => {
+            setMode("idle");
+            toast.success(t("mfa.disabled"));
+            await reloadMe().catch(() => undefined);
+          }}
+        />
+      ) : (
+        <>
+          <p className="text-sm text-muted-foreground">{t("mfa.sectionText")}</p>
+          <div className="flex flex-wrap gap-2">
+            {enabled !== true && (
+              <Button onClick={() => setMode("setup")}>
+                <ShieldCheck />
+                {t("mfa.setup")}
+              </Button>
+            )}
+            {enabled !== false && (
+              <Button variant="outline" onClick={() => setMode("disable")}>
+                <ShieldOff />
+                {t("mfa.disable")}
+              </Button>
+            )}
+          </div>
+        </>
+      )}
+    </Section>
   );
 }
 
@@ -346,6 +415,8 @@ export default function ProfilePage() {
             </Button>
           </form>
         </Section>
+
+        <TwoFactorSection delay={420} />
       </div>
     </div>
   );

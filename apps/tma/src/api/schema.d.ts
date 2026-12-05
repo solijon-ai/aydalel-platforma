@@ -133,6 +133,8 @@ export interface paths {
         /**
          * Totp Setup
          * @description 2FA sozlashni boshlaydi: autentifikator ilovasiga qo'shiladigan havolani qaytaradi.
+         *
+         *     Joriy parol yoki yaqinda (`MFA_FRESH_LOGIN_MINUTES`) ochilgan sessiya talab qilinadi.
          */
         post: operations["totp_setup_api_v1_auth_2fa_setup_post"];
         delete?: never;
@@ -155,6 +157,26 @@ export interface paths {
          * @description Ilovadagi kod bilan 2FA'ni yoqadi; joriy sessiya to'liq huquqli bo'ladi.
          */
         post: operations["totp_enable_api_v1_auth_2fa_enable_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/2fa/disable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Totp Disable
+         * @description 2FA'ni o'chiradi (parol/yangi kirish + amaldagi kod). 2FA majburiy rolda — mumkin emas.
+         */
+        post: operations["totp_disable_api_v1_auth_2fa_disable_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -716,9 +738,68 @@ export interface paths {
         /**
          * Upload Import
          * @description Excel (.xlsx) yoki CSV yuklash. Javobda: sarlavhalar, namunaviy qatorlar, taklif
-         *     qilingan moslashtirish. Keyin `/imports/{id}/commit`.
+         *     qilingan moslashtirish (`profile` berilsa — shu profilda saqlangani, masalan 1C kunlik
+         *     eksporti). Keyin `/imports/{id}/commit` (`options.dry_run=true` — faqat sinov).
          */
         post: operations["upload_import_api_v1_imports_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/imports/kinds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Import Kinds
+         * @description Foydalanuvchi ruxsati yetadigan import turlari (ekrandagi tanlov uchun).
+         */
+        get: operations["import_kinds_api_v1_imports_kinds_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/imports/profiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Import Profiles */
+        get: operations["import_profiles_api_v1_imports_profiles_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/imports/bank/matches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Bank Matches
+         * @description Bank ko'chirmasidan kelgan, hali taqsimlanmagan kirimlar va mos invoys/bitimlar.
+         *     Buxgalter tasdiqlaydi: `POST /payments/{id}/allocate`.
+         */
+        get: operations["bank_matches_api_v1_imports_bank_matches_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1323,6 +1404,179 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/furniture/calculate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Staff Calculate
+         * @description Menejer uchun hisob (shu jumladan saytda ko'rinmaydigan shablonlar).
+         */
+        post: operations["staff_calculate_api_v1_furniture_calculate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/furniture/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Settings */
+        get: operations["get_settings_api_v1_furniture_settings_get"];
+        /** Put Settings */
+        put: operations["put_settings_api_v1_furniture_settings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/furniture/nasiya": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Nasiya Status
+         * @description Qaysi provayder kalitlari kiritilgan (qiymat hech qachon qaytarilmaydi).
+         */
+        get: operations["nasiya_status_api_v1_furniture_nasiya_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/furniture/nasiya/{provider}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Nasiya Put */
+        put: operations["nasiya_put_api_v1_furniture_nasiya__provider__put"];
+        post?: never;
+        /** Nasiya Delete */
+        delete: operations["nasiya_delete_api_v1_furniture_nasiya__provider__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/furniture-preorders/{preorder_id}/nasiya-submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Nasiya Submit
+         * @description Bo'lib to'lash arizasini provayderga yuborish (worker orqali).
+         */
+        post: operations["nasiya_submit_api_v1_furniture_preorders__preorder_id__nasiya_submit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/furniture-preorders/{preorder_id}/nasiya-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Nasiya Check */
+        post: operations["nasiya_check_api_v1_furniture_preorders__preorder_id__nasiya_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/{slug}/furniture": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Public Templates
+         * @description Mebel shablonlari galereyasi: o'lcham chegaralari va uslublar (formula va narxlarsiz).
+         */
+        get: operations["public_templates_api_v1_public__slug__furniture_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/{slug}/furniture/calculate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Public Calculate
+         * @description Listlar soni va taxminiy narx (sayt slayderlari o'zgarganda, debounce bilan).
+         */
+        post: operations["public_calculate_api_v1_public__slug__furniture_calculate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/{slug}/furniture/preorders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Public Preorder
+         * @description Oldindan buyurtma → mijoz + bitim (manba) + menejerga vazifa; Nasiya — tanlov sifatida.
+         */
+        post: operations["public_preorder_api_v1_public__slug__furniture_preorders_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/deals/{deal_id}/script": {
         parameters: {
             query?: never;
@@ -1498,6 +1752,26 @@ export interface paths {
         get: operations["content_report_api_v1_analytics_content_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ad-audiences/{audience_id}/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ad Audience Sync
+         * @description Auditoriyani hozir sinxronlash (worker navbatga oladi; natija — holat ustunida).
+         */
+        post: operations["ad_audience_sync_api_v1_ad_audiences__audience_id__sync_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1823,6 +2097,221 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/advice/kpi": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Advice Kpi
+         * @description KPI: kim, qaysi ko'rsatkichda rejadan orqada (oy oxiri prognozi bo'yicha) va nima qilish.
+         */
+        get: operations["advice_kpi_api_v1_advice_kpi_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/advice/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Advice Reports
+         * @description Hisobotlar: voronkaning tor joyi (show/offer/close), yig'ilgan pul, javob tezligi.
+         */
+        get: operations["advice_reports_api_v1_advice_reports_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/advice/campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Advice Campaigns
+         * @description Kampaniyalar: so'rov narxi (CPL) va ROAS tenant o'rtachasiga nisbatan → oshirish/to'xtatish.
+         */
+        get: operations["advice_campaigns_api_v1_advice_campaigns_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/advice/debts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Advice Debts
+         * @description Qarzdorlar: muddat guruhlari va eng katta qarzdorlar bo'yicha amallar.
+         */
+        get: operations["advice_debts_api_v1_advice_debts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/meta/contact-kinds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Contact Kinds
+         * @description Shu kompaniyaning mijoz turlari: sozlama/shablon + bazada ishlatilganlari.
+         */
+        get: operations["contact_kinds_api_v1_meta_contact_kinds_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/{slug}/houses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Public Houses
+         * @description Ommaviy uy turlari (narx "...dan boshlab", variantlar) va bo'lib to'lash rejalari.
+         */
+        get: operations["public_houses_api_v1_public__slug__houses_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/{slug}/houses/calculate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Public House Calculate */
+        post: operations["public_house_calculate_api_v1_public__slug__houses_calculate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/{slug}/houses/request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Public House Request
+         * @description Uy so'rovi → mijoz + bitim (manba, tanlangan tur va reja bilan).
+         */
+        post: operations["public_house_request_api_v1_public__slug__houses_request_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/houses/calculate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * House Calculate
+         * @description Menejer kalkulyatori: nofaol bo'lmagan barcha turlar (ommaviy bo'lmaganlari ham).
+         */
+        post: operations["house_calculate_api_v1_houses_calculate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/monthly": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Monthly Reports */
+        get: operations["list_monthly_reports_api_v1_reports_monthly_get"];
+        put?: never;
+        /**
+         * Create Monthly Report
+         * @description Tanlangan oy uchun PDF (qayta yaratilsa — oldingisi almashtiriladi). Auditga yoziladi.
+         */
+        post: operations["create_monthly_report_api_v1_reports_monthly_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/monthly/{report_id}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Monthly Report Link */
+        get: operations["monthly_report_link_api_v1_reports_monthly__report_id__download_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/files": {
         parameters: {
             query?: never;
@@ -2026,6 +2515,8 @@ export interface paths {
         /**
          * Ai Ask
          * @description Xodim savoli: AI faqat shu xodimning ruxsatlari doirasidagi ma'lumotni ko'radi (4.6).
+         *
+         *     Xodim va kompaniya bo'yicha daqiqalik limit + kunlik byudjet (429 `ai.*`).
          */
         post: operations["ai_ask_api_v1_ai_ask_post"];
         delete?: never;
@@ -2781,6 +3272,249 @@ export interface paths {
         patch: operations["update_deals_api_v1_deals__item_id__patch"];
         trace?: never;
     };
+    "/api/v1/ad-accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * ad-accounts: ro'yxat
+         * @description Filtrlar: platform, market, active
+         */
+        get: operations["list_ad_accounts_api_v1_ad_accounts_get"];
+        put?: never;
+        /** Create Ad Accounts */
+        post: operations["create_ad_accounts_api_v1_ad_accounts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ad-accounts/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Ad Accounts */
+        get: operations["get_ad_accounts_api_v1_ad_accounts__item_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Ad Accounts */
+        delete: operations["delete_ad_accounts_api_v1_ad_accounts__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Ad Accounts */
+        patch: operations["update_ad_accounts_api_v1_ad_accounts__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/ad-campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * ad-campaigns: ro'yxat
+         * @description Filtrlar: ad_account_id, platform, status, market
+         */
+        get: operations["list_ad_campaigns_api_v1_ad_campaigns_get"];
+        put?: never;
+        /** Create Ad Campaigns */
+        post: operations["create_ad_campaigns_api_v1_ad_campaigns_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ad-campaigns/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Ad Campaigns */
+        get: operations["get_ad_campaigns_api_v1_ad_campaigns__item_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Ad Campaigns */
+        delete: operations["delete_ad_campaigns_api_v1_ad_campaigns__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Ad Campaigns */
+        patch: operations["update_ad_campaigns_api_v1_ad_campaigns__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/ad-spend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * ad-spend: ro'yxat
+         * @description Filtrlar: campaign_id, currency
+         *
+         *     Oraliq (`__gte`/`__lte`): day
+         */
+        get: operations["list_ad_spend_api_v1_ad_spend_get"];
+        put?: never;
+        /** Create Ad Spend */
+        post: operations["create_ad_spend_api_v1_ad_spend_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ad-spend/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Ad Spend */
+        get: operations["get_ad_spend_api_v1_ad_spend__item_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Ad Spend */
+        delete: operations["delete_ad_spend_api_v1_ad_spend__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Ad Spend */
+        patch: operations["update_ad_spend_api_v1_ad_spend__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/social-stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * social-stats: ro'yxat
+         * @description Filtrlar: platform, account_ref
+         *
+         *     Oraliq (`__gte`/`__lte`): day
+         */
+        get: operations["list_social_stats_api_v1_social_stats_get"];
+        put?: never;
+        /** Create Social Stats */
+        post: operations["create_social_stats_api_v1_social_stats_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/social-stats/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Social Stats */
+        get: operations["get_social_stats_api_v1_social_stats__item_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Social Stats */
+        delete: operations["delete_social_stats_api_v1_social_stats__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Social Stats */
+        patch: operations["update_social_stats_api_v1_social_stats__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/site-content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * site-content: ro'yxat
+         * @description Filtrlar: locale, published, key
+         */
+        get: operations["list_site_content_api_v1_site_content_get"];
+        put?: never;
+        /** Create Site Content */
+        post: operations["create_site_content_api_v1_site_content_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/site-content/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Site Content */
+        get: operations["get_site_content_api_v1_site_content__item_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Site Content */
+        delete: operations["delete_site_content_api_v1_site_content__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Site Content */
+        patch: operations["update_site_content_api_v1_site_content__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/touchpoints": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * touchpoints: ro'yxat
+         * @description Filtrlar: contact_id, deal_id, source_id, ad_campaign_id, channel, is_direct
+         *
+         *     Oraliq (`__gte`/`__lte`): occurred_at
+         */
+        get: operations["list_touchpoints_api_v1_touchpoints_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/touchpoints/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Touchpoints */
+        get: operations["get_touchpoints_api_v1_touchpoints__item_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/fx-rates": {
         parameters: {
             query?: never;
@@ -3044,6 +3778,127 @@ export interface paths {
         patch: operations["update_returns_api_v1_returns__item_id__patch"];
         trace?: never;
     };
+    "/api/v1/stock-batches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * stock-batches: ro'yxat
+         * @description Filtrlar: product_id, location, grade, unit_code
+         *
+         *     Oraliq (`__gte`/`__lte`): received_on
+         */
+        get: operations["list_stock_batches_api_v1_stock_batches_get"];
+        put?: never;
+        /** Create Stock Batches */
+        post: operations["create_stock_batches_api_v1_stock_batches_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stock-batches/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Stock Batches */
+        get: operations["get_stock_batches_api_v1_stock_batches__item_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Stock Batches */
+        delete: operations["delete_stock_batches_api_v1_stock_batches__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Stock Batches */
+        patch: operations["update_stock_batches_api_v1_stock_batches__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/reservations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * reservations: ro'yxat
+         * @description Filtrlar: batch_id, product_id, deal_id, status
+         */
+        get: operations["list_reservations_api_v1_reservations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reservations/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Reservations */
+        get: operations["get_reservations_api_v1_reservations__item_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/deliveries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * deliveries: ro'yxat
+         * @description Filtrlar: deal_id, status, vehicle_type
+         *
+         *     Oraliq (`__gte`/`__lte`): scheduled_on
+         */
+        get: operations["list_deliveries_api_v1_deliveries_get"];
+        put?: never;
+        /** Create Deliveries */
+        post: operations["create_deliveries_api_v1_deliveries_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/deliveries/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Deliveries */
+        get: operations["get_deliveries_api_v1_deliveries__item_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Deliveries */
+        delete: operations["delete_deliveries_api_v1_deliveries__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Deliveries */
+        patch: operations["update_deliveries_api_v1_deliveries__item_id__patch"];
+        trace?: never;
+    };
     "/api/v1/quotes": {
         parameters: {
             query?: never;
@@ -3207,7 +4062,7 @@ export interface paths {
         patch: operations["update_channels_api_v1_channels__item_id__patch"];
         trace?: never;
     };
-    "/api/v1/stock-batches": {
+    "/api/v1/furniture-materials": {
         parameters: {
             query?: never;
             header?: never;
@@ -3215,41 +4070,119 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * stock-batches: ro'yxat
-         * @description Filtrlar: product_id, location, grade, unit_code
+         * furniture-materials: ro'yxat
+         * @description Filtrlar: kind, active
+         */
+        get: operations["list_furniture_materials_api_v1_furniture_materials_get"];
+        put?: never;
+        /** Create Furniture Materials */
+        post: operations["create_furniture_materials_api_v1_furniture_materials_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/furniture-materials/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Furniture Materials */
+        get: operations["get_furniture_materials_api_v1_furniture_materials__item_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Furniture Materials */
+        delete: operations["delete_furniture_materials_api_v1_furniture_materials__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Furniture Materials */
+        patch: operations["update_furniture_materials_api_v1_furniture_materials__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/furniture-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * furniture-templates: ro'yxat
+         * @description Filtrlar: kind, calc_mode, active, is_public
+         */
+        get: operations["list_furniture_templates_api_v1_furniture_templates_get"];
+        put?: never;
+        /** Create Furniture Templates */
+        post: operations["create_furniture_templates_api_v1_furniture_templates_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/furniture-templates/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Furniture Templates */
+        get: operations["get_furniture_templates_api_v1_furniture_templates__item_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Furniture Templates */
+        delete: operations["delete_furniture_templates_api_v1_furniture_templates__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Furniture Templates */
+        patch: operations["update_furniture_templates_api_v1_furniture_templates__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/furniture-preorders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * furniture-preorders: ro'yxat
+         * @description Filtrlar: status, payment_method, nasiya_status, deal_id, contact_id
          *
-         *     Oraliq (`__gte`/`__lte`): received_on
+         *     Oraliq (`__gte`/`__lte`): created_at
          */
-        get: operations["list_stock_batches_api_v1_stock_batches_get"];
+        get: operations["list_furniture_preorders_api_v1_furniture_preorders_get"];
         put?: never;
-        /** Create Stock Batches */
-        post: operations["create_stock_batches_api_v1_stock_batches_post"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/stock-batches/{item_id}": {
+    "/api/v1/furniture-preorders/{item_id}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Get Stock Batches */
-        get: operations["get_stock_batches_api_v1_stock_batches__item_id__get"];
+        /** Get Furniture Preorders */
+        get: operations["get_furniture_preorders_api_v1_furniture_preorders__item_id__get"];
         put?: never;
         post?: never;
-        /** Delete Stock Batches */
-        delete: operations["delete_stock_batches_api_v1_stock_batches__item_id__delete"];
+        delete?: never;
         options?: never;
         head?: never;
-        /** Update Stock Batches */
-        patch: operations["update_stock_batches_api_v1_stock_batches__item_id__patch"];
+        /** Update Furniture Preorders */
+        patch: operations["update_furniture_preorders_api_v1_furniture_preorders__item_id__patch"];
         trace?: never;
     };
-    "/api/v1/reservations": {
+    "/api/v1/house-types": {
         parameters: {
             query?: never;
             header?: never;
@@ -3257,75 +4190,80 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * reservations: ro'yxat
-         * @description Filtrlar: batch_id, product_id, deal_id, status
-         */
-        get: operations["list_reservations_api_v1_reservations_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/reservations/{item_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Reservations */
-        get: operations["get_reservations_api_v1_reservations__item_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/deliveries": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * deliveries: ro'yxat
-         * @description Filtrlar: deal_id, status, vehicle_type
+         * house-types: ro'yxat
+         * @description Modulli uy turlari: maydon, xonalar, asosiy narx va variantlar.
          *
-         *     Oraliq (`__gte`/`__lte`): scheduled_on
+         *     Filtrlar: active, is_public, currency
          */
-        get: operations["list_deliveries_api_v1_deliveries_get"];
+        get: operations["list_house_types_api_v1_house_types_get"];
         put?: never;
-        /** Create Deliveries */
-        post: operations["create_deliveries_api_v1_deliveries_post"];
+        /** Create House Types */
+        post: operations["create_house_types_api_v1_house_types_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/deliveries/{item_id}": {
+    "/api/v1/house-types/{item_id}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Get Deliveries */
-        get: operations["get_deliveries_api_v1_deliveries__item_id__get"];
+        /** Get House Types */
+        get: operations["get_house_types_api_v1_house_types__item_id__get"];
         put?: never;
         post?: never;
-        /** Delete Deliveries */
-        delete: operations["delete_deliveries_api_v1_deliveries__item_id__delete"];
+        /** Delete House Types */
+        delete: operations["delete_house_types_api_v1_house_types__item_id__delete"];
         options?: never;
         head?: never;
-        /** Update Deliveries */
-        patch: operations["update_deliveries_api_v1_deliveries__item_id__patch"];
+        /** Update House Types */
+        patch: operations["update_house_types_api_v1_house_types__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/house-plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * house-plans: ro'yxat
+         * @description Bo'lib to'lash rejalari: muddat, boshlang'ich to'lov va ustama foizi.
+         *
+         *     Filtrlar: active, house_type_id
+         */
+        get: operations["list_house_plans_api_v1_house_plans_get"];
+        put?: never;
+        /** Create House Plans */
+        post: operations["create_house_plans_api_v1_house_plans_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/house-plans/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get House Plans */
+        get: operations["get_house_plans_api_v1_house_plans__item_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete House Plans */
+        delete: operations["delete_house_plans_api_v1_house_plans__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update House Plans */
+        patch: operations["update_house_plans_api_v1_house_plans__item_id__patch"];
         trace?: never;
     };
     "/api/v1/conversations": {
@@ -3403,6 +4341,48 @@ export interface paths {
         head?: never;
         /** Update Reply Templates */
         patch: operations["update_reply_templates_api_v1_reply_templates__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/ad-audiences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * ad-audiences: ro'yxat
+         * @description Savdo ma'lumotidan Meta Custom Audience (faqat rozilik berganlar).
+         *
+         *     Filtrlar: ad_account_id, kind, status, auto_sync
+         */
+        get: operations["list_ad_audiences_api_v1_ad_audiences_get"];
+        put?: never;
+        /** Create Ad Audiences */
+        post: operations["create_ad_audiences_api_v1_ad_audiences_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ad-audiences/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Ad Audiences */
+        get: operations["get_ad_audiences_api_v1_ad_audiences__item_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Ad Audiences */
+        delete: operations["delete_ad_audiences_api_v1_ad_audiences__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Ad Audiences */
+        patch: operations["update_ad_audiences_api_v1_ad_audiences__item_id__patch"];
         trace?: never;
     };
     "/api/v1/content-items": {
@@ -3765,6 +4745,326 @@ export interface paths {
         head?: never;
         /** Update Partner Referrals */
         patch: operations["update_partner_referrals_api_v1_partner_referrals__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/automation-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * automation-rules: ro'yxat
+         * @description Filtrlar: trigger, active
+         */
+        get: operations["list_automation_rules_api_v1_automation_rules_get"];
+        put?: never;
+        /** Create Automation Rules */
+        post: operations["create_automation_rules_api_v1_automation_rules_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/automation-rules/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Automation Rules */
+        get: operations["get_automation_rules_api_v1_automation_rules__item_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Automation Rules */
+        delete: operations["delete_automation_rules_api_v1_automation_rules__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Automation Rules */
+        patch: operations["update_automation_rules_api_v1_automation_rules__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/kpi-plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * kpi-plans: ro'yxat
+         * @description Filtrlar: period, membership_id, metric, channel
+         */
+        get: operations["list_kpi_plans_api_v1_kpi_plans_get"];
+        put?: never;
+        /** Create Kpi Plans */
+        post: operations["create_kpi_plans_api_v1_kpi_plans_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/kpi-plans/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Kpi Plans */
+        get: operations["get_kpi_plans_api_v1_kpi_plans__item_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Kpi Plans */
+        delete: operations["delete_kpi_plans_api_v1_kpi_plans__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Kpi Plans */
+        patch: operations["update_kpi_plans_api_v1_kpi_plans__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/compensations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * compensations: ro'yxat
+         * @description Filtrlar: membership_id
+         */
+        get: operations["list_compensations_api_v1_compensations_get"];
+        put?: never;
+        /** Create Compensations */
+        post: operations["create_compensations_api_v1_compensations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/compensations/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Compensations */
+        get: operations["get_compensations_api_v1_compensations__item_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Compensations */
+        delete: operations["delete_compensations_api_v1_compensations__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Compensations */
+        patch: operations["update_compensations_api_v1_compensations__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/bonuses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * bonuses: ro'yxat
+         * @description Filtrlar: membership_id, period, status
+         */
+        get: operations["list_bonuses_api_v1_bonuses_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bonuses/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Bonuses */
+        get: operations["get_bonuses_api_v1_bonuses__item_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Bonuses */
+        patch: operations["update_bonuses_api_v1_bonuses__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/playbooks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * playbooks: ro'yxat
+         * @description Filtrlar: active, is_default
+         */
+        get: operations["list_playbooks_api_v1_playbooks_get"];
+        put?: never;
+        /** Create Playbooks */
+        post: operations["create_playbooks_api_v1_playbooks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/playbooks/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Playbooks */
+        get: operations["get_playbooks_api_v1_playbooks__item_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Playbooks */
+        delete: operations["delete_playbooks_api_v1_playbooks__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Playbooks */
+        patch: operations["update_playbooks_api_v1_playbooks__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/objections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * objections: ro'yxat
+         * @description Filtrlar: category, active
+         */
+        get: operations["list_objections_api_v1_objections_get"];
+        put?: never;
+        /** Create Objections */
+        post: operations["create_objections_api_v1_objections_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/objections/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Objections */
+        get: operations["get_objections_api_v1_objections__item_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Objections */
+        delete: operations["delete_objections_api_v1_objections__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Objections */
+        patch: operations["update_objections_api_v1_objections__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/offers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * offers: ro'yxat
+         * @description Filtrlar: kind, active
+         */
+        get: operations["list_offers_api_v1_offers_get"];
+        put?: never;
+        /** Create Offers */
+        post: operations["create_offers_api_v1_offers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/offers/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Offers */
+        get: operations["get_offers_api_v1_offers__item_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Offers */
+        delete: operations["delete_offers_api_v1_offers__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Offers */
+        patch: operations["update_offers_api_v1_offers__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/appointments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * appointments: ro'yxat
+         * @description Filtrlar: deal_id, contact_id, owner_id, kind, status
+         *
+         *     Oraliq (`__gte`/`__lte`): scheduled_at
+         */
+        get: operations["list_appointments_api_v1_appointments_get"];
+        put?: never;
+        /** Create Appointments */
+        post: operations["create_appointments_api_v1_appointments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/appointments/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Appointments */
+        get: operations["get_appointments_api_v1_appointments__item_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Appointments */
+        delete: operations["delete_appointments_api_v1_appointments__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Appointments */
+        patch: operations["update_appointments_api_v1_appointments__item_id__patch"];
         trace?: never;
     };
     "/api/v1/export-shipments": {
@@ -4272,286 +5572,6 @@ export interface paths {
         patch: operations["update_visits_api_v1_visits__item_id__patch"];
         trace?: never;
     };
-    "/api/v1/kpi-plans": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * kpi-plans: ro'yxat
-         * @description Filtrlar: period, membership_id, metric, channel
-         */
-        get: operations["list_kpi_plans_api_v1_kpi_plans_get"];
-        put?: never;
-        /** Create Kpi Plans */
-        post: operations["create_kpi_plans_api_v1_kpi_plans_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/kpi-plans/{item_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Kpi Plans */
-        get: operations["get_kpi_plans_api_v1_kpi_plans__item_id__get"];
-        put?: never;
-        post?: never;
-        /** Delete Kpi Plans */
-        delete: operations["delete_kpi_plans_api_v1_kpi_plans__item_id__delete"];
-        options?: never;
-        head?: never;
-        /** Update Kpi Plans */
-        patch: operations["update_kpi_plans_api_v1_kpi_plans__item_id__patch"];
-        trace?: never;
-    };
-    "/api/v1/compensations": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * compensations: ro'yxat
-         * @description Filtrlar: membership_id
-         */
-        get: operations["list_compensations_api_v1_compensations_get"];
-        put?: never;
-        /** Create Compensations */
-        post: operations["create_compensations_api_v1_compensations_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/compensations/{item_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Compensations */
-        get: operations["get_compensations_api_v1_compensations__item_id__get"];
-        put?: never;
-        post?: never;
-        /** Delete Compensations */
-        delete: operations["delete_compensations_api_v1_compensations__item_id__delete"];
-        options?: never;
-        head?: never;
-        /** Update Compensations */
-        patch: operations["update_compensations_api_v1_compensations__item_id__patch"];
-        trace?: never;
-    };
-    "/api/v1/bonuses": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * bonuses: ro'yxat
-         * @description Filtrlar: membership_id, period, status
-         */
-        get: operations["list_bonuses_api_v1_bonuses_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/bonuses/{item_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Bonuses */
-        get: operations["get_bonuses_api_v1_bonuses__item_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Update Bonuses */
-        patch: operations["update_bonuses_api_v1_bonuses__item_id__patch"];
-        trace?: never;
-    };
-    "/api/v1/playbooks": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * playbooks: ro'yxat
-         * @description Filtrlar: active, is_default
-         */
-        get: operations["list_playbooks_api_v1_playbooks_get"];
-        put?: never;
-        /** Create Playbooks */
-        post: operations["create_playbooks_api_v1_playbooks_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/playbooks/{item_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Playbooks */
-        get: operations["get_playbooks_api_v1_playbooks__item_id__get"];
-        put?: never;
-        post?: never;
-        /** Delete Playbooks */
-        delete: operations["delete_playbooks_api_v1_playbooks__item_id__delete"];
-        options?: never;
-        head?: never;
-        /** Update Playbooks */
-        patch: operations["update_playbooks_api_v1_playbooks__item_id__patch"];
-        trace?: never;
-    };
-    "/api/v1/objections": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * objections: ro'yxat
-         * @description Filtrlar: category, active
-         */
-        get: operations["list_objections_api_v1_objections_get"];
-        put?: never;
-        /** Create Objections */
-        post: operations["create_objections_api_v1_objections_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/objections/{item_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Objections */
-        get: operations["get_objections_api_v1_objections__item_id__get"];
-        put?: never;
-        post?: never;
-        /** Delete Objections */
-        delete: operations["delete_objections_api_v1_objections__item_id__delete"];
-        options?: never;
-        head?: never;
-        /** Update Objections */
-        patch: operations["update_objections_api_v1_objections__item_id__patch"];
-        trace?: never;
-    };
-    "/api/v1/offers": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * offers: ro'yxat
-         * @description Filtrlar: kind, active
-         */
-        get: operations["list_offers_api_v1_offers_get"];
-        put?: never;
-        /** Create Offers */
-        post: operations["create_offers_api_v1_offers_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/offers/{item_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Offers */
-        get: operations["get_offers_api_v1_offers__item_id__get"];
-        put?: never;
-        post?: never;
-        /** Delete Offers */
-        delete: operations["delete_offers_api_v1_offers__item_id__delete"];
-        options?: never;
-        head?: never;
-        /** Update Offers */
-        patch: operations["update_offers_api_v1_offers__item_id__patch"];
-        trace?: never;
-    };
-    "/api/v1/appointments": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * appointments: ro'yxat
-         * @description Filtrlar: deal_id, contact_id, owner_id, kind, status
-         *
-         *     Oraliq (`__gte`/`__lte`): scheduled_at
-         */
-        get: operations["list_appointments_api_v1_appointments_get"];
-        put?: never;
-        /** Create Appointments */
-        post: operations["create_appointments_api_v1_appointments_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/appointments/{item_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Appointments */
-        get: operations["get_appointments_api_v1_appointments__item_id__get"];
-        put?: never;
-        post?: never;
-        /** Delete Appointments */
-        delete: operations["delete_appointments_api_v1_appointments__item_id__delete"];
-        options?: never;
-        head?: never;
-        /** Update Appointments */
-        patch: operations["update_appointments_api_v1_appointments__item_id__patch"];
-        trace?: never;
-    };
     "/api/v1/calls": {
         parameters: {
             query?: never;
@@ -4633,289 +5653,6 @@ export interface paths {
         patch: operations["update_call_scores_api_v1_call_scores__item_id__patch"];
         trace?: never;
     };
-    "/api/v1/ad-accounts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * ad-accounts: ro'yxat
-         * @description Filtrlar: platform, market, active
-         */
-        get: operations["list_ad_accounts_api_v1_ad_accounts_get"];
-        put?: never;
-        /** Create Ad Accounts */
-        post: operations["create_ad_accounts_api_v1_ad_accounts_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/ad-accounts/{item_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Ad Accounts */
-        get: operations["get_ad_accounts_api_v1_ad_accounts__item_id__get"];
-        put?: never;
-        post?: never;
-        /** Delete Ad Accounts */
-        delete: operations["delete_ad_accounts_api_v1_ad_accounts__item_id__delete"];
-        options?: never;
-        head?: never;
-        /** Update Ad Accounts */
-        patch: operations["update_ad_accounts_api_v1_ad_accounts__item_id__patch"];
-        trace?: never;
-    };
-    "/api/v1/ad-campaigns": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * ad-campaigns: ro'yxat
-         * @description Filtrlar: ad_account_id, platform, status, market
-         */
-        get: operations["list_ad_campaigns_api_v1_ad_campaigns_get"];
-        put?: never;
-        /** Create Ad Campaigns */
-        post: operations["create_ad_campaigns_api_v1_ad_campaigns_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/ad-campaigns/{item_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Ad Campaigns */
-        get: operations["get_ad_campaigns_api_v1_ad_campaigns__item_id__get"];
-        put?: never;
-        post?: never;
-        /** Delete Ad Campaigns */
-        delete: operations["delete_ad_campaigns_api_v1_ad_campaigns__item_id__delete"];
-        options?: never;
-        head?: never;
-        /** Update Ad Campaigns */
-        patch: operations["update_ad_campaigns_api_v1_ad_campaigns__item_id__patch"];
-        trace?: never;
-    };
-    "/api/v1/ad-spend": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * ad-spend: ro'yxat
-         * @description Filtrlar: campaign_id, currency
-         *
-         *     Oraliq (`__gte`/`__lte`): day
-         */
-        get: operations["list_ad_spend_api_v1_ad_spend_get"];
-        put?: never;
-        /** Create Ad Spend */
-        post: operations["create_ad_spend_api_v1_ad_spend_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/ad-spend/{item_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Ad Spend */
-        get: operations["get_ad_spend_api_v1_ad_spend__item_id__get"];
-        put?: never;
-        post?: never;
-        /** Delete Ad Spend */
-        delete: operations["delete_ad_spend_api_v1_ad_spend__item_id__delete"];
-        options?: never;
-        head?: never;
-        /** Update Ad Spend */
-        patch: operations["update_ad_spend_api_v1_ad_spend__item_id__patch"];
-        trace?: never;
-    };
-    "/api/v1/social-stats": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * social-stats: ro'yxat
-         * @description Filtrlar: platform, account_ref
-         *
-         *     Oraliq (`__gte`/`__lte`): day
-         */
-        get: operations["list_social_stats_api_v1_social_stats_get"];
-        put?: never;
-        /** Create Social Stats */
-        post: operations["create_social_stats_api_v1_social_stats_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/social-stats/{item_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Social Stats */
-        get: operations["get_social_stats_api_v1_social_stats__item_id__get"];
-        put?: never;
-        post?: never;
-        /** Delete Social Stats */
-        delete: operations["delete_social_stats_api_v1_social_stats__item_id__delete"];
-        options?: never;
-        head?: never;
-        /** Update Social Stats */
-        patch: operations["update_social_stats_api_v1_social_stats__item_id__patch"];
-        trace?: never;
-    };
-    "/api/v1/site-content": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * site-content: ro'yxat
-         * @description Filtrlar: locale, published, key
-         */
-        get: operations["list_site_content_api_v1_site_content_get"];
-        put?: never;
-        /** Create Site Content */
-        post: operations["create_site_content_api_v1_site_content_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/site-content/{item_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Site Content */
-        get: operations["get_site_content_api_v1_site_content__item_id__get"];
-        put?: never;
-        post?: never;
-        /** Delete Site Content */
-        delete: operations["delete_site_content_api_v1_site_content__item_id__delete"];
-        options?: never;
-        head?: never;
-        /** Update Site Content */
-        patch: operations["update_site_content_api_v1_site_content__item_id__patch"];
-        trace?: never;
-    };
-    "/api/v1/touchpoints": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * touchpoints: ro'yxat
-         * @description Filtrlar: contact_id, deal_id, source_id, ad_campaign_id, channel, is_direct
-         *
-         *     Oraliq (`__gte`/`__lte`): occurred_at
-         */
-        get: operations["list_touchpoints_api_v1_touchpoints_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/touchpoints/{item_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Touchpoints */
-        get: operations["get_touchpoints_api_v1_touchpoints__item_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/automation-rules": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * automation-rules: ro'yxat
-         * @description Filtrlar: trigger, active
-         */
-        get: operations["list_automation_rules_api_v1_automation_rules_get"];
-        put?: never;
-        /** Create Automation Rules */
-        post: operations["create_automation_rules_api_v1_automation_rules_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/automation-rules/{item_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Automation Rules */
-        get: operations["get_automation_rules_api_v1_automation_rules__item_id__get"];
-        put?: never;
-        post?: never;
-        /** Delete Automation Rules */
-        delete: operations["delete_automation_rules_api_v1_automation_rules__item_id__delete"];
-        options?: never;
-        head?: never;
-        /** Update Automation Rules */
-        patch: operations["update_automation_rules_api_v1_automation_rules__item_id__patch"];
-        trace?: never;
-    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -4994,6 +5731,104 @@ export interface components {
         AdAccountOutPage: {
             /** Items */
             items: components["schemas"]["AdAccountOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
+        };
+        /**
+         * AdAudienceIn
+         * @description Savdo → marketing (7.16): Meta Custom Audience. `high_ltv` — eng foydali `top_pct`%
+         *     xaridorlar (lookalike urug'i); `lookalike_country` berilsa, shu urug'dan lookalike yaratiladi.
+         */
+        AdAudienceIn: {
+            /**
+             * Ad Account Id
+             * Format: uuid
+             */
+            ad_account_id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "buyers" | "high_ltv" | "at_risk" | "churned";
+            /** Name */
+            name: string;
+            /**
+             * Top Pct
+             * @default 20
+             */
+            top_pct?: number;
+            /** Lookalike Country */
+            lookalike_country?: string | null;
+            /** Lookalike Ratio */
+            lookalike_ratio?: number | string | null;
+            /**
+             * Auto Sync
+             * @default true
+             */
+            auto_sync?: boolean;
+        };
+        /** AdAudienceInPatch */
+        AdAudienceInPatch: {
+            /** Name */
+            name?: string | null;
+            /** Top Pct */
+            top_pct?: number | null;
+            /** Lookalike Country */
+            lookalike_country?: string | null;
+            /** Lookalike Ratio */
+            lookalike_ratio?: number | string | null;
+            /** Auto Sync */
+            auto_sync?: boolean | null;
+        };
+        /** AdAudienceOut */
+        AdAudienceOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Created By */
+            created_by?: string | null;
+            /** Ad Account Id */
+            ad_account_id?: string | null;
+            /** Kind */
+            kind?: ("buyers" | "high_ltv" | "at_risk" | "churned") | null;
+            /** Name */
+            name?: string | null;
+            /** Top Pct */
+            top_pct?: number | null;
+            /** Lookalike Country */
+            lookalike_country?: string | null;
+            /** Lookalike Ratio */
+            lookalike_ratio?: string | null;
+            /** Auto Sync */
+            auto_sync?: boolean | null;
+            /** External Id */
+            external_id?: string | null;
+            /** Lookalike External Id */
+            lookalike_external_id?: string | null;
+            /** Status */
+            status?: string | null;
+            /** Member Count */
+            member_count?: number | null;
+            /** Last Synced At */
+            last_synced_at?: string | null;
+            /** Last Error */
+            last_error?: string | null;
+        };
+        /** AdAudienceOutPage */
+        AdAudienceOutPage: {
+            /** Items */
+            items: components["schemas"]["AdAudienceOut"][];
             /** Next Cursor */
             next_cursor?: string | null;
             /** Total */
@@ -5165,6 +6000,29 @@ export interface components {
             /** Total */
             total?: number | null;
         };
+        /** AdviceItemOut */
+        AdviceItemOut: {
+            /** Code */
+            code: string;
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "high" | "medium" | "low";
+            /** Params */
+            params: {
+                [key: string]: string | number | null;
+            };
+        };
+        /** AdviceOut */
+        AdviceOut: {
+            /** Screen */
+            screen: string;
+            /** Currency */
+            currency: string;
+            /** Items */
+            items: components["schemas"]["AdviceItemOut"][];
+        };
         /** AllocationIn */
         AllocationIn: {
             /** Deal Id */
@@ -5322,6 +6180,24 @@ export interface components {
             count: number;
             /** Data */
             data: string[];
+        };
+        /** AudienceSyncOut */
+        AudienceSyncOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Status */
+            status: string;
+            /** Member Count */
+            member_count: number;
+            /** External Id */
+            external_id: string | null;
+            /** Lookalike External Id */
+            lookalike_external_id: string | null;
+            /** Last Error */
+            last_error: string | null;
         };
         /** AuditEntryOut */
         AuditEntryOut: {
@@ -5602,6 +6478,52 @@ export interface components {
             /** Total */
             total?: number | null;
         };
+        /** BankCandidateOut */
+        BankCandidateOut: {
+            /** Kind */
+            kind: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Deal Id */
+            deal_id?: string | null;
+            /** Label */
+            label: string;
+            /** Outstanding */
+            outstanding: string;
+            /** Currency */
+            currency: string;
+            /** Reasons */
+            reasons: string[];
+            /** Score */
+            score: number;
+        };
+        /** BankMatchOut */
+        BankMatchOut: {
+            /**
+             * Payment Id
+             * Format: uuid
+             */
+            payment_id: string;
+            /** Reference */
+            reference?: string | null;
+            /** Received At */
+            received_at?: unknown;
+            /** Amount */
+            amount: string;
+            /** Unallocated */
+            unallocated: string;
+            /** Currency */
+            currency: string;
+            /** Note */
+            note?: string | null;
+            /** Company Id */
+            company_id?: string | null;
+            /** Candidates */
+            candidates: components["schemas"]["BankCandidateOut"][];
+        };
         /**
          * BillingOut
          * @description Obuna holati. Obuna yo'q bo'lsa: `plan` null, `status` = "unlimited", davr va modullar yo'q.
@@ -5651,6 +6573,8 @@ export interface components {
             entity: string;
             /** File */
             file: string;
+            /** Profile */
+            profile?: string | null;
         };
         /** BucketOut */
         BucketOut: {
@@ -6316,6 +7240,15 @@ export interface components {
             /** Notes */
             notes?: string | null;
         };
+        /** ContactKindOut */
+        ContactKindOut: {
+            /** Code */
+            code: string;
+            /** Name */
+            name?: {
+                [key: string]: string;
+            } | null;
+        };
         /** ContactOut */
         ContactOut: {
             /**
@@ -6448,6 +7381,8 @@ export interface components {
             collab_partner_id?: string | null;
             /** Script Id */
             script_id?: string | null;
+            /** Duration Sec */
+            duration_sec?: number | null;
         };
         /** ContentItemInPatch */
         ContentItemInPatch: {
@@ -6477,6 +7412,8 @@ export interface components {
             collab_partner_id?: string | null;
             /** Script Id */
             script_id?: string | null;
+            /** Duration Sec */
+            duration_sec?: number | null;
         };
         /** ContentItemOut */
         ContentItemOut: {
@@ -6520,6 +7457,8 @@ export interface components {
             collab_partner_id?: string | null;
             /** Script Id */
             script_id?: string | null;
+            /** Duration Sec */
+            duration_sec?: number | null;
             /** Source Id */
             source_id?: string | null;
         };
@@ -6565,10 +7504,31 @@ export interface components {
             hook_text: string | null;
             /** Views */
             views: number;
+            /**
+             * Reach
+             * @default 0
+             */
+            reach?: number;
+            /**
+             * Shares
+             * @default 0
+             */
+            shares?: number;
+            /**
+             * Saves
+             * @default 0
+             */
+            saves?: number;
             /** Direct Messages */
             direct_messages: number;
             /** Retention 3S */
             retention_3s: string | null;
+            /** Completion Rate */
+            completion_rate?: string | null;
+            /** Avg Watch Time Sec */
+            avg_watch_time_sec?: string | null;
+            /** Avg View Pct */
+            avg_view_pct?: string | null;
             /** Leads */
             leads: number;
             /** Won */
@@ -6708,6 +7668,12 @@ export interface components {
              * @default 0
              */
             direct_messages?: number;
+            /** Avg Watch Time Ms */
+            avg_watch_time_ms?: number | null;
+            /** Total Watch Time Ms */
+            total_watch_time_ms?: number | null;
+            /** Skip Rate */
+            skip_rate?: number | string | null;
         };
         /** ContentStatsInPatch */
         ContentStatsInPatch: {
@@ -6731,6 +7697,12 @@ export interface components {
             profile_visits?: number | null;
             /** Direct Messages */
             direct_messages?: number | null;
+            /** Avg Watch Time Ms */
+            avg_watch_time_ms?: number | null;
+            /** Total Watch Time Ms */
+            total_watch_time_ms?: number | null;
+            /** Skip Rate */
+            skip_rate?: number | string | null;
         };
         /** ContentStatsOut */
         ContentStatsOut: {
@@ -6772,6 +7744,12 @@ export interface components {
             profile_visits?: number | null;
             /** Direct Messages */
             direct_messages?: number | null;
+            /** Avg Watch Time Ms */
+            avg_watch_time_ms?: number | null;
+            /** Total Watch Time Ms */
+            total_watch_time_ms?: number | null;
+            /** Skip Rate */
+            skip_rate?: string | null;
         };
         /** ContentStatsOutPage */
         ContentStatsOutPage: {
@@ -8195,6 +9173,537 @@ export interface components {
             /** Rate */
             rate: string | null;
         };
+        /** FurnitureCalcIn */
+        FurnitureCalcIn: {
+            /** Template */
+            template: string;
+            /** Style */
+            style?: string | null;
+            /** L */
+            L: number;
+            /** H */
+            H: number;
+            /** D */
+            D: number;
+            /**
+             * Lang
+             * @default uz
+             * @enum {string}
+             */
+            lang?: "uz" | "ru" | "en" | "tr" | "zh";
+        };
+        /** FurnitureCalcOut */
+        FurnitureCalcOut: {
+            /** Template */
+            template: string;
+            /** Style */
+            style: string;
+            /** Params */
+            params: {
+                [key: string]: number;
+            };
+            /** Approximate */
+            approximate: boolean;
+            /** Currency */
+            currency: string;
+            /** Parts */
+            parts: {
+                [key: string]: unknown;
+            }[];
+            /** Parts Count */
+            parts_count: number;
+            /** Materials */
+            materials: {
+                [key: string]: unknown;
+            }[];
+            /** Sheets By Kind */
+            sheets_by_kind: {
+                [key: string]: number;
+            };
+            /** Edge M */
+            edge_m: string;
+            /** Edge Cost */
+            edge_cost: string | null;
+            /** Extras */
+            extras: {
+                [key: string]: unknown;
+            }[];
+            /** Labour Cost */
+            labour_cost: string | null;
+            /** Total */
+            total: string | null;
+            /** Price Complete */
+            price_complete: boolean;
+            /** Warnings */
+            warnings: {
+                [key: string]: unknown;
+            }[];
+        };
+        /** FurnitureMaterialIn */
+        FurnitureMaterialIn: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: {
+                [key: string]: string;
+            };
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "ldsp" | "plywood" | "mdf" | "hdf" | "chipboard" | "worktop" | "other";
+            /** Length Mm */
+            length_mm: number;
+            /** Width Mm */
+            width_mm: number;
+            /** Thickness Mm */
+            thickness_mm: number | string;
+            /** Price */
+            price?: number | string | null;
+            /** Currency */
+            currency?: string | null;
+            /** Product Sku */
+            product_sku?: string | null;
+            /**
+             * Position
+             * @default 0
+             */
+            position?: number;
+            /**
+             * Active
+             * @default true
+             */
+            active?: boolean;
+        };
+        /** FurnitureMaterialInPatch */
+        FurnitureMaterialInPatch: {
+            /** Code */
+            code?: string | null;
+            /** Name */
+            name?: {
+                [key: string]: string;
+            } | null;
+            /** Kind */
+            kind?: ("ldsp" | "plywood" | "mdf" | "hdf" | "chipboard" | "worktop" | "other") | null;
+            /** Length Mm */
+            length_mm?: number | null;
+            /** Width Mm */
+            width_mm?: number | null;
+            /** Thickness Mm */
+            thickness_mm?: number | string | null;
+            /** Price */
+            price?: number | string | null;
+            /** Currency */
+            currency?: string | null;
+            /** Product Sku */
+            product_sku?: string | null;
+            /** Position */
+            position?: number | null;
+            /** Active */
+            active?: boolean | null;
+        };
+        /** FurnitureMaterialOut */
+        FurnitureMaterialOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Created By */
+            created_by?: string | null;
+            /** Code */
+            code?: string | null;
+            /** Name */
+            name?: {
+                [key: string]: string;
+            } | null;
+            /** Kind */
+            kind?: ("ldsp" | "plywood" | "mdf" | "hdf" | "chipboard" | "worktop" | "other") | null;
+            /** Length Mm */
+            length_mm?: number | null;
+            /** Width Mm */
+            width_mm?: number | null;
+            /** Thickness Mm */
+            thickness_mm?: string | null;
+            /** Price */
+            price?: string | null;
+            /** Currency */
+            currency?: string | null;
+            /** Product Sku */
+            product_sku?: string | null;
+            /** Position */
+            position?: number | null;
+            /** Active */
+            active?: boolean | null;
+        };
+        /** FurnitureMaterialOutPage */
+        FurnitureMaterialOutPage: {
+            /** Items */
+            items: components["schemas"]["FurnitureMaterialOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
+        };
+        /** FurniturePreorderIn */
+        FurniturePreorderIn: {
+            /** Template */
+            template: string;
+            /** Style */
+            style?: string | null;
+            /** L */
+            L: number;
+            /** H */
+            H: number;
+            /** D */
+            D: number;
+            /**
+             * Lang
+             * @default uz
+             * @enum {string}
+             */
+            lang?: "uz" | "ru" | "en" | "tr" | "zh";
+            /** Name */
+            name: string;
+            /** Phone */
+            phone: string;
+            /**
+             * Payment
+             * @default cash
+             * @enum {string}
+             */
+            payment?: "cash" | "uzum_nasiya" | "alif_nasiya";
+            /** City */
+            city?: string | null;
+            /** Message */
+            message?: string | null;
+            attribution?: components["schemas"]["Attribution"];
+            consent?: components["schemas"]["Consent"];
+            /** Website */
+            website?: string | null;
+        };
+        /** FurniturePreorderOut */
+        FurniturePreorderOut: {
+            /**
+             * Ok
+             * @default true
+             */
+            ok?: boolean;
+            /** Reference */
+            reference: string;
+            /** Total */
+            total: string | null;
+            /** Currency */
+            currency: string;
+            /**
+             * Payment
+             * @enum {string}
+             */
+            payment: "cash" | "uzum_nasiya" | "alif_nasiya";
+        };
+        /** FurniturePreorderPatchOut */
+        FurniturePreorderPatchOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Created By */
+            created_by?: string | null;
+            /** Status */
+            status?: ("new" | "in_progress" | "ordered" | "canceled") | null;
+            /** Note */
+            note?: string | null;
+            /** Deal Id */
+            deal_id?: string | null;
+            /** Contact Id */
+            contact_id?: string | null;
+            /** Owner Id */
+            owner_id?: string | null;
+            /** Template Code */
+            template_code?: string | null;
+            /** Style Code */
+            style_code?: string | null;
+            /** Params */
+            params?: {
+                [key: string]: number;
+            } | null;
+            /** Calc */
+            calc?: {
+                [key: string]: unknown;
+            } | null;
+            /** Total */
+            total?: string | null;
+            /** Currency */
+            currency?: string | null;
+            /** Payment Method */
+            payment_method?: string | null;
+            /** Nasiya Status */
+            nasiya_status?: string | null;
+            /** Nasiya Application Id */
+            nasiya_application_id?: string | null;
+            /** Nasiya Checked At */
+            nasiya_checked_at?: string | null;
+        };
+        /** FurniturePreorderPatchOutPage */
+        FurniturePreorderPatchOutPage: {
+            /** Items */
+            items: components["schemas"]["FurniturePreorderPatchOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
+        };
+        /** FurniturePreorderPatchPatch */
+        FurniturePreorderPatchPatch: {
+            /** Status */
+            status?: ("new" | "in_progress" | "ordered" | "canceled") | null;
+            /** Note */
+            note?: string | null;
+        };
+        /**
+         * FurnitureSettingsIn
+         * @description Hisob parametrlari (tenant sozlamasi `furniture`).
+         */
+        "FurnitureSettingsIn-Input": {
+            /**
+             * Waste Pct
+             * @default 10
+             */
+            waste_pct?: number | string;
+            /**
+             * Kerf Mm
+             * @default 4
+             */
+            kerf_mm?: number;
+            /**
+             * Trim Mm
+             * @default 10
+             */
+            trim_mm?: number;
+            /** Edge Price Per M */
+            edge_price_per_m?: number | string | null;
+            /**
+             * Labour Pct
+             * @default 0
+             */
+            labour_pct?: number | string;
+            /**
+             * Rounding
+             * @default 1
+             */
+            rounding?: number | string;
+            /** Currency */
+            currency?: string | null;
+            /** Price List */
+            price_list?: string | null;
+            /**
+             * Task Due Minutes
+             * @default 15
+             */
+            task_due_minutes?: number;
+            /** Payment Methods */
+            payment_methods?: ("cash" | "uzum_nasiya" | "alif_nasiya")[];
+        };
+        /**
+         * FurnitureSettingsIn
+         * @description Hisob parametrlari (tenant sozlamasi `furniture`).
+         */
+        "FurnitureSettingsIn-Output": {
+            /**
+             * Waste Pct
+             * @default 10
+             */
+            waste_pct?: string;
+            /**
+             * Kerf Mm
+             * @default 4
+             */
+            kerf_mm?: number;
+            /**
+             * Trim Mm
+             * @default 10
+             */
+            trim_mm?: number;
+            /** Edge Price Per M */
+            edge_price_per_m?: string | null;
+            /**
+             * Labour Pct
+             * @default 0
+             */
+            labour_pct?: string;
+            /**
+             * Rounding
+             * @default 1
+             */
+            rounding?: string;
+            /** Currency */
+            currency?: string | null;
+            /** Price List */
+            price_list?: string | null;
+            /**
+             * Task Due Minutes
+             * @default 15
+             */
+            task_due_minutes?: number;
+            /** Payment Methods */
+            payment_methods?: ("cash" | "uzum_nasiya" | "alif_nasiya")[];
+        };
+        /** FurnitureTemplateIn */
+        FurnitureTemplateIn: {
+            /** Code */
+            code: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "wardrobe" | "kitchen" | "table" | "shelf" | "dresser" | "bed" | "sofa" | "armchair" | "other";
+            /**
+             * Calc Mode
+             * @default sheet
+             * @enum {string}
+             */
+            calc_mode?: "sheet" | "consult";
+            /** Name */
+            name: {
+                [key: string]: string;
+            };
+            /** Description */
+            description?: {
+                [key: string]: string;
+            };
+            /** Main Material */
+            main_material?: string | null;
+            params?: components["schemas"]["TemplateParams"] | null;
+            /** Variables */
+            variables?: components["schemas"]["TemplateVar"][];
+            /** Parts */
+            parts?: components["schemas"]["TemplatePart"][];
+            /** Extras */
+            extras?: components["schemas"]["TemplateExtra-Input"][];
+            /** Styles */
+            styles?: components["schemas"]["TemplateStyle-Input"][];
+            /**
+             * Position
+             * @default 0
+             */
+            position?: number;
+            /**
+             * Active
+             * @default true
+             */
+            active?: boolean;
+            /**
+             * Is Public
+             * @default true
+             */
+            is_public?: boolean;
+        };
+        /** FurnitureTemplateInPatch */
+        FurnitureTemplateInPatch: {
+            /** Code */
+            code?: string | null;
+            /** Kind */
+            kind?: ("wardrobe" | "kitchen" | "table" | "shelf" | "dresser" | "bed" | "sofa" | "armchair" | "other") | null;
+            /** Calc Mode */
+            calc_mode?: ("sheet" | "consult") | null;
+            /** Name */
+            name?: {
+                [key: string]: string;
+            } | null;
+            /** Description */
+            description?: {
+                [key: string]: string;
+            } | null;
+            /** Main Material */
+            main_material?: string | null;
+            params?: components["schemas"]["TemplateParams"] | null;
+            /** Variables */
+            variables?: components["schemas"]["TemplateVar"][] | null;
+            /** Parts */
+            parts?: components["schemas"]["TemplatePart"][] | null;
+            /** Extras */
+            extras?: components["schemas"]["TemplateExtra-Input"][] | null;
+            /** Styles */
+            styles?: components["schemas"]["TemplateStyle-Input"][] | null;
+            /** Position */
+            position?: number | null;
+            /** Active */
+            active?: boolean | null;
+            /** Is Public */
+            is_public?: boolean | null;
+        };
+        /** FurnitureTemplateOut */
+        FurnitureTemplateOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Created By */
+            created_by?: string | null;
+            /** Code */
+            code?: string | null;
+            /** Kind */
+            kind?: ("wardrobe" | "kitchen" | "table" | "shelf" | "dresser" | "bed" | "sofa" | "armchair" | "other") | null;
+            /** Calc Mode */
+            calc_mode?: ("sheet" | "consult") | null;
+            /** Name */
+            name?: {
+                [key: string]: string;
+            } | null;
+            /** Description */
+            description?: {
+                [key: string]: string;
+            } | null;
+            /** Main Material */
+            main_material?: string | null;
+            params?: components["schemas"]["TemplateParams"] | null;
+            /** Variables */
+            variables?: components["schemas"]["TemplateVar"][] | null;
+            /** Parts */
+            parts?: components["schemas"]["TemplatePart"][] | null;
+            /** Extras */
+            extras?: components["schemas"]["TemplateExtra-Output"][] | null;
+            /** Styles */
+            styles?: components["schemas"]["TemplateStyle-Output"][] | null;
+            /** Position */
+            position?: number | null;
+            /** Active */
+            active?: boolean | null;
+            /** Is Public */
+            is_public?: boolean | null;
+        };
+        /** FurnitureTemplateOutPage */
+        FurnitureTemplateOutPage: {
+            /** Items */
+            items: components["schemas"]["FurnitureTemplateOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
+        };
         /** FxRateIn */
         FxRateIn: {
             /** Currency */
@@ -8269,6 +9778,351 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** HouseCalcIn */
+        HouseCalcIn: {
+            /** House Type */
+            house_type: string;
+            /** Options */
+            options?: string[];
+            /** Plan */
+            plan?: string | null;
+        };
+        /**
+         * HouseOptionIn
+         * @description Qo'shimcha variant (masalan, ayvon, isitish tizimi): narx uy narxiga qo'shiladi.
+         */
+        "HouseOptionIn-Input": {
+            /** Code */
+            code: string;
+            /** Name */
+            name: {
+                [key: string]: string;
+            };
+            /** Price */
+            price: number | string;
+        };
+        /**
+         * HouseOptionIn
+         * @description Qo'shimcha variant (masalan, ayvon, isitish tizimi): narx uy narxiga qo'shiladi.
+         */
+        "HouseOptionIn-Output": {
+            /** Code */
+            code: string;
+            /** Name */
+            name: {
+                [key: string]: string;
+            };
+            /** Price */
+            price: string;
+        };
+        /**
+         * HousePlanIn
+         * @description Bo'lib to'lash rejasi: muddat (oy), boshlang'ich to'lov va ustama foizi.
+         */
+        HousePlanIn: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: {
+                [key: string]: string;
+            };
+            /** Months */
+            months: number;
+            /**
+             * Down Payment Pct
+             * @default 0
+             */
+            down_payment_pct?: number | string;
+            /**
+             * Markup Pct
+             * @default 0
+             */
+            markup_pct?: number | string;
+            /** House Type Id */
+            house_type_id?: string | null;
+            /**
+             * Active
+             * @default true
+             */
+            active?: boolean;
+            /**
+             * Position
+             * @default 0
+             */
+            position?: number;
+        };
+        /** HousePlanInPatch */
+        HousePlanInPatch: {
+            /** Name */
+            name?: {
+                [key: string]: string;
+            } | null;
+            /** Months */
+            months?: number | null;
+            /** Down Payment Pct */
+            down_payment_pct?: number | string | null;
+            /** Markup Pct */
+            markup_pct?: number | string | null;
+            /** House Type Id */
+            house_type_id?: string | null;
+            /** Active */
+            active?: boolean | null;
+            /** Position */
+            position?: number | null;
+        };
+        /** HousePlanOut */
+        HousePlanOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Created By */
+            created_by?: string | null;
+            /** Code */
+            code?: string | null;
+            /** Name */
+            name?: {
+                [key: string]: string;
+            } | null;
+            /** Months */
+            months?: number | null;
+            /** Down Payment Pct */
+            down_payment_pct?: string | null;
+            /** Markup Pct */
+            markup_pct?: string | null;
+            /** House Type Id */
+            house_type_id?: string | null;
+            /** Active */
+            active?: boolean | null;
+            /** Position */
+            position?: number | null;
+        };
+        /** HousePlanOutPage */
+        HousePlanOutPage: {
+            /** Items */
+            items: components["schemas"]["HousePlanOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
+        };
+        /** HouseQuoteOut */
+        HouseQuoteOut: {
+            /** House Type */
+            house_type: string;
+            /** Name */
+            name: string;
+            /** Currency */
+            currency: string;
+            /** Base Price */
+            base_price: string;
+            /** Options */
+            options: {
+                [key: string]: string;
+            }[];
+            /** Price */
+            price: string;
+            /** Plan */
+            plan?: string | null;
+            /** Plan Name */
+            plan_name?: string | null;
+            /**
+             * Months
+             * @default 0
+             */
+            months?: number;
+            /** Down Payment */
+            down_payment: string;
+            /** Financed */
+            financed: string;
+            /** Markup */
+            markup: string;
+            /** Total */
+            total: string;
+            /** Monthly Payment */
+            monthly_payment?: string | null;
+            /** Last Payment */
+            last_payment?: string | null;
+        };
+        /**
+         * HouseRequestIn
+         * @description Saytdan uy so'rovi: tanlangan tur, variantlar va reja → bitim (manba bilan).
+         */
+        HouseRequestIn: {
+            /** House Type */
+            house_type: string;
+            /** Options */
+            options?: string[];
+            /** Plan */
+            plan?: string | null;
+            /** Name */
+            name: string;
+            /** Phone */
+            phone?: string | null;
+            /** Email */
+            email?: string | null;
+            /** Country */
+            country?: string | null;
+            /** City */
+            city?: string | null;
+            /** Message */
+            message?: string | null;
+            /**
+             * Lang
+             * @default uz
+             * @enum {string}
+             */
+            lang?: "uz" | "ru" | "en" | "tr" | "zh";
+            /** Partner Code */
+            partner_code?: string | null;
+            attribution?: components["schemas"]["Attribution"];
+            consent?: components["schemas"]["Consent"];
+            /** Website */
+            website?: string | null;
+        };
+        /** HouseTypeIn */
+        HouseTypeIn: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: {
+                [key: string]: string;
+            };
+            /** Description */
+            description?: {
+                [key: string]: string;
+            };
+            /** Area M2 */
+            area_m2: number | string;
+            /**
+             * Rooms
+             * @default 0
+             */
+            rooms?: number;
+            /**
+             * Floors
+             * @default 1
+             */
+            floors?: number;
+            /** Base Price */
+            base_price: number | string;
+            /** Currency */
+            currency: string;
+            /** Options */
+            options?: components["schemas"]["HouseOptionIn-Input"][];
+            /** Photo Keys */
+            photo_keys?: string[];
+            /**
+             * Is Public
+             * @default true
+             */
+            is_public?: boolean;
+            /**
+             * Active
+             * @default true
+             */
+            active?: boolean;
+            /**
+             * Position
+             * @default 0
+             */
+            position?: number;
+        };
+        /** HouseTypeInPatch */
+        HouseTypeInPatch: {
+            /** Name */
+            name?: {
+                [key: string]: string;
+            } | null;
+            /** Description */
+            description?: {
+                [key: string]: string;
+            } | null;
+            /** Area M2 */
+            area_m2?: number | string | null;
+            /** Rooms */
+            rooms?: number | null;
+            /** Floors */
+            floors?: number | null;
+            /** Base Price */
+            base_price?: number | string | null;
+            /** Currency */
+            currency?: string | null;
+            /** Options */
+            options?: components["schemas"]["HouseOptionIn-Input"][] | null;
+            /** Photo Keys */
+            photo_keys?: string[] | null;
+            /** Is Public */
+            is_public?: boolean | null;
+            /** Active */
+            active?: boolean | null;
+            /** Position */
+            position?: number | null;
+        };
+        /** HouseTypeOut */
+        HouseTypeOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Updated At */
+            updated_at?: string | null;
+            /** Created By */
+            created_by?: string | null;
+            /** Code */
+            code?: string | null;
+            /** Name */
+            name?: {
+                [key: string]: string;
+            } | null;
+            /** Description */
+            description?: {
+                [key: string]: string;
+            } | null;
+            /** Area M2 */
+            area_m2?: string | null;
+            /** Rooms */
+            rooms?: number | null;
+            /** Floors */
+            floors?: number | null;
+            /** Base Price */
+            base_price?: string | null;
+            /** Currency */
+            currency?: string | null;
+            /** Options */
+            options?: components["schemas"]["HouseOptionIn-Output"][] | null;
+            /** Photo Keys */
+            photo_keys?: string[] | null;
+            /** Is Public */
+            is_public?: boolean | null;
+            /** Active */
+            active?: boolean | null;
+            /** Position */
+            position?: number | null;
+        };
+        /** HouseTypeOutPage */
+        HouseTypeOutPage: {
+            /** Items */
+            items: components["schemas"]["HouseTypeOut"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+            /** Total */
+            total?: number | null;
         };
         /** IdentityIn */
         IdentityIn: {
@@ -8366,6 +10220,10 @@ export interface components {
             mapping: {
                 [key: string]: unknown;
             };
+            /** Options */
+            options?: {
+                [key: string]: unknown;
+            };
             /** Fields */
             fields: string[];
             /** Total Rows */
@@ -8384,6 +10242,18 @@ export interface components {
             created_at?: unknown;
             /** Finished At */
             finished_at?: unknown;
+        };
+        /** ImportKindsOut */
+        ImportKindsOut: {
+            /** Entities */
+            entities: string[];
+        };
+        /** ImportProfileOut */
+        ImportProfileOut: {
+            /** Profile */
+            profile: string;
+            /** Last Used At */
+            last_used_at?: unknown;
         };
         /** InsightOut */
         InsightOut: {
@@ -8751,7 +10621,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "price_request" | "sample_request" | "catalog_download" | "partner_request" | "callback" | "calculator" | "export_inquiry" | "house_request" | "chat";
+            kind: "price_request" | "sample_request" | "catalog_download" | "partner_request" | "callback" | "calculator" | "export_inquiry" | "house_request" | "chat" | "furniture_preorder";
             /** Name */
             name: string;
             /** Phone */
@@ -9068,6 +10938,11 @@ export interface components {
              */
             telegram_linked?: boolean;
             /**
+             * Mfa Enabled
+             * @default false
+             */
+            mfa_enabled?: boolean;
+            /**
              * Platform Admin
              * @default false
              */
@@ -9233,6 +11108,70 @@ export interface components {
             enabled: boolean;
             /** Depends On */
             depends_on: string[];
+        };
+        /** MonthlyReportIn */
+        MonthlyReportIn: {
+            /**
+             * Month
+             * @example 2026-11
+             */
+            month: string;
+        };
+        /** MonthlyReportOut */
+        MonthlyReportOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Month */
+            month: string;
+            /**
+             * Period Start
+             * Format: date
+             */
+            period_start: string;
+            /**
+             * Period End
+             * Format: date
+             */
+            period_end: string;
+            /** Includes Margin */
+            includes_margin: boolean;
+            /** Trigger */
+            trigger: string;
+            /** Lang */
+            lang: string;
+            /** Size */
+            size: number;
+            /** Sent At */
+            sent_at?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * NasiyaCredentialsIn
+         * @description Merchant kalitlari (shartnomadan keyin beriladi). JSON matn: `secrets` ga shifrlanadi.
+         */
+        NasiyaCredentialsIn: {
+            /**
+             * Credentials
+             * Format: password
+             */
+            credentials: string;
+        };
+        /** NasiyaProviderOut */
+        NasiyaProviderOut: {
+            /**
+             * Provider
+             * @enum {string}
+             */
+            provider: "uzum_nasiya" | "alif_nasiya";
+            /** Configured */
+            configured: boolean;
         };
         /** NextStepIn */
         NextStepIn: {
@@ -9591,6 +11530,23 @@ export interface components {
             margin?: string | null;
             /** Roas */
             roas?: string | null;
+        };
+        /**
+         * ParamRange
+         * @description O'lcham chegarasi (mm). Sayt slayderi shu chegarani oladi.
+         */
+        ParamRange: {
+            /** Min */
+            min: number;
+            /** Max */
+            max: number;
+            /** Default */
+            default: number;
+            /**
+             * Step
+             * @default 10
+             */
+            step?: number;
         };
         /** PartnerIn */
         PartnerIn: {
@@ -10309,6 +12265,97 @@ export interface components {
             name: string;
             /** Buyers */
             buyers: number;
+        };
+        /** PublicFurnitureOut */
+        PublicFurnitureOut: {
+            /** Currency */
+            currency: string;
+            /** Payment Methods */
+            payment_methods: ("cash" | "uzum_nasiya" | "alif_nasiya")[];
+            /** Templates */
+            templates: components["schemas"]["PublicTemplateOut"][];
+        };
+        /** PublicHouseOption */
+        PublicHouseOption: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Price */
+            price: string;
+        };
+        /** PublicHousePlan */
+        PublicHousePlan: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Months */
+            months: number;
+            /** Down Payment Pct */
+            down_payment_pct: string;
+            /** Markup Pct */
+            markup_pct: string;
+            /** House Type */
+            house_type?: string | null;
+        };
+        /** PublicHouseType */
+        PublicHouseType: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Description */
+            description: string;
+            /** Area M2 */
+            area_m2: string;
+            /** Rooms */
+            rooms: number;
+            /** Floors */
+            floors: number;
+            /** Price From */
+            price_from: string;
+            /** Currency */
+            currency: string;
+            /** Options */
+            options: components["schemas"]["PublicHouseOption"][];
+            /** Photos */
+            photos: string[];
+        };
+        /** PublicHousesOut */
+        PublicHousesOut: {
+            /** Types */
+            types: components["schemas"]["PublicHouseType"][];
+            /** Plans */
+            plans: components["schemas"]["PublicHousePlan"][];
+        };
+        /** PublicStyleOut */
+        PublicStyleOut: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+        };
+        /** PublicTemplateOut */
+        PublicTemplateOut: {
+            /** Code */
+            code: string;
+            /** Kind */
+            kind: string;
+            /** Calc Mode */
+            calc_mode: string;
+            /** Name */
+            name: string;
+            /** Description */
+            description: string;
+            /** Params */
+            params: {
+                [key: string]: {
+                    [key: string]: number;
+                };
+            } | null;
+            /** Styles */
+            styles: components["schemas"]["PublicStyleOut"][];
         };
         /** QuoteCreateIn */
         QuoteCreateIn: {
@@ -11214,6 +13261,11 @@ export interface components {
             /** Total */
             total?: number | null;
         };
+        /** SignedLinkOut */
+        SignedLinkOut: {
+            /** Url */
+            url: string;
+        };
         /** SiteContentIn */
         SiteContentIn: {
             /** Key */
@@ -11936,6 +13988,118 @@ export interface components {
             totp_code?: string | null;
         };
         /**
+         * TemplateExtra
+         * @description Furnitura (petlya, tutqich, yo'naltiruvchi...) — dona narxi bilan.
+         */
+        "TemplateExtra-Input": {
+            /** Code */
+            code: string;
+            /** Name */
+            name: {
+                [key: string]: string;
+            };
+            /** Count */
+            count: string;
+            /** Unit Price */
+            unit_price?: number | string | null;
+        };
+        /**
+         * TemplateExtra
+         * @description Furnitura (petlya, tutqich, yo'naltiruvchi...) — dona narxi bilan.
+         */
+        "TemplateExtra-Output": {
+            /** Code */
+            code: string;
+            /** Name */
+            name: {
+                [key: string]: string;
+            };
+            /** Count */
+            count: string;
+            /** Unit Price */
+            unit_price?: string | null;
+        };
+        /** TemplateParams */
+        TemplateParams: {
+            L: components["schemas"]["ParamRange"];
+            H: components["schemas"]["ParamRange"];
+            D: components["schemas"]["ParamRange"];
+        };
+        /** TemplatePart */
+        TemplatePart: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: {
+                [key: string]: string;
+            };
+            /**
+             * Role
+             * @default other
+             * @enum {string}
+             */
+            role?: "side" | "top" | "bottom" | "shelf" | "partition" | "door" | "drawer" | "back" | "plinth" | "rail" | "worktop" | "leg" | "other";
+            /** Material */
+            material: string;
+            /** W */
+            w: string;
+            /** H */
+            h: string;
+            /**
+             * Count
+             * @default 1
+             */
+            count?: string;
+            /**
+             * Edge
+             * @default 0
+             */
+            edge?: string;
+        };
+        /** TemplateStyle */
+        "TemplateStyle-Input": {
+            /** Code */
+            code: string;
+            /** Name */
+            name: {
+                [key: string]: string;
+            };
+            /**
+             * Price Factor
+             * @default 1
+             */
+            price_factor?: number | string;
+            /** Materials */
+            materials?: {
+                [key: string]: string;
+            };
+        };
+        /** TemplateStyle */
+        "TemplateStyle-Output": {
+            /** Code */
+            code: string;
+            /** Name */
+            name: {
+                [key: string]: string;
+            };
+            /**
+             * Price Factor
+             * @default 1
+             */
+            price_factor?: string;
+            /** Materials */
+            materials?: {
+                [key: string]: string;
+            };
+        };
+        /** TemplateVar */
+        TemplateVar: {
+            /** Name */
+            name: string;
+            /** Expr */
+            expr: string;
+        };
+        /**
          * TenantAdminOut
          * @description Kompaniya haqida faqat boshqaruv ma'lumoti — biznes ma'lumoti (mijoz, bitim, pul) yo'q.
          */
@@ -12383,10 +14547,25 @@ export interface components {
             /** Mfa Setup Required */
             mfa_setup_required: boolean;
         };
+        /** TotpDisableIn */
+        TotpDisableIn: {
+            /** Current Password */
+            current_password?: string | null;
+            /** Code */
+            code: string;
+        };
         /** TotpEnableIn */
         TotpEnableIn: {
             /** Code */
             code: string;
+        };
+        /**
+         * TotpSetupIn
+         * @description Qayta tasdiqlash: joriy parol. Bo'lmasa — sessiya yaqinda ochilgan bo'lishi kerak.
+         */
+        TotpSetupIn: {
+            /** Current Password */
+            current_password?: string | null;
         };
         /** TotpSetupOut */
         TotpSetupOut: {
@@ -12499,10 +14678,12 @@ export interface components {
             contact_id?: string | null;
             /** Site Object Id */
             site_object_id?: string | null;
+            /** Location Source */
+            location_source?: ("gps" | "object" | "none") | null;
             /** Lat */
-            lat: number | string;
+            lat?: number | string | null;
             /** Lng */
-            lng: number | string;
+            lng?: number | string | null;
             /** Accuracy M */
             accuracy_m?: number | null;
             /**
@@ -12532,6 +14713,8 @@ export interface components {
             contact_id?: string | null;
             /** Site Object Id */
             site_object_id?: string | null;
+            /** Location Source */
+            location_source?: ("gps" | "object" | "none") | null;
             /** Lat */
             lat?: number | string | null;
             /** Lng */
@@ -12575,6 +14758,8 @@ export interface components {
             contact_id?: string | null;
             /** Site Object Id */
             site_object_id?: string | null;
+            /** Location Source */
+            location_source?: ("gps" | "object" | "none") | null;
             /** Lat */
             lat?: string | null;
             /** Lng */
@@ -13313,7 +15498,11 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["TotpSetupIn"] | null;
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -13322,6 +15511,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TotpSetupOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -13336,6 +15534,37 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["TotpEnableIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    totp_disable_api_v1_auth_2fa_disable_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TotpDisableIn"];
             };
         };
         responses: {
@@ -14531,6 +16760,77 @@ export interface operations {
             };
         };
     };
+    import_kinds_api_v1_imports_kinds_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportKindsOut"];
+                };
+            };
+        };
+    };
+    import_profiles_api_v1_imports_profiles_get: {
+        parameters: {
+            query: {
+                entity: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportProfileOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    bank_matches_api_v1_imports_bank_matches_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankMatchOut"][];
+                };
+            };
+        };
+    };
     get_import_api_v1_imports__job_id__get: {
         parameters: {
             query?: never;
@@ -15650,6 +17950,339 @@ export interface operations {
             };
         };
     };
+    staff_calculate_api_v1_furniture_calculate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FurnitureCalcIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FurnitureCalcOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_settings_api_v1_furniture_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FurnitureSettingsIn-Output"];
+                };
+            };
+        };
+    };
+    put_settings_api_v1_furniture_settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FurnitureSettingsIn-Input"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FurnitureSettingsIn-Output"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    nasiya_status_api_v1_furniture_nasiya_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NasiyaProviderOut"][];
+                };
+            };
+        };
+    };
+    nasiya_put_api_v1_furniture_nasiya__provider__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                provider: "uzum_nasiya" | "alif_nasiya";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NasiyaCredentialsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    nasiya_delete_api_v1_furniture_nasiya__provider__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                provider: "uzum_nasiya" | "alif_nasiya";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    nasiya_submit_api_v1_furniture_preorders__preorder_id__nasiya_submit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                preorder_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FurniturePreorderPatchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    nasiya_check_api_v1_furniture_preorders__preorder_id__nasiya_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                preorder_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FurniturePreorderPatchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_templates_api_v1_public__slug__furniture_get: {
+        parameters: {
+            query?: {
+                lang?: string;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicFurnitureOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_calculate_api_v1_public__slug__furniture_calculate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FurnitureCalcIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FurnitureCalcOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_preorder_api_v1_public__slug__furniture_preorders_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FurniturePreorderIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FurniturePreorderOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     deal_script_api_v1_deals__deal_id__script_get: {
         parameters: {
             query?: never;
@@ -16005,6 +18638,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ContentReportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ad_audience_sync_api_v1_ad_audiences__audience_id__sync_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                audience_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AudienceSyncOut"];
                 };
             };
             /** @description Validation Error */
@@ -16534,6 +19198,363 @@ export interface operations {
                 };
                 content: {
                     "text/html": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    advice_kpi_api_v1_advice_kpi_get: {
+        parameters: {
+            query?: {
+                period?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdviceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    advice_reports_api_v1_advice_reports_get: {
+        parameters: {
+            query: {
+                start: string;
+                end: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdviceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    advice_campaigns_api_v1_advice_campaigns_get: {
+        parameters: {
+            query: {
+                start: string;
+                end: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdviceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    advice_debts_api_v1_advice_debts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdviceOut"];
+                };
+            };
+        };
+    };
+    contact_kinds_api_v1_meta_contact_kinds_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContactKindOut"][];
+                };
+            };
+        };
+    };
+    public_houses_api_v1_public__slug__houses_get: {
+        parameters: {
+            query?: {
+                lang?: string;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicHousesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_house_calculate_api_v1_public__slug__houses_calculate_post: {
+        parameters: {
+            query?: {
+                lang?: string;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HouseCalcIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HouseQuoteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_house_request_api_v1_public__slug__houses_request_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HouseRequestIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    house_calculate_api_v1_houses_calculate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HouseCalcIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HouseQuoteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_monthly_reports_api_v1_reports_monthly_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonthlyReportOut"][];
+                };
+            };
+        };
+    };
+    create_monthly_report_api_v1_reports_monthly_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MonthlyReportIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonthlyReportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    monthly_report_link_api_v1_reports_monthly__report_id__download_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignedLinkOut"];
                 };
             };
             /** @description Validation Error */
@@ -19603,6 +22624,925 @@ export interface operations {
             };
         };
     };
+    list_ad_accounts_api_v1_ad_accounts_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
+                platform?: string;
+                market?: string;
+                active?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdAccountOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_ad_accounts_api_v1_ad_accounts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdAccountIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdAccountOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_ad_accounts_api_v1_ad_accounts__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdAccountOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_ad_accounts_api_v1_ad_accounts__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_ad_accounts_api_v1_ad_accounts__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdAccountInPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdAccountOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_ad_campaigns_api_v1_ad_campaigns_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
+                ad_account_id?: string;
+                platform?: string;
+                status?: string;
+                market?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdCampaignOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_ad_campaigns_api_v1_ad_campaigns_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdCampaignIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdCampaignOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_ad_campaigns_api_v1_ad_campaigns__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdCampaignOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_ad_campaigns_api_v1_ad_campaigns__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_ad_campaigns_api_v1_ad_campaigns__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdCampaignInPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdCampaignOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_ad_spend_api_v1_ad_spend_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
+                campaign_id?: string;
+                currency?: string;
+                day__gte?: string;
+                day__lte?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdSpendOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_ad_spend_api_v1_ad_spend_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdSpendIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdSpendOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_ad_spend_api_v1_ad_spend__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdSpendOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_ad_spend_api_v1_ad_spend__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_ad_spend_api_v1_ad_spend__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdSpendInPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdSpendOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_social_stats_api_v1_social_stats_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
+                platform?: string;
+                account_ref?: string;
+                day__gte?: string;
+                day__lte?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SocialStatsOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_social_stats_api_v1_social_stats_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SocialStatsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SocialStatsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_social_stats_api_v1_social_stats__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SocialStatsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_social_stats_api_v1_social_stats__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_social_stats_api_v1_social_stats__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SocialStatsInPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SocialStatsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_site_content_api_v1_site_content_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
+                locale?: string;
+                published?: boolean;
+                key?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteContentOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_site_content_api_v1_site_content_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SiteContentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteContentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_site_content_api_v1_site_content__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteContentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_site_content_api_v1_site_content__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_site_content_api_v1_site_content__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SiteContentInPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteContentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_touchpoints_api_v1_touchpoints_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
+                contact_id?: string;
+                deal_id?: string;
+                source_id?: string;
+                ad_campaign_id?: string;
+                channel?: string;
+                is_direct?: boolean;
+                occurred_at__gte?: string;
+                occurred_at__lte?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["_TouchFieldsOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_touchpoints_api_v1_touchpoints__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["_TouchFieldsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_fx_rates_api_v1_fx_rates_get: {
         parameters: {
             query?: {
@@ -20652,6 +24592,419 @@ export interface operations {
             };
         };
     };
+    list_stock_batches_api_v1_stock_batches_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
+                product_id?: string;
+                location?: string;
+                grade?: string;
+                unit_code?: string;
+                received_on__gte?: string;
+                received_on__lte?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockBatchOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_stock_batches_api_v1_stock_batches_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockBatchIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockBatchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_stock_batches_api_v1_stock_batches__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockBatchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_stock_batches_api_v1_stock_batches__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_stock_batches_api_v1_stock_batches__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockBatchInPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockBatchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_reservations_api_v1_reservations_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
+                batch_id?: string;
+                product_id?: string;
+                deal_id?: string;
+                status?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["_ReservationFieldsOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_reservations_api_v1_reservations__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["_ReservationFieldsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_deliveries_api_v1_deliveries_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
+                deal_id?: string;
+                status?: string;
+                vehicle_type?: string;
+                scheduled_on__gte?: string;
+                scheduled_on__lte?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_deliveries_api_v1_deliveries_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeliveryIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_deliveries_api_v1_deliveries__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_deliveries_api_v1_deliveries__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_deliveries_api_v1_deliveries__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeliveryInPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_quotes_api_v1_quotes_get: {
         parameters: {
             query?: {
@@ -21296,7 +25649,7 @@ export interface operations {
             };
         };
     };
-    list_stock_batches_api_v1_stock_batches_get: {
+    list_furniture_materials_api_v1_furniture_materials_get: {
         parameters: {
             query?: {
                 cursor?: string | null;
@@ -21306,12 +25659,8 @@ export interface operations {
                 ids?: string | null;
                 /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
                 with_total?: boolean;
-                product_id?: string;
-                location?: string;
-                grade?: string;
-                unit_code?: string;
-                received_on__gte?: string;
-                received_on__lte?: string;
+                kind?: string;
+                active?: boolean;
             };
             header?: never;
             path?: never;
@@ -21325,7 +25674,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["StockBatchOutPage"];
+                    "application/json": components["schemas"]["FurnitureMaterialOutPage"];
                 };
             };
             /** @description Validation Error */
@@ -21339,7 +25688,7 @@ export interface operations {
             };
         };
     };
-    create_stock_batches_api_v1_stock_batches_post: {
+    create_furniture_materials_api_v1_furniture_materials_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -21348,7 +25697,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["StockBatchIn"];
+                "application/json": components["schemas"]["FurnitureMaterialIn"];
             };
         };
         responses: {
@@ -21358,7 +25707,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["StockBatchOut"];
+                    "application/json": components["schemas"]["FurnitureMaterialOut"];
                 };
             };
             /** @description Validation Error */
@@ -21372,7 +25721,7 @@ export interface operations {
             };
         };
     };
-    get_stock_batches_api_v1_stock_batches__item_id__get: {
+    get_furniture_materials_api_v1_furniture_materials__item_id__get: {
         parameters: {
             query?: never;
             header?: never;
@@ -21389,7 +25738,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["StockBatchOut"];
+                    "application/json": components["schemas"]["FurnitureMaterialOut"];
                 };
             };
             /** @description Validation Error */
@@ -21403,7 +25752,7 @@ export interface operations {
             };
         };
     };
-    delete_stock_batches_api_v1_stock_batches__item_id__delete: {
+    delete_furniture_materials_api_v1_furniture_materials__item_id__delete: {
         parameters: {
             query?: never;
             header?: never;
@@ -21432,7 +25781,7 @@ export interface operations {
             };
         };
     };
-    update_stock_batches_api_v1_stock_batches__item_id__patch: {
+    update_furniture_materials_api_v1_furniture_materials__item_id__patch: {
         parameters: {
             query?: never;
             header?: never;
@@ -21443,7 +25792,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["StockBatchInPatch"];
+                "application/json": components["schemas"]["FurnitureMaterialInPatch"];
             };
         };
         responses: {
@@ -21453,7 +25802,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["StockBatchOut"];
+                    "application/json": components["schemas"]["FurnitureMaterialOut"];
                 };
             };
             /** @description Validation Error */
@@ -21467,7 +25816,7 @@ export interface operations {
             };
         };
     };
-    list_reservations_api_v1_reservations_get: {
+    list_furniture_templates_api_v1_furniture_templates_get: {
         parameters: {
             query?: {
                 cursor?: string | null;
@@ -21477,10 +25826,10 @@ export interface operations {
                 ids?: string | null;
                 /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
                 with_total?: boolean;
-                batch_id?: string;
-                product_id?: string;
-                deal_id?: string;
-                status?: string;
+                kind?: string;
+                calc_mode?: string;
+                active?: boolean;
+                is_public?: boolean;
             };
             header?: never;
             path?: never;
@@ -21494,7 +25843,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["_ReservationFieldsOutPage"];
+                    "application/json": components["schemas"]["FurnitureTemplateOutPage"];
                 };
             };
             /** @description Validation Error */
@@ -21508,80 +25857,7 @@ export interface operations {
             };
         };
     };
-    get_reservations_api_v1_reservations__item_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["_ReservationFieldsOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_deliveries_api_v1_deliveries_get: {
-        parameters: {
-            query?: {
-                cursor?: string | null;
-                limit?: number;
-                q?: string | null;
-                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
-                ids?: string | null;
-                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
-                with_total?: boolean;
-                deal_id?: string;
-                status?: string;
-                vehicle_type?: string;
-                scheduled_on__gte?: string;
-                scheduled_on__lte?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DeliveryOutPage"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_deliveries_api_v1_deliveries_post: {
+    create_furniture_templates_api_v1_furniture_templates_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -21590,7 +25866,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["DeliveryIn"];
+                "application/json": components["schemas"]["FurnitureTemplateIn"];
             };
         };
         responses: {
@@ -21600,7 +25876,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DeliveryOut"];
+                    "application/json": components["schemas"]["FurnitureTemplateOut"];
                 };
             };
             /** @description Validation Error */
@@ -21614,7 +25890,7 @@ export interface operations {
             };
         };
     };
-    get_deliveries_api_v1_deliveries__item_id__get: {
+    get_furniture_templates_api_v1_furniture_templates__item_id__get: {
         parameters: {
             query?: never;
             header?: never;
@@ -21631,7 +25907,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DeliveryOut"];
+                    "application/json": components["schemas"]["FurnitureTemplateOut"];
                 };
             };
             /** @description Validation Error */
@@ -21645,7 +25921,7 @@ export interface operations {
             };
         };
     };
-    delete_deliveries_api_v1_deliveries__item_id__delete: {
+    delete_furniture_templates_api_v1_furniture_templates__item_id__delete: {
         parameters: {
             query?: never;
             header?: never;
@@ -21674,7 +25950,7 @@ export interface operations {
             };
         };
     };
-    update_deliveries_api_v1_deliveries__item_id__patch: {
+    update_furniture_templates_api_v1_furniture_templates__item_id__patch: {
         parameters: {
             query?: never;
             header?: never;
@@ -21685,7 +25961,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["DeliveryInPatch"];
+                "application/json": components["schemas"]["FurnitureTemplateInPatch"];
             };
         };
         responses: {
@@ -21695,7 +25971,452 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DeliveryOut"];
+                    "application/json": components["schemas"]["FurnitureTemplateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_furniture_preorders_api_v1_furniture_preorders_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
+                status?: string;
+                payment_method?: string;
+                nasiya_status?: string;
+                deal_id?: string;
+                contact_id?: string;
+                created_at__gte?: string;
+                created_at__lte?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FurniturePreorderPatchOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_furniture_preorders_api_v1_furniture_preorders__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FurniturePreorderPatchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_furniture_preorders_api_v1_furniture_preorders__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FurniturePreorderPatchPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FurniturePreorderPatchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_house_types_api_v1_house_types_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
+                active?: boolean;
+                is_public?: boolean;
+                currency?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HouseTypeOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_house_types_api_v1_house_types_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HouseTypeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HouseTypeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_house_types_api_v1_house_types__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HouseTypeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_house_types_api_v1_house_types__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_house_types_api_v1_house_types__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HouseTypeInPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HouseTypeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_house_plans_api_v1_house_plans_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
+                active?: boolean;
+                house_type_id?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HousePlanOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_house_plans_api_v1_house_plans_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HousePlanIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HousePlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_house_plans_api_v1_house_plans__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HousePlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_house_plans_api_v1_house_plans__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_house_plans_api_v1_house_plans__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HousePlanInPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HousePlanOut"];
                 };
             };
             /** @description Validation Error */
@@ -21974,6 +26695,175 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReplyTemplateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_ad_audiences_api_v1_ad_audiences_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
+                ad_account_id?: string;
+                kind?: string;
+                status?: string;
+                auto_sync?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdAudienceOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_ad_audiences_api_v1_ad_audiences_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdAudienceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdAudienceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_ad_audiences_api_v1_ad_audiences__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdAudienceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_ad_audiences_api_v1_ad_audiences__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_ad_audiences_api_v1_ad_audiences__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdAudienceInPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdAudienceOut"];
                 };
             };
             /** @description Validation Error */
@@ -23302,6 +28192,1287 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReferralOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_automation_rules_api_v1_automation_rules_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
+                trigger?: string;
+                active?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutomationRuleOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_automation_rules_api_v1_automation_rules_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AutomationRuleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutomationRuleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_automation_rules_api_v1_automation_rules__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutomationRuleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_automation_rules_api_v1_automation_rules__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_automation_rules_api_v1_automation_rules__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AutomationRuleInPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutomationRuleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_kpi_plans_api_v1_kpi_plans_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
+                period?: string;
+                membership_id?: string;
+                metric?: string;
+                channel?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiPlanOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_kpi_plans_api_v1_kpi_plans_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KpiPlanIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiPlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_kpi_plans_api_v1_kpi_plans__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiPlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_kpi_plans_api_v1_kpi_plans__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_kpi_plans_api_v1_kpi_plans__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KpiPlanInPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KpiPlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_compensations_api_v1_compensations_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
+                membership_id?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompensationOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_compensations_api_v1_compensations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompensationIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompensationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_compensations_api_v1_compensations__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompensationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_compensations_api_v1_compensations__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_compensations_api_v1_compensations__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompensationInPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompensationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_bonuses_api_v1_bonuses_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
+                membership_id?: string;
+                period?: string;
+                status?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["_BonusFieldsOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_bonuses_api_v1_bonuses__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["_BonusFieldsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_bonuses_api_v1_bonuses__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["_BonusFieldsPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["_BonusFieldsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_playbooks_api_v1_playbooks_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
+                active?: boolean;
+                is_default?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaybookOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_playbooks_api_v1_playbooks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaybookIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaybookOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_playbooks_api_v1_playbooks__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaybookOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_playbooks_api_v1_playbooks__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_playbooks_api_v1_playbooks__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaybookInPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaybookOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_objections_api_v1_objections_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
+                category?: string;
+                active?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectionOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_objections_api_v1_objections_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ObjectionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_objections_api_v1_objections__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_objections_api_v1_objections__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_objections_api_v1_objections__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ObjectionInPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_offers_api_v1_offers_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
+                kind?: string;
+                active?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfferOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_offers_api_v1_offers_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OfferIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfferOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_offers_api_v1_offers__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfferOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_offers_api_v1_offers__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_offers_api_v1_offers__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OfferInPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfferOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_appointments_api_v1_appointments_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+                q?: string | null;
+                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
+                ids?: string | null;
+                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
+                with_total?: boolean;
+                deal_id?: string;
+                contact_id?: string;
+                owner_id?: string;
+                kind?: string;
+                status?: string;
+                scheduled_at__gte?: string;
+                scheduled_at__lte?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppointmentOutPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_appointments_api_v1_appointments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppointmentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppointmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_appointments_api_v1_appointments__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppointmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_appointments_api_v1_appointments__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_appointments_api_v1_appointments__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppointmentInPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppointmentOut"];
                 };
             };
             /** @description Validation Error */
@@ -25255,1120 +31426,6 @@ export interface operations {
             };
         };
     };
-    list_kpi_plans_api_v1_kpi_plans_get: {
-        parameters: {
-            query?: {
-                cursor?: string | null;
-                limit?: number;
-                q?: string | null;
-                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
-                ids?: string | null;
-                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
-                with_total?: boolean;
-                period?: string;
-                membership_id?: string;
-                metric?: string;
-                channel?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["KpiPlanOutPage"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_kpi_plans_api_v1_kpi_plans_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["KpiPlanIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["KpiPlanOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_kpi_plans_api_v1_kpi_plans__item_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["KpiPlanOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_kpi_plans_api_v1_kpi_plans__item_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_kpi_plans_api_v1_kpi_plans__item_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["KpiPlanInPatch"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["KpiPlanOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_compensations_api_v1_compensations_get: {
-        parameters: {
-            query?: {
-                cursor?: string | null;
-                limit?: number;
-                q?: string | null;
-                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
-                ids?: string | null;
-                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
-                with_total?: boolean;
-                membership_id?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CompensationOutPage"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_compensations_api_v1_compensations_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CompensationIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CompensationOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_compensations_api_v1_compensations__item_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CompensationOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_compensations_api_v1_compensations__item_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_compensations_api_v1_compensations__item_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CompensationInPatch"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CompensationOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_bonuses_api_v1_bonuses_get: {
-        parameters: {
-            query?: {
-                cursor?: string | null;
-                limit?: number;
-                q?: string | null;
-                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
-                ids?: string | null;
-                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
-                with_total?: boolean;
-                membership_id?: string;
-                period?: string;
-                status?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["_BonusFieldsOutPage"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_bonuses_api_v1_bonuses__item_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["_BonusFieldsOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_bonuses_api_v1_bonuses__item_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["_BonusFieldsPatch"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["_BonusFieldsOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_playbooks_api_v1_playbooks_get: {
-        parameters: {
-            query?: {
-                cursor?: string | null;
-                limit?: number;
-                q?: string | null;
-                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
-                ids?: string | null;
-                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
-                with_total?: boolean;
-                active?: boolean;
-                is_default?: boolean;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PlaybookOutPage"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_playbooks_api_v1_playbooks_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PlaybookIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PlaybookOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_playbooks_api_v1_playbooks__item_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PlaybookOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_playbooks_api_v1_playbooks__item_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_playbooks_api_v1_playbooks__item_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PlaybookInPatch"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PlaybookOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_objections_api_v1_objections_get: {
-        parameters: {
-            query?: {
-                cursor?: string | null;
-                limit?: number;
-                q?: string | null;
-                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
-                ids?: string | null;
-                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
-                with_total?: boolean;
-                category?: string;
-                active?: boolean;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectionOutPage"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_objections_api_v1_objections_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ObjectionIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectionOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_objections_api_v1_objections__item_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectionOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_objections_api_v1_objections__item_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_objections_api_v1_objections__item_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ObjectionInPatch"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectionOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_offers_api_v1_offers_get: {
-        parameters: {
-            query?: {
-                cursor?: string | null;
-                limit?: number;
-                q?: string | null;
-                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
-                ids?: string | null;
-                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
-                with_total?: boolean;
-                kind?: string;
-                active?: boolean;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OfferOutPage"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_offers_api_v1_offers_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["OfferIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OfferOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_offers_api_v1_offers__item_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OfferOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_offers_api_v1_offers__item_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_offers_api_v1_offers__item_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["OfferInPatch"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OfferOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_appointments_api_v1_appointments_get: {
-        parameters: {
-            query?: {
-                cursor?: string | null;
-                limit?: number;
-                q?: string | null;
-                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
-                ids?: string | null;
-                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
-                with_total?: boolean;
-                deal_id?: string;
-                contact_id?: string;
-                owner_id?: string;
-                kind?: string;
-                status?: string;
-                scheduled_at__gte?: string;
-                scheduled_at__lte?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AppointmentOutPage"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_appointments_api_v1_appointments_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AppointmentIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AppointmentOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_appointments_api_v1_appointments__item_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AppointmentOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_appointments_api_v1_appointments__item_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_appointments_api_v1_appointments__item_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AppointmentInPatch"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AppointmentOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     list_calls_api_v1_calls_get: {
         parameters: {
             query?: {
@@ -26602,1092 +31659,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CallScoreOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_ad_accounts_api_v1_ad_accounts_get: {
-        parameters: {
-            query?: {
-                cursor?: string | null;
-                limit?: number;
-                q?: string | null;
-                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
-                ids?: string | null;
-                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
-                with_total?: boolean;
-                platform?: string;
-                market?: string;
-                active?: boolean;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AdAccountOutPage"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_ad_accounts_api_v1_ad_accounts_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AdAccountIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AdAccountOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_ad_accounts_api_v1_ad_accounts__item_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AdAccountOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_ad_accounts_api_v1_ad_accounts__item_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_ad_accounts_api_v1_ad_accounts__item_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AdAccountInPatch"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AdAccountOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_ad_campaigns_api_v1_ad_campaigns_get: {
-        parameters: {
-            query?: {
-                cursor?: string | null;
-                limit?: number;
-                q?: string | null;
-                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
-                ids?: string | null;
-                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
-                with_total?: boolean;
-                ad_account_id?: string;
-                platform?: string;
-                status?: string;
-                market?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AdCampaignOutPage"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_ad_campaigns_api_v1_ad_campaigns_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AdCampaignIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AdCampaignOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_ad_campaigns_api_v1_ad_campaigns__item_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AdCampaignOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_ad_campaigns_api_v1_ad_campaigns__item_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_ad_campaigns_api_v1_ad_campaigns__item_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AdCampaignInPatch"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AdCampaignOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_ad_spend_api_v1_ad_spend_get: {
-        parameters: {
-            query?: {
-                cursor?: string | null;
-                limit?: number;
-                q?: string | null;
-                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
-                ids?: string | null;
-                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
-                with_total?: boolean;
-                campaign_id?: string;
-                currency?: string;
-                day__gte?: string;
-                day__lte?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AdSpendOutPage"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_ad_spend_api_v1_ad_spend_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AdSpendIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AdSpendOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_ad_spend_api_v1_ad_spend__item_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AdSpendOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_ad_spend_api_v1_ad_spend__item_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_ad_spend_api_v1_ad_spend__item_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AdSpendInPatch"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AdSpendOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_social_stats_api_v1_social_stats_get: {
-        parameters: {
-            query?: {
-                cursor?: string | null;
-                limit?: number;
-                q?: string | null;
-                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
-                ids?: string | null;
-                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
-                with_total?: boolean;
-                platform?: string;
-                account_ref?: string;
-                day__gte?: string;
-                day__lte?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SocialStatsOutPage"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_social_stats_api_v1_social_stats_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SocialStatsIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SocialStatsOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_social_stats_api_v1_social_stats__item_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SocialStatsOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_social_stats_api_v1_social_stats__item_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_social_stats_api_v1_social_stats__item_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SocialStatsInPatch"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SocialStatsOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_site_content_api_v1_site_content_get: {
-        parameters: {
-            query?: {
-                cursor?: string | null;
-                limit?: number;
-                q?: string | null;
-                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
-                ids?: string | null;
-                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
-                with_total?: boolean;
-                locale?: string;
-                published?: boolean;
-                key?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SiteContentOutPage"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_site_content_api_v1_site_content_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SiteContentIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SiteContentOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_site_content_api_v1_site_content__item_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SiteContentOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_site_content_api_v1_site_content__item_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_site_content_api_v1_site_content__item_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SiteContentInPatch"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SiteContentOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_touchpoints_api_v1_touchpoints_get: {
-        parameters: {
-            query?: {
-                cursor?: string | null;
-                limit?: number;
-                q?: string | null;
-                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
-                ids?: string | null;
-                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
-                with_total?: boolean;
-                contact_id?: string;
-                deal_id?: string;
-                source_id?: string;
-                ad_campaign_id?: string;
-                channel?: string;
-                is_direct?: boolean;
-                occurred_at__gte?: string;
-                occurred_at__lte?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["_TouchFieldsOutPage"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_touchpoints_api_v1_touchpoints__item_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["_TouchFieldsOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_automation_rules_api_v1_automation_rules_get: {
-        parameters: {
-            query?: {
-                cursor?: string | null;
-                limit?: number;
-                q?: string | null;
-                /** @description Vergul bilan ajratilgan ID'lar (≤ 200): faqat shu yozuvlar. */
-                ids?: string | null;
-                /** @description Javobga filtrga mos yozuvlar jami sonini qo'shish. */
-                with_total?: boolean;
-                trigger?: string;
-                active?: boolean;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AutomationRuleOutPage"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_automation_rules_api_v1_automation_rules_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AutomationRuleIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AutomationRuleOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_automation_rules_api_v1_automation_rules__item_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AutomationRuleOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_automation_rules_api_v1_automation_rules__item_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_automation_rules_api_v1_automation_rules__item_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AutomationRuleInPatch"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AutomationRuleOut"];
                 };
             };
             /** @description Validation Error */

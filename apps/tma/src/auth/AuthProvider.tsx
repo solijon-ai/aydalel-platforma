@@ -18,7 +18,8 @@ import { useI18n } from "../i18n";
 import { haptic, isInTelegram, webApp } from "../telegram/webapp";
 import { forgetTenant, type LoginResult, type TenantChoice } from "./login";
 import { forgetMe, recallMe } from "./offlineMe";
-import { clearSession, login, onSessionLost, storage, userKey } from "./session";
+import { clearSession, login, onSessionLost, reauth, storage, userKey } from "./session";
+import { TotpSetup } from "./TwoFactor";
 
 type Phase =
   | { kind: "loading" }
@@ -189,14 +190,32 @@ function Ready({
   );
 }
 
+/**
+ * Rol 2FA'ni talab qiladi: shu yerda sozlash mumkin (yoki veb-panelda). Yoqilgach sessiya
+ * yangilanadi (to'liq huquqli token) va profil qayta o'qiladi.
+ */
 function MfaSetupNotice() {
   const { t } = useI18n();
+  const qc = useQueryClient();
+  const [setup, setSetup] = useState(false);
   return (
     <Centered>
       <div className="notice">
         <div className="notice-icon">🔐</div>
         <h2>{t("auth.mfa_setup_title")}</h2>
-        <p className="muted">{t("auth.mfa_setup_text")}</p>
+        {setup ? (
+          <TotpSetup
+            onEnabled={async () => {
+              await reauth();
+              await qc.invalidateQueries({ queryKey: keys.me });
+            }}
+          />
+        ) : (
+          <>
+            <p className="muted">{t("auth.mfa_setup_text")}</p>
+            <Button onClick={() => setSetup(true)}>{t("mfa.setup_here")}</Button>
+          </>
+        )}
       </div>
     </Centered>
   );

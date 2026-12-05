@@ -95,6 +95,8 @@ export interface FilterDef {
   label?: MessageKey;
   options?: readonly string[];
   enumGroup?: string;
+  /** select: qiymat → yorliq (masalan, sozlamadan kelgan nomlar) */
+  optionLabels?: Record<string, string>;
   ref?: { resource: ResourceKey; valueKey?: "id" | "code"; params?: ListParams };
 }
 
@@ -332,7 +334,7 @@ export function FilterBar({
                 <option value="">{t("common.all")}</option>
                 {(f.options ?? []).map((o) => (
                   <option key={o} value={o}>
-                    {te(f.enumGroup ?? f.name, o)}
+                    {f.optionLabels?.[o] || te(f.enumGroup ?? f.name, o)}
                   </option>
                 ))}
               </Select>,

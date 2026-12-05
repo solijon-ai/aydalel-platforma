@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "../api/client";
-import { invalidateLists, useList } from "../api/queries";
+import { invalidateLists, useList, usePagedList } from "../api/queries";
 import type { RouteStop, SiteObject, SiteObjectStatus, Visit } from "../api/types";
 import { useAuth } from "../auth/AuthProvider";
 import { Icon } from "../components/icons";
@@ -14,6 +14,7 @@ import {
   Empty,
   errorText,
   Field,
+  LoadMore,
   Row,
   Section,
   Sheet,
@@ -26,6 +27,7 @@ import { queueErrorKey } from "../lib/labels";
 import { formatNumber, type Lang } from "../lib/money";
 import { addDays, formatDateTime, toLocalInput } from "../lib/time";
 import { useVisitQueue } from "../offline/useVisitQueue";
+import { payloadLocationSource } from "../offline/visitLocation";
 import { confirmAction, getPosition, haptic, openExternal } from "../telegram/webapp";
 
 const STATUS_TONE: Record<SiteObjectStatus, "default" | "accent" | "warn" | "ok"> = {
@@ -197,7 +199,9 @@ export default function Visits() {
   const [creating, setCreating] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const weekAgo = useMemo(() => addDays(new Date(), -7).toISOString(), []);
-  const objects = useList<SiteObject>("site-objects", { limit: 200 }, { retry: false });
+  // Sahifalab ("Ko'proq yuklash"). Holat filtri yuklanganlar ichida — oflaynda ham keshdan
+  // ishlaydi (filtr almashganda yangi so'rov kerak bo'lmaydi); masofa tartibi ham shunday.
+  const objects = usePagedList<SiteObject>("site-objects", { limit: 100 }, { retry: false });
   const visits = useList<Visit>(
     "visits",
     { visited_at__gte: weekAgo, limit: 50 },
@@ -220,12 +224,12 @@ export default function Visits() {
   const stops = route.data ?? [];
 
   const sorted = useMemo(() => {
-    const items = (objects.data?.items ?? []).filter((o) => !status || o.status === status);
+    const items = objects.items.filter((o) => !status || o.status === status);
     if (!pos) return items.map((o) => ({ o, d: null as number | null }));
     return items
       .map((o) => ({ o, d: distanceMeters(pos, o) }))
       .sort((a, b) => (a.d ?? 0) - (b.d ?? 0));
-  }, [objects.data, status, pos]);
+  }, [objects.items, status, pos]);
 
   const syncNow = async () => {
     setSyncing(true);
@@ -300,7 +304,11 @@ export default function Visits() {
               title={t(`visit.result.${q.payload.result}` as MessageKey)}
               subtitle={[
                 formatDateTime(q.payload.visited_at, lang),
-                q.no_gps ? t("visits.no_gps_badge") : null,
+                payloadLocationSource(q.payload) === "none"
+                  ? t("visits.no_location_badge")
+                  : q.no_gps
+                    ? t("visits.no_gps_badge")
+                    : null,
                 q.payload.photo_keys.length
                   ? t("visits.photos_count", { count: q.payload.photo_keys.length })
                   : null,
@@ -462,6 +470,14 @@ export default function Visits() {
             canLog={canLog}
           />
         ))}
+        <LoadMore
+          hasNext={Boolean(objects.hasNextPage)}
+          loading={objects.isFetchingNextPage}
+          onLoad={() => void objects.fetchNextPage()}
+          shown={objects.items.length}
+          total={objects.total}
+          error={objects.error}
+        />
       </Section>
 
       <Section title={t("visits.recent")}>

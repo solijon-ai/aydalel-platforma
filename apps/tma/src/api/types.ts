@@ -45,19 +45,29 @@ export type LocalizedText = Record<string, string | undefined> | null | undefine
 export interface Page<T> {
   items: T[];
   next_cursor?: string | null;
+  /** Filtrga mos yozuvlar jami soni — faqat `with_total=true` so'ralganda. */
+  total?: number | null;
 }
 
 // --- Rejadagi endpointlar (backend hozir quryapti; shartnoma TZ bo'yicha) ---
 
 export type VisitResult = "met" | "not_met" | "offer" | "contract" | "other";
 
+/**
+ * Tashrif joylashuvi manbasi: `gps` — telefon koordinatasi; `object` — tanlangan obyektniki
+ * (server obyekt yozuvidan oladi, mijoz koordinata yubormaydi); `none` — joylashuvsiz.
+ */
+export type LocationSource = "gps" | "object" | "none";
+
 export interface VisitIn {
   client_ref: string;
   deal_id?: string | null;
   contact_id?: string | null;
   site_object_id?: string | null;
-  lat: number;
-  lng: number;
+  /** Eski versiyada navbatga yozilganlarda yo'q — server lat/lng bo'yicha o'zi aniqlaydi. */
+  location_source?: LocationSource | null;
+  lat?: number | null;
+  lng?: number | null;
   accuracy_m?: number | null;
   result: VisitResult;
   notes?: string | null;

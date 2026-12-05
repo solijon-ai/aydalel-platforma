@@ -2,7 +2,6 @@
 
 import { ShieldCheck } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
-import QRCode from "qrcode";
 import * as React from "react";
 import { api, unwrap } from "@/api/client";
 import { isApiError } from "@/api/http";
@@ -15,8 +14,9 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, Field, useDocumentTitle } from "@/components/ui/misc";
 import { PageLoader } from "@/components/ui/page-loader";
 import { PasswordInput } from "@/components/ui/password-input";
-import { InlineError, Spinner, useErrorMessage } from "@/components/ui/states";
+import { Spinner, useErrorMessage } from "@/components/ui/states";
 import { ConstructionBackdrop } from "@/features/constructionScene";
+import { TotpSetupPanel } from "@/features/twoFactor";
 import { useI18n } from "@/i18n/I18nProvider";
 import type { MessageKey } from "@/i18n/messages";
 import { NAV } from "@/nav/config";
@@ -307,114 +307,23 @@ function LoginForm({ onDone }: { onDone: ReturnType<typeof useAuth>["completeLog
   );
 }
 
-/** Brauzer tekshiruvi o'rniga o'zimizning (tarjima qilinadigan) xabar. */
-class LocalError {
-  constructor(readonly key: MessageKey) {}
-}
-
-function secretFromUri(uri: string): string | null {
-  try {
-    return new URL(uri).searchParams.get("secret");
-  } catch {
-    return null;
-  }
-}
-
+/** Rol 2FA'ni talab qiladi: shu yerning o'zida sozlash (sessiya eski bo'lsa — parol so'raladi). */
 function MfaSetup() {
   const { t } = useI18n();
   const { finishMfaSetup, logout } = useAuth();
-  const [qr, setQr] = React.useState<string | null>(null);
-  const [secret, setSecret] = React.useState<string | null>(null);
-  const [loadError, setLoadError] = React.useState<unknown>(null);
-  const [code, setCode] = React.useState("");
-  const [error, setError] = React.useState<unknown>(null);
-  const [busy, setBusy] = React.useState(false);
-  const started = React.useRef(false);
-
-  React.useEffect(() => {
-    if (started.current) return;
-    started.current = true;
-    (async () => {
-      try {
-        const data = await unwrap(api.POST("/api/v1/auth/2fa/setup"));
-        setSecret(secretFromUri(data.otpauth_uri));
-        setQr(await QRCode.toDataURL(data.otpauth_uri, { margin: 1, width: 200 }));
-      } catch (err) {
-        setLoadError(err);
-      }
-    })();
-  }, []);
-
-  async function enable(e: React.FormEvent) {
-    e.preventDefault();
-    if (code.length !== 6) {
-      setError(new LocalError("login.totpRequired"));
-      return;
-    }
-    setBusy(true);
-    setError(null);
-    try {
-      await unwrap(api.POST("/api/v1/auth/2fa/enable", { body: { code } }));
-      const ok = await finishMfaSetup();
-      if (!ok) await logout();
-    } catch (err) {
-      setError(err);
-      setCode("");
-    } finally {
-      setBusy(false);
-    }
-  }
-
   return (
-    <div className="flex flex-col gap-4">
-      <p className="text-sm">{t("mfa.intro")}</p>
-      {loadError ? <InlineError error={loadError} /> : null}
-      {qr ? (
-        // eslint-disable-next-line @next/next/no-img-element -- data: URL QR, optimizatsiya kerak emas
-        <img
-          src={qr}
-          alt={t("mfa.qrAlt")}
-          width={200}
-          height={200}
-          className="mx-auto rounded border"
-        />
-      ) : !loadError ? (
-        <Spinner />
-      ) : null}
-      {secret ? (
-        <div className="text-center text-xs text-muted-foreground">
-          {t("mfa.secret")}
-          <code className="mt-1 block select-all break-all rounded bg-muted px-2 py-1 font-mono text-sm text-foreground">
-            {secret}
-          </code>
-        </div>
-      ) : null}
-      <form className="flex flex-col gap-3" onSubmit={enable} noValidate>
-        <Field label={t("login.totp")} htmlFor="mfa-code">
-          <Input
-            id="mfa-code"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            pattern="[0-9]{6}"
-            maxLength={6}
-            value={code}
-            onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-            required
-          />
-        </Field>
-        {error instanceof LocalError ? (
-          <Alert variant="destructive">{t(error.key)}</Alert>
-        ) : (
-          <InlineError error={error} />
-        )}
-        <Button type="submit" loading={busy} disabled={!qr}>
-          {t("mfa.enable")}
-        </Button>
+    <TotpSetupPanel
+      onEnabled={async () => {
+        const ok = await finishMfaSetup();
+        if (!ok) await logout();
+      }}
+      onRelogin={() => void logout()}
+      footer={
         <Button variant="ghost" onClick={() => void logout()}>
           {t("shell.logout")}
         </Button>
-      </form>
-    </div>
+      }
+    />
   );
 }
 

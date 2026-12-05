@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { api } from "../api/client";
-import { invalidateLists, useItem, useList } from "../api/queries";
+import { invalidateLists, useByIds, useItem, usePagedList } from "../api/queries";
 import { useOpenDeliveries } from "../api/warehouse";
 import type { Deal, Delivery, Product, Reservation, StockBatch } from "../api/types";
 import { useAuth } from "../auth/AuthProvider";
@@ -14,6 +14,7 @@ import {
   Empty,
   ErrorBox,
   errorText,
+  LoadMore,
   Row,
   SearchInput,
   Section,
@@ -119,28 +120,22 @@ function Deliveries() {
   );
 }
 
-function useProductNames() {
-  const products = useList<Product>("products", { limit: 200 });
-  return useMemo(() => {
-    const map = new Map<string, Product>();
-    for (const p of products.data?.items ?? []) map.set(p.id, p);
-    return map;
-  }, [products.data]);
-}
-
-function Reservations({ products }: { products: Map<string, Product> }) {
+function Reservations() {
   const { t, lang, pick } = useI18n();
   const { can } = useAuth();
   const qc = useQueryClient();
   const toast = useToast();
   const unit = useUnitLabel();
-  const list = useList<Reservation>("reservations", { status: "active", limit: 200 });
-  const batches = useList<StockBatch>("stock-batches", { limit: 200 });
-  const batchById = useMemo(() => {
-    const map = new Map<string, StockBatch>();
-    for (const b of batches.data?.items ?? []) map.set(b.id, b);
-    return map;
-  }, [batches.data]);
+  const list = usePagedList<Reservation>("reservations", { status: "active", limit: 50 });
+  // Nomlar faqat ekrandagi bronlar uchun (ID bo'yicha) — 200 talik ma'lumotnoma chegarasi yo'q.
+  const products = useByIds<Product>(
+    "products",
+    list.items.map((r) => r.product_id),
+  );
+  const batchById = useByIds<StockBatch>(
+    "stock-batches",
+    list.items.map((r) => r.batch_id),
+  );
 
   const release = useMutation({
     mutationFn: (id: string) => api.post<Reservation>(`/reservations/${id}/release`),
@@ -154,63 +149,77 @@ function Reservations({ products }: { products: Map<string, Product> }) {
 
   if (list.isLoading) return <Spinner />;
   if (list.error) return <ErrorBox error={list.error} onRetry={() => void list.refetch()} />;
-  const items = list.data?.items ?? [];
+  const items = list.items;
   if (items.length === 0) return <Empty icon="🔓" text={t("wh.reservations.empty")} />;
   return (
-    <Section>
-      {items.map((r) => {
-        const product = r.product_id ? products.get(r.product_id) : undefined;
-        const batch = r.batch_id ? batchById.get(r.batch_id) : undefined;
-        return (
-          <div className="row wh-row" key={r.id}>
-            <button
-              type="button"
-              className="row-main row-main-button"
-              onClick={() => r.deal_id && go(`/deals/${r.deal_id}`)}
-            >
-              <span className="row-title">
-                {product ? pick(product.name) : "…"} · {formatNumber(r.quantity, lang)}{" "}
-                {unit(batch?.unit_code ?? product?.unit_code)}
-              </span>
-              <span className="row-sub">
-                <DealTitle id={r.deal_id} />
-                {batch?.batch_code ? ` · ${batch.batch_code}` : ""}
-                {r.expires_at
-                  ? ` · ${t("wh.until", { date: formatDateTime(r.expires_at, lang) })}`
-                  : ""}
-              </span>
-            </button>
-            {can("stock.reserve") && (
-              <span className="row-right">
-                <Button
-                  small
-                  variant="secondary"
-                  disabled={release.isPending}
-                  onClick={() =>
-                    void confirmAction(t("wh.confirm.release")).then(
-                      (ok) => ok && release.mutate(r.id),
-                    )
-                  }
-                >
-                  {t("wh.action.release")}
-                </Button>
-              </span>
-            )}
-          </div>
-        );
-      })}
-    </Section>
+    <>
+      <Section>
+        {items.map((r) => {
+          const product = r.product_id ? products.get(r.product_id) : undefined;
+          const batch = r.batch_id ? batchById.get(r.batch_id) : undefined;
+          return (
+            <div className="row wh-row" key={r.id}>
+              <button
+                type="button"
+                className="row-main row-main-button"
+                onClick={() => r.deal_id && go(`/deals/${r.deal_id}`)}
+              >
+                <span className="row-title">
+                  {product ? pick(product.name) : "…"} · {formatNumber(r.quantity, lang)}{" "}
+                  {unit(batch?.unit_code ?? product?.unit_code)}
+                </span>
+                <span className="row-sub">
+                  <DealTitle id={r.deal_id} />
+                  {batch?.batch_code ? ` · ${batch.batch_code}` : ""}
+                  {r.expires_at
+                    ? ` · ${t("wh.until", { date: formatDateTime(r.expires_at, lang) })}`
+                    : ""}
+                </span>
+              </button>
+              {can("stock.reserve") && (
+                <span className="row-right">
+                  <Button
+                    small
+                    variant="secondary"
+                    disabled={release.isPending}
+                    onClick={() =>
+                      void confirmAction(t("wh.confirm.release")).then(
+                        (ok) => ok && release.mutate(r.id),
+                      )
+                    }
+                  >
+                    {t("wh.action.release")}
+                  </Button>
+                </span>
+              )}
+            </div>
+          );
+        })}
+      </Section>
+      <LoadMore
+        hasNext={Boolean(list.hasNextPage)}
+        loading={list.isFetchingNextPage}
+        onLoad={() => void list.fetchNextPage()}
+        shown={list.items.length}
+        total={list.total}
+        error={list.error}
+      />
+    </>
   );
 }
 
-function Stock({ products }: { products: Map<string, Product> }) {
+function Stock() {
   const { t, lang, pick } = useI18n();
   const unit = useUnitLabel();
   const [search, setSearch] = useState("");
-  const list = useList<StockBatch>("stock-batches", { limit: 200 });
+  const list = usePagedList<StockBatch>("stock-batches", { limit: 100 });
+  const products = useByIds<Product>(
+    "products",
+    list.items.map((b) => b.product_id),
+  );
   const rows = useMemo(() => {
     const needle = search.trim().toLowerCase();
-    return (list.data?.items ?? [])
+    return list.items
       .map((b) => {
         const product = b.product_id ? products.get(b.product_id) : undefined;
         const name = product ? pick(product.name) : "";
@@ -224,7 +233,7 @@ function Stock({ products }: { products: Map<string, Product> }) {
           ),
       )
       .sort((a, z) => a.name.localeCompare(z.name));
-  }, [list.data, products, pick, search]);
+  }, [list.items, products, pick, search]);
 
   return (
     <>
@@ -259,6 +268,14 @@ function Stock({ products }: { products: Map<string, Product> }) {
           })}
         </Section>
       )}
+      <LoadMore
+        hasNext={Boolean(list.hasNextPage)}
+        loading={list.isFetchingNextPage}
+        onLoad={() => void list.fetchNextPage()}
+        shown={list.items.length}
+        total={list.total}
+        error={list.error}
+      />
     </>
   );
 }
@@ -267,7 +284,6 @@ function Stock({ products }: { products: Map<string, Product> }) {
 export default function Warehouse() {
   const { t } = useI18n();
   const [tab, setTab] = useState<Tab>("deliveries");
-  const products = useProductNames();
   const tabs: { key: Tab; label: MessageKey }[] = [
     { key: "deliveries", label: "wh.tab.deliveries" },
     { key: "reservations", label: "wh.tab.reservations" },
@@ -283,8 +299,8 @@ export default function Warehouse() {
         ))}
       </div>
       {tab === "deliveries" && <Deliveries />}
-      {tab === "reservations" && <Reservations products={products} />}
-      {tab === "stock" && <Stock products={products} />}
+      {tab === "reservations" && <Reservations />}
+      {tab === "stock" && <Stock />}
     </Screen>
   );
 }

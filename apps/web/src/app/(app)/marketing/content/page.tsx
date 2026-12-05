@@ -93,6 +93,7 @@ export default function ContentItemsPage() {
         { name: "caption", kind: "textarea" },
         { name: "url", kind: "url" },
         { name: "external_id", kind: "text", hint: "page.contentItems.externalHint" },
+        { name: "duration_sec", kind: "int" },
         { name: "planned_on", kind: "date" },
         { name: "published_at", kind: "datetime" },
         { name: "assignee_id", kind: "member" },

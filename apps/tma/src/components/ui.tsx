@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ApiError } from "../api/client";
+import { shownOfTotal } from "../api/paging";
 import { currentLang, translate, useI18n } from "../i18n";
 import { errorMessage } from "../lib/errors";
 import { formatMoney, formatMoneyShort } from "../lib/money";
@@ -429,6 +430,56 @@ export function Progress({ value }: { value: number | null }) {
   return (
     <div className="progress">
       <div className={`progress-bar progress-${tone}`} style={{ width: `${pct}%` }} />
+    </div>
+  );
+}
+
+/**
+ * Keyingi sahifa: ro'yxat oxiriga yetganda o'zi yuklaydi (infinite scroll), tugma ham bor.
+ * Oflayn yoki xato bo'lsa avtomatik urinmaydi — faqat tugma (cheksiz qayta so'rov bo'lmasin).
+ */
+export function LoadMore({
+  hasNext,
+  loading,
+  onLoad,
+  shown,
+  total,
+  error,
+}: {
+  hasNext: boolean;
+  loading: boolean;
+  onLoad: () => void;
+  shown: number;
+  total: number | null;
+  error?: unknown;
+}) {
+  const { t } = useI18n();
+  const ref = useRef<HTMLDivElement>(null);
+  const load = useRef(onLoad);
+  useEffect(() => {
+    load.current = onLoad;
+  }, [onLoad]);
+  useEffect(() => {
+    const el = ref.current;
+    if (!hasNext || loading || error || !el || typeof IntersectionObserver === "undefined") return;
+    if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) load.current();
+      },
+      { rootMargin: "200px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [hasNext, loading, error]);
+  if (!hasNext) return null;
+  const counter = shownOfTotal(shown, total);
+  return (
+    <div ref={ref} className="load-more">
+      <Button variant="plain" busy={loading} onClick={onLoad}>
+        {t("common.load_more")}
+        {counter ? ` · ${counter}` : ""}
+      </Button>
     </div>
   );
 }

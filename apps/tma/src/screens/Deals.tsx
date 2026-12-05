@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useLocation } from "wouter";
 import { api } from "../api/client";
-import { useList, useStages } from "../api/queries";
+import { usePagedList, useStages } from "../api/queries";
 import type { Deal, Kanban, Stage } from "../api/types";
 import { useAuth } from "../auth/AuthProvider";
 import { Icon } from "../components/icons";
@@ -13,6 +13,7 @@ import {
   Chip,
   Empty,
   ErrorBox,
+  LoadMore,
   Money,
   SearchInput,
   Section,
@@ -76,7 +77,13 @@ export default function Deals() {
     staleTime: 60_000,
   });
   const stages = useStages();
-  const deals = useList<Deal>("deals", { stage_kind: "open", q: query || undefined, limit: 200 });
+  // Bosqich filtri serverda: aks holda faqat yuklangan sahifa ichidan saralanardi.
+  const deals = usePagedList<Deal>("deals", {
+    stage_kind: "open",
+    stage_id: stageFilter ?? undefined,
+    q: query || undefined,
+    limit: 50,
+  });
 
   const stageMap = useMemo(() => {
     const m = new Map<string, Stage>();
@@ -86,15 +93,14 @@ export default function Deals() {
 
   const groups = useMemo(() => {
     const byStage = new Map<string, Deal[]>();
-    for (const d of deals.data?.items ?? []) {
+    for (const d of deals.items) {
       const key = d.stage_id ?? "none";
-      if (stageFilter && key !== stageFilter) continue;
       byStage.set(key, [...(byStage.get(key) ?? []), d]);
     }
     return [...byStage.entries()].sort(
       ([a], [b]) => (stageMap.get(a)?.position ?? 999) - (stageMap.get(b)?.position ?? 999),
     );
-  }, [deals.data, stageFilter, stageMap]);
+  }, [deals.items, stageMap]);
 
   const openStages = (kanban.data?.stages ?? []).filter((s) => s.kind === "open");
   const closeCreate = () => goTab("/deals");
@@ -154,7 +160,8 @@ export default function Deals() {
             title={
               <>
                 {pick(stageMap.get(stageId)?.name) || t("deals.no_stage")}{" "}
-                <span className="muted">· {items.length}</span>
+                {/* Jami — kanbandan (yuklangan sahifa emas); qidiruvda — topilganlar. */}
+                <span className="muted">· {!query && kStage ? kStage.count : items.length}</span>
               </>
             }
             action={
@@ -171,6 +178,14 @@ export default function Deals() {
           </Section>
         );
       })}
+      <LoadMore
+        hasNext={Boolean(deals.hasNextPage)}
+        loading={deals.isFetchingNextPage}
+        onLoad={() => void deals.fetchNextPage()}
+        shown={deals.items.length}
+        total={deals.total}
+        error={deals.error}
+      />
       {creating && <QuickDealSheet open onClose={closeCreate} replace />}
     </Screen>
   );

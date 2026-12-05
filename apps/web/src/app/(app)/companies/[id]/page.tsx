@@ -40,11 +40,12 @@ import { DetailHero, HERO_GHOST_BUTTON, HERO_SOLID_BUTTON, HeroStat } from "@/fe
 import { LoadMoreRow } from "@/components/data/ListState";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatPhone } from "@/lib/phone";
+import { ContactKindName } from "@/features/contactKinds";
 
 export default function CompanyDetailPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
-  const { t, te } = useI18n();
+  const { t } = useI18n();
   const { can, me } = useAuth();
   const toast = useToast();
   const qc = useQueryClient();
@@ -84,7 +85,7 @@ export default function CompanyDetailPage() {
               <div className="flex flex-wrap items-center gap-2 text-xs">
                 {c.kind ? (
                   <span className="rounded-full bg-white/15 px-2.5 py-1 font-semibold ring-1 ring-white/25">
-                    {te("contactKind", c.kind)}
+                    <ContactKindName code={c.kind} />
                   </span>
                 ) : null}
                 {c.inn ? (
@@ -167,7 +168,7 @@ export default function CompanyDetailPage() {
           <CardContent>
             <DescList
               items={[
-                { label: t("field.kind"), value: c.kind ? te("contactKind", c.kind) : "—" },
+                { label: t("field.kind"), value: <ContactKindName code={c.kind} /> },
                 { label: t("field.phone"), value: formatPhone(c.phone) || "—" },
                 { label: t("field.email"), value: c.email ?? "—" },
                 {

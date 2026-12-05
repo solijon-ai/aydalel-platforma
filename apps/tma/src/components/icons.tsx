@@ -14,6 +14,7 @@ const PATHS = {
   calc: "M6 3h12v18H6zM9 7h6M9 11h1M14 11h1M9 15h1M14 15h1M9 18h1M14 18h1",
   check: "M5 12l5 5L19 7",
   clock: "M12 7v5l3 2M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18",
+  lock: "M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4M12 15v2",
   doc: "M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5",
   box: "M4 8l8-4 8 4-8 4zM4 8v8l8 4 8-4V8M12 12v8",
   bell: "M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0",

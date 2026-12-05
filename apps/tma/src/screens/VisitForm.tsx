@@ -21,6 +21,7 @@ import { fromLocalInput, toLocalInput, tomorrowAt10 } from "../lib/time";
 import { uuid } from "../lib/uuid";
 import { deletePhoto, loadPhoto, savePhoto } from "../offline/photos";
 import { useQueueOwner, visitQueue } from "../offline/useVisitQueue";
+import { visitLocation } from "../offline/visitLocation";
 import { haptic } from "../telegram/webapp";
 import { formatDistance, useMyPosition } from "./Visits";
 
@@ -29,11 +30,6 @@ const NEAR_METERS = 500;
 const MAX_PHOTOS = 5;
 /** GPS yo'q paytda tanlash uchun ko'rsatiladigan obyektlar soni. */
 const MAX_PICK = 20;
-
-/** Backend 6 kasr xonagacha qabul qiladi (`VisitIn.lat/lng`: decimal_places=6). */
-function round6(value: number): number {
-  return Math.round(value * 1e6) / 1e6;
-}
 
 /** Biriktirilgan rasmning kichik ko'rinishi (qurilmadagi nusxadan) va olib tashlash tugmasi. */
 function PhotoThumb({
@@ -165,16 +161,14 @@ function VisitFormInner() {
     if (keys.length) setPhotos((p) => [...p, ...keys]);
   };
 
-  // Joylashuv: GPS, bo'lmasa tanlangan obyektniki (backend koordinatasiz tashrifni qabul qilmaydi).
+  // Joylashuv: GPS; bo'lmasa tanlangan obyekt (koordinatani server obyektdan oladi);
+  // ikkalasi ham yo'q — joylashuvsiz saqlanadi (GPS aniqlanayotgan paytda kutiladi).
   const selectedObject = (objects.data?.items ?? []).find((o) => o.id === siteId) ?? null;
-  const location = pos
-    ? { lat: pos.lat, lng: pos.lng, accuracy: pos.accuracy, noGps: false }
-    : selectedObject
-      ? { lat: selectedObject.lat, lng: selectedObject.lng, accuracy: null, noGps: true }
-      : null;
+  const location = visitLocation(pos, siteId);
+  const canSave = Boolean(result) && (Boolean(pos) || !gpsLoading);
 
   const save = async () => {
-    if (!location || !result || saving) return;
+    if (!canSave || !result || saving) return;
     setSaving(true);
     try {
       await visitQueue.enqueue(
@@ -182,10 +176,7 @@ function VisitFormInner() {
           client_ref: clientRef,
           deal_id: ctx.deal_id ?? null,
           contact_id: ctx.contact_id ?? deal.data?.contact_id ?? null,
-          site_object_id: siteId,
-          lat: round6(location.lat),
-          lng: round6(location.lng),
-          accuracy_m: location.accuracy !== null ? Math.round(location.accuracy) : null,
+          ...location,
           result,
           notes: notes.trim() || null,
           next_step: nextStep.trim() || null,
@@ -194,7 +185,7 @@ function VisitFormInner() {
           visited_at: new Date().toISOString(),
         },
         owner,
-        { noGps: location.noGps },
+        { noGps: location.location_source !== "gps" },
       );
     } catch {
       toast.show(t("visits.save_failed"), "error");
@@ -352,9 +343,9 @@ function VisitFormInner() {
           }}
         />
       </div>
-      {!location && !gpsLoading && result && (
+      {location.location_source === "none" && !gpsLoading && (
         <div className="hint warn-text" role="status">
-          {t("visits.need_location")}
+          {t("visits.no_location_hint")}
         </div>
       )}
       {!online && (
@@ -365,7 +356,7 @@ function VisitFormInner() {
 
       <MainButton
         text={t("common.save")}
-        disabled={!location || !result}
+        disabled={!canSave}
         busy={saving}
         onClick={() => void save()}
       />

@@ -1,9 +1,9 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { type InfiniteData, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { api } from "../api/client";
 import { useConversations } from "../api/inbox";
-import { invalidateLists, useList } from "../api/queries";
-import type { Deal, Task } from "../api/types";
+import { invalidateLists, useList, usePagedList } from "../api/queries";
+import type { Deal, Page, Task } from "../api/types";
 import { useAuth } from "../auth/AuthProvider";
 import { Icon, type IconName } from "../components/icons";
 import { Screen, go, goTab, warehouseVisible } from "../components/nav";
@@ -14,6 +14,7 @@ import {
   Empty,
   ErrorBox,
   errorText,
+  LoadMore,
   Row,
   Section,
   Sheet,
@@ -48,7 +49,7 @@ export function Today() {
   const dayKey = new Date(now).setHours(0, 0, 0, 0);
   const dayEnd = useMemo(() => endOfToday(new Date(dayKey)).toISOString(), [dayKey]);
   const weekEnd = useMemo(() => addDays(endOfToday(new Date(dayKey)), 7).toISOString(), [dayKey]);
-  const tasks = useList<Task>(
+  const tasks = usePagedList<Task>(
     "tasks",
     { status: "open", due_at__lte: dayEnd, limit: 100 },
     { enabled: can("tasks.read"), refetchInterval: 60_000 },
@@ -69,8 +70,17 @@ export function Today() {
       api.post<Task>(`/tasks/${id}/complete`, { result: result || null }),
     onMutate: ({ id }) => {
       haptic.success();
-      qc.setQueriesData<{ items: Task[] }>({ queryKey: ["list", "tasks"] }, (old) =>
-        old ? { ...old, items: old.items.filter((task) => task.id !== id) } : old,
+      qc.setQueriesData<InfiniteData<Page<Task>>>({ queryKey: ["infinite", "tasks"] }, (old) =>
+        old
+          ? {
+              ...old,
+              pages: old.pages.map((p) => ({
+                ...p,
+                items: p.items.filter((task) => task.id !== id),
+                total: typeof p.total === "number" ? Math.max(0, p.total - 1) : p.total,
+              })),
+            }
+          : old,
       );
     },
     onSuccess: () => toast.show(t("today.task_done")),
@@ -78,7 +88,7 @@ export function Today() {
     onSettled: () => invalidateLists(qc, "tasks"),
   });
 
-  const all = tasks.data?.items ?? [];
+  const all = tasks.items;
   const sorted = [...all].sort((a, b) => (a.due_at ?? "").localeCompare(b.due_at ?? ""));
   const overdue = sorted.filter((task) => task.due_at && new Date(task.due_at).getTime() < now);
   const today = sorted.filter((task) => !task.due_at || new Date(task.due_at).getTime() >= now);
@@ -177,7 +187,7 @@ export function Today() {
         <Section>
           <Row
             left={<Icon name="box" />}
-            title={t("today.shipments", { count: shipments.items.length })}
+            title={t("today.shipments", { count: shipments.total ?? shipments.items.length })}
             subtitle={
               shipments.error
                 ? errorText(shipments.error, t("error.generic"))
@@ -187,7 +197,7 @@ export function Today() {
             }
             right={
               shipments.items.length ? (
-                <Badge tone="warn">{shipments.items.length}</Badge>
+                <Badge tone="warn">{shipments.total ?? shipments.items.length}</Badge>
               ) : undefined
             }
             onClick={() => goTab("/warehouse")}
@@ -242,6 +252,14 @@ export function Today() {
               )}
             </Section>
           )}
+          <LoadMore
+            hasNext={Boolean(tasks.hasNextPage)}
+            loading={tasks.isFetchingNextPage}
+            onLoad={() => void tasks.fetchNextPage()}
+            shown={tasks.items.length}
+            total={tasks.total}
+            error={tasks.error}
+          />
         </>
       )}
 

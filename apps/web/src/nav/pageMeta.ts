@@ -12,6 +12,7 @@ const GROUP_TONE: Record<string, string> = {
   kpi: "--color-tone-amber",
   field: "--color-tone-teal",
   catalog: "--color-tone-rose",
+  furniture: "--color-tone-amber",
   money: "--color-tone-teal",
   warehouse: "--color-tone-amber",
   marketing: "--color-tone-rose",

@@ -1,4 +1,4 @@
-import { useList } from "../api/queries";
+import { useCount, useList } from "../api/queries";
 import type { Approval, Notification } from "../api/types";
 import { useAuth } from "../auth/AuthProvider";
 import { Icon, type IconName } from "../components/icons";
@@ -29,6 +29,12 @@ export default function More() {
   const toDecide = useList<Approval>(
     "approvals",
     { status: "pending", limit: 50 },
+    { enabled: canDecide, refetchInterval: 60_000 },
+  );
+  // Tasdiqlar nishonida jami soni (`with_total`) — 50 ta yuklangan bilan cheklanmaydi.
+  const decideTotal = useCount(
+    "approvals",
+    { status: "pending" },
     { enabled: canDecide, refetchInterval: 60_000 },
   );
   const unreadCount = unread.data?.items.length ?? 0;
@@ -73,7 +79,7 @@ export default function More() {
         icon: "seal",
         label: canDecide ? "more.approvals_decide" : "more.approvals",
         show: can("approvals.read"),
-        badge: canDecide ? (toDecide.data?.items.length ?? 0) : undefined,
+        badge: canDecide ? (decideTotal ?? toDecide.data?.items.length ?? 0) : undefined,
       },
     ];
 
@@ -107,6 +113,12 @@ export default function More() {
         </div>
       </Section>
       <Section>
+        <Row
+          left={<Icon name="lock" />}
+          title={t("mfa.title")}
+          onClick={() => go("/more/security")}
+          chevron
+        />
         <Row
           left={<Icon name="swap" />}
           title={t("more.switch_company")}

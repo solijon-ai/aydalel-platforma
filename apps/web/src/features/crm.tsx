@@ -6,15 +6,23 @@ import { isApiError } from "@/api/http";
 import type { FormField } from "@/components/data/fields";
 import { useI18n } from "@/i18n/I18nProvider";
 import { ENUMS } from "@/lib/enums";
+import { useContactKinds } from "./contactKinds";
 import { customFormFields, useCustomFieldDefs } from "./customFields";
 
 export function useContactFields(): FormField[] {
   const { lang } = useI18n();
   const defs = useCustomFieldDefs("contact");
+  const kinds = useContactKinds();
   return React.useMemo<FormField[]>(
     () => [
       { name: "full_name", kind: "text", required: true },
-      { name: "kind", kind: "select", options: ENUMS.contactKind, enumGroup: "contactKind" },
+      {
+        name: "kind",
+        kind: "select",
+        options: kinds.options,
+        optionLabels: kinds.labels,
+        enumGroup: "contactKind",
+      },
       { name: "phone", kind: "tel" },
       { name: "phone2", kind: "tel", advanced: true },
       { name: "email", kind: "email" },
@@ -37,17 +45,24 @@ export function useContactFields(): FormField[] {
       { name: "consent_marketing", kind: "bool", advanced: true },
       { name: "notes", kind: "textarea", advanced: true },
     ],
-    [defs.data, lang],
+    [defs.data, lang, kinds],
   );
 }
 
 export function useCompanyFields(): FormField[] {
   const { lang } = useI18n();
   const defs = useCustomFieldDefs("company");
+  const kinds = useContactKinds();
   return React.useMemo<FormField[]>(
     () => [
       { name: "name", kind: "text", required: true },
-      { name: "kind", kind: "select", options: ENUMS.contactKind, enumGroup: "contactKind" },
+      {
+        name: "kind",
+        kind: "select",
+        options: kinds.options,
+        optionLabels: kinds.labels,
+        enumGroup: "contactKind",
+      },
       { name: "inn", kind: "text" },
       { name: "phone", kind: "tel" },
       { name: "email", kind: "email" },
@@ -61,7 +76,7 @@ export function useCompanyFields(): FormField[] {
       { name: "tags", kind: "tags", advanced: true },
       { name: "notes", kind: "textarea", advanced: true },
     ],
-    [defs.data, lang],
+    [defs.data, lang, kinds],
   );
 }
 

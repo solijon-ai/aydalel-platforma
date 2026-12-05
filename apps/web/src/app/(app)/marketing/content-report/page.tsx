@@ -6,7 +6,7 @@ import { api, unwrap } from "@/api/client";
 import type { ContentReport } from "@/api/types";
 import { useAuth } from "@/auth/AuthProvider";
 import { DataTable } from "@/components/data/CrudPage";
-import { Money, Num, Ratio } from "@/components/data/display";
+import { Money, Num } from "@/components/data/display";
 import { RefName } from "@/components/data/refs";
 import { Badge, Card, CardContent, CardHeader, CardTitle, PageHeader } from "@/components/ui/misc";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
@@ -14,16 +14,26 @@ import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 import { DateRangePicker, useDateRange } from "@/features/reports";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatInt } from "@/lib/format";
-import { formatRatio } from "@/lib/money";
+import { formatNumber, type UiLang } from "@/lib/money";
 
 type Finding = ContentReport["analysis"]["findings"][number];
+
+/** API foizni 0–100 ko'rinishida beradi (57.50 = 57,5%), ulush (0–1) emas. */
+function formatPercent(value: string | null | undefined, lang: UiLang) {
+  return value === null || value === undefined ? "—" : `${formatNumber(value, lang, 1)}%`;
+}
+
+function Percent({ value }: { value: string | null | undefined }) {
+  const { lang } = useI18n();
+  return <span className="tabular-nums">{formatPercent(value, lang)}</span>;
+}
 
 function FindingText({ finding }: { finding: Finding }) {
   const { t, lang } = useI18n();
   switch (finding.code) {
     case "weak_hook":
       return (
-        <>{t("content.finding.weak_hook", { value: formatRatio(finding.retention_3s, lang) })}</>
+        <>{t("content.finding.weak_hook", { value: formatPercent(finding.retention_3s, lang) })}</>
       );
     case "weak_cta":
       return <>{t("content.finding.weak_cta", { value: formatInt(finding.views, lang) })}</>;
@@ -158,10 +168,27 @@ export default function ContentReportPage() {
                 },
                 { key: "kind", kind: "enum", enumGroup: "contentKind" },
                 { key: "views", label: "content.views", kind: "int" },
+                { key: "reach", label: "content.reach", kind: "int" },
+                { key: "saves", label: "content.saves", kind: "int" },
                 {
                   key: "retention_3s",
                   label: "content.retention3s",
-                  render: (r) => <Ratio value={r.retention_3s} />,
+                  render: (r) => <Percent value={r.retention_3s} />,
+                },
+                {
+                  key: "avg_watch_time_sec",
+                  label: "content.avgWatch",
+                  render: (r) => <Num value={r.avg_watch_time_sec} digits={1} />,
+                },
+                {
+                  key: "avg_view_pct",
+                  label: "content.avgViewPct",
+                  render: (r) => <Percent value={r.avg_view_pct} />,
+                },
+                {
+                  key: "completion_rate",
+                  label: "content.completion",
+                  render: (r) => <Percent value={r.completion_rate} />,
                 },
                 { key: "direct_messages", label: "content.directMessages", kind: "int" },
                 { key: "leads", label: "content.leads", kind: "int" },

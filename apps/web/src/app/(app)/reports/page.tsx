@@ -50,6 +50,7 @@ import {
   SectionTitle,
 } from "@/features/analyticsKit";
 import { CountMoney } from "@/features/directorVisuals";
+import { AdvicePanel } from "@/features/advice";
 import { DateRangePicker, type DateRangeValue, useDateRange } from "@/features/reports";
 import { useI18n } from "@/i18n/I18nProvider";
 import { todayIso } from "@/lib/format";
@@ -698,6 +699,8 @@ export default function ReportsPage() {
             </Alert>
           ) : null}
 
+          <AdvicePanel screen="reports" query={{ ...range }} />
+
           <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <Reveal className="h-full" i={0}>
               <HeroKpi
@@ -793,6 +796,7 @@ export default function ReportsPage() {
           <Reveal i={6}>
             <ChannelsCard rows={d.by_source} currency={cur} margin={margin} showAds={showAds} />
           </Reveal>
+          {showAds ? <AdvicePanel screen="campaigns" query={{ ...range }} /> : null}
 
           <div className="grid items-stretch gap-4 2xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
             <Reveal i={7}>

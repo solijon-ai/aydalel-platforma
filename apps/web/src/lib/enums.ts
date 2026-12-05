@@ -1,7 +1,6 @@
 /** API sxemasidagi enum qiymatlari (tarjimasi `enum.<group>.<value>` kalitlarida). */
 export const ENUMS = {
-  // Mijoz turlari (shablondan; tarjimasi `enum.contactKind.*`, noma'lum kod o'zicha ko'rinadi)
-  contactKind: ["private", "builder", "shop", "designer", "master", "importer", "distributor"],
+  // Mijoz turlari bu yerda yo'q: kompaniya shablonidan/sozlamasidan (`features/contactKinds`).
   adPlatform: ["meta", "google", "tiktok", "yandex", "telegram", "other"],
   campaignStatus: ["active", "paused", "archived"],
   channelKind: ["telegram", "instagram", "facebook", "whatsapp", "site", "email"],
@@ -104,7 +103,7 @@ export const ENUMS = {
   approvalStatus: ["pending", "approved", "rejected"],
   retention: ["active", "at_risk", "churned", "new"],
   market: ["domestic", "export"],
-  importEntity: ["contacts", "companies", "products", "prices"],
+  importEntity: ["contacts", "companies", "products", "prices", "stock", "costs", "bank", "social"],
   reservationStatus: ["active", "released", "shipped"],
   approvalKind: ["discount", "below_price", "price_change", "credit", "refund", "payment"],
   // --- Sotuv metodikasi, KPI, telefoniya, dala savdosi ---
@@ -121,6 +120,8 @@ export const ENUMS = {
   // --- Marketing va hamkorlar ---
   contentPlatform: ["instagram", "facebook", "telegram", "youtube", "tiktok", "linkedin", "other"],
   contentKind: ["expert", "test", "before_after", "story", "review", "other"],
+  audienceKind: ["buyers", "high_ltv", "at_risk", "churned"],
+  audienceStatus: ["new", "syncing", "synced", "empty", "failed"],
   contentStatus: ["idea", "planned", "filming", "published", "archived"],
   scriptStatus: ["draft", "approved", "used"],
   autoreplyMatch: ["exact", "contains"],

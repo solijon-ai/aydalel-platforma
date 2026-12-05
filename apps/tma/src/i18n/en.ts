@@ -468,4 +468,27 @@ export const en: Record<MessageKey, string> = {
   "visits.other_owner":
     "{count} visit(s) belong to another company or account — they will be sent when you sign in there",
   "visits.no_permission": "You are not allowed to log visits",
+  "visits.no_location_hint":
+    "It will be saved without a location. For accuracy, turn on GPS or pick an object",
+  "visits.no_location_badge": "No location",
+  "mfa.title": "Two-factor authentication (2FA)",
+  "mfa.section_text":
+    "With 2FA on, every new sign-in asks for a 6-digit code from your authenticator app.",
+  "mfa.setup": "Turn on 2FA",
+  "mfa.setup_here": "Set up here",
+  "mfa.setup_intro":
+    "Add the key to an authenticator app (Google Authenticator etc.), then enter the code it shows.",
+  "mfa.open_app": "Open in authenticator app",
+  "mfa.secret": "Or enter the key manually:",
+  "mfa.enable": "Turn on",
+  "mfa.enabled": "2FA turned on",
+  "mfa.disable": "Turn off 2FA",
+  "mfa.disabled": "2FA turned off",
+  "mfa.disable_text": "To turn it off, enter the current code from your authenticator app.",
+  "mfa.current_password": "Current password",
+  "mfa.password_optional": "Not needed if you have no password or signed in recently",
+  "mfa.reauth_text": "For security, enter your current password or sign in again with Telegram.",
+  "mfa.continue": "Continue",
+  "mfa.relogin": "Sign in again with Telegram",
+  "mfa.relogin_confirm": "Confirm with Telegram and turn off",
 };

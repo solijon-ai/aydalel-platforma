@@ -7,6 +7,7 @@ import type { S } from "@/api/types";
 import { useAuth } from "@/auth/AuthProvider";
 import { type Column, CrudPage } from "@/components/data/CrudPage";
 import { Money, Num } from "@/components/data/display";
+import { AdvicePanel } from "@/features/advice";
 import { DateRangePicker, useDateRange } from "@/features/reports";
 import { useI18n } from "@/i18n/I18nProvider";
 import { ENUMS } from "@/lib/enums";
@@ -152,6 +153,9 @@ export default function AdCampaignsPage() {
         { name: "market", kind: "select", options: ENUMS.market, enumGroup: "market" },
         { name: "utm_campaign", kind: "text" },
       ]}
-    />
+    >
+      {/* Qaysi kampaniyani ko'paytirish/to'xtatish: CPL va ROAS tenant o'rtachasiga nisbatan */}
+      <AdvicePanel screen="campaigns" query={{ ...range }} enabled={canReport} className="mb-4" />
+    </CrudPage>
   );
 }

@@ -3,11 +3,13 @@
 import { CrudPage } from "@/components/data/CrudPage";
 import { Avatar } from "@/components/ui/avatar";
 import { collectCustom, spreadCustom } from "@/features/customFields";
+import { ContactKindName, useContactKinds } from "@/features/contactKinds";
 import { DuplicateLink, useContactFields } from "@/features/crm";
 import { ENUMS } from "@/lib/enums";
 
 export default function ContactsPage() {
   const fields = useContactFields();
+  const kinds = useContactKinds();
   return (
     <CrudPage
       resource="contacts"
@@ -18,7 +20,13 @@ export default function ContactsPage() {
       wideForm
       canEdit={false}
       filters={[
-        { name: "kind", kind: "select", options: ENUMS.contactKind, enumGroup: "contactKind" },
+        {
+          name: "kind",
+          kind: "select",
+          options: kinds.options,
+          optionLabels: kinds.labels,
+          enumGroup: "contactKind",
+        },
         { name: "owner_id", kind: "member" },
         { name: "source_id", kind: "ref", ref: { resource: "lead-sources" } },
         { name: "city", kind: "text" },
@@ -41,7 +49,7 @@ export default function ContactsPage() {
           ),
         },
         { key: "phone", kind: "phone" },
-        { key: "kind", kind: "enum", enumGroup: "contactKind" },
+        { key: "kind", render: (row) => <ContactKindName code={row.kind} /> },
         { key: "company_id", kind: "ref", ref: "companies" },
         { key: "city" },
         { key: "owner_id", kind: "member" },

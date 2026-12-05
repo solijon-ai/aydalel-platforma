@@ -12,6 +12,7 @@ import { useErrorMessage } from "@/components/ui/states";
 import { useToast } from "@/components/ui/toast";
 import { useI18n } from "@/i18n/I18nProvider";
 import { ENUMS } from "@/lib/enums";
+import { useContactKinds } from "./contactKinds";
 import { collectCustom, customFormFields, useCustomFieldDefs } from "./customFields";
 
 /** Bitimni yutilgan deb belgilashda qarz bo'yicha bloklovchi xatolar → tasdiq so'rash mumkin. */
@@ -20,6 +21,7 @@ export const CREDIT_ERRORS = ["credit.overdue", "credit.limit_exceeded", "credit
 export function useDealFields(options: { withStage?: boolean } = {}): FormField[] {
   const { lang } = useI18n();
   const defs = useCustomFieldDefs("deal");
+  const kinds = useContactKinds();
   const withStage = options.withStage ?? true;
   return React.useMemo<FormField[]>(
     () => [
@@ -48,14 +50,20 @@ export function useDealFields(options: { withStage?: boolean } = {}): FormField[
       { name: "source_id", kind: "ref", ref: { resource: "lead-sources" } },
       { name: "currency", kind: "currency" },
       { name: "market", kind: "select", options: ENUMS.market, enumGroup: "market" },
-      { name: "client_kind", kind: "select", options: ENUMS.contactKind, enumGroup: "contactKind" },
+      {
+        name: "client_kind",
+        kind: "select",
+        options: kinds.options,
+        optionLabels: kinds.labels,
+        enumGroup: "contactKind",
+      },
       { name: "expected_close_on", kind: "date" },
       { name: "delivery_cost", kind: "decimal" },
       { name: "cashback_amount", kind: "decimal" },
       ...customFormFields(defs.data, lang),
       { name: "tags", kind: "tags" },
     ],
-    [defs.data, lang, withStage],
+    [defs.data, lang, withStage, kinds],
   );
 }
 

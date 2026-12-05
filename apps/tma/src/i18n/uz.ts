@@ -467,6 +467,29 @@ export const uz = {
   "visits.other_owner":
     "{count} ta tashrif boshqa kompaniya yoki akkauntga tegishli — o'sha yerda kirganingizda yuboriladi",
   "visits.no_permission": "Tashrif yozishga ruxsatingiz yo'q",
+  "visits.no_location_hint":
+    "Joylashuvsiz saqlanadi. Aniqroq bo'lishi uchun GPS'ni yoqing yoki obyektni tanlang",
+  "visits.no_location_badge": "Joylashuvsiz",
+  "mfa.title": "Ikki bosqichli tasdiqlash (2FA)",
+  "mfa.section_text":
+    "2FA yoqilgan bo'lsa, har bir yangi kirishda autentifikator ilovasidagi 6 xonali kod so'raladi.",
+  "mfa.setup": "2FA'ni yoqish",
+  "mfa.setup_here": "Shu yerda sozlash",
+  "mfa.setup_intro":
+    "Kalitni autentifikator ilovasiga (Google Authenticator va h.k.) qo'shing, so'ng ilovadagi kodni kiriting.",
+  "mfa.open_app": "Autentifikator ilovasida ochish",
+  "mfa.secret": "Yoki kalitni qo'lda kiriting:",
+  "mfa.enable": "Yoqish",
+  "mfa.enabled": "2FA yoqildi",
+  "mfa.disable": "2FA'ni o'chirish",
+  "mfa.disabled": "2FA o'chirildi",
+  "mfa.disable_text": "O'chirish uchun autentifikator ilovasidagi amaldagi kodni kiriting.",
+  "mfa.current_password": "Joriy parol",
+  "mfa.password_optional": "Parolingiz bo'lmasa yoki yaqinda kirgan bo'lsangiz — shart emas",
+  "mfa.reauth_text": "Xavfsizlik uchun joriy parolni kiriting yoki Telegram orqali qayta kiring.",
+  "mfa.continue": "Davom etish",
+  "mfa.relogin": "Telegram orqali qayta kirish",
+  "mfa.relogin_confirm": "Telegram orqali tasdiqlab o'chirish",
 } as const;
 
 export type MessageKey = keyof typeof uz;

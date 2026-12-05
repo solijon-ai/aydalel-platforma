@@ -1348,3 +1348,24 @@ body.scroll-locked {
 .section-head .link-btn::after {
   top: calc(50% - 6px);
 }
+
+/* "Ko'proq yuklash": ro'yxat oxiridagi tugma (infinite scroll nishoni ham) */
+.load-more {
+  display: flex;
+  justify-content: center;
+  padding: 4px 0 12px;
+}
+
+/* --- 2FA: autentifikator kaliti (qo'lda kiritish uchun) --- */
+.mfa-secret {
+  display: block;
+  margin-top: 4px;
+  padding: 6px 8px;
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--text);
+  font-family: ui-monospace, monospace;
+  font-size: 14px;
+  word-break: break-all;
+  user-select: all;
+}

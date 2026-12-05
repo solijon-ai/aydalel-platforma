@@ -42,6 +42,7 @@ export const REFS: Partial<Record<ResourceKey, RefSpec>> = {
   "lead-sources": { label: (r) => str(r.name) || str(r.code), searchable: true },
   "ad-campaigns": { label: (r) => str(r.name), searchable: true },
   "ad-accounts": { label: (r) => `${str(r.name)} (${str(r.platform)})`, searchable: false },
+  "ad-audiences": { label: (r) => str(r.name), searchable: false },
   "price-lists": {
     label: (r, l) => `${localized(r.name, l, str(r.code))} · ${str(r.currency)}`,
     searchable: false,
@@ -92,6 +93,14 @@ export const REFS: Partial<Record<ResourceKey, RefSpec>> = {
     searchable: false,
     href: (id) => `/export/shipments/${id}`,
   },
+  "furniture-materials": {
+    label: (r, l) => `${localized(r.name, l, str(r.code))} · ${str(r.code)}`,
+    searchable: true,
+  },
+  "furniture-templates": {
+    label: (r, l) => `${localized(r.name, l, str(r.code))} · ${str(r.code)}`,
+    searchable: true,
+  },
 };
 
 function truncate(text: string, max: number): string {
@@ -121,11 +130,15 @@ const READ_PERMISSION: Record<string, string> = {
   "price-lists": "catalog.read",
   "stock-batches": "stock.read",
   "ad-accounts": "ads.read",
+  "ad-audiences": "marketing.read",
   "ad-campaigns": "ads.read",
   integrations: "integrations.manage",
   invoices: "finance.read",
   partners: "partners.read",
   tenders: "radar.read",
+  "furniture-materials": "furniture.read",
+  "furniture-templates": "furniture.read",
+  "furniture-preorders": "furniture.read",
 };
 
 export function canReadRef(resource: string, can: (permission: string) => boolean): boolean {

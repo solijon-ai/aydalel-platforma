@@ -5,6 +5,7 @@ import Link from "next/link";
 import { api, unwrap } from "@/api/client";
 import { Money } from "@/components/data/display";
 import { Avatar } from "@/components/ui/avatar";
+import { AdvicePanel } from "@/features/advice";
 import { AGING_COLORS, AgingCards } from "@/features/AgingCards";
 import { Card, CardHeader, CardTitle, PageHeader } from "@/components/ui/misc";
 import { EmptyState, ErrorState, Spinner } from "@/components/ui/states";
@@ -26,6 +27,7 @@ export default function DebtsPage() {
       ) : (
         <>
           <AgingCards aging={query.data.aging} currency={query.data.currency} />
+          <AdvicePanel screen="debts" />
           <Card>
             <CardHeader>
               <CardTitle>{t("page.debts.debtors")}</CardTitle>

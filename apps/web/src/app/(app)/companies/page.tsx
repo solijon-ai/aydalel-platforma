@@ -2,6 +2,7 @@
 
 import { CrudPage } from "@/components/data/CrudPage";
 import { collectCustom, spreadCustom } from "@/features/customFields";
+import { ContactKindName } from "@/features/contactKinds";
 import { DuplicateLink, useCompanyFields } from "@/features/crm";
 
 export default function CompaniesPage() {
@@ -40,7 +41,7 @@ export default function CompaniesPage() {
             </span>
           ),
         },
-        { key: "kind", kind: "enum", enumGroup: "contactKind" },
+        { key: "kind", render: (row) => <ContactKindName code={row.kind} /> },
         { key: "inn", kind: "mono" },
         { key: "phone", kind: "phone" },
         { key: "city" },

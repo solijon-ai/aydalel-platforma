@@ -7,6 +7,7 @@ import { useAuth } from "@/auth/AuthProvider";
 import { Card, CardContent, PageHeader } from "@/components/ui/misc";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
+import { AdvicePanel } from "@/features/advice";
 import { MonthPicker, useMonth } from "@/features/reports";
 import { useI18n } from "@/i18n/I18nProvider";
 import { cmp, divideStrings, parseDec } from "@/lib/decimal";
@@ -96,6 +97,7 @@ export default function KpiTeamPage() {
         description={t("page.kpiTeam.description")}
         actions={<MonthPicker value={period} onChange={setPeriod} />}
       />
+      <AdvicePanel screen="kpi" query={{ period }} />
       <Card>
         {team.isPending ? (
           <CardContent>
