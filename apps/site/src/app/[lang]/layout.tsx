@@ -12,7 +12,7 @@ import { ScrollReveal } from "@/components/ScrollReveal";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { JsonLd } from "@/components/JsonLd";
-import { getProfile } from "@/lib/api";
+import { getCatalog, getProfile, type Product } from "@/lib/api";
 import { gtagId, metaPixelId, siteUrl } from "@/lib/config";
 import { fontVariables } from "@/lib/fonts";
 import { parseSiteSettings } from "@/lib/content";
@@ -61,6 +61,15 @@ export async function generateMetadata({
   };
 }
 
+/** Footer kategoriyalari uchun katalog (keshdan); API ishlamasa — footer kategoriyasiz chiqadi. */
+async function footerCatalog(lang: Locale): Promise<Product[]> {
+  try {
+    return await getCatalog(lang);
+  } catch {
+    return [];
+  }
+}
+
 export default async function LangLayout({
   children,
   params,
@@ -71,7 +80,7 @@ export default async function LangLayout({
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const dict = getDictionary(lang);
-  const profile = await getProfile(lang);
+  const [profile, catalog] = await Promise.all([getProfile(lang), footerCatalog(lang)]);
   const settings = parseSiteSettings(profile?.site, lang);
   const name = siteName(profile);
   const modules = profile?.modules ?? [];
@@ -96,7 +105,14 @@ export default async function LangLayout({
         <main id="main" tabIndex={-1} className="outline-none">
           {children}
         </main>
-        <Footer lang={lang} dict={dict} name={name} settings={settings} />
+        <Footer
+          lang={lang}
+          dict={dict}
+          name={name}
+          settings={settings}
+          profile={profile}
+          catalog={catalog}
+        />
         <Analytics pixelId={metaPixelId} gtagId={gtagId} />
         <AttributionCapture />
         <ScrollReveal />

@@ -63,9 +63,57 @@ export interface FurnitureDictionary {
     honeypot: string;
   };
   empty: string;
+  /** Katalog: xonalar, modullar, to'plamlar (alohida obyekt — pastda, har til uchun). */
+  catalog: FurnitureCatalogDictionary;
 }
 
-const uz: FurnitureDictionary = {
+export interface FurnitureCatalogDictionary {
+  meta: { title: string; description: string; node: string; set: string };
+  hero: { eyebrow: string; title: string; subtitle: string; rooms: string; design: string };
+  rooms: { title: string; subtitle: string };
+  categories: { title: string; subtitle: string };
+  popular: { title: string; subtitle: string; prev: string; next: string };
+  design: { eyebrow: string };
+  crumbs: { home: string; catalog: string };
+  productsCount: string;
+  setsCount: string;
+  itemsCount: string;
+  products: string;
+  nodeCollections: string;
+  emptyNode: string;
+  emptyCatalog: string;
+  priceOnRequest: string;
+  perUnit: string;
+  units: Record<string, string>;
+  pagination: { label: string; prev: string; next: string; page: string };
+  set: {
+    composition: string;
+    optional: string;
+    decrease: string;
+    increase: string;
+    qtyLabel: string;
+    unitPrice: string;
+    total: string;
+    totalOnRequest: string;
+    updating: string;
+    quoteError: string;
+    installment: string;
+    installmentNote: string;
+    order: string;
+    orderHeading: string;
+    close: string;
+    characteristics: string;
+    delivery: string;
+    photo: string;
+    photos: string;
+    empty: string;
+    selected: string;
+    priceLabel: string;
+    viewSet: string;
+  };
+}
+
+const uz: BaseDictionary = {
   meta: {
     title: "Mening mebelim — shkaf, oshxona, stol o'lcham bo'yicha",
     description:
@@ -149,7 +197,7 @@ const uz: FurnitureDictionary = {
   empty: "Hozircha shablonlar yo'q.",
 };
 
-const ru: FurnitureDictionary = {
+const ru: BaseDictionary = {
   meta: {
     title: "Моя мебель — шкаф, кухня, стол по вашим размерам",
     description:
@@ -233,7 +281,7 @@ const ru: FurnitureDictionary = {
   empty: "Шаблонов пока нет.",
 };
 
-const en: FurnitureDictionary = {
+const en: BaseDictionary = {
   meta: {
     title: "My furniture — wardrobes, kitchens and tables made to size",
     description:
@@ -317,7 +365,7 @@ const en: FurnitureDictionary = {
   empty: "No templates yet.",
 };
 
-const tr: FurnitureDictionary = {
+const tr: BaseDictionary = {
   meta: {
     title: "Mobilyam — ölçüye göre gardırop, mutfak ve masa",
     description:
@@ -406,7 +454,7 @@ const tr: FurnitureDictionary = {
   empty: "Henüz şablon yok.",
 };
 
-const zh: FurnitureDictionary = {
+const zh: BaseDictionary = {
   meta: {
     title: "我的家具 — 按尺寸定制衣柜、橱柜和桌子",
     description:
@@ -487,8 +535,327 @@ const zh: FurnitureDictionary = {
   empty: "暂无模板。",
 };
 
-const FURNITURE: Record<Locale, FurnitureDictionary> = { uz, ru, en, tr, zh };
+const CATALOG: Record<Locale, FurnitureCatalogDictionary> = {
+  uz: {
+    meta: {
+      title: "Mebel katalogi — xonalar, modullar va to'plamlar",
+      description:
+        "Yotoqxona, mehmonxona, bolalar xonasi va oshxona uchun mebel: tayyor to'plamlar, alohida modullar, bo'lib to'lash va o'lcham bo'yicha loyihalash.",
+      node: "{name} — mebel katalogi: narxlar, to'plamlar va bo'lib to'lash.",
+      set: "{name}: to'plam tarkibini o'zingiz tanlang, narx darhol qayta hisoblanadi. Bo'lib to'lash mumkin.",
+    },
+    hero: {
+      eyebrow: "Mening mebelim",
+      title: "Uyingiz uchun mebel — xonalar bo'yicha",
+      subtitle:
+        "Tayyor to'plamni tanlang va tarkibini o'zingizga moslang yoki mebelni o'z o'lchamingizda loyihalang.",
+      rooms: "Xonalarni ko'rish",
+      design: "O'zingiz loyihalang",
+    },
+    rooms: { title: "Xonalar", subtitle: "Har bir xona uchun to'plamlar va alohida buyumlar." },
+    categories: { title: "Modullar", subtitle: "Kerakli buyumni turi bo'yicha toping." },
+    popular: {
+      title: "Ommabop modellar",
+      subtitle: "Mijozlar ko'p tanlaydigan to'plamlar.",
+      prev: "Oldingi modellar",
+      next: "Keyingi modellar",
+    },
+    design: { eyebrow: "O'zingiz loyihalang" },
+    crumbs: { home: "Bosh sahifa", catalog: "Mebel" },
+    productsCount: "{count} ta mahsulot",
+    setsCount: "{count} ta to'plam",
+    itemsCount: "{count} ta buyum",
+    products: "Mahsulotlar",
+    nodeCollections: "To'plamlar",
+    emptyNode:
+      "Bu bo'limga mahsulotlar tez orada qo'shiladi. Savolingiz bo'lsa — menejerga yozing.",
+    emptyCatalog: "Katalog to'ldirilmoqda.",
+    priceOnRequest: "Narxni menejer aytadi",
+    perUnit: "/ {unit}",
+    units: { pcs: "dona", set: "to'plam", m2: "m²", m: "m" },
+    pagination: { label: "Sahifalar", prev: "Oldingi", next: "Keyingi", page: "{page}-sahifa" },
+    set: {
+      composition: "To'plam tarkibi",
+      optional: "ixtiyoriy",
+      decrease: "{name}: bittaga kamaytirish",
+      increase: "{name}: bittaga ko'paytirish",
+      qtyLabel: "{name}: soni",
+      unitPrice: "{price} / dona",
+      total: "Tanlangan to'plam narxi",
+      totalOnRequest: "Narxni menejer aniqlab beradi",
+      updating: "Narx yangilanmoqda…",
+      quoteError: "Narxni yangilab bo'lmadi. Birozdan keyin qayta urinib ko'ring.",
+      installment: "{monthly}/oy — {months} oyga bo'lib to'lash",
+      installmentNote: "Bo'lib to'lash shartlari Nasiya provayderi tasdig'iga bog'liq.",
+      order: "To'plamga buyurtma berish",
+      orderHeading: "Buyurtmani rasmiylashtirish",
+      close: "Yopish",
+      characteristics: "To'plam xususiyatlari",
+      delivery: "Yetkazib berish",
+      photo: "{name} — rasm",
+      photos: "{name}: {n}-rasm",
+      empty: "Kamida bitta buyum tanlang.",
+      selected: "{count} ta buyum tanlandi",
+      priceLabel: "To'plam narxi",
+      viewSet: "To'plamni ko'rish",
+    },
+  },
+  ru: {
+    meta: {
+      title: "Каталог мебели — комнаты, модули и комплекты",
+      description:
+        "Мебель для спальни, гостиной, детской и кухни: готовые комплекты, отдельные модули, рассрочка и проектирование по своим размерам.",
+      node: "{name} — каталог мебели: цены, комплекты и рассрочка.",
+      set: "{name}: соберите состав комплекта сами — цена пересчитывается сразу. Есть рассрочка.",
+    },
+    hero: {
+      eyebrow: "Моя мебель",
+      title: "Мебель для дома — по комнатам",
+      subtitle:
+        "Выберите готовый комплект и настройте его состав или спроектируйте мебель по своим размерам.",
+      rooms: "Смотреть комнаты",
+      design: "Спроектировать самому",
+    },
+    rooms: { title: "Комнаты", subtitle: "Комплекты и отдельные предметы для каждой комнаты." },
+    categories: { title: "Модули", subtitle: "Найдите нужный предмет по типу." },
+    popular: {
+      title: "Популярные модели",
+      subtitle: "Комплекты, которые выбирают чаще всего.",
+      prev: "Предыдущие модели",
+      next: "Следующие модели",
+    },
+    design: { eyebrow: "Спроектируйте сами" },
+    crumbs: { home: "Главная", catalog: "Мебель" },
+    productsCount: "Товаров: {count}",
+    setsCount: "Комплектов: {count}",
+    itemsCount: "Предметов: {count}",
+    products: "Товары",
+    nodeCollections: "Комплекты",
+    emptyNode: "Товары в этом разделе скоро появятся. Если есть вопрос — напишите менеджеру.",
+    emptyCatalog: "Каталог наполняется.",
+    priceOnRequest: "Цену сообщит менеджер",
+    perUnit: "/ {unit}",
+    units: { pcs: "шт.", set: "компл.", m2: "м²", m: "м" },
+    pagination: { label: "Страницы", prev: "Назад", next: "Вперёд", page: "Страница {page}" },
+    set: {
+      composition: "Состав комплекта",
+      optional: "по желанию",
+      decrease: "{name}: уменьшить на один",
+      increase: "{name}: увеличить на один",
+      qtyLabel: "{name}: количество",
+      unitPrice: "{price} / шт.",
+      total: "Цена выбранного комплекта",
+      totalOnRequest: "Цену уточнит менеджер",
+      updating: "Цена обновляется…",
+      quoteError: "Не удалось обновить цену. Попробуйте чуть позже.",
+      installment: "{monthly}/мес. — рассрочка на {months} мес.",
+      installmentNote: "Условия рассрочки зависят от одобрения провайдера Nasiya.",
+      order: "Заказать комплект",
+      orderHeading: "Оформление заказа",
+      close: "Закрыть",
+      characteristics: "Характеристики комплекта",
+      delivery: "Доставка",
+      photo: "{name} — фото",
+      photos: "{name}: фото {n}",
+      empty: "Выберите хотя бы один предмет.",
+      selected: "Выбрано предметов: {count}",
+      priceLabel: "Цена комплекта",
+      viewSet: "Смотреть комплект",
+    },
+  },
+  en: {
+    meta: {
+      title: "Furniture catalog — rooms, modules and sets",
+      description:
+        "Furniture for the bedroom, living room, kids' room and kitchen: ready-made sets, separate modules, instalments and made-to-measure design.",
+      node: "{name} — furniture catalog: prices, sets and instalments.",
+      set: "{name}: choose what goes into the set — the price updates instantly. Instalments available.",
+    },
+    hero: {
+      eyebrow: "My furniture",
+      title: "Furniture for your home — room by room",
+      subtitle:
+        "Pick a ready-made set and adjust what goes into it, or design furniture to your own measurements.",
+      rooms: "Browse rooms",
+      design: "Design your own",
+    },
+    rooms: { title: "Rooms", subtitle: "Sets and separate pieces for every room." },
+    categories: { title: "Modules", subtitle: "Find the piece you need by type." },
+    popular: {
+      title: "Popular models",
+      subtitle: "The sets customers choose most often.",
+      prev: "Previous models",
+      next: "Next models",
+    },
+    design: { eyebrow: "Design your own" },
+    crumbs: { home: "Home", catalog: "Furniture" },
+    productsCount: "{count} products",
+    setsCount: "{count} sets",
+    itemsCount: "{count} pieces",
+    products: "Products",
+    nodeCollections: "Sets",
+    emptyNode: "Products for this section are coming soon. Questions? Message our manager.",
+    emptyCatalog: "The catalog is being filled.",
+    priceOnRequest: "Price on request",
+    perUnit: "/ {unit}",
+    units: { pcs: "pc", set: "set", m2: "m²", m: "m" },
+    pagination: { label: "Pages", prev: "Previous", next: "Next", page: "Page {page}" },
+    set: {
+      composition: "What's in the set",
+      optional: "optional",
+      decrease: "{name}: decrease by one",
+      increase: "{name}: increase by one",
+      qtyLabel: "{name}: quantity",
+      unitPrice: "{price} / pc",
+      total: "Price of the selected set",
+      totalOnRequest: "Our manager will confirm the price",
+      updating: "Updating the price…",
+      quoteError: "Could not update the price. Please try again shortly.",
+      installment: "{monthly}/mo — {months}-month instalments",
+      installmentNote: "Instalment terms depend on approval by the Nasiya provider.",
+      order: "Order this set",
+      orderHeading: "Place your order",
+      close: "Close",
+      characteristics: "Set specifications",
+      delivery: "Delivery",
+      photo: "{name} — photo",
+      photos: "{name}: photo {n}",
+      empty: "Choose at least one piece.",
+      selected: "{count} pieces selected",
+      priceLabel: "Set price",
+      viewSet: "View set",
+    },
+  },
+  tr: {
+    meta: {
+      title: "Mobilya kataloğu — odalar, modüller ve takımlar",
+      description:
+        "Yatak odası, oturma odası, çocuk odası ve mutfak için mobilya: hazır takımlar, ayrı modüller, taksit ve ölçüye göre tasarım.",
+      node: "{name} — mobilya kataloğu: fiyatlar, takımlar ve taksit.",
+      set: "{name}: takımın içeriğini kendiniz seçin, fiyat anında güncellenir. Taksit imkânı var.",
+    },
+    hero: {
+      eyebrow: "Mobilyam",
+      title: "Eviniz için mobilya — oda oda",
+      subtitle:
+        "Hazır bir takım seçip içeriğini düzenleyin ya da mobilyayı kendi ölçülerinizle tasarlayın.",
+      rooms: "Odaları gör",
+      design: "Kendiniz tasarlayın",
+    },
+    rooms: { title: "Odalar", subtitle: "Her oda için takımlar ve tekil ürünler." },
+    categories: { title: "Modüller", subtitle: "İhtiyacınız olan ürünü türüne göre bulun." },
+    popular: {
+      title: "Popüler modeller",
+      subtitle: "Müşterilerin en çok seçtiği takımlar.",
+      prev: "Önceki modeller",
+      next: "Sonraki modeller",
+    },
+    design: { eyebrow: "Kendiniz tasarlayın" },
+    crumbs: { home: "Ana sayfa", catalog: "Mobilya" },
+    productsCount: "{count} ürün",
+    setsCount: "{count} takım",
+    itemsCount: "{count} parça",
+    products: "Ürünler",
+    nodeCollections: "Takımlar",
+    emptyNode: "Bu bölüme yakında ürün eklenecek. Sorunuz varsa yöneticimize yazın.",
+    emptyCatalog: "Katalog hazırlanıyor.",
+    priceOnRequest: "Fiyatı yöneticimiz bildirir",
+    perUnit: "/ {unit}",
+    units: { pcs: "adet", set: "takım", m2: "m²", m: "m" },
+    pagination: { label: "Sayfalar", prev: "Önceki", next: "Sonraki", page: "Sayfa {page}" },
+    set: {
+      composition: "Takım içeriği",
+      optional: "isteğe bağlı",
+      decrease: "{name}: bir azalt",
+      increase: "{name}: bir artır",
+      qtyLabel: "{name}: adet",
+      unitPrice: "{price} / adet",
+      total: "Seçilen takımın fiyatı",
+      totalOnRequest: "Fiyatı yöneticimiz netleştirir",
+      updating: "Fiyat güncelleniyor…",
+      quoteError: "Fiyat güncellenemedi. Biraz sonra tekrar deneyin.",
+      installment: "{monthly}/ay — {months} ay taksit",
+      installmentNote: "Taksit koşulları Nasiya sağlayıcısının onayına bağlıdır.",
+      order: "Takımı sipariş et",
+      orderHeading: "Siparişi tamamlayın",
+      close: "Kapat",
+      characteristics: "Takım özellikleri",
+      delivery: "Teslimat",
+      photo: "{name} — fotoğraf",
+      photos: "{name}: fotoğraf {n}",
+      empty: "En az bir parça seçin.",
+      selected: "{count} parça seçildi",
+      priceLabel: "Takım fiyatı",
+      viewSet: "Takımı gör",
+    },
+  },
+  zh: {
+    meta: {
+      title: "家具目录 — 房间、模块和套装",
+      description: "卧室、客厅、儿童房和厨房家具：成套家具、单件模块、分期付款以及按尺寸定制设计。",
+      node: "{name} — 家具目录：价格、套装和分期付款。",
+      set: "{name}：自行选择套装组成，价格即时更新。支持分期付款。",
+    },
+    hero: {
+      eyebrow: "我的家具",
+      title: "为您的家选家具 — 按房间挑选",
+      subtitle: "选择成套家具并调整组成，或按自己的尺寸设计家具。",
+      rooms: "按房间浏览",
+      design: "自行设计",
+    },
+    rooms: { title: "房间", subtitle: "每个房间的套装和单件家具。" },
+    categories: { title: "模块", subtitle: "按类型查找所需家具。" },
+    popular: {
+      title: "热门款式",
+      subtitle: "客户最常选择的套装。",
+      prev: "上一组款式",
+      next: "下一组款式",
+    },
+    design: { eyebrow: "自行设计" },
+    crumbs: { home: "首页", catalog: "家具" },
+    productsCount: "{count} 件商品",
+    setsCount: "{count} 个套装",
+    itemsCount: "{count} 件家具",
+    products: "商品",
+    nodeCollections: "套装",
+    emptyNode: "本栏目商品即将上架。如有疑问，请联系我们的经理。",
+    emptyCatalog: "目录正在完善中。",
+    priceOnRequest: "价格请咨询经理",
+    perUnit: "/ {unit}",
+    units: { pcs: "件", set: "套", m2: "平方米", m: "米" },
+    pagination: { label: "页码", prev: "上一页", next: "下一页", page: "第 {page} 页" },
+    set: {
+      composition: "套装组成",
+      optional: "可选",
+      decrease: "{name}：减少一件",
+      increase: "{name}：增加一件",
+      qtyLabel: "{name}：数量",
+      unitPrice: "{price} / 件",
+      total: "所选套装价格",
+      totalOnRequest: "价格由经理确认",
+      updating: "正在更新价格…",
+      quoteError: "无法更新价格，请稍后再试。",
+      installment: "{monthly}/月 — 分 {months} 个月付款",
+      installmentNote: "分期条件以 Nasiya 服务商审批为准。",
+      order: "订购此套装",
+      orderHeading: "提交订单",
+      close: "关闭",
+      characteristics: "套装参数",
+      delivery: "配送",
+      photo: "{name} — 图片",
+      photos: "{name}：第 {n} 张图片",
+      empty: "请至少选择一件。",
+      selected: "已选 {count} 件",
+      priceLabel: "套装价格",
+      viewSet: "查看套装",
+    },
+  },
+};
+
+type BaseDictionary = Omit<FurnitureDictionary, "catalog">;
+
+const FURNITURE: Record<Locale, BaseDictionary> = { uz, ru, en, tr, zh };
 
 export function getFurnitureDictionary(locale: Locale): FurnitureDictionary {
-  return FURNITURE[locale];
+  return { ...FURNITURE[locale], catalog: CATALOG[locale] };
 }

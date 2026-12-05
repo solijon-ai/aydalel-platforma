@@ -14,15 +14,25 @@ import {
   type CalcRequest,
   type FurnitureError,
   type PaymentMethod,
+  type PreorderValues,
 } from "@/lib/furniture";
 import type { FurnitureDictionary } from "@/lib/i18n/furniture";
 import type { Locale } from "@/lib/i18n/locales";
 
+type SubmitResult = { ok: true; reference: string } | { ok: false; error: FurnitureError };
+
 export interface PreorderFormProps {
   lang: Locale;
   labels: FurnitureDictionary["form"];
-  request: CalcRequest;
+  /** Shablon bo'yicha buyurtma (konfigurator). */
+  request?: CalcRequest;
   paymentMethods: PaymentMethod[];
+  /** Boshqa oqim (masalan, to'plam buyurtmasi): qiymatlarni o'zi yuboradi. */
+  submit?: (values: PreorderValues) => Promise<SubmitResult>;
+  /** Pixel/CAPI hodisasidagi so'rov turi. */
+  trackKind?: string;
+  submitLabel?: string;
+  disabled?: boolean;
 }
 
 type Status =
@@ -30,7 +40,16 @@ type Status =
   | { state: "done"; reference: string; nasiya: boolean }
   | { state: "error"; error: FurnitureError };
 
-export function PreorderForm({ lang, labels, request, paymentMethods }: PreorderFormProps) {
+export function PreorderForm({
+  lang,
+  labels,
+  request,
+  paymentMethods,
+  submit,
+  trackKind = "furniture_preorder",
+  submitLabel,
+  disabled = false,
+}: PreorderFormProps) {
   const id = useId();
   const [payment, setPayment] = useState<PaymentMethod>(paymentMethods[0] ?? "cash");
   const [errors, setErrors] = useState<FurnitureError[]>([]);
@@ -70,16 +89,20 @@ export function PreorderForm({ lang, labels, request, paymentMethods }: Preorder
       return;
     }
     setStatus({ state: "sending" });
-    const result = await submitPreorder(
-      publicApiUrl,
-      publicTenantSlug,
-      buildPreorderPayload(request, values, {
-        attribution: currentAttribution(),
-        marketingConsent: readConsent() === "granted",
-      }),
-    );
+    const result: SubmitResult = submit
+      ? await submit(values)
+      : request
+        ? await submitPreorder(
+            publicApiUrl,
+            publicTenantSlug,
+            buildPreorderPayload(request, values, {
+              attribution: currentAttribution(),
+              marketingConsent: readConsent() === "granted",
+            }),
+          )
+        : { ok: false, error: "invalid" };
     if (result.ok) {
-      trackLead(result.reference, "furniture_preorder");
+      trackLead(result.reference, trackKind);
       setStatus({ state: "done", reference: result.reference, nasiya });
     } else {
       setStatus({ state: "error", error: result.error });
@@ -237,8 +260,12 @@ export function PreorderForm({ lang, labels, request, paymentMethods }: Preorder
           {labels.errors[status.error]}
         </p>
       ) : null}
-      <button type="submit" className="btn-primary" disabled={status.state === "sending"}>
-        {status.state === "sending" ? labels.sending : labels.submit}
+      <button
+        type="submit"
+        className="btn-primary"
+        disabled={disabled || status.state === "sending"}
+      >
+        {status.state === "sending" ? labels.sending : (submitLabel ?? labels.submit)}
       </button>
     </form>
   );

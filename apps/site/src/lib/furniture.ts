@@ -7,6 +7,7 @@
  * berilmaydi, sayt `POST /public/{slug}/furniture/calculate` natijasini ko'rsatadi.
  */
 
+import { formatMoney as siteFormatMoney } from "./content";
 import type { Attribution } from "./attribution";
 import type { Locale } from "./i18n/locales";
 import { normalizePhone } from "./leads";
@@ -362,18 +363,13 @@ export function points(poly: readonly Point[]): string {
 }
 
 /** Pul — faqat ko'rsatish uchun (hisob serverda Decimal'da). */
+/** Narx: saytning umumiy formatlovchisi (server va brauzerda bir xil — hydration xatosiz). */
 export function formatMoney(amount: string, currency: string, intlLocale: string): string {
   const value = Number(amount);
   if (!Number.isFinite(value)) return `${amount} ${currency}`;
-  try {
-    return new Intl.NumberFormat(intlLocale, {
-      style: "currency",
-      currency,
-      maximumFractionDigits: value % 1 === 0 ? 0 : 2,
-    }).format(value);
-  } catch {
-    return `${amount} ${currency}`;
-  }
+  // Butun son bo'lsa kasr qismi ko'rsatilmaydi (oldingi xatti-harakat saqlanadi).
+  const text = value % 1 === 0 ? String(Math.trunc(value)) : amount;
+  return siteFormatMoney(text, currency, intlLocale);
 }
 
 // --- So'rovlar -------------------------------------------------------------------------------

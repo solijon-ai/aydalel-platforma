@@ -1,6 +1,5 @@
 /** Bosh sahifa bo'limlari (server komponentlar; formalar — kichik client komponentlar). */
 
-import Link from "next/link";
 import type { CSSProperties } from "react";
 
 import {
@@ -189,104 +188,6 @@ export function HeroCopy({
         </div>
       </div>
     </section>
-  );
-}
-
-export interface MarqueeItem {
-  label: string;
-  href?: string;
-}
-
-/** Lenta bir aylanishda kamida shuncha element bo'lsin — keng ekranda ham bo'shliq qolmaydi. */
-const MARQUEE_MIN_ITEMS = 10;
-
-/**
- * Kinetik lenta (film va mahsulotlar orasidagi "ko'prik"):
- *  - yuqori qator — katalogdagi BARCHA mahsulotlar (joriy tilda), har biri o'z sahifasiga havola.
- *    Uzluksiz CSS animatsiya (chok sezilmaydi: ro'yxat nusxalari ketma-ket), sichqon ustida yoki
- *    klaviatura fokusida to'xtaydi; fokusda oddiy suriladigan qatorga aylanadi (fokuslangan havola
- *    ko'rinadi). "Harakatni kamaytirish"da — animatsiyasiz, barmoq/scroll bilan suriladigan qator.
- *    Katalog bo'sh bo'lsa — lug'atdagi so'zlar (havolasiz).
- *  - pastki qator — kontur so'zlar, scroll bilan qarama-qarshi tomonga suriladi (bezak).
- */
-export function ProductMarquee({
-  items,
-  outline,
-  label,
-}: {
-  items: MarqueeItem[];
-  outline: string[];
-  label: string;
-}) {
-  const copies = Math.max(2, Math.ceil(MARQUEE_MIN_ITEMS / Math.max(items.length, 1)) + 1);
-  const line = (words: string[]) => [...words, ...words, ...words];
-  const entry = (item: MarqueeItem, copy: number, index: number) => {
-    const hidden = copy > 0;
-    const content = (
-      <>
-        {item.label}
-        <span
-          aria-hidden
-          className="inline-block size-[0.16em] shrink-0 rounded-full bg-accent/70"
-        />
-      </>
-    );
-    return (
-      <li
-        key={`${copy}-${index}`}
-        aria-hidden={hidden || undefined}
-        className="shrink-0 pr-[0.6em]"
-      >
-        {item.href ? (
-          <Link
-            href={item.href}
-            tabIndex={hidden ? -1 : undefined}
-            className="marquee-link flex items-center gap-[0.6em] rounded-full px-[0.3em] text-stone-ink/90 decoration-accent decoration-2 underline-offset-[0.18em] transition-colors hover:text-accent-dark hover:underline focus-visible:text-accent-dark"
-          >
-            {content}
-          </Link>
-        ) : (
-          <span className="flex items-center gap-[0.6em] px-[0.3em] text-stone-ink/90">
-            {content}
-          </span>
-        )}
-      </li>
-    );
-  };
-  return (
-    <div data-band className="overflow-hidden bg-cream py-10 font-serif leading-none sm:py-16">
-      <nav
-        aria-label={label}
-        className="marquee"
-        style={
-          {
-            "--copies": copies,
-            // Bir aylanish (bitta nusxa) — har mahsulotga ~3,5 s: ro'yxat uzunligidan qat'i nazar bir xil tezlik
-            "--marquee-duration": `${Math.max(items.length, 4) * 3.5}s`,
-          } as CSSProperties
-        }
-      >
-        <ul className="marquee-track flex w-max items-center whitespace-nowrap text-[clamp(2.25rem,6vw,5.5rem)] font-medium tracking-[0.005em]">
-          {Array.from({ length: copies }, (_, copy) =>
-            items.map((item, i) => entry(item, copy, i)),
-          )}
-        </ul>
-      </nav>
-      {outline.length ? (
-        <div
-          aria-hidden
-          data-band-row="right"
-          className="band-outline mt-4 flex w-max gap-[0.5em] whitespace-nowrap text-[clamp(3rem,9vw,8.5rem)] font-medium uppercase tracking-[0.01em] text-transparent"
-        >
-          {line(outline).map((word, i) => (
-            <span key={`${word}-${i}`} className="flex items-center gap-[0.5em]">
-              {word}
-              <span className="inline-block size-[0.14em] rounded-full bg-accent/70" />
-            </span>
-          ))}
-        </div>
-      ) : null}
-    </div>
   );
 }
 

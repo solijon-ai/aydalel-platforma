@@ -395,9 +395,20 @@ const uz = {
   footer: {
     rights: "Barcha huquqlar himoyalangan.",
     privacy: "Maxfiylik siyosati",
+    company: "Kompaniya",
+    customers: "Mijozlarga",
+    cookies: "Cookie sozlamalari",
+    backToTop: "Yuqoriga",
   },
   errors: ERROR_LABELS.uz,
-  marquee: { label: "Mahsulotlar" },
+  marquee: {
+    label: "Mahsulotlar",
+    eyebrow: "Butun katalog",
+    title: "Mahsulotlarimiz",
+    carousel: "karusel",
+    prev: "Oldingi mahsulotlar",
+    next: "Keyingi mahsulotlar",
+  },
   variants: {
     color: "Rang",
     size: "O'lcham",

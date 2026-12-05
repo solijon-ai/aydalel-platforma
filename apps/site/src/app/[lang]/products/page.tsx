@@ -7,6 +7,7 @@ import { ProductCard } from "@/components/ProductCard";
 import { ProductFamilyCard } from "@/components/ProductFamilyCard";
 import { getCatalog, getProfile } from "@/lib/api";
 import { categoryLabel } from "@/lib/category";
+import { categoryAnchor } from "@/lib/footer";
 import { familyView } from "@/lib/catalogView";
 import { getDictionary } from "@/lib/i18n";
 import { isLocale } from "@/lib/i18n/locales";
@@ -61,7 +62,11 @@ export default async function ProductsPage({ params }: Params) {
       <p className="section-subtitle">{dict.products.subtitle}</p>
       {catalog.length ? (
         categories.map((category) => (
-          <section key={category || "_"} className="mt-10">
+          <section
+            key={category || "_"}
+            id={category ? categoryAnchor(category) : undefined}
+            className="mt-10 scroll-mt-24"
+          >
             {category ? (
               <h2 className="mb-4 text-xl font-semibold">
                 {categoryLabel(

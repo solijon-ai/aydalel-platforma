@@ -7,11 +7,17 @@ import { writeConsent } from "@/lib/browser";
  * allaqachon yuklangan reklama skriptlari (Pixel, Google Tag) shu bilan to'xtaydi; qayta
  * yuklangan sahifada banner yana chiqadi.
  */
-export function ResetConsentButton({ label }: { label: string }) {
+export function ResetConsentButton({
+  label,
+  className = "btn w-fit border border-stone-mid/40",
+}: {
+  label: string;
+  className?: string;
+}) {
   return (
     <button
       type="button"
-      className="btn w-fit border border-stone-mid/40"
+      className={className}
       onClick={() => {
         writeConsent(null);
         window.location.reload();

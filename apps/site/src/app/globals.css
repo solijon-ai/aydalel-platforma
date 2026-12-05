@@ -470,42 +470,105 @@ html.lenis body {
   }
 }
 
-/* Mahsulotlar lentasi (ProductMarquee): uzluksiz aylanish — nusxalar ketma-ket, bitta nusxa
-   kengligiga suriladi (chok sezilmaydi). Sichqon ustida — pauza; klaviatura fokusida — oddiy
-   suriladigan qator (fokuslangan havola ko'rinadi). Harakatni kamaytirishda — animatsiyasiz. */
-.marquee {
+/* Mahsulotlar slayderi (ProductSlider / ProductLoop). JS'siz va "harakatni kamaytirish"da —
+   oddiy gorizontal suriladigan qator (scroll-snap). JS yoqsa (`data-loop`) — lenta transform bilan
+   uzluksiz aylanadi, sichqon bilan tortiladi, barmoq bilan suriladi (vertikal scroll saqlanadi). */
+.product-loop-root {
+  --loop-edge: max(1rem, calc((100vw - 72rem) / 2 + 1.5rem));
+}
+
+.product-loop-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-inline: auto;
+  max-width: 72rem;
+  padding-inline: 1rem;
+  margin-bottom: 1.75rem;
+}
+
+@media (min-width: 640px) {
+  .product-loop-head {
+    padding-inline: 1.5rem;
+  }
+}
+
+.product-loop {
   overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--loop-edge);
   scrollbar-width: none;
 }
 
-.marquee::-webkit-scrollbar {
+.product-loop::-webkit-scrollbar {
   display: none;
 }
 
-.marquee-track {
-  animation: marquee var(--marquee-duration, 50s) linear infinite;
+.product-loop[data-loop] {
+  overflow: hidden;
+  overflow: clip;
+  scroll-snap-type: none;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: grab;
 }
 
-.marquee:hover .marquee-track {
-  animation-play-state: paused;
+.product-loop[data-dragging] {
+  cursor: grabbing;
 }
 
-.marquee:focus-within .marquee-track {
-  animation: none;
+.product-loop[data-dragging] a {
+  pointer-events: none;
 }
 
-@keyframes marquee {
-  to {
-    transform: translate3d(calc(-100% / var(--copies, 2)), 0, 0);
+.product-loop-track {
+  position: relative;
+  display: flex;
+  width: max-content;
+  gap: 1.25rem;
+  /* Fokus halqasi va soya kesilmasin */
+  padding: 0.75rem var(--loop-edge) 1rem;
+}
+
+.product-loop[data-loop] .product-loop-track {
+  will-change: transform;
+}
+
+.product-loop-list {
+  display: flex;
+  gap: 1.25rem;
+}
+
+.product-loop-item {
+  width: min(72vw, 17.5rem);
+  flex-shrink: 0;
+  scroll-snap-align: start;
+}
+
+@media (min-width: 640px) {
+  .product-loop-item {
+    width: 19rem;
   }
+}
+
+.product-loop img {
+  -webkit-user-drag: none;
+}
+
+.slide-zoom {
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .slide-zoom,
+.group:focus-visible .slide-zoom {
+  transform: scale(1.05);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .marquee-track {
-    animation: none !important;
-  }
-  .marquee-track > [aria-hidden] {
-    display: none;
+  .slide-zoom {
+    transition: none;
   }
 }
 

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import type { CalculatorProduct } from "@/components/Calculator";
 import { ConfiguratorBar } from "@/components/home/ConfiguratorBar";
 import { ObjectSection } from "@/components/home/ObjectSection";
+import { ProductSlider } from "@/components/home/ProductSlider";
 import { StoneGallery } from "@/components/home/StoneGallery";
 import { StoneFilm } from "@/components/home/StoneFilm";
 import { JsonLd } from "@/components/JsonLd";
@@ -15,7 +16,6 @@ import {
   HeroCopy,
   Houses,
   Partners,
-  ProductMarquee,
   ProjectsMap,
   SectionHeading,
 } from "@/components/sections";
@@ -36,7 +36,6 @@ import {
 } from "@/lib/content";
 import { getDictionary } from "@/lib/i18n";
 import { INTL_LOCALE, isLocale } from "@/lib/i18n/locales";
-import { productHref } from "@/lib/catalogView";
 import { faqJsonLd } from "@/lib/seo";
 import { hasModule } from "@/lib/site";
 import { MY_HOME_ANCHOR } from "@/lib/siteDefaults";
@@ -123,15 +122,13 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         stageLabel={dict.story.stage}
       />
 
-      {/* Film va mahsulotlar orasidagi "ko'prik": katalogdagi barcha mahsulotlar (havola bilan) */}
-      <ProductMarquee
-        label={dict.marquee.label}
-        items={
-          catalog.length
-            ? catalog.map((p) => ({ label: p.name, href: productHref(lang, p.sku) }))
-            : dict.story.band.map((label) => ({ label }))
-        }
-        outline={viewer.variants.length ? viewer.variants.map((v) => v.name) : dict.story.band}
+      {/* Film va mahsulotlar orasidagi "ko'prik": katalogdagi barcha mahsulotlar (surat va narx bilan) */}
+      <ProductSlider
+        catalog={catalog}
+        lang={lang}
+        dict={dict}
+        currency={currency}
+        profile={profile}
       />
 
       <section id="products" className="bg-cream">

@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 
 import { catalogLocalesWithOwnName, getProfile } from "@/lib/api";
 import { siteUrl } from "@/lib/config";
+import { furnitureSitemapPaths } from "@/lib/furnitureCatalogApi";
 import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
 import { sitemapEntries } from "@/lib/sitemapEntries";
 import { hasModule } from "@/lib/site";
@@ -21,5 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     catalogLocalesWithOwnName(),
     getProfile(DEFAULT_LOCALE),
   ]);
-  return sitemapEntries(siteUrl, products, { furniture: hasModule(profile, "furniture") });
+  const furniture = hasModule(profile, "furniture");
+  const furniturePaths = furniture ? await furnitureSitemapPaths(DEFAULT_LOCALE) : [];
+  return sitemapEntries(siteUrl, products, { furniture, furniturePaths });
 }
