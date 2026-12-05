@@ -4,6 +4,8 @@ import { telLink, type SiteSettings } from "@/lib/content";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/locales";
 
+import { BrandLogo } from "./BrandLogo";
+
 export function Footer({
   lang,
   dict,
@@ -32,9 +34,18 @@ export function Footer({
         </p>
       </div>
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <p>
-          © {year} {settings.legalName ?? name}. {dict.footer.rights}
-        </p>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <Link
+            href={`/${lang}`}
+            className="flex items-center gap-2 font-semibold text-white hover:text-white/90"
+          >
+            <BrandLogo logoUrl={settings.logoUrl} />
+            {name}
+          </Link>
+          <p>
+            © {year} {settings.legalName ?? name}. {dict.footer.rights}
+          </p>
+        </div>
         <div className="flex flex-wrap gap-4">
           <Link href={`/${lang}/products`} className="hover:text-white">
             {dict.nav.products}

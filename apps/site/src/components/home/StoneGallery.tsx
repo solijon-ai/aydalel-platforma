@@ -8,6 +8,7 @@ import { format, type Dictionary } from "@/lib/i18n";
 import { INTL_LOCALE, type Locale } from "@/lib/i18n/locales";
 import { PEDESTAL, PEDESTAL_CLIPS, pedestalFor } from "@/lib/media";
 import { graniteLook, matchVariant, stoneSurface } from "@/lib/stone";
+import { groupFamilies, type ProductFamily } from "@/lib/variants";
 
 import { attributeValue, priceFromText } from "../ProductCard";
 import { SmartImage } from "../SmartImage";
@@ -51,6 +52,7 @@ const TAG_POS = [
 
 function Arch({
   product,
+  family,
   order,
   lang,
   dict,
@@ -58,6 +60,8 @@ function Arch({
   variants,
 }: {
   product: Product;
+  /** Mahsulot oilasi (rang/o'lcham variantlari) — kartada oila nomi va rang namunalari. */
+  family?: ProductFamily<Product>;
   /** Tartib raqami — kartalar navbat bilan chiqadi. */
   order: number;
   lang: Locale;
@@ -74,6 +78,8 @@ function Arch({
   const price = priceFromText(product, currency, lang, dict);
   const shape = sampleShape(product.unit, surface.kind === "paving");
   const href = `/${lang}/products/${encodeURIComponent(product.sku)}`;
+  const grouped = family && family.variants.length > 1 ? family : null;
+  const title = grouped ? grouped.name : product.name;
   return (
     <article
       data-reveal
@@ -166,9 +172,25 @@ function Arch({
             href={href}
             className="after:absolute after:inset-0 after:rounded-b-2xl after:rounded-t-[999px] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-accent"
           >
-            {product.name}
+            {title}
           </Link>
         </h3>
+        {grouped ? (
+          <p className="mt-2 flex flex-wrap items-center justify-center gap-1.5 text-xs text-stone-mid">
+            {grouped.colors.slice(0, 8).map((color) => (
+              <span
+                key={color.key}
+                title={color.label}
+                className="inline-block size-3.5 rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.15)]"
+                style={{ background: color.hex }}
+              />
+            ))}
+            <span className={grouped.colors.length ? "ml-1" : undefined}>
+              {format(dict.variants.count, { n: grouped.variants.length })}
+              {grouped.sizes.length ? ` · ${grouped.sizes.map((s) => s.label).join(", ")}` : ""}
+            </span>
+          </p>
+        ) : null}
         {price ? <p className="mt-2 font-semibold text-accent-dark">{price}</p> : null}
         <span
           aria-hidden
@@ -259,14 +281,18 @@ export function StoneGallery({
   dict,
   currency,
   variants,
+  limit = 8,
 }: {
   products: Product[];
   lang: Locale;
   dict: Dictionary;
   currency: string;
   variants: ViewerVariant[];
+  /** Nechta karta (oila) ko'rsatiladi. */
+  limit?: number;
 }) {
-  // Kategoriya bo'yicha guruhlash (birinchi uchragan tartibda), guruh ichida API tartibi
+  // Kategoriya bo'yicha guruhlash (birinchi uchragan tartibda), guruh ichida API tartibi;
+  // bir mahsulotning rang/o'lcham variantlari — bitta karta (lib/variants.ts)
   const order = new Map<string, number>();
   products.forEach((p) => {
     const key = p.categoryName ?? p.category ?? "";
@@ -280,6 +306,7 @@ export function StoneGallery({
           (order.get(b.p.categoryName ?? b.p.category ?? "") ?? 0) || a.i - b.i,
     )
     .map(({ p }) => p);
+  const families = groupFamilies(sorted).slice(0, limit);
   return (
     <>
       <Featured
@@ -290,11 +317,12 @@ export function StoneGallery({
         variants={variants}
       />
       <div className="-mx-4 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-4 [scrollbar-width:thin] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-x-6 sm:gap-y-14 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
-        {sorted.map((product, order) => (
+        {families.map((family, order) => (
           <Arch
-            key={product.sku}
+            key={family.key}
             order={order}
-            product={product}
+            product={family.variants[0]?.product as Product}
+            family={family}
             lang={lang}
             dict={dict}
             currency={currency}

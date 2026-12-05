@@ -5,8 +5,14 @@
 }
 
 # Hamma saytlar uchun umumiy xavfsizlik sarlavhalari.
-# Qat'iy CSP (script-src va h.k.) sayt/panelga hozircha qo'yilmagan: Meta Pixel va GTM'ni buzmaslik
-# uchun avval Report-Only rejimda sinaladi (docs/server-deploy.md, 10-bo'lim).
+# CSP: sayt va panelda ikki qatlam (docs/server-deploy.md, 10-bo'lim):
+#   - majburiy (Content-Security-Policy) — hech narsani buzmaydigan qismi: object-src, base-uri,
+#     frame-ancestors, form-action;
+#   - to'liq ro'yxat (Content-Security-Policy-Report-Only) — brauzer konsolida buzilishlarni
+#     ko'rsatadi, hech narsani to'smaydi. Meta Pixel/GTM bilan sinalgach majburiyga o'tkaziladi.
+# Next.js ISR sahifalaridagi ichki skriptlar (`self.__next_f.push`) har sahifada boshqacha, nonce esa
+# sahifani har so'rovda qayta chizishni talab qiladi (ISR yo'qoladi) — shuning uchun script-src'da
+# 'unsafe-inline' qoladi; tashqi manbalar faqat ro'yxatdagilar.
 (common) {
 	encode zstd gzip
 	header {
@@ -31,17 +37,34 @@
 	redir https://{labels.1}.{labels.0}{uri} permanent
 }
 
-# Kompaniya sayti (aydalel.uz, aydalel.com)
+# Qo'shimcha domenlar (aydalel.com, www.aydalel.com) -> asosiy sayt (SITE_URL), yo'l va query bilan,
+# 301: qidiruv tizimlari bitta saytni ko'radi. SITE_REDIRECT_DOMAINS bo'sh bo'lsa blok faqat ichki
+# "redirect.invalid" nomiga (HTTP, sertifikatsiz) javob beradi — eski .env.prod o'zgarishsiz ishlaydi.
+# Bir domen SITE_DOMAINS va SITE_REDIRECT_DOMAINS ikkalasida bo'lmasin (Caddy xato beradi).
+{$SITE_REDIRECT_DOMAINS:http://redirect.invalid} {
+	import common
+	redir {$SITE_URL:https://redirect.invalid}{uri} permanent
+}
+
+# Kompaniya sayti (asosiy domen: aydalel.uz)
 {$SITE_DOMAINS} {
 	import common
+	header {
+		Content-Security-Policy "object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'"
+		Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' 'unsafe-inline' https://connect.facebook.net https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' blob: https:; connect-src 'self' https://{$API_DOMAIN} https://www.facebook.com https://connect.facebook.net https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://*.g.doubleclick.net; frame-src https://www.openstreetmap.org https://www.facebook.com https://www.googletagmanager.com https://td.doubleclick.net; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
+	}
 	reverse_proxy site:3000
 }
 
 # Veb-panel. API so'rovlari panelning o'zi orqali (refresh cookie bir xil domenda qoladi).
 {$PANEL_DOMAIN} {
 	import common
-	# Panelni boshqa saytlar iframe ichiga ola olmaydi (clickjacking). Skriptlarni cheklamaydi.
-	header Content-Security-Policy "frame-ancestors 'self'"
+	# Panelni boshqa saytlar iframe ichiga ola olmaydi (clickjacking). Majburiy qism skriptlarni
+	# cheklamaydi; to'liq ro'yxat — Report-Only (API panel domeni orqali, fayllar — media domenidan).
+	header {
+		Content-Security-Policy "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+		Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://{$MEDIA_DOMAIN}; font-src 'self' data:; media-src 'self' blob: https://{$MEDIA_DOMAIN}; connect-src 'self' https://{$API_DOMAIN}; frame-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+	}
 	reverse_proxy web:3000
 }
 

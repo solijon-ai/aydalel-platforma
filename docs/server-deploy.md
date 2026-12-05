@@ -5,8 +5,9 @@ Caddy HTTPS sertifikatlarini Let's Encrypt'dan o'zi oladi va yangilaydi.
 
 | Manzil | Nima | Xizmat |
 |---|---|---|
-| `aydalel.uz`, `aydalel.com` | Kompaniya sayti (canonical: `SITE_URL`) | `site` |
-| `www.aydalel.uz`, `www.aydalel.com` | Asosiy domenga yo'naltiriladi | Caddy |
+| `aydalel.uz` | Kompaniya sayti (canonical: `SITE_URL`) | `site` |
+| `www.aydalel.uz` | Asosiy domenga yo'naltiriladi (301) | Caddy |
+| `aydalel.com`, `www.aydalel.com` | `SITE_URL` ga 301 (yo'l saqlanadi): `SITE_REDIRECT_DOMAINS` | Caddy |
 | `panel.aydalel.uz` | Veb-panel (direktor, buxgalter, marketolog, admin) | `web` |
 | `api.aydalel.uz` | API: webhooklar va sayt formalari | `api` |
 | `tma.aydalel.uz` | Telegram Mini App (xodimlar) | Caddy (statik) |
@@ -369,8 +370,14 @@ Joriy serverda (`/srv/aydalel-platforma`) quyidagi tartibda:
 - **HTTP sarlavhalar (Caddy):** HSTS, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Server`/`Via`/
   `X-Powered-By`/`X-Nextjs-*` olib tashlangan. Mini App'ni faqat Telegram iframe'da ochadi
   (`frame-ancestors ... https://*.telegram.org`), panelni hech kim iframe'ga ololmaydi.
-  Keyingi qadam: sayt va panel uchun to'liq CSP — avval `Content-Security-Policy-Report-Only` bilan Meta Pixel,
-  GTM va Telegram vidjetlarini sinab, keyin majburiy.
+- **CSP (sayt va panel):** majburiy qism — `object-src 'none'; base-uri 'self'; frame-ancestors 'self';
+  form-action 'self'`. To'liq ro'yxat (skriptlar: o'zimiz + Meta Pixel + Google Tag; API, media domeni,
+  OpenStreetMap xaritasi) hozircha `Content-Security-Policy-Report-Only` — hech narsani to'smaydi, buzilishlar
+  brauzer konsolida (DevTools → Console) ko'rinadi. Tekshirish: cookie roziligini berib saytni ochish,
+  forma yuborish, kalkulyator, 3D ko'rgich, xarita; panelda — kirish, fayl yuklash/yuklab olish.
+  Konsolda `Report-Only` ogohlantirishi bo'lmasa Caddyfile'da sarlavha nomidan `-Report-Only` olib
+  tashlanadi. `script-src`dagi `'unsafe-inline'` qoladi: Next.js ISR sahifalaridagi ichki skriptlar uchun
+  nonce sahifani har so'rovda qayta chizishni talab qiladi (ISR yo'qoladi).
 - **Tarmoqlar:** baza, Redis (parol bilan) va fayl ombori faqat `backend` ichki tarmog'ida; internetga chiqish
   faqat worker, beat, ClamAV va API'da.
 - **Celery beat:** holat fayli `beatdata` hajmida; kunlik vazifalar aniq soatda (Toshkent): KPI ogohlantirish
@@ -381,6 +388,9 @@ Joriy serverda (`/srv/aydalel-platforma`) quyidagi tartibda:
 - Fayl ombori — SeaweedFS (`STORAGE_IMAGE` bilan versiya almashtiriladi). MinIO obrazlari Docker Hub'dan
   olib tashlangan, shuning uchun serverda ishlatilmaydi. `STORAGE_SSE_KEK` yo'qolsa fayllarni ochib
   bo'lmaydi — uni `MASTER_KEY` bilan birga xavfsiz joyda saqlang.
-- Sayt `aydalel.com`da ham ochiladi, lekin canonical/hreflang `SITE_URL` (aydalel.uz) ga ishora qiladi.
-  `.com` ni `.uz` ga yo'naltirish kerak bo'lsa, Caddyfile'dagi `www` bloki kabi `redir` qo'shiladi.
+- `aydalel.com` (va `www.aydalel.com`) `SITE_URL` ga 301 bilan yo'naltiriladi — `.env.prod`da
+  `SITE_REDIRECT_DOMAINS=aydalel.com, www.aydalel.com`, `SITE_DOMAINS=aydalel.uz`,
+  `SITE_WWW_DOMAINS=www.aydalel.uz` (bir domen ikki ro'yxatda bo'lmasin). O'zgartirgach:
+  `docker compose --env-file .env.prod -f infra/compose.prod.yaml up -d caddy`. `SITE_REDIRECT_DOMAINS`
+  bo'sh qolsa — eski tartib (`.com` ham saytni ochadi, canonical `.uz`).
 - Sentry, Prometheus/Grafana hali ulanmagan (CLAUDE.md 2-bo'lim); uptime monitoring va ogohlantirishlar — 10-bo'lim.

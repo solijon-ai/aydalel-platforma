@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Dictionary } from "@/lib/i18n";
 import { LOCALE_NAMES, LOCALES, type Locale } from "@/lib/i18n/locales";
 
+import { BrandLogo } from "./BrandLogo";
 import { DetailsMenu } from "./DetailsMenu";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { ThemeToggle } from "./ThemeToggle";
@@ -23,9 +24,7 @@ export function Header({
   // Katalog — alohida sahifa (Next <Link>); qolganlari bosh sahifa bo'limlariga havola
   const links: { href: string; label: string; route?: boolean }[] = [
     { href: `/${lang}/products`, label: dict.nav.products, route: true },
-    ...(modules.includes("stone_tools")
-      ? [{ href: `/${lang}#calculator`, label: dict.nav.calculator }]
-      : []),
+    { href: `/${lang}#calculator`, label: dict.nav.calculator },
     ...(modules.includes("export") ? [{ href: `/${lang}#export`, label: dict.nav.export }] : []),
     ...(modules.includes("partners")
       ? [{ href: `/${lang}#partners`, label: dict.nav.partners }]
@@ -39,12 +38,7 @@ export function Header({
     <header className="sticky top-0 z-40 border-b border-white/10 bg-graphite/95 text-white backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link href={`/${lang}`} className="flex min-w-0 items-center gap-2 font-bold">
-          {logoUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={logoUrl} alt="" width={32} height={32} className="size-8 rounded" />
-          ) : (
-            <span aria-hidden className="granite size-8 rounded" />
-          )}
+          <BrandLogo logoUrl={logoUrl} />
           <span className="truncate">{name}</span>
         </Link>
         <nav aria-label={dict.nav.menu} className="hidden items-center gap-5 text-sm lg:flex">

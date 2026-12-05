@@ -273,6 +273,10 @@ services:
       ACME_EMAIL: ${ACME_EMAIL:?ACME_EMAIL kerak}
       SITE_DOMAINS: ${SITE_DOMAINS:?SITE_DOMAINS kerak}
       SITE_WWW_DOMAINS: ${SITE_WWW_DOMAINS:?SITE_WWW_DOMAINS kerak}
+      # Asosiy saytga 301 bilan yo'naltiriladigan domenlar; bo'sh bo'lsa — o'chiq (Caddyfile izohi).
+      # Bo'sh qiymat Caddy'da standartga almashmaydi, shuning uchun standart shu yerda ham.
+      SITE_REDIRECT_DOMAINS: ${SITE_REDIRECT_DOMAINS:-http://redirect.invalid}
+      SITE_URL: ${SITE_URL:?SITE_URL kerak}
       PANEL_DOMAIN: ${PANEL_DOMAIN:?PANEL_DOMAIN kerak}
       API_DOMAIN: ${API_DOMAIN:?API_DOMAIN kerak}
       TMA_DOMAIN: ${TMA_DOMAIN:?TMA_DOMAIN kerak}

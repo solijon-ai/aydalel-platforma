@@ -469,3 +469,83 @@ html.lenis body {
     animation: none;
   }
 }
+
+/* Mahsulotlar lentasi (ProductMarquee): uzluksiz aylanish — nusxalar ketma-ket, bitta nusxa
+   kengligiga suriladi (chok sezilmaydi). Sichqon ustida — pauza; klaviatura fokusida — oddiy
+   suriladigan qator (fokuslangan havola ko'rinadi). Harakatni kamaytirishda — animatsiyasiz. */
+.marquee {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.marquee::-webkit-scrollbar {
+  display: none;
+}
+
+.marquee-track {
+  animation: marquee var(--marquee-duration, 50s) linear infinite;
+}
+
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+.marquee:focus-within .marquee-track {
+  animation: none;
+}
+
+@keyframes marquee {
+  to {
+    transform: translate3d(calc(-100% / var(--copies, 2)), 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none !important;
+  }
+  .marquee-track > [aria-hidden] {
+    display: none;
+  }
+}
+
+/* "Mening uyim": hovli plitkalar bilan qatorma-qator to'ladi, so'ng chetidan bordyur chiziladi */
+@keyframes yard-row {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+@keyframes yard-curb {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.yard-row {
+  animation: yard-row 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--row, 0) * 70ms);
+}
+
+.yard-curb {
+  stroke-dasharray: 1;
+  animation: yard-curb 1.2s cubic-bezier(0.65, 0, 0.35, 1) both;
+  animation-delay: calc(var(--rows, 0) * 70ms + 150ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yard-row,
+  .yard-curb {
+    animation: none !important;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}

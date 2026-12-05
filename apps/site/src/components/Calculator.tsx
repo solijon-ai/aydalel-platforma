@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
+import { useId, useState, type FormEvent } from "react";
 
 import {
   missingPriceReason,
@@ -47,7 +47,7 @@ interface Props {
   initialResult?: CalcResult;
   /** Konfiguratorda kiritilgan maydon noto'g'ri — shakl xato bilan ochiladi. */
   initialAreaInvalid?: boolean;
-  /** API kalkulyatorni bermadi (404) — bo'lim butunlay yashiriladi (`CalculatorSection`). */
+  /** API kalkulyatorni bermadi (404) — chaqiruvchi o'zini yashiradi. */
   onHidden?: () => void;
   /** `split` — bo'lim (ikki ustun), `stacked` — panel ichida (bir ustun). */
   layout?: "split" | "stacked";
@@ -319,34 +319,5 @@ export function Calculator(props: Props) {
         )}
       </div>
     </div>
-  );
-}
-
-/**
- * Bosh sahifadagi kalkulyator bo'limi (sarlavhasi bilan). API kalkulyatorni bermasa (404 — modul
- * serverda o'chirilgan) bo'lim sarlavhasi bilan birga butunlay yo'qoladi: bo'sh qobiq qolmaydi.
- * `#calculator` ga olib boradigan havolalar: menyudagisi yashiriladi, "Narxni bilish" tugmasi
- * narx so'rash formasiga (`#price-form`) o'tadi.
- */
-export function CalculatorSection({ heading, ...props }: Props & { heading: ReactNode }) {
-  const [hidden, setHidden] = useState(false);
-
-  useEffect(() => {
-    if (!hidden) return;
-    const fallback = document.getElementById("price-form");
-    document.querySelectorAll<HTMLAnchorElement>('a[href$="#calculator"]').forEach((link) => {
-      if (link.closest("header") || !fallback) link.hidden = true;
-      else link.setAttribute("href", "#price-form");
-    });
-  }, [hidden]);
-
-  if (hidden) return null;
-  return (
-    <section id="calculator" className="bg-travertine/60" data-configurator-hide>
-      <div className="section">
-        {heading}
-        <Calculator {...props} onHidden={() => setHidden(true)} />
-      </div>
-    </section>
   );
 }

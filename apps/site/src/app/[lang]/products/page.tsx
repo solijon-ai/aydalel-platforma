@@ -4,13 +4,16 @@ import { notFound } from "next/navigation";
 
 import { JsonLd } from "@/components/JsonLd";
 import { ProductCard } from "@/components/ProductCard";
+import { ProductFamilyCard } from "@/components/ProductFamilyCard";
 import { getCatalog, getProfile } from "@/lib/api";
 import { categoryLabel } from "@/lib/category";
+import { familyView } from "@/lib/catalogView";
 import { getDictionary } from "@/lib/i18n";
 import { isLocale } from "@/lib/i18n/locales";
 import { productFallbackImage } from "@/lib/media";
 import { alternates, itemListJsonLd, social } from "@/lib/seo";
 import { siteName } from "@/lib/site";
+import { groupFamilies } from "@/lib/variants";
 
 export const revalidate = 300;
 
@@ -69,22 +72,43 @@ export default async function ProductsPage({ params }: Params) {
               </h2>
             ) : null}
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {catalog
-                .filter((p) => (p.category ?? "") === category)
-                .map((product) => (
-                  <ProductCard
-                    key={product.sku}
-                    product={product}
-                    lang={lang}
-                    dict={dict}
-                    currency={currency}
-                    fallback={
-                      product.photos.length
-                        ? null
-                        : productFallbackImage(product, profile, lang, dict)
-                    }
-                  />
-                ))}
+              {/* Bir mahsulotning rang/o'lcham variantlari — bitta kartada (lib/variants.ts) */}
+              {groupFamilies(catalog.filter((p) => (p.category ?? "") === category)).map(
+                (family, index) => {
+                  const only = family.variants.length === 1 ? family.variants[0] : undefined;
+                  if (only) {
+                    const product = only.product;
+                    return (
+                      <ProductCard
+                        key={product.sku}
+                        product={product}
+                        lang={lang}
+                        dict={dict}
+                        currency={currency}
+                        order={index}
+                        fallback={
+                          product.photos.length
+                            ? null
+                            : productFallbackImage(product, profile, lang, dict)
+                        }
+                      />
+                    );
+                  }
+                  return (
+                    <ProductFamilyCard
+                      key={family.key}
+                      order={index}
+                      family={familyView(family, { lang, dict, currency, profile })}
+                      labels={{
+                        variants: dict.variants,
+                        inStock: dict.products.inStock,
+                        onOrder: dict.products.onOrder,
+                        details: dict.products.details,
+                      }}
+                    />
+                  );
+                },
+              )}
             </div>
           </section>
         ))
