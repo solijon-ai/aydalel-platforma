@@ -23,6 +23,7 @@ from platform_core.i18n import localized, translate
 from platform_core.models import Tenant
 from platform_core.models.ads import Consent, SiteContent
 from platform_core.models.crm import Company, CustomFieldDefinition, Price, PriceList, Product
+from platform_core.models.furniture import FurnitureCollectionItem, FurnitureProductLink
 from platform_core.schemas.ads import LeadIn
 from platform_core.services import (
     assignment,
@@ -126,6 +127,19 @@ async def catalog(
         Product.is_public.is_(True),
         Product.active.is_(True),
         Product.deleted_at.is_(None),
+        # Mebel katalogiga bog'langan mahsulotlar faqat "Mening mebelim"da ko'rinadi.
+        ~Product.id.in_(
+            select(FurnitureProductLink.product_id).where(
+                FurnitureProductLink.tenant_id == tenant_id,
+                FurnitureProductLink.deleted_at.is_(None),
+            )
+        ),
+        ~Product.id.in_(
+            select(FurnitureCollectionItem.product_id).where(
+                FurnitureCollectionItem.tenant_id == tenant_id,
+                FurnitureCollectionItem.deleted_at.is_(None),
+            )
+        ),
     )
     if sku is not None:
         query = query.where(Product.sku == sku)

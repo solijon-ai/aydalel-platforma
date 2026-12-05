@@ -301,6 +301,23 @@ async def test_missing_price_hides_total_but_order_still_works(client: httpx.Asy
     assert len(lines) == 3 - 1  # narxsiz ko'zgu bitimga o'ylab topilgan narx bilan qo'shilmaydi
 
 
+async def test_furniture_products_stay_out_of_main_catalog(client: httpx.AsyncClient) -> None:
+    """Mebel mahsulotlari faqat "Mening mebelim"da; asosiy katalog va mahsulot sahifasida yo'q."""
+    company = await make_company()
+    owner, _ = await login_owner(client, company)
+    slug = await _slug(company)
+    await _bedroom_set(client, owner)
+    await _product(client, owner, "STONE-1", "25.00")
+    catalog = await client.get(f"{API}/public/{slug}/catalog")
+    assert catalog.status_code == 200, catalog.text
+    skus = {item["sku"] for item in catalog.json()}
+    assert "STONE-1" in skus
+    assert not skus & {"BED-1", "STAND-1", "MIRROR-1"}  # xonaga bog'langan va to'plamdagi
+    assert (await client.get(f"{API}/public/{slug}/catalog/BED-1")).status_code == 404
+    room = (await client.get(f"{API}/public/{slug}/furniture/nodes/bedroom")).json()
+    assert {p["sku"] for p in room["products"]} == {"BED-1", "STAND-1"}
+
+
 async def test_installment_setting_and_staff_quote(client: httpx.AsyncClient) -> None:
     company = await make_company()
     owner, _ = await login_owner(client, company)
