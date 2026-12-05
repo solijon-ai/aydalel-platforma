@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from typing import Any
 
@@ -17,6 +17,7 @@ from platform_core.models.crm import Contact, Deal, Task
 from platform_core.models.inbox import Message
 from platform_core.models.marketing import AutoreplyLog, CashbackLedger, Partner
 from platform_core.services import outbox, retention
+from platform_core.timeutil import DEFAULT_TIMEZONE, tenant_today
 from tests.conftest import FakeHttp
 from tests.helpers import API, Company, add_staff, login_owner, make_company
 
@@ -111,12 +112,13 @@ async def test_content_item_gets_source_and_revenue_is_attributed(
     deal = (await _items(client, "deals", owner))[0]
     assert deal["source_id"] == source_id
     await _won(client, owner, deal["id"])
+    today = tenant_today(DEFAULT_TIMEZONE)  # server sanasi tenant zonasida
     await client.post(
         f"{API}/content-stats",
         headers=owner,
         json={
             "content_id": content.json()["id"],
-            "day": date.today().isoformat(),
+            "day": today.isoformat(),
             "views": 5000,
             "retention_3s": "22.5",
             "direct_messages": 2,
@@ -126,8 +128,8 @@ async def test_content_item_gets_source_and_revenue_is_attributed(
         f"{API}/analytics/content",
         headers=owner,
         params={
-            "start": (date.today() - timedelta(days=7)).isoformat(),
-            "end": date.today().isoformat(),
+            "start": (today - timedelta(days=7)).isoformat(),
+            "end": today.isoformat(),
         },
     )
     assert report.status_code == 200, report.text

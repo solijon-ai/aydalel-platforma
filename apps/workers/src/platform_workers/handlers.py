@@ -8,7 +8,7 @@ tushadi.
 from __future__ import annotations
 
 import logging
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any
 from uuid import UUID
 
@@ -25,6 +25,7 @@ from platform_core.models.ads import AdAccount, ConversionEvent
 from platform_core.models.crm import Contact, Deal, Notification
 from platform_core.models.inbox import Channel, Conversation, Integration, Message
 from platform_core.services import ads, attribution, fx, inbox, integrations, outbox, staff_bot
+from platform_core.timeutil import tenant_today, tenant_today_for
 
 logger = logging.getLogger(__name__)
 
@@ -152,8 +153,8 @@ async def deliver_notifications(session: AsyncSession, event: OutboxEvent) -> No
 
 async def sync_ads(session: AsyncSession, tenant_id: UUID) -> int:
     """Oxirgi 3 kun xarajatini qayta tortadi (kechikkan tuzatishlar ham tushadi)."""
-    since = date.today() - timedelta(days=3)
-    until = date.today()
+    until = await tenant_today_for(session, tenant_id)
+    since = until - timedelta(days=3)
     accounts = (
         await session.scalars(
             select(AdAccount).where(
@@ -562,7 +563,7 @@ async def weekly_summary(session: AsyncSession, tenant_id: UUID, *, force: bool 
     if tenant is None:
         return 0
     weekday = int(await tenant_settings.get_value(session, tenant_id, "weekly_report_weekday"))
-    stamp = date.today().isocalendar()
+    stamp = tenant_today(tenant.timezone).isocalendar()
     marker = f"{stamp.year}-W{stamp.week}"
     if not force and (
         not ai.due_for_weekly(_dt.now(UTC), tenant.timezone, weekday)

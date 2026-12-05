@@ -54,11 +54,12 @@ from platform_core.services import (
     tasks,
     template_data,
 )
+from platform_core.timeutil import tenant_today, tenant_today_for
 
 
 async def next_number(session: AsyncSession, tenant_id: UUID, key: str, prefix: str) -> str:
     """Ketma-ket hujjat raqami: QT-2026-00042. Parallel so'rovlarda takrorlanmaydi."""
-    year = datetime.now(UTC).year
+    year = (await tenant_today_for(session, tenant_id)).year
     statement = insert(NumberSequence).values(tenant_id=tenant_id, key=f"{key}:{year}", value=1)
     value = (
         await session.execute(
@@ -115,7 +116,7 @@ async def _expense_base(
         tenant = await _tenant(session, principal.tenant_id)
         amount = data.get("amount", existing.amount if existing else ZERO)
         currency = data.get("currency", existing.currency if existing else tenant.base_currency)
-        day = data.get("spent_on", existing.spent_on if existing else date.today())
+        day = data.get("spent_on", existing.spent_on if existing else tenant_today(tenant.timezone))
         base, rate, _ = await fx.convert(
             session, principal.tenant_id, amount, currency, tenant.base_currency, day
         )
@@ -171,7 +172,7 @@ async def _invoice_defaults(
     data["currency"] = data.get("currency") or tenant.base_currency
     if not data.get("amount") or data["amount"] <= 0:
         raise ValidationFailed("finance.invoice_amount")
-    data["issue_date"] = data.get("issue_date") or date.today()
+    data["issue_date"] = data.get("issue_date") or tenant_today(tenant.timezone)
     if data.get("due_date") is None:
         term = await credit_term(session, principal.tenant_id, data.get("contact_id"))
         data["due_date"] = data["issue_date"] + timedelta(days=term)
@@ -505,8 +506,8 @@ async def debtors(
     contact_id: UUID | None = None,
 ) -> list[DebtRow]:
     """Qarzdorlar: yutilgan bitimlar bo'yicha to'lanmagan qoldiq, muddat bo'yicha guruhlar."""
-    today = today or date.today()
     tenant = await _tenant(session, tenant_id)
+    today = today or tenant_today(tenant.timezone)
     query = (
         select(Deal, Contact.full_name)
         .join(Contact, Contact.id == Deal.contact_id)
@@ -620,8 +621,9 @@ async def credit_guard(session: AsyncSession, deal: Deal) -> None:
     ):
         raise Conflict("credit.overdue", details={"overdue": str(current.overdue_base)})
     if limit is not None:
+        today = tenant_today(tenant.timezone)
         unpaid_limit_cur, _, _ = await fx.convert(
-            session, deal.tenant_id, unpaid, deal.currency, limit.currency, date.today()
+            session, deal.tenant_id, unpaid, deal.currency, limit.currency, today
         )
         outstanding = ZERO
         if current is not None:
@@ -631,7 +633,7 @@ async def credit_guard(session: AsyncSession, deal: Deal) -> None:
                 current.outstanding_base,
                 tenant.base_currency,
                 limit.currency,
-                date.today(),
+                today,
             )
         if outstanding + unpaid_limit_cur > limit.limit_amount:
             raise Conflict(
@@ -726,7 +728,7 @@ async def schedule_reminders(
     from platform_core.models.inbox import Conversation
     from platform_core.services import inbox
 
-    today = today or date.today()
+    today = today or await tenant_today_for(session, tenant_id)
     invoices = (
         await session.scalars(
             select(Invoice).where(

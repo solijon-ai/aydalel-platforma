@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from datetime import date, timedelta
+from datetime import timedelta
 from decimal import Decimal
 from types import SimpleNamespace
 from typing import Any
@@ -17,6 +17,7 @@ from platform_core.db.session import db_context
 from platform_core.models.ads import AdSpendDaily, Consent, ConversionEvent, Touchpoint
 from platform_core.models.crm import Contact, Deal, LeadSource
 from platform_core.services import outbox
+from platform_core.timeutil import DEFAULT_TIMEZONE, tenant_today
 from platform_workers import handlers
 from tests.conftest import FakeHttp
 from tests.helpers import API, Company, add_staff, login_owner, make_company
@@ -268,7 +269,7 @@ async def test_meta_ads_sync_and_conversions_api(
         },
     )
     assert account.status_code == 201
-    today = date.today()
+    today = tenant_today(DEFAULT_TIMEZONE)  # sync_ads oynasi tenant zonasida
     fake_http.on(
         "/insights",
         {

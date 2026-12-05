@@ -9,7 +9,6 @@ o'yin tenant sozlamasida. Usta partner_bot'da balans va reytingini ko'radi.
 from __future__ import annotations
 
 import secrets as pysecrets
-from datetime import date
 from decimal import ROUND_FLOOR, Decimal
 from typing import Any
 from uuid import UUID
@@ -30,6 +29,7 @@ from platform_core.money import ZERO, q2
 from platform_core.rbac import Principal
 from platform_core.schemas.marketing import PartnerIn, ReferralIn
 from platform_core.services import audit, deals, fx, outbox, settings
+from platform_core.timeutil import tenant_today, tenant_today_for
 
 _PREFIX = {
     "master": "U",
@@ -321,8 +321,9 @@ async def payout(
     if category is not None:
         tenant = await session.get(Tenant, principal.tenant_id)
         assert tenant is not None  # noqa: S101
+        today = tenant_today(tenant.timezone)
         base, rate, _ = await fx.convert(
-            session, tenant.id, amount, partner.currency, tenant.base_currency, date.today()
+            session, tenant.id, amount, partner.currency, tenant.base_currency, today
         )
         session.add(
             Expense(
@@ -332,7 +333,7 @@ async def payout(
                 currency=partner.currency,
                 fx_rate=rate,
                 amount_base=base,
-                spent_on=date.today(),
+                spent_on=today,
                 vendor=partner.code,
                 method=method,
                 note=note,
@@ -440,7 +441,8 @@ async def referred_clients(session: AsyncSession, partner: Partner) -> list[dict
 
 async def reset_year(session: AsyncSession, tenant_id: UUID) -> int:
     """Yangi yil: yillik o'yin ballari nolga (umumiy balans saqlanadi). Worker, 1-yanvar."""
-    if date.today().strftime("%m-%d") != "01-01":
+    # 1-yanvar tenant zonasida (Toshkentda yil UTC'dan 5 soat oldin boshlanadi).
+    if (await tenant_today_for(session, tenant_id)).strftime("%m-%d") != "01-01":
         return 0
     result = await session.execute(
         update(Partner)

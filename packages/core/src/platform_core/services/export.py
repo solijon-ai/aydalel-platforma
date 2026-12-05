@@ -9,7 +9,7 @@ import hashlib
 import html
 import math
 import secrets as pysecrets
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from typing import Any
 from uuid import UUID
@@ -36,6 +36,7 @@ from platform_core.rbac import Principal
 from platform_core.schemas.finance import StoneCalcIn
 from platform_core.schemas.radar import EmailSequenceIn, SampleIn, ShipmentIn
 from platform_core.services import audit, catalog, deals, finance, notifications, outbox, settings
+from platform_core.timeutil import tenant_today, tenant_today_for
 
 
 async def _shipment_defaults(
@@ -297,7 +298,7 @@ async def generate_document(
         "weight_kg": str(shipment.weight_kg) if shipment.weight_kg is not None else None,
         "area_m2": str(shipment.area_m2) if shipment.area_m2 is not None else None,
         "certificates": list(config.get("certificates") or []),
-        "issued_on": date.today().isoformat(),
+        "issued_on": tenant_today(tenant.timezone if tenant else None).isoformat(),
     }
     document = ExportDocument(
         tenant_id=principal.tenant_id,
@@ -366,7 +367,7 @@ td,th{{border:1px solid #bbb;padding:6px}}.r{{text-align:right}}@media print{{bu
 
 async def fx_receipt_control(session: AsyncSession, tenant_id: UUID) -> int:
     """Valyuta tushumi muddati: 7 kun qolganda va muddat o'tganda — buxgalter va egaga."""
-    today = date.today()
+    today = await tenant_today_for(session, tenant_id)
     shipments = (
         await session.scalars(
             select(ExportShipment).where(

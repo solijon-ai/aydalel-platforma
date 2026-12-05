@@ -48,6 +48,7 @@ from platform_core.services import (
     outbox,
     tasks,
 )
+from platform_core.timeutil import tenant_today_for
 
 
 async def ensure_content_source(session: AsyncSession, item: ContentItem) -> UUID:
@@ -481,7 +482,7 @@ async def upsert_media(
     session: AsyncSession, tenant_id: UUID, account_ref: str, media: list[Any]
 ) -> int:
     """Ulagichdan kelgan postlar: yangisi kontent rejasiga tushadi, bugungi statistika yangilanadi."""
-    today = date.today()
+    today = await tenant_today_for(session, tenant_id)
     count = 0
     for item in media:
         content = await session.scalar(

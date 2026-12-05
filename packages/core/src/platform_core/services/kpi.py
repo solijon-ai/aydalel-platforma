@@ -28,6 +28,7 @@ from platform_core.money import ZERO, q2
 from platform_core.rbac import Principal, Scope
 from platform_core.schemas.sales import BonusIn, CompensationIn, KpiMeOut, KpiPlanIn
 from platform_core.services import notifications, settings
+from platform_core.timeutil import tenant_today
 
 METRICS = ("leads", "contracts", "quantity", "revenue", "profit", "visits", "calls")
 _VISIBLE_TO_STAFF = ("leads", "contracts", "quantity", "revenue", "visits", "calls")
@@ -338,7 +339,7 @@ async def calculate_bonuses(session: AsyncSession, principal: Principal, period:
     if tenant is None:
         raise NotFound()
     period = period.replace(day=1)
-    if period > date.today():
+    if period > tenant_today(tenant.timezone):
         raise ValidationFailed("kpi.future_period")
     all_facts = await facts(session, tenant, period, None)
     count = 0

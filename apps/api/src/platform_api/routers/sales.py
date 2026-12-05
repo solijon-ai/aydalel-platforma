@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
-from datetime import date, datetime
+from datetime import date
 from decimal import Decimal
 from typing import Annotated, Any
 from uuid import UUID
@@ -160,7 +160,3 @@ async def telephony_webhook(
         call = await telephony.ingest(session, integration, event)
         await integrations.record_success(session, integration)
         return {"ok": True, "call_id": str(call.id)}
-
-
-def _now() -> datetime:
-    return datetime.now()

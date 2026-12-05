@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from typing import Any
 from uuid import uuid4
@@ -17,6 +17,7 @@ from platform_core.db.session import db_context
 from platform_core.models.crm import Deal, Notification, Task
 from platform_core.models.sales import Visit
 from platform_core.services import sales_method
+from platform_core.timeutil import DEFAULT_TIMEZONE, tenant_today
 from tests.helpers import API, add_staff, login_owner, login_staff, make_company
 
 
@@ -176,7 +177,9 @@ async def test_speed_to_lead_alerts_owner_then_head(client: httpx.AsyncClient) -
 async def test_kpi_me_plan_fact_forecast_and_bonus(client_factory: Any) -> None:
     company = await make_company()
     manager, manager_email = await add_staff(company, ["manager"])
-    period = date.today().replace(day=1)
+    # Server KPI davrini tenant zonasida (Toshkent) oladi — test ham shu sanadan.
+    today = tenant_today(DEFAULT_TIMEZONE)
+    period = today.replace(day=1)
     async with client_factory() as client:
         owner, _ = await login_owner(client, company)
         for metric, target in (("revenue", "2000"), ("contracts", "4")):
@@ -184,7 +187,7 @@ async def test_kpi_me_plan_fact_forecast_and_bonus(client_factory: Any) -> None:
                 f"{API}/kpi-plans",
                 headers=owner,
                 json={
-                    "period": date.today().isoformat(),
+                    "period": today.isoformat(),
                     "membership_id": str(manager.id),
                     "metric": metric,
                     "target": target,
@@ -367,7 +370,9 @@ async def test_offline_visit_is_idempotent_and_updates_site_object(client_factor
         tasks = await _items(client, "tasks?kind=follow_up", headers)
         assert [t["title"] for t in tasks] == ["Smeta yuborish"]
         route = await client.get(
-            f"{API}/visits/route", headers=headers, params={"day": date.today().isoformat()}
+            f"{API}/visits/route",
+            headers=headers,
+            params={"day": tenant_today(DEFAULT_TIMEZONE).isoformat()},
         )
         assert route.status_code == 200 and route.json()[0]["name"] == "Yangi uy, Karmana"
     async with client_factory() as client:

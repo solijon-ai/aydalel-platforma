@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import html
 from dataclasses import dataclass
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from typing import Any
 from uuid import UUID
@@ -29,6 +29,7 @@ from platform_core.money import q2
 from platform_core.rbac import Principal
 from platform_core.schemas.finance import ContractIn, QuoteIn
 from platform_core.services import audit, deals, finance, outbox, settings
+from platform_core.timeutil import tenant_today_for
 
 QUOTES = resources.register(
     resources.ResourceSpec(
@@ -105,6 +106,7 @@ async def create_quote(
     items = await deals.list_items(session, principal, deal.id)
     if not items:
         raise Conflict("documents.no_items")
+    today = await tenant_today_for(session, principal.tenant_id)
     quote = Quote(
         tenant_id=principal.tenant_id,
         number=await finance.next_number(session, principal.tenant_id, "quote", "QT"),
@@ -125,7 +127,7 @@ async def create_quote(
         gross_amount=deal.gross_amount,
         discount_amount=deal.discount_amount,
         total=deal.amount,
-        valid_until=date.today() + timedelta(days=valid_days),
+        valid_until=today + timedelta(days=valid_days),
         offer_codes=offer_codes or deal.offer_codes,
         lang=lang,
         note=note,

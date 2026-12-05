@@ -29,6 +29,7 @@ from platform_core.models.inbox import Conversation
 from platform_core.money import ZERO, q2, ratio
 from platform_core.rbac import Principal
 from platform_core.services import inbox, outbox, settings, tasks
+from platform_core.timeutil import local_date, tenant_today
 
 
 async def recompute_contact(
@@ -146,7 +147,7 @@ async def run(session: AsyncSession, tenant_id: UUID, *, today: date | None = No
     if tenant is None or "retention" not in tenant.enabled_modules:
         return 0
     config = await settings.get_settings_for(session, tenant_id)
-    today = today or date.today()
+    today = today or tenant_today(tenant.timezone)
     buyers = (
         await session.scalars(
             select(Contact).where(
@@ -381,11 +382,11 @@ async def metrics(session: AsyncSession, principal: Principal, months: int = 6) 
     for contact_id, won_at in won:
         if won_at is None or contact_id is None:
             continue
-        day = won_at.date()
+        day = local_date(won_at, tenant.timezone)
         if contact_id not in first or day < first[contact_id]:
             first[contact_id] = day
         active_months.setdefault(contact_id, set()).add(day.strftime("%Y-%m"))
-    today = date.today()
+    today = tenant_today(tenant.timezone)
     cohorts = []
     for offset in range(months, 0, -1):
         month = (today.replace(day=1) - timedelta(days=30 * offset)).replace(day=1)

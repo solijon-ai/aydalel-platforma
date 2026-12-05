@@ -16,9 +16,15 @@ from platform_core.db.session import db_context
 from platform_core.models.crm import Deal, Notification, Task
 from platform_core.models.finance import FxRate, Invoice, Payment, StockBatch
 from platform_core.services import dashboard, finance, gateways
+from platform_core.timeutil import DEFAULT_TIMEZONE, tenant_today
 from platform_workers import handlers
 from tests.conftest import FakeHttp
 from tests.helpers import API, Company, add_staff, login_owner, login_staff, make_company
+
+
+def _today() -> date:
+    """Server biznes sanasi tenant zonasida (Toshkent) — testlar ham shu sanadan."""
+    return tenant_today(DEFAULT_TIMEZONE)
 
 
 async def _items(client: httpx.AsyncClient, path: str, headers: dict[str, str]) -> list[Any]:
@@ -33,7 +39,7 @@ async def _rate(company: Company, currency: str, rate: str, day: date | None = N
             FxRate(
                 tenant_id=company.tenant_id,
                 currency=currency,
-                day=day or date.today() - timedelta(days=1),
+                day=day or _today() - timedelta(days=1),
                 rate=Decimal(rate),
                 source="manual",
             )
@@ -108,7 +114,7 @@ async def test_payment_in_uzs_converted_with_fixed_rate_and_allocated(
     assert refreshed["paid_amount"] == "500.00"
 
     # Kurs keyin o'zgarsa ham to'lov yozuvi o'zgarmaydi.
-    await _rate(company, "USD", "13000", date.today())
+    await _rate(company, "USD", "13000", _today())
     again = (await client.get(f"{API}/payments/{payment['id']}", headers=owner)).json()
     assert again["amount_base"] == "500.00"
 
@@ -154,7 +160,7 @@ async def test_expenses_and_invoices(client: httpx.AsyncClient) -> None:
             "category_code": "ads",
             "amount": "1250000",
             "currency": "UZS",
-            "spent_on": date.today().isoformat(),
+            "spent_on": _today().isoformat(),
         },
     )
     assert expense.status_code == 201, expense.text
@@ -166,7 +172,7 @@ async def test_expenses_and_invoices(client: httpx.AsyncClient) -> None:
             "category_code": "nope",
             "amount": "1",
             "currency": "USD",
-            "spent_on": date.today().isoformat(),
+            "spent_on": _today().isoformat(),
         },
     )
     assert unknown.json()["error"]["code"] == "finance.unknown_category"
@@ -176,7 +182,7 @@ async def test_expenses_and_invoices(client: httpx.AsyncClient) -> None:
     assert invoice.status_code == 201, invoice.text
     data = invoice.json()
     assert data["number"].startswith("INV-") and data["amount"] == "800.00"
-    assert data["due_date"] == (date.today() + timedelta(days=30)).isoformat()
+    assert data["due_date"] == (_today() + timedelta(days=30)).isoformat()
     second = (
         await client.post(f"{API}/invoices", headers=owner, json={"deal_id": deal["id"]})
     ).json()
@@ -443,8 +449,8 @@ async def _invoice_uzs(company: Company, amount: str) -> Invoice:
             number=number,
             amount=Decimal(amount),
             currency="UZS",
-            issue_date=date.today(),
-            due_date=date.today(),
+            issue_date=_today(),
+            due_date=_today(),
         )
         session.add(invoice)
         await session.flush()
@@ -609,7 +615,7 @@ async def test_director_dashboard_and_daily_report(client_factory: Any) -> None:
             headers=owner,
             json={
                 "campaign_id": campaign["id"],
-                "day": date.today().isoformat(),
+                "day": _today().isoformat(),
                 "spend": "100",
                 "currency": "USD",
             },
@@ -639,7 +645,7 @@ async def test_director_dashboard_and_daily_report(client_factory: Any) -> None:
         assert data["totals"]["revenue"] == "1000.00"
         assert data["cash_in"] == "400.00" and data["ad_spend"] == "100.00"
         # Ixtiyoriy davr hisobotida sof pul oqimi: kirim − qaytarilgan − xarajat − reklama
-        today = date.today()
+        today = _today()
         report = (
             await client.get(
                 f"{API}/analytics/report",
@@ -687,7 +693,7 @@ async def test_payment_reminders_create_tasks(client: httpx.AsyncClient) -> None
             headers=owner,
             json={
                 "deal_id": deal["id"],
-                "due_date": (date.today() + timedelta(days=3)).isoformat(),
+                "due_date": (_today() + timedelta(days=3)).isoformat(),
             },
         )
     ).json()

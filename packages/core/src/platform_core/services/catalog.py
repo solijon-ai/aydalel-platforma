@@ -37,6 +37,7 @@ from platform_core.schemas.crm import (
     UnitIn,
 )
 from platform_core.services import approvals, audit, outbox, settings
+from platform_core.timeutil import tenant_today_for
 
 
 async def _check_options(
@@ -321,8 +322,15 @@ async def price_for(
 
 
 async def latest_cost(
-    session: AsyncSession, tenant_id: UUID, product_id: UUID, currency: str
+    session: AsyncSession,
+    tenant_id: UUID,
+    product_id: UUID,
+    currency: str,
+    *,
+    today: date | None = None,
 ) -> Decimal | None:
+    """Tenant bugungi sanasida amaldagi tannarx (`today` — tsiklda zonani qayta o'qimaslik uchun)."""
+    today = today or await tenant_today_for(session, tenant_id)
     cost: Decimal | None = await session.scalar(
         select(ProductCost.cost_price)
         .where(
@@ -330,7 +338,7 @@ async def latest_cost(
             ProductCost.product_id == product_id,
             ProductCost.currency == currency,
             ProductCost.deleted_at.is_(None),
-            ProductCost.valid_from <= date.today(),
+            ProductCost.valid_from <= today,
         )
         .order_by(ProductCost.valid_from.desc(), ProductCost.id.desc())
         .limit(1)

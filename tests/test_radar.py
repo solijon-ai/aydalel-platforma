@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import json
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal
 from email.message import EmailMessage
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import httpx
 from sqlalchemy import select
@@ -20,9 +21,15 @@ from platform_core.models.crm import Contact, Notification, Task
 from platform_core.models.radar import Opportunity, SequenceEnrollment, Tender
 from platform_core.schemas.radar import AwardItem, TenderItem
 from platform_core.services import outbox, radar
+from platform_core.timeutil import DEFAULT_TIMEZONE, tenant_today
 from platform_workers import handlers
 from tests.conftest import FakeHttp
 from tests.helpers import API, Company, add_staff, login_owner, make_company
+
+
+def _today() -> date:
+    """Server biznes sanasi tenant zonasida (Toshkent) — testlar ham shu sanadan."""
+    return tenant_today(DEFAULT_TIMEZONE)
 
 
 async def _items(client: httpx.AsyncClient, path: str, headers: dict[str, str]) -> list[Any]:
@@ -439,7 +446,10 @@ async def test_tender_reminders_and_event_leads(client: httpx.AsyncClient) -> No
     async with db_context(tenant_id=company.tenant_id) as session:
         stored = await session.get(Tender, tender["id"])
         assert stored is not None
-        stored.deadline_at = datetime.now(UTC) + timedelta(days=3, hours=2)
+        # Muddat — tenant zonasida 3 kun keyin tushda: kun farqi soatga bog'liq emas.
+        stored.deadline_at = datetime.combine(
+            _today() + timedelta(days=3), time(12), ZoneInfo(DEFAULT_TIMEZONE)
+        )
     async with db_context(tenant_id=company.tenant_id) as session:
         assert await radar.reminders(session, company.tenant_id) == 1
         assert await radar.reminders(session, company.tenant_id) == 0
@@ -450,7 +460,7 @@ async def test_tender_reminders_and_event_leads(client: httpx.AsyncClient) -> No
             "name": "Marmomac 2027",
             "city": "Verona",
             "country": "IT",
-            "starts_on": (date.today() + timedelta(days=90)).isoformat(),
+            "starts_on": (_today() + timedelta(days=90)).isoformat(),
         },
     )
     assert event.status_code == 201 and event.json()["source_id"]
@@ -513,11 +523,11 @@ async def test_export_price_documents_and_fx_control(client: httpx.AsyncClient) 
             "deal_id": deal["id"],
             "destination_country": "TR",
             "incoterm": "CIF",
-            "etd": (date.today() - timedelta(days=173)).isoformat(),
+            "etd": (_today() - timedelta(days=173)).isoformat(),
         },
     )
     assert shipment.status_code == 201, shipment.text
-    assert shipment.json()["fx_due_date"] == (date.today() + timedelta(days=7)).isoformat()
+    assert shipment.json()["fx_due_date"] == (_today() + timedelta(days=7)).isoformat()
     doc = await client.post(
         f"{API}/export-shipments/{shipment.json()['id']}/documents",
         headers=owner,

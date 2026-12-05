@@ -11,7 +11,7 @@ from __future__ import annotations
 import importlib
 import pkgutil
 import re
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -36,6 +36,7 @@ from platform_core.models.crm import (
 from platform_core.models.finance import FxRate, Payment
 from platform_core.rbac import Principal
 from platform_core.services import catalog, dashboard, deals, finance
+from platform_core.timeutil import tenant_today
 
 # Nisbiy sana: "+7d", "-3d", "+7d@10:00"
 _RELATIVE = re.compile(r"^([+-]\d+)d(?:@(\d{2}:\d{2}))?$")
@@ -91,7 +92,7 @@ class _Loader:
         if isinstance(value, str):
             match = _RELATIVE.match(value)
             if match:
-                day = date.today() + timedelta(days=int(match.group(1)))
+                day = self.today + timedelta(days=int(match.group(1)))
                 if match.group(2):
                     hour, minute = (int(x) for x in match.group(2).split(":"))
                     return datetime(
@@ -453,6 +454,8 @@ async def load(session: AsyncSession, principal: Principal, template_key: str) -
     if tenant is None:
         raise RuntimeError("demo: tenant topilmadi")
     loader.base_currency = tenant.base_currency
+    # "Bugun" — tenant zonasida (UTC kuni emas), nisbiy sanalar shundan hisoblanadi.
+    loader.today = tenant_today(tenant.timezone, now=loader.now)
     loader.default_price_list = str(data.pop("default_price_list", "") or "") or str(
         await session.scalar(
             select(PriceList.code).where(

@@ -11,7 +11,7 @@ Oddiy filtrdan farqi (majburiy):
 from __future__ import annotations
 
 import re
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal, InvalidOperation
 from typing import Any
 from uuid import UUID
@@ -60,6 +60,7 @@ from platform_core.services import (
     tasks,
     template_data,
 )
+from platform_core.timeutil import local_date, tenant_timezone, tenant_today, tenant_today_for
 
 SOURCES = resources.register(
     resources.ResourceSpec(
@@ -293,7 +294,9 @@ async def estimate(
         return {"product_id": None, "quantity": str(quantity) if quantity else None}
     product = best[1]
     price = await catalog.price_for(session, tenant.id, product.id, tenant.base_currency)
-    cost = await catalog.latest_cost(session, tenant.id, product.id, tenant.base_currency)
+    cost = await catalog.latest_cost(
+        session, tenant.id, product.id, tenant.base_currency, today=tenant_today(tenant.timezone)
+    )
     stock = await session.scalar(
         select(func.coalesce(func.sum(StockBatch.quantity - StockBatch.reserved), 0)).where(
             StockBatch.tenant_id == tenant.id,
@@ -616,6 +619,9 @@ async def reminders(session: AsyncSession, tenant_id: UUID) -> int:
     """Muddatdan 3 va 1 kun oldin eslatma; muddati o'tgan yangi lotlar — "expired"."""
     days = [int(d) for d in await settings.get_value(session, tenant_id, "tender_reminder_days")]
     now = datetime.now(UTC)
+    # Kunlar farqi tenant zonasidagi kalendar kunlari bo'yicha (UTC kuni emas).
+    tz_name = await tenant_timezone(session, tenant_id)
+    today = tenant_today(tz_name, now=now)
     sent = 0
     expired = (
         await session.scalars(
@@ -638,7 +644,7 @@ async def reminders(session: AsyncSession, tenant_id: UUID) -> int:
     ).all()
     for tender in active:
         assert tender.deadline_at is not None  # noqa: S101
-        left = (tender.deadline_at.date() - now.date()).days
+        left = (local_date(tender.deadline_at, tz_name) - today).days
         if left not in days:
             continue
         created = await tasks.create_auto_task(
@@ -821,7 +827,7 @@ def due(source: TenderSource) -> bool:
 async def event_reminders(session: AsyncSession, tenant_id: UUID) -> int:
     """Ko'rgazmalar: 90/60/30 kun oldin, ro'yxatdan o'tish va kompensatsiya muddatlari."""
     days = [int(d) for d in await settings.get_value(session, tenant_id, "event_reminder_days")]
-    today = date.today()
+    today = await tenant_today_for(session, tenant_id)
     events = (
         await session.scalars(
             select(Event).where(
