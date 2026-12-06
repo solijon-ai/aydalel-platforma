@@ -79,3 +79,13 @@ Scroll bilan boshqariladigan film — 4 ta AI video klip, Google Flow (Veo 3.1 L
 kadrga ulanib, 10 kadr/s WebP ketma-ketlikka ajratilgan (1280 px kenglikda):
 sayqallangan granit ustida suv → tosh zavodi va olmos arra → granit hovli → oqshomdagi uy.
 Kadrlar sun'iy intellekt bilan yaratilgan; ular kompaniyaning haqiqiy zavodi yoki obyekti emas.
+
+## "Xona to'ladi" filmi (`film/room-bedroom/`) — sinov sahifasi `/{til}/rooms/bedroom`
+
+Bo'sh beton xona → granit pol yotqiziladi, devorlar va arka tugaydi → gilam, karavot, tumbalar,
+kreslo, pardalar va qandil o'z joyiga tushadi. 3 ta kalit kadr Gemini'da (bitta kamera burchagi,
+16:9; `marketing/reels/keyframes/r1-bedroom-*.jpg`), video Google Flow (Veo 3.1 Lite, 2 × 8 s,
+720p, birinchi va oxirgi kadr orqali) bilan (2026-12-06), ffmpeg bilan chokisiz ulanib,
+`film-frames.ps1 -NoGrade` bilan 12 kadr/s WebP ketma-ketlikka ajratilgan (960 va 1280 px,
+190 kadr). Kadrlar sun'iy intellekt bilan yaratilgan; ular kompaniyaning haqiqiy xonasi, mebeli
+yoki obyekti emas.

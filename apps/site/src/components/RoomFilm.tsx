@@ -1,0 +1,252 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+
+import { ScrollFilm } from "@/components/home/ScrollFilm";
+import { scenePoint, type RoomScene } from "@/lib/scenes";
+
+/**
+ * "Xona to'ladi": bo'sh xona scroll bilan tayyor bo'ladi, oxirida buyumlar ustida narx nuqtalari.
+ * Nuqta bosilsa — pastdan karta (nom, narx, "Narxini so'rash"). Film tugagach — butun xona narxi
+ * va bo'lib to'lash. Narxlar serverda jonli API'dan olinadi (bu yerda faqat ko'rsatish).
+ */
+
+export interface RoomItem {
+  sku: string;
+  name: string;
+  /** Formatlangan narx ("320 $", "28 $ / m²"); narx yo'q bo'lsa — `null`. */
+  price: string | null;
+  x: number;
+  y: number;
+}
+
+export interface RoomFilmLabels {
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  stageLabel: string;
+  stages: { title: string; text: string }[];
+  hint: string;
+  itemCta: string;
+  onRequest: string;
+  totalTitle: string;
+  /** Masalan: "{total} — yoki oyiga {monthly} dan, {months} oy". */
+  totalLine: string | null;
+  roomCta: string;
+  close: string;
+  stillAlt: string;
+}
+
+export interface RoomFilmProps {
+  scene: RoomScene;
+  items: RoomItem[];
+  labels: RoomFilmLabels;
+  /** "Narxini so'rash" havolasi (forma). */
+  requestHref: string;
+}
+
+const TRACK_SVH = 600;
+export function RoomFilm({ scene, items, labels, requestHref }: RoomFilmProps) {
+  const [revealed, setRevealed] = useState(false);
+  const [open, setOpen] = useState<string | null>(null);
+  const [box, setBox] = useState<{ w: number; h: number } | null>(null);
+  const overlayRef = useRef<HTMLDivElement>(null);
+
+  const onProgress = useCallback(
+    (progress: number) => {
+      const done = progress >= scene.revealAt;
+      setRevealed(done);
+      // Film orqaga aylantirilsa — ochiq karta yopiladi
+      if (!done) setOpen(null);
+    },
+    [scene.revealAt],
+  );
+
+  useEffect(() => {
+    const el = overlayRef.current;
+    if (!el) return;
+    const measure = () => setBox({ w: el.clientWidth, h: el.clientHeight });
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  const active = items.find((i) => i.sku === open) ?? null;
+  const count = String(labels.stages.length).padStart(2, "0");
+
+  return (
+    <ScrollFilm
+      clips={scene.clips}
+      widths={scene.widths}
+      poster={scene.poster}
+      priority
+      focusX={scene.focusX}
+      timeline={scene.timeline}
+      onProgress={onProgress}
+    >
+      <div
+        className="relative text-white [text-shadow:0_2px_18px_rgb(0_0_0/0.45)]"
+        style={{ height: `${TRACK_SVH}svh` }}
+        data-film-track
+      >
+        <header
+          style={{ "--p": scene.intro } as CSSProperties}
+          className="film-chapter inset-x-0 mx-auto max-w-6xl px-4 sm:px-6"
+        >
+          <p className="eyebrow text-accent-light">{labels.eyebrow}</p>
+          <h1 className="display max-w-xl text-5xl text-white sm:text-6xl">{labels.title}</h1>
+          <p className="mt-5 max-w-md text-lg leading-relaxed text-white/80">{labels.subtitle}</p>
+          <p className="sr-only">{labels.stillAlt}</p>
+        </header>
+        <ol>
+          {labels.stages.map((stage, i) => (
+            <li
+              key={stage.title}
+              style={{ "--p": scene.chapters[i] ?? 0.5 } as CSSProperties}
+              className="film-chapter inset-x-0 mx-auto max-w-6xl px-4 sm:px-6"
+            >
+              <div className="max-w-sm rounded-2xl bg-ink/40 p-5 backdrop-blur-sm sm:p-6">
+                <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.24em] text-accent-light">
+                  <span className="font-serif text-2xl tracking-normal text-white/90">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <span className="h-px w-10 bg-accent-light/60" />
+                  {labels.stageLabel} {String(i + 1).padStart(2, "0")} / {count}
+                </p>
+                <h2 className="display mt-3 text-4xl text-white sm:text-6xl">{stage.title}</h2>
+                <p className="mt-3 text-base leading-relaxed text-white/80 sm:text-lg">
+                  {stage.text}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
+
+        {/* Narx nuqtalari — kanvas bilan bir xil yopishqoq qatlamda */}
+        <div
+          ref={overlayRef}
+          className="pointer-events-none sticky top-16 z-20 h-[calc(100svh-4rem)] overflow-hidden"
+          aria-hidden={!revealed}
+        >
+          {box
+            ? items.map((item, i) => {
+                const p = scenePoint(item.x, item.y, scene.aspect, box, scene.focusX);
+                if (!p.visible) return null;
+                const right = p.left > box.w * 0.62;
+                return (
+                  <button
+                    key={item.sku}
+                    type="button"
+                    tabIndex={revealed ? 0 : -1}
+                    onClick={() => setOpen(item.sku)}
+                    aria-label={`${item.name}${item.price ? ` — ${item.price}` : ""}`}
+                    className={`room-dot group absolute flex items-center gap-2 ${
+                      revealed ? "pointer-events-auto opacity-100" : "opacity-0"
+                    } ${right ? "flex-row-reverse" : ""}`}
+                    style={
+                      {
+                        left: p.left,
+                        top: p.top,
+                        "--d": `${i * 90}ms`,
+                        translate: right ? "calc(-100% + 0.75rem) -50%" : "-0.75rem -50%",
+                      } as CSSProperties
+                    }
+                  >
+                    <span className="relative grid size-6 shrink-0 place-items-center">
+                      <span className="absolute inset-0 animate-ping rounded-full bg-white/50" />
+                      <span className="relative size-3.5 rounded-full border-2 border-white bg-accent shadow-lg" />
+                    </span>
+                    <span className="hidden whitespace-nowrap rounded-full bg-ink/80 px-3 py-1.5 text-xs font-semibold text-white shadow-lg backdrop-blur-sm group-hover:bg-ink sm:inline">
+                      {item.name}
+                      {item.price ? (
+                        <span className="text-accent-light"> · {item.price}</span>
+                      ) : null}
+                    </span>
+                  </button>
+                );
+              })
+            : null}
+          <p
+            className={`absolute inset-x-0 bottom-20 text-center sm:bottom-auto sm:top-4 text-xs font-semibold uppercase tracking-[0.2em] text-white/90 transition-opacity duration-500 [text-shadow:0_1px_8px_rgb(0_0_0/0.6)] ${
+              revealed ? "opacity-100" : "opacity-0"
+            }`}
+          >
+            {labels.hint}
+          </p>
+        </div>
+
+        {/* Butun xona: ro'yxat va jami narx — film oxirida */}
+        <section
+          style={{ "--p": scene.summaryAt } as CSSProperties}
+          className="film-chapter pointer-events-none inset-x-0 z-30 mx-auto max-w-6xl px-4 sm:px-6"
+          aria-label={labels.totalTitle}
+        >
+          <div className="pointer-events-auto max-w-sm rounded-2xl bg-[#f7f2ea] p-5 text-[#1e1b17] shadow-2xl sm:p-6">
+            <p className="eyebrow text-[#8a5826]">{labels.totalTitle}</p>
+            <ul className="mt-3 divide-y divide-black/10 text-sm">
+              {items.map((item) => (
+                <li key={item.sku} className="flex items-baseline justify-between gap-4 py-2">
+                  <span>{item.name}</span>
+                  <span className="shrink-0 font-semibold">{item.price ?? labels.onRequest}</span>
+                </li>
+              ))}
+            </ul>
+            {labels.totalLine ? (
+              <p className="mt-3 text-base font-semibold">{labels.totalLine}</p>
+            ) : null}
+            <a
+              href={requestHref}
+              className="mt-4 flex min-h-12 items-center justify-center rounded-full bg-[#8a5826] px-5 font-semibold text-white hover:bg-[#6f451b]"
+            >
+              {labels.roomCta}
+            </a>
+          </div>
+        </section>
+      </div>
+
+      {/* Bitta buyum kartasi (pastdan) */}
+      {active ? (
+        <div
+          role="dialog"
+          aria-modal="false"
+          aria-label={active.name}
+          className="fixed inset-x-0 bottom-0 z-50 mx-auto max-w-md p-3 sm:bottom-6"
+        >
+          <div className="rounded-2xl bg-[#f7f2ea] p-5 text-[#1e1b17] shadow-2xl">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-lg font-semibold">{active.name}</p>
+                <p className="mt-1 text-2xl font-semibold text-[#8a5826]">
+                  {active.price ?? labels.onRequest}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setOpen(null)}
+                className="grid size-11 shrink-0 place-items-center rounded-full bg-black/5 text-xl hover:bg-black/10"
+                aria-label={labels.close}
+              >
+                ×
+              </button>
+            </div>
+            <a
+              href={requestHref}
+              className="mt-4 flex min-h-12 items-center justify-center rounded-full bg-[#1e1b17] px-5 font-semibold text-white hover:bg-black"
+            >
+              {labels.itemCta}
+            </a>
+          </div>
+        </div>
+      ) : null}
+    </ScrollFilm>
+  );
+}

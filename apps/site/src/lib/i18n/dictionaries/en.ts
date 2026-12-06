@@ -170,6 +170,32 @@ const en: Dictionary = {
     subtitle: "Where our products have been used.",
     empty: "Project map coming soon.",
   },
+  room: {
+    metaTitle: "The room you wake up in",
+    metaDescription:
+      "From bare walls to a finished bedroom: granite floor, furniture and prices in one place.",
+    eyebrow: "Bedroom",
+    title: "The room you wake up in",
+    subtitle: "Scroll down — from bare walls to a finished room. Everything from one place.",
+    stageLabel: "Stage",
+    stages: [
+      {
+        title: "Floor and walls",
+        text: "Polished granite floor — from our own quarry and factory.",
+      },
+      { title: "Furniture", text: "Bed, mattress, nightstands — chosen to fit the room." },
+      { title: "Ready", text: "Tap the dots to see what each piece costs." },
+    ],
+    hint: "Tap a dot to see the price",
+    itemCta: "Ask for the price",
+    onRequest: "On request",
+    totalTitle: "In this room",
+    totalLine: "Set: {total} — or from {monthly} a month, {months} months",
+    totalOnly: "Set: {total}",
+    roomCta: "Ask about this room",
+    stillAlt:
+      "Finished bedroom: polished granite floor, bed with a pink headboard, oak nightstands, a round rug and a chandelier.",
+  },
   houses: {
     imageAlt: "A modern modular house built of granite blocks at dusk",
     title: "Lego modular houses",

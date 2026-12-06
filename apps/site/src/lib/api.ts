@@ -182,3 +182,69 @@ export async function catalogLocalesWithOwnName(): Promise<Map<string, Locale[]>
   }
   return result;
 }
+
+/** "Mening mebelim" xonasi/moduli: mahsulotlar narxi bilan va shu xonadagi to'plamlar. */
+export interface FurnitureNodeProduct {
+  sku: string;
+  name: string;
+  price: string | null;
+  currency: string;
+}
+
+export interface FurnitureCollectionCard {
+  code: string;
+  name: string;
+  price_from: string;
+  currency: string;
+  installment: { months: number; monthly_payment: string } | null;
+}
+
+export interface FurnitureNodePage {
+  name: string;
+  products: FurnitureNodeProduct[];
+  collections: FurnitureCollectionCard[];
+}
+
+/** Xona/modul sahifasi; modul o'chirilgan yoki xona yo'q bo'lsa — `null`. */
+export async function getFurnitureNode(
+  lang: Locale,
+  code: string,
+): Promise<FurnitureNodePage | null> {
+  const data = await getJson(
+    `/api/v1/public/${encodeURIComponent(tenantSlug)}/furniture/nodes/${encodeURIComponent(code)}?lang=${lang}&page_size=48`,
+    ["site-furniture"],
+  );
+  if (!data) return null;
+  const raw = asRecord(data);
+  const node = asRecord(raw.node);
+  const products = (Array.isArray(raw.products) ? raw.products : [])
+    .map(asRecord)
+    .filter((p) => typeof p.sku === "string" && p.sku)
+    .map((p) => ({
+      sku: p.sku as string,
+      name: typeof p.name === "string" && p.name ? p.name : (p.sku as string),
+      price: typeof p.price === "string" ? p.price : null,
+      currency: typeof p.currency === "string" ? p.currency : "USD",
+    }));
+  const collections = (Array.isArray(raw.collections) ? raw.collections : [])
+    .map(asRecord)
+    .filter((c) => typeof c.code === "string" && typeof c.price_from === "string")
+    .map((c) => {
+      const plan = asRecord(c.installment);
+      return {
+        code: c.code as string,
+        name: typeof c.name === "string" && c.name ? c.name : (c.code as string),
+        price_from: c.price_from as string,
+        currency: typeof c.currency === "string" ? c.currency : "USD",
+        installment:
+          typeof plan.months === "number" && typeof plan.monthly_payment === "string"
+            ? { months: plan.months, monthly_payment: plan.monthly_payment }
+            : null,
+      };
+    });
+  return {
+    name: typeof node.name === "string" ? node.name : code,
+    products,
+    collections,
+  };
+}

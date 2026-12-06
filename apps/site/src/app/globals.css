@@ -469,3 +469,20 @@ html.lenis body {
     animation: none;
   }
 }
+
+/* "Xona to'ladi": narx nuqtalari film oxirida birin-ketin paydo bo'ladi */
+.room-dot {
+  transition:
+    opacity 0.45s ease var(--d, 0ms),
+    scale 0.45s cubic-bezier(0.2, 0.8, 0.2, 1.2) var(--d, 0ms);
+  scale: 0.6;
+}
+.room-dot.opacity-100 {
+  scale: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .room-dot {
+    transition: opacity 0.2s ease;
+    scale: 1;
+  }
+}

@@ -175,6 +175,29 @@ const uz = {
     subtitle: "Mahsulotlarimiz ishlatilgan obyektlar joylashuvi.",
     empty: "Obyektlar xaritasi tez orada.",
   },
+  room: {
+    metaTitle: "Siz uyg'onadigan xona",
+    metaDescription:
+      "Bo'sh devorlardan tayyor yotoqxonagacha: granit pol, mebel va narxlar bitta joyda.",
+    eyebrow: "Yotoqxona",
+    title: "Siz uyg'onadigan xona",
+    subtitle: "Pastga suring — bo'sh devorlardan tayyor xonagacha. Hammasi bitta joydan.",
+    stageLabel: "Bosqich",
+    stages: [
+      { title: "Pol va devorlar", text: "Sayqallangan granit pol — o'z konimiz va zavodimizdan." },
+      { title: "Mebel", text: "Karavot, matras, tumbalar — xonaga mos tanlanadi." },
+      { title: "Tayyor", text: "Nuqtalarni bosing — har bir buyumning narxi." },
+    ],
+    hint: "Narxini ko'rish uchun nuqtani bosing",
+    itemCta: "Narxini so'rash",
+    onRequest: "So'rov bo'yicha",
+    totalTitle: "Shu xonada",
+    totalLine: "To'plam: {total} — yoki oyiga {monthly} dan, {months} oy",
+    totalOnly: "To'plam: {total}",
+    roomCta: "Shu xonani so'rash",
+    stillAlt:
+      "Tayyor yotoqxona: sayqallangan granit pol, pushti boshli karavot, eman tumbalar, yumaloq gilam va qandil.",
+  },
   houses: {
     imageAlt: "Granit bloklardan qurilgan zamonaviy modulli uy, kechki yoritish",
     title: "Lego modulli uylar",

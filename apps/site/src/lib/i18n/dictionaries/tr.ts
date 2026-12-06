@@ -167,6 +167,32 @@ const tr: Dictionary = {
     subtitle: "Ürünlerimizin kullanıldığı yerler.",
     empty: "Proje haritası yakında.",
   },
+  room: {
+    metaTitle: "Uyandığınız oda",
+    metaDescription:
+      "Çıplak duvarlardan hazır yatak odasına: granit zemin, mobilya ve fiyatlar tek yerde.",
+    eyebrow: "Yatak odası",
+    title: "Uyandığınız oda",
+    subtitle: "Aşağı kaydırın — çıplak duvarlardan hazır odaya. Her şey tek yerden.",
+    stageLabel: "Aşama",
+    stages: [
+      {
+        title: "Zemin ve duvarlar",
+        text: "Cilalı granit zemin — kendi ocağımızdan ve fabrikamızdan.",
+      },
+      { title: "Mobilya", text: "Yatak, şilte, komodinler — odaya göre seçilir." },
+      { title: "Hazır", text: "Noktalara dokunun — her parçanın fiyatı." },
+    ],
+    hint: "Fiyatı görmek için noktaya dokunun",
+    itemCta: "Fiyat sor",
+    onRequest: "Talep üzerine",
+    totalTitle: "Bu odada",
+    totalLine: "Set: {total} — veya ayda {monthly} itibaren, {months} ay",
+    totalOnly: "Set: {total}",
+    roomCta: "Bu odayı sor",
+    stillAlt:
+      "Hazır yatak odası: cilalı granit zemin, pembe başlıklı yatak, meşe komodinler, yuvarlak halı ve avize.",
+  },
   houses: {
     imageAlt: "Akşam ışığında granit bloklardan yapılmış modern modüler ev",
     title: "Lego modüler evler",
