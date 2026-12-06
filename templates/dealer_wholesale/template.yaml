@@ -39,6 +39,8 @@ settings:
     granite: { uz: Granit plitka, ru: Гранитная плитка, en: Granite tiles, tr: Granit plaka, zh: 花岗岩板 }
     paving: { uz: Bruschatka, ru: Брусчатка, en: Paving stones, tr: Parke taşı, zh: 花岗岩铺路石 }
     curb: { uz: Bordyur, ru: Бордюр, en: Curbs, tr: Bordür taşı, zh: 路缘石 }
+    steps: { uz: Zinapoya, ru: Ступени, en: Stair treads, tr: Basamak, zh: 台阶石 }
+    strip: { uz: Polosa, ru: Полоса, en: Strips, tr: Şerit, zh: 条石 }
     blocks: { uz: Bloklar, ru: Блоки, en: Blocks, tr: Bloklar, zh: 砌块 }
     house: { uz: Modulli uylar, ru: Модульные дома, en: Modular houses, tr: Modüler evler, zh: 模块化房屋 }
   max_discount_pct: 10
@@ -225,7 +227,7 @@ seed:
 
   price_lists:
     - { code: cash_usd, name: { uz: Naqd (USD), ru: Наличные (USD), en: Cash (USD) }, currency: USD, is_public: true, is_default: true, position: 0 }
-    - { code: transfer_uzs, name: { uz: O'tkazma (UZS), ru: Перечисление (UZS), en: Bank transfer (UZS) }, currency: UZS, position: 1 }
+    - { code: transfer_uzs, name: { uz: O'tkazma (UZS), ru: Перечисление (UZS), en: Bank transfer (UZS) }, currency: UZS, is_public: true, position: 1 }
     - { code: wholesale, name: { uz: Ulgurji, ru: Оптовая, en: Wholesale }, currency: USD, position: 2 }
     - { code: export, name: { uz: Eksport, ru: Экспорт, en: Export }, currency: USD, position: 3 }
 

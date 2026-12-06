@@ -9,70 +9,243 @@ fx_rates:
   - {currency: USD, rate: "12750.00"}
 
 products:
-  - sku: KS-3-P
-    name: {uz: "Ko'k saroy granit, 3 sm, silliqlangan", ru: "Гранит Кок сарой, 3 см, полированный", en: "Kok Saroy granite, 3 cm, polished"}
+  # Haqiqiy katalog va narxlar: "Прайс 11.11.2026" (naqd USD) va vibropress narx ro'yxati
+  # (so'm, QQS bilan). Narx — "...dan" (eng arzon o'lcham). Tannarx va qoldiq berilmagan.
+  # Manba bitta: docs/katalog/ (import fayllari bilan bir xil).
+  - sku: KS-A-P-18
+    name: {uz: "Ko'k saroy A granit plitka, sayqallangan, 1,8 sm", ru: "Гранитная плитка Кук сарой A, полированная, 1,8 см", en: "Kok Saroy A granite tile, polished, 1.8 cm"}
     category: granite
     unit_code: m2
-    attributes: {stone_type: kok_saroy, grade: a, thickness_cm: 3, finish: polished, size: "60x30"}
-    prices: {cash_usd: "28.00", wholesale: "25.00", export: "31.00", transfer_uzs: "372000.00"}
-    cost: "16.50"
-    stock: [{batch_code: "KS3-2611", location: "A-1", grade: A, quantity: "1450"}]
-  - sku: KS-2-F
-    name: {uz: "Ko'k saroy granit, 2 sm, termo", ru: "Гранит Кок сарой, 2 см, термо", en: "Kok Saroy granite, 2 cm, flamed"}
+    attributes: {stone_type: "kok_saroy", grade: "a", finish: "polished", thickness_cm: 1.8, size: "600×erkin, 300/400×erkin, 600×1200, 600×600, 300×600, 400×800, 300×300, 200×200, 200×400"}
+    prices: {cash_usd: "11.50"}
+  - sku: KS-A-P-3
+    name: {uz: "Ko'k saroy A granit plitka, sayqallangan, 3 sm", ru: "Гранитная плитка Кук сарой A, полированная, 3 см", en: "Kok Saroy A granite tile, polished, 3 cm"}
     category: granite
     unit_code: m2
-    attributes: {stone_type: kok_saroy, grade: a, thickness_cm: 2, finish: flamed, size: "60x30"}
-    prices: {cash_usd: "22.00", wholesale: "19.50", export: "24.00", transfer_uzs: "292000.00"}
-    cost: "12.80"
-    stock: [{batch_code: "KS2-2610", location: "A-2", grade: A, quantity: "980"}]
-  - sku: BD-3-P
-    name: {uz: "Black Diamond granit, 3 sm, silliqlangan", ru: "Гранит Black Diamond, 3 см, полированный", en: "Black Diamond granite, 3 cm, polished"}
+    attributes: {stone_type: "kok_saroy", grade: "a", finish: "polished", thickness_cm: 3, size: "600×erkin, 300/400×erkin, 600×1200, 600×600, 300×600, 400×800, 300×300, 200×200, 200×400"}
+    prices: {cash_usd: "14.50"}
+  - sku: KS-A-P-4
+    name: {uz: "Ko'k saroy A granit plitka, sayqallangan, 4 sm", ru: "Гранитная плитка Кук сарой A, полированная, 4 см", en: "Kok Saroy A granite tile, polished, 4 cm"}
     category: granite
     unit_code: m2
-    attributes: {stone_type: black_diamond, grade: a, thickness_cm: 3, finish: polished, size: "60x40"}
-    prices: {cash_usd: "38.00", wholesale: "34.00", export: "42.00", transfer_uzs: "505000.00"}
-    cost: "23.00"
-    stock: [{batch_code: "BD3-2609", location: "B-1", grade: A, quantity: "420"}]
+    attributes: {stone_type: "kok_saroy", grade: "a", finish: "polished", thickness_cm: 4, size: "600×erkin, 300/400×erkin, 600×1200, 600×600, 300×600, 400×800, 300×300, 200×200, 200×400"}
+    prices: {cash_usd: "18.50"}
+  - sku: KS-B-18
+    name: {uz: "Ko'k saroy B granit plitka, sayqallangan yoki termo, 1,8 sm", ru: "Гранитная плитка Кук сарой B, полировка или термо, 1,8 см", en: "Kok Saroy B granite tile, polished or flamed, 1.8 cm"}
+    category: granite
+    unit_code: m2
+    attributes: {stone_type: "kok_saroy", grade: "b", finish: "flamed", thickness_cm: 1.8, size: "600×erkin, 300/400×erkin, 600×1200, 600×600, 300×600, 200×200, 300×300"}
+    prices: {cash_usd: "9.00"}
   - sku: KS-B-3
-    name: {uz: "Granit B nav, 3 sm", ru: "Гранит сорт B, 3 см", en: "Granite grade B, 3 cm"}
+    name: {uz: "Ko'k saroy B granit plitka, sayqallangan yoki termo, 3 sm", ru: "Гранитная плитка Кук сарой B, полировка или термо, 3 см", en: "Kok Saroy B granite tile, polished or flamed, 3 cm"}
     category: granite
     unit_code: m2
-    attributes: {stone_type: kok_saroy, grade: b, thickness_cm: 3, finish: flamed}
-    prices: {cash_usd: "15.00", wholesale: "13.50", transfer_uzs: "199000.00"}
-    cost: "9.20"
-    stock: [{batch_code: "KSB-2611", location: "C-1", grade: B, quantity: "2100"}]
-  - sku: BR-6
-    name: {uz: "Granit bruschatka, 6 sm", ru: "Гранитная брусчатка, 6 см", en: "Granite paving stone, 6 cm"}
+    attributes: {stone_type: "kok_saroy", grade: "b", finish: "flamed", thickness_cm: 3, size: "600×erkin, 300/400×erkin, 600×1200, 600×600, 300×600, 200×200, 300×300"}
+    prices: {cash_usd: "12.50"}
+  - sku: KS-B-4
+    name: {uz: "Ko'k saroy B granit plitka, sayqallangan yoki termo, 4 sm", ru: "Гранитная плитка Кук сарой B, полировка или термо, 4 см", en: "Kok Saroy B granite tile, polished or flamed, 4 cm"}
+    category: granite
+    unit_code: m2
+    attributes: {stone_type: "kok_saroy", grade: "b", finish: "flamed", thickness_cm: 4, size: "600×erkin, 300/400×erkin, 600×1200, 600×600, 300×600, 200×200, 300×300"}
+    prices: {cash_usd: "16.50"}
+  - sku: BD-18
+    name: {uz: "Black Diamond granit plitka, qora yaltiroq, 1,8 sm", ru: "Гранитная плитка Black Diamond, чёрная глянцевая, 1,8 см", en: "Black Diamond granite tile, glossy black, 1.8 cm"}
+    category: granite
+    unit_code: m2
+    attributes: {stone_type: "black_diamond", grade: "a", finish: "polished", thickness_cm: 1.8, size: "600×erkin, 600×600, 600×300, 300×300, 200×200, maxsus"}
+    prices: {cash_usd: "15.00"}
+  - sku: BD-3
+    name: {uz: "Black Diamond granit plitka, qora yaltiroq, 3 sm", ru: "Гранитная плитка Black Diamond, чёрная глянцевая, 3 см", en: "Black Diamond granite tile, glossy black, 3 cm"}
+    category: granite
+    unit_code: m2
+    attributes: {stone_type: "black_diamond", grade: "a", finish: "polished", thickness_cm: 3, size: "600×erkin, 600×600, 600×300, 300×300, 200×200, maxsus"}
+    prices: {cash_usd: "21.00"}
+  - sku: ZP-KS-A-18
+    name: {uz: "Ko'k saroy A granit zinapoya, 1,8 sm", ru: "Гранитные ступени Кук сарой A, 1,8 см", en: "Kok Saroy A granite stair tread, 1.8 cm"}
+    category: steps
+    unit_code: m2
+    attributes: {stone_type: "kok_saroy", grade: "a", finish: "polished", thickness_cm: 1.8, size: "320/350/380/450 × 1300"}
+    prices: {cash_usd: "14.00"}
+  - sku: ZP-KS-A-3
+    name: {uz: "Ko'k saroy A granit zinapoya, 3 sm", ru: "Гранитные ступени Кук сарой A, 3 см", en: "Kok Saroy A granite stair tread, 3 cm"}
+    category: steps
+    unit_code: m2
+    attributes: {stone_type: "kok_saroy", grade: "a", finish: "polished", thickness_cm: 3, size: "320/350/380/450 × 1300"}
+    prices: {cash_usd: "17.00"}
+  - sku: ZP-KS-B-18
+    name: {uz: "Ko'k saroy B granit zinapoya, 1,8 sm", ru: "Гранитные ступени Кук сарой B, 1,8 см", en: "Kok Saroy B granite stair tread, 1.8 cm"}
+    category: steps
+    unit_code: m2
+    attributes: {stone_type: "kok_saroy", grade: "b", finish: "polished", thickness_cm: 1.8, size: "320/350 × 250, maxsus"}
+    prices: {cash_usd: "12.00"}
+  - sku: ZP-KS-B-3
+    name: {uz: "Ko'k saroy B granit zinapoya, 3 sm", ru: "Гранитные ступени Кук сарой B, 3 см", en: "Kok Saroy B granite stair tread, 3 cm"}
+    category: steps
+    unit_code: m2
+    attributes: {stone_type: "kok_saroy", grade: "b", finish: "polished", thickness_cm: 3, size: "320/350 × 250, maxsus"}
+    prices: {cash_usd: "15.50"}
+  - sku: ZP-BD-18
+    name: {uz: "Black Diamond granit zinapoya, 1,8 sm", ru: "Гранитные ступени Black Diamond, 1,8 см", en: "Black Diamond granite stair tread, 1.8 cm"}
+    category: steps
+    unit_code: m2
+    attributes: {stone_type: "black_diamond", grade: "a", finish: "polished", thickness_cm: 1.8, size: "320/350 × maxsus"}
+    prices: {cash_usd: "17.00"}
+  - sku: ZP-BD-3
+    name: {uz: "Black Diamond granit zinapoya, 3 sm", ru: "Гранитные ступени Black Diamond, 3 см", en: "Black Diamond granite stair tread, 3 cm"}
+    category: steps
+    unit_code: m2
+    attributes: {stone_type: "black_diamond", grade: "a", finish: "polished", thickness_cm: 3, size: "320/350 × maxsus"}
+    prices: {cash_usd: "23.00"}
+  - sku: BR-G-5
+    name: {uz: "Granit bruschatka, chopilgan, 10×10×5 sm", ru: "Гранитная брусчатка, колотая, 10×10×5 см", en: "Granite paving cube, split, 10×10×5 cm"}
     category: paving
     unit_code: m2
-    attributes: {stone_type: kok_saroy, grade: a, thickness_cm: 6, size: "10x10"}
-    prices: {cash_usd: "19.00", wholesale: "17.00", transfer_uzs: "252000.00"}
-    cost: "11.00"
-    stock: [{batch_code: "BR6-2610", location: "D-1", grade: A, quantity: "3200"}]
-  - sku: BRD-1
-    name: {uz: "Granit bordyur 100x30x15", ru: "Гранитный бордюр 100x30x15", en: "Granite curb 100x30x15"}
+    attributes: {stone_type: "kok_saroy", thickness_cm: 5, size: "10×10×5"}
+    prices: {cash_usd: "11.00"}
+  - sku: BR-G-6
+    name: {uz: "Granit bruschatka, chopilgan, 10×10×6 sm", ru: "Гранитная брусчатка, колотая, 10×10×6 см", en: "Granite paving cube, split, 10×10×6 cm"}
+    category: paving
+    unit_code: m2
+    attributes: {stone_type: "kok_saroy", thickness_cm: 6, size: "10×10×6"}
+    prices: {cash_usd: "14.00"}
+  - sku: BR-G-7
+    name: {uz: "Granit bruschatka, chopilgan, 10×10×7 sm", ru: "Гранитная брусчатка, колотая, 10×10×7 см", en: "Granite paving cube, split, 10×10×7 cm"}
+    category: paving
+    unit_code: m2
+    attributes: {stone_type: "kok_saroy", thickness_cm: 7, size: "10×10×7"}
+    prices: {cash_usd: "17.00"}
+  - sku: BR-G-8
+    name: {uz: "Granit bruschatka, chopilgan, 10×10×8 sm", ru: "Гранитная брусчатка, колотая, 10×10×8 см", en: "Granite paving cube, split, 10×10×8 cm"}
+    category: paving
+    unit_code: m2
+    attributes: {stone_type: "kok_saroy", thickness_cm: 8, size: "10×10×8"}
+    prices: {cash_usd: "19.00"}
+  - sku: BR-G-9
+    name: {uz: "Granit bruschatka, chopilgan, 10×10×9 sm", ru: "Гранитная брусчатка, колотая, 10×10×9 см", en: "Granite paving cube, split, 10×10×9 cm"}
+    category: paving
+    unit_code: m2
+    attributes: {stone_type: "kok_saroy", thickness_cm: 9, size: "10×10×9"}
+    prices: {cash_usd: "22.00"}
+  - sku: BR-G-10
+    name: {uz: "Granit bruschatka, chopilgan, 10×10×10 sm", ru: "Гранитная брусчатка, колотая, 10×10×10 см", en: "Granite paving cube, split, 10×10×10 cm"}
+    category: paving
+    unit_code: m2
+    attributes: {stone_type: "kok_saroy", thickness_cm: 10, size: "10×10×10"}
+    prices: {cash_usd: "24.00"}
+  - sku: BR-G-20
+    name: {uz: "Granit bruschatka, chopilgan, 10×10×20 sm", ru: "Гранитная брусчатка, колотая, 10×10×20 см", en: "Granite paving cube, split, 10×10×20 cm"}
+    category: paving
+    unit_code: m2
+    attributes: {stone_type: "kok_saroy", thickness_cm: 20, size: "10×10×20"}
+    prices: {cash_usd: "24.00"}
+  - sku: BRD-G-300x150
+    name: {uz: "Granit bordyur 300×150, fasali bilan", ru: "Гранитный бордюр 300×150, с фаской", en: "Granite curb 300×150, chamfered"}
     category: curb
     unit_code: m
-    attributes: {stone_type: kok_saroy, grade: a, size: "100x30x15"}
-    prices: {cash_usd: "11.00", wholesale: "9.80", transfer_uzs: "146000.00"}
-    cost: "6.40"
-    stock: [{batch_code: "BRD-2611", location: "D-2", grade: A, quantity: "1800"}]
-  - sku: POL-2
-    name: {uz: "Granit polosa, 2 sm", ru: "Гранитная полоса, 2 см", en: "Granite strip, 2 cm"}
-    category: granite
+    attributes: {stone_type: "kok_saroy", size: "300×150 × erkin"}
+    prices: {cash_usd: "11.00"}
+  - sku: BRD-G-300x200
+    name: {uz: "Granit bordyur 300×200, fasali bilan", ru: "Гранитный бордюр 300×200, с фаской", en: "Granite curb 300×200, chamfered"}
+    category: curb
     unit_code: m
-    attributes: {stone_type: kok_saroy, grade: a, thickness_cm: 2, size: "100x10"}
-    prices: {cash_usd: "4.50", wholesale: "4.00", transfer_uzs: "60000.00"}
-    cost: "2.40"
-    stock: [{batch_code: "POL-2611", location: "A-3", grade: A, quantity: "5400"}]
-  - sku: SHB-20
-    name: {uz: "Shlakoblok 390x190x188", ru: "Шлакоблок 390x190x188", en: "Cinder block 390x190x188"}
+    attributes: {stone_type: "kok_saroy", size: "300×200 × erkin"}
+    prices: {cash_usd: "14.50"}
+  - sku: BRD-G-200x150
+    name: {uz: "Granit bordyur 200×150, fasali bilan", ru: "Гранитный бордюр 200×150, с фаской", en: "Granite curb 200×150, chamfered"}
+    category: curb
+    unit_code: m
+    attributes: {stone_type: "kok_saroy", size: "200×150 × erkin"}
+    prices: {cash_usd: "9.00"}
+  - sku: BRD-G-300x100
+    name: {uz: "Granit bordyur 300×100, fasali bilan", ru: "Гранитный бордюр 300×100, с фаской", en: "Granite curb 300×100, chamfered"}
+    category: curb
+    unit_code: m
+    attributes: {stone_type: "kok_saroy", size: "300×100 × erkin"}
+    prices: {cash_usd: "8.00"}
+  - sku: BRD-G-200x100
+    name: {uz: "Granit bordyur 200×100, fasali bilan", ru: "Гранитный бордюр 200×100, с фаской", en: "Granite curb 200×100, chamfered"}
+    category: curb
+    unit_code: m
+    attributes: {stone_type: "kok_saroy", size: "200×100 × erkin"}
+    prices: {cash_usd: "5.50"}
+  - sku: BRD-G-200x80
+    name: {uz: "Granit bordyur 200×80, fasali bilan", ru: "Гранитный бордюр 200×80, с фаской", en: "Granite curb 200×80, chamfered"}
+    category: curb
+    unit_code: m
+    attributes: {stone_type: "kok_saroy", size: "200×80 × erkin"}
+    prices: {cash_usd: "5.00"}
+  - sku: BRD-G-150x100
+    name: {uz: "Granit bordyur 150×100, fasali bilan", ru: "Гранитный бордюр 150×100, с фаской", en: "Granite curb 150×100, chamfered"}
+    category: curb
+    unit_code: m
+    attributes: {stone_type: "kok_saroy", size: "150×100 × erkin"}
+    prices: {cash_usd: "5.00"}
+  - sku: BRD-G-100x40
+    name: {uz: "Granit bordyur 100×40, fasali bilan", ru: "Гранитный бордюр 100×40, с фаской", en: "Granite curb 100×40, chamfered"}
+    category: curb
+    unit_code: m
+    attributes: {stone_type: "kok_saroy", size: "100×40 × erkin"}
+    prices: {cash_usd: "4.50"}
+  - sku: POL-A
+    name: {uz: "Ko'k saroy A granit polosa", ru: "Гранитная полоса Кук сарой A", en: "Kok Saroy A granite strip"}
+    category: strip
+    unit_code: m2
+    attributes: {stone_type: "kok_saroy", size: "150×600, 200×600, 100/150/200×erkin"}
+    prices: {cash_usd: "6.00"}
+  - sku: POL-B
+    name: {uz: "Ko'k saroy B granit polosa", ru: "Гранитная полоса Кук сарой B", en: "Kok Saroy B granite strip"}
+    category: strip
+    unit_code: m2
+    attributes: {stone_type: "kok_saroy", size: "150×600, 200×600, 100/150/200×erkin"}
+    prices: {cash_usd: "6.00"}
+  - sku: POL-BD
+    name: {uz: "Black Diamond granit polosa", ru: "Гранитная полоса Black Diamond", en: "Black Diamond granite strip"}
+    category: strip
+    unit_code: m2
+    attributes: {stone_type: "black_diamond", size: "150×600, 200×600, 100/150/200×erkin"}
+    prices: {cash_usd: "10.00"}
+  - sku: VBR-200x100
+    name: {uz: "Vibropress bruschatka 200×100×60 (qizil, qora, kulrang, oq)", ru: "Вибропрессованная брусчатка 200×100×60 (красная, чёрная, серая, белая)", en: "Vibro-pressed paver 200×100×60 (red, black, grey, white)"}
+    category: paving
+    unit_code: m2
+    attributes: {thickness_cm: 6, size: "200×100×60"}
+    prices: {transfer_uzs: "78400.00"}
+  - sku: VBR-400x200
+    name: {uz: "Vibropress bruschatka 400×200×60 (qizil, kulrang, oq)", ru: "Вибропрессованная брусчатка 400×200×60 (красная, серая, белая)", en: "Vibro-pressed paver 400×200×60 (red, grey, white)"}
+    category: paving
+    unit_code: m2
+    attributes: {thickness_cm: 6, size: "400×200×60"}
+    prices: {transfer_uzs: "78400.00"}
+  - sku: VBR-300x300
+    name: {uz: "Taktil plitka 300×300×60, sariq", ru: "Тактильная плитка 300×300×60, жёлтая", en: "Tactile paver 300×300×60, yellow"}
+    category: paving
+    unit_code: m2
+    attributes: {thickness_cm: 6, size: "300×300×60"}
+    prices: {transfer_uzs: "84000.00"}
+  - sku: VBRD-12x6x60
+    name: {uz: "Bordyur 12×6×60 (vibropress)", ru: "Бордюр 12×6×60 (вибропресс)", en: "Curb 12×6×60 (vibro-pressed)"}
+    category: curb
+    unit_code: m
+    attributes: {size: "12×6×60"}
+    prices: {transfer_uzs: "39000.00"}
+  - sku: VBRD-10x20x80
+    name: {uz: "Bordyur 10×20×80 (vibropress)", ru: "Бордюр 10×20×80 (вибропресс)", en: "Curb 10×20×80 (vibro-pressed)"}
+    category: curb
+    unit_code: m
+    attributes: {size: "10×20×80"}
+    prices: {transfer_uzs: "54000.00"}
+  - sku: VBRD-20x30x80
+    name: {uz: "Bordyur 20×30×80 (vibropress)", ru: "Бордюр 20×30×80 (вибропресс)", en: "Curb 20×30×80 (vibro-pressed)"}
+    category: curb
+    unit_code: m
+    attributes: {size: "20×30×80"}
+    prices: {transfer_uzs: "84000.00"}
+  - sku: SHB-390
+    name: {uz: "Shlakoblok 390×190×190", ru: "Шлакоблок 390×190×190", en: "Cinder block 390×190×190"}
     category: blocks
     unit_code: pcs
-    attributes: {size: "390x190x188"}
-    prices: {cash_usd: "0.45", wholesale: "0.40", transfer_uzs: "6000.00"}
-    cost: "0.28"
-    stock: [{batch_code: "SHB-2611", location: "Hovli", quantity: "42000"}]
+    attributes: {size: "390×190×190"}
+    prices: {transfer_uzs: "5040.00"}
   # "Mening mebelim" materiallari ulangan SKU'lar. Narx — DEMO uchun shartli (haqiqiy emas), saytda
   # ko'rinmaydi (is_public: false), faqat mebel kalkulyatori uchun.
   - sku: LDSP-16
@@ -153,25 +326,25 @@ contacts:
 
 # stage: bosqich kodi; paid: to'langan ulush (0..1); lost: yo'qotish sababi.
 deals:
-  - {title: "Hovli bruschatka 220 m²", contact: c01, stage: delivered, days_ago: 84, items: [{sku: BR-6, quantity: "220"}, {sku: BRD-1, quantity: "90"}], paid: 1}
-  - {title: "Kvartira pol, Ko'k saroy", contact: c02, stage: won, days_ago: 70, items: [{sku: KS-2-F, quantity: "140"}], paid: 1}
-  - {title: "Turar-joy majmuasi fasad", contact: c03, stage: won, days_ago: 62, price_list: wholesale, items: [{sku: KS-3-P, quantity: "650"}, {sku: POL-2, quantity: "400"}], paid: 0.6}
-  - {title: "Do'kon uchun ulgurji partiya", contact: c04, stage: won, days_ago: 55, price_list: wholesale, items: [{sku: KS-B-3, quantity: "900"}, {sku: BRD-1, quantity: "300"}], paid: 1}
-  - {title: "Uy zinapoyasi Black Diamond", contact: c05, stage: won, days_ago: 41, items: [{sku: BD-3-P, quantity: "38"}], paid: 1}
-  - {title: "Usta orqali — hovli", contact: c06, stage: delivered, days_ago: 36, items: [{sku: BR-6, quantity: "160"}], paid: 1, discount: "60.00"}
-  - {title: "Ofis binosi kirish qismi", contact: c07, stage: won, days_ago: 27, items: [{sku: BD-3-P, quantity: "120"}, {sku: KS-3-P, quantity: "200"}], paid: 0.3}
-  - {title: "Shlakoblok — garaj", contact: c08, stage: won, days_ago: 19, items: [{sku: SHB-20, quantity: "6000"}], paid: 1}
-  - {title: "Ko'k saroy — Turkiya konteyner", contact: c09, stage: proforma, pipeline: export, market: export, days_ago: 16, price_list: export, items: [{sku: KS-3-P, quantity: "500"}]}
-  - {title: "Diler: oylik buyurtma", contact: c10, stage: won, days_ago: 9, price_list: wholesale, items: [{sku: KS-2-F, quantity: "400"}, {sku: BRD-1, quantity: "200"}], paid: 0.5}
-  - {title: "Hovli va yo'lak", contact: c11, stage: quoted, days_ago: 6, items: [{sku: BR-6, quantity: "85"}]}
-  - {title: "Maktab obodonlashtirish", contact: c12, stage: submitted, pipeline: tender, days_ago: 12, items: [{sku: BR-6, quantity: "1200"}, {sku: BRD-1, quantity: "600"}]}
-  - {title: "Kottej pol va zinapoya", contact: c02, stage: negotiating, days_ago: 4, items: [{sku: KS-3-P, quantity: "180"}]}
-  - {title: "Restoran terrasasi", contact: c07, stage: meeting, days_ago: 3, items: [{sku: KS-2-F, quantity: "95"}]}
+  - {title: "Hovli bruschatka 220 m²", contact: c01, stage: delivered, days_ago: 84, items: [{sku: BR-G-6, quantity: "220"}, {sku: BRD-G-300x150, quantity: "90"}], paid: 1}
+  - {title: "Kvartira pol, Ko'k saroy", contact: c02, stage: won, days_ago: 70, items: [{sku: KS-B-18, quantity: "140"}], paid: 1}
+  - {title: "Turar-joy majmuasi fasad", contact: c03, stage: won, days_ago: 62, items: [{sku: KS-A-P-3, quantity: "650"}, {sku: POL-A, quantity: "400"}], paid: 0.6}
+  - {title: "Do'kon uchun ulgurji partiya", contact: c04, stage: won, days_ago: 55, items: [{sku: KS-B-3, quantity: "900"}, {sku: BRD-G-300x150, quantity: "300"}], paid: 1}
+  - {title: "Uy zinapoyasi Black Diamond", contact: c05, stage: won, days_ago: 41, items: [{sku: BD-3, quantity: "38"}], paid: 1}
+  - {title: "Usta orqali — hovli", contact: c06, stage: delivered, days_ago: 36, items: [{sku: BR-G-6, quantity: "160"}], paid: 1, discount: "60.00"}
+  - {title: "Ofis binosi kirish qismi", contact: c07, stage: won, days_ago: 27, items: [{sku: BD-3, quantity: "120"}, {sku: KS-A-P-3, quantity: "200"}], paid: 0.3}
+  - {title: "Shlakoblok — garaj", contact: c08, stage: won, days_ago: 19, price_list: transfer_uzs, items: [{sku: SHB-390, quantity: "6000"}], paid: 1}
+  - {title: "Ko'k saroy — Turkiya konteyner", contact: c09, stage: proforma, pipeline: export, market: export, days_ago: 16, items: [{sku: KS-A-P-3, quantity: "500"}]}
+  - {title: "Diler: oylik buyurtma", contact: c10, stage: won, days_ago: 9, items: [{sku: KS-B-18, quantity: "400"}, {sku: BRD-G-300x150, quantity: "200"}], paid: 0.5}
+  - {title: "Hovli va yo'lak", contact: c11, stage: quoted, days_ago: 6, items: [{sku: BR-G-6, quantity: "85"}]}
+  - {title: "Maktab obodonlashtirish", contact: c12, stage: submitted, pipeline: tender, days_ago: 12, items: [{sku: BR-G-6, quantity: "1200"}, {sku: BRD-G-300x150, quantity: "600"}]}
+  - {title: "Kottej pol va zinapoya", contact: c02, stage: negotiating, days_ago: 4, items: [{sku: KS-A-P-3, quantity: "180"}]}
+  - {title: "Restoran terrasasi", contact: c07, stage: meeting, days_ago: 3, items: [{sku: KS-B-18, quantity: "95"}]}
   - {title: "Hovli — narx so'rovi", contact: c08, stage: contacted, days_ago: 2}
   - {title: "Instagram'dan so'rov", contact: c11, stage: new, days_ago: 0}
-  - {title: "Uy fasadi — arzonroq topdi", contact: c05, stage: lost, days_ago: 30, items: [{sku: KS-3-P, quantity: "75"}], lost: competitor_cheaper}
-  - {title: "Qarzga so'radi", contact: c01, stage: lost, days_ago: 22, items: [{sku: BD-3-P, quantity: "40"}], lost: credit_requested}
-  - {title: "Rang mos kelmadi", contact: c06, stage: lost, days_ago: 14, items: [{sku: KS-2-F, quantity: "60"}], lost: color_mismatch}
+  - {title: "Uy fasadi — arzonroq topdi", contact: c05, stage: lost, days_ago: 30, items: [{sku: KS-A-P-3, quantity: "75"}], lost: competitor_cheaper}
+  - {title: "Qarzga so'radi", contact: c01, stage: lost, days_ago: 22, items: [{sku: BD-3, quantity: "40"}], lost: credit_requested}
+  - {title: "Rang mos kelmadi", contact: c06, stage: lost, days_ago: 14, items: [{sku: KS-B-18, quantity: "60"}], lost: color_mismatch}
 
 expenses:
   - {category_code: rent, amount: "1200.00", days_ago: 25, vendor: "Ombor ijarasi"}
@@ -206,13 +379,13 @@ records:
     - {kind: master, code: USTA-OTABEK, cashback_pct: "3", $contact: c06}
     - {kind: designer, code: DIZ-DILNOZA, cashback_pct: "2", $contact: c02}
   samples:
-    - {description: "Ko'k saroy 3 sm, 3 ta namuna (demo)", status: delivered, sent_on: "-12d", delivered_on: "-4d", carrier: "Yuk tashuvchi (demo)", cost: "45.00", currency: USD, $contact: c09, $product: KS-3-P}
+    - {description: "Ko'k saroy 3 sm, 3 ta namuna (demo)", status: delivered, sent_on: "-12d", delivered_on: "-4d", carrier: "Yuk tashuvchi (demo)", cost: "45.00", currency: USD, $contact: c09, $product: KS-A-P-3}
   events:
     - {name: "Qurilish ko'rgazmasi (demo)", city: "Toshkent", country: UZ, starts_on: "+45d", ends_on: "+48d", registration_deadline: "+20d", status: planned, budget: "2500.00", currency: USD}
     - {name: "Tosh ko'rgazmasi (demo)", city: "Izmir", country: TR, starts_on: "+110d", ends_on: "+113d", registration_deadline: "+60d", status: planned, budget: "6000.00", currency: USD}
   competitor-prices:
-    - {competitor: "Raqobatchi A (demo)", product_ref: "Granit plitka 3 sm", price: "30.00", currency: USD, unit: m2, observed_on: "-9d", $product: KS-3-P}
-    - {competitor: "Raqobatchi B (demo)", product_ref: "Bruschatka 6 sm", price: "17.50", currency: USD, unit: m2, observed_on: "-9d", $product: BR-6}
+    - {competitor: "Raqobatchi A (demo)", product_ref: "Granit plitka 3 sm", price: "30.00", currency: USD, unit: m2, observed_on: "-9d", $product: KS-A-P-3}
+    - {competitor: "Raqobatchi B (demo)", product_ref: "Bruschatka 6 sm", price: "17.50", currency: USD, unit: m2, observed_on: "-9d", $product: BR-G-6}
   tenders:
     - {source_code: manual, external_id: DEMO-0001, title: "Maktab hovlisini obodonlashtirish — bruschatka (demo)", customer_name: "Tuman xalq ta'limi bo'limi (demo)", region: "Navoiy", quantity_text: "1 200 m²", amount: "320000000", currency: UZS, published_at: "-3d@09:00", deadline_at: "+6d@18:00"}
     - {source_code: manual, external_id: DEMO-0002, title: "Xiyobon uchun granit bordyur (demo)", customer_name: "Shahar obodonlashtirish boshqarmasi (demo)", region: "Buxoro", quantity_text: "800 pog. m", amount: "96000000", currency: UZS, published_at: "-1d@09:00", deadline_at: "+12d@18:00"}

@@ -498,6 +498,52 @@ async def _import_company(
     return "created"
 
 
+_TRUE = {"1", "true", "yes", "ha", "да", "+"}
+_FALSE = {"0", "false", "no", "yo'q", "нет", "-"}
+
+
+async def _typed_attributes(
+    session: AsyncSession, tenant_id: UUID, values: dict[str, str]
+) -> dict[str, Any]:
+    """Fayldagi matn → maydon turi: son ("1,8" → 1.8), ha/yo'q, ro'yxat ("a, b").
+
+    O'girib bo'lmasa qiymat matnligicha qoladi — tekshiruv qatorni aniq xato bilan rad etadi.
+    """
+    from platform_core.models.crm import CustomFieldDefinition
+
+    if not values:
+        return {}
+    kinds = dict(
+        (
+            await session.execute(
+                select(CustomFieldDefinition.key, CustomFieldDefinition.field_type).where(
+                    CustomFieldDefinition.tenant_id == tenant_id,
+                    CustomFieldDefinition.entity == "product",
+                    CustomFieldDefinition.key.in_(list(values)),
+                    CustomFieldDefinition.deleted_at.is_(None),
+                )
+            )
+        ).all()
+    )
+    typed: dict[str, Any] = {}
+    for key, raw in values.items():
+        kind = kinds.get(key)
+        value: Any = raw
+        if kind == "number":
+            try:
+                number = to_decimal(raw)
+            except ValueError:
+                pass
+            else:
+                value = int(number) if number == number.to_integral_value() else float(number)
+        elif kind == "bool" and raw.strip().lower() in _TRUE | _FALSE:
+            value = raw.strip().lower() in _TRUE
+        elif kind == "multiselect":
+            value = [part.strip() for part in re.split(r"[,;]", raw) if part.strip()]
+        typed[key] = value
+    return typed
+
+
 async def _import_product(
     session: AsyncSession, principal: Principal, row: Row, options: dict[str, Any]
 ) -> str:
@@ -508,11 +554,15 @@ async def _import_product(
     if not name:
         raise ValidationFailed("import.name_required")
     unit = (row.get("unit") or options.get("default_unit") or "").lower()
-    attributes = {
-        key.removeprefix("attr:"): value
-        for key, value in row.items()
-        if key.startswith("attr:") and value
-    }
+    attributes = await _typed_attributes(
+        session,
+        principal.tenant_id,
+        {
+            key.removeprefix("attr:"): value
+            for key, value in row.items()
+            if key.startswith("attr:") and value
+        },
+    )
     data: dict[str, Any] = {
         "sku": sku,
         "name": name,

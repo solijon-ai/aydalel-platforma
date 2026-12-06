@@ -1,0 +1,40 @@
+﻿sku,name_uz,name_ru,name_en,category,unit,attr:stone_type,attr:grade,attr:finish,attr:thickness_cm,attr:size
+KS-A-P-18,"Ko'k saroy A granit plitka, sayqallangan, 1,8 sm","Гранитная плитка Кук сарой A, полированная, 1,8 см","Kok Saroy A granite tile, polished, 1.8 cm",granite,m2,kok_saroy,a,polished,1.8,"600×erkin, 300/400×erkin, 600×1200, 600×600, 300×600, 400×800, 300×300, 200×200, 200×400"
+KS-A-P-3,"Ko'k saroy A granit plitka, sayqallangan, 3 sm","Гранитная плитка Кук сарой A, полированная, 3 см","Kok Saroy A granite tile, polished, 3 cm",granite,m2,kok_saroy,a,polished,3,"600×erkin, 300/400×erkin, 600×1200, 600×600, 300×600, 400×800, 300×300, 200×200, 200×400"
+KS-A-P-4,"Ko'k saroy A granit plitka, sayqallangan, 4 sm","Гранитная плитка Кук сарой A, полированная, 4 см","Kok Saroy A granite tile, polished, 4 cm",granite,m2,kok_saroy,a,polished,4,"600×erkin, 300/400×erkin, 600×1200, 600×600, 300×600, 400×800, 300×300, 200×200, 200×400"
+KS-B-18,"Ko'k saroy B granit plitka, sayqallangan yoki termo, 1,8 sm","Гранитная плитка Кук сарой B, полировка или термо, 1,8 см","Kok Saroy B granite tile, polished or flamed, 1.8 cm",granite,m2,kok_saroy,b,flamed,1.8,"600×erkin, 300/400×erkin, 600×1200, 600×600, 300×600, 200×200, 300×300"
+KS-B-3,"Ko'k saroy B granit plitka, sayqallangan yoki termo, 3 sm","Гранитная плитка Кук сарой B, полировка или термо, 3 см","Kok Saroy B granite tile, polished or flamed, 3 cm",granite,m2,kok_saroy,b,flamed,3,"600×erkin, 300/400×erkin, 600×1200, 600×600, 300×600, 200×200, 300×300"
+KS-B-4,"Ko'k saroy B granit plitka, sayqallangan yoki termo, 4 sm","Гранитная плитка Кук сарой B, полировка или термо, 4 см","Kok Saroy B granite tile, polished or flamed, 4 cm",granite,m2,kok_saroy,b,flamed,4,"600×erkin, 300/400×erkin, 600×1200, 600×600, 300×600, 200×200, 300×300"
+BD-18,"Black Diamond granit plitka, qora yaltiroq, 1,8 sm","Гранитная плитка Black Diamond, чёрная глянцевая, 1,8 см","Black Diamond granite tile, glossy black, 1.8 cm",granite,m2,black_diamond,a,polished,1.8,"600×erkin, 600×600, 600×300, 300×300, 200×200, maxsus"
+BD-3,"Black Diamond granit plitka, qora yaltiroq, 3 sm","Гранитная плитка Black Diamond, чёрная глянцевая, 3 см","Black Diamond granite tile, glossy black, 3 cm",granite,m2,black_diamond,a,polished,3,"600×erkin, 600×600, 600×300, 300×300, 200×200, maxsus"
+ZP-KS-A-18,"Ko'k saroy A granit zinapoya, 1,8 sm","Гранитные ступени Кук сарой A, 1,8 см","Kok Saroy A granite stair tread, 1.8 cm",steps,m2,kok_saroy,a,polished,1.8,320/350/380/450 × 1300
+ZP-KS-A-3,"Ko'k saroy A granit zinapoya, 3 sm","Гранитные ступени Кук сарой A, 3 см","Kok Saroy A granite stair tread, 3 cm",steps,m2,kok_saroy,a,polished,3,320/350/380/450 × 1300
+ZP-KS-B-18,"Ko'k saroy B granit zinapoya, 1,8 sm","Гранитные ступени Кук сарой B, 1,8 см","Kok Saroy B granite stair tread, 1.8 cm",steps,m2,kok_saroy,b,polished,1.8,"320/350 × 250, maxsus"
+ZP-KS-B-3,"Ko'k saroy B granit zinapoya, 3 sm","Гранитные ступени Кук сарой B, 3 см","Kok Saroy B granite stair tread, 3 cm",steps,m2,kok_saroy,b,polished,3,"320/350 × 250, maxsus"
+ZP-BD-18,"Black Diamond granit zinapoya, 1,8 sm","Гранитные ступени Black Diamond, 1,8 см","Black Diamond granite stair tread, 1.8 cm",steps,m2,black_diamond,a,polished,1.8,320/350 × maxsus
+ZP-BD-3,"Black Diamond granit zinapoya, 3 sm","Гранитные ступени Black Diamond, 3 см","Black Diamond granite stair tread, 3 cm",steps,m2,black_diamond,a,polished,3,320/350 × maxsus
+BR-G-5,"Granit bruschatka, chopilgan, 10×10×5 sm","Гранитная брусчатка, колотая, 10×10×5 см","Granite paving cube, split, 10×10×5 cm",paving,m2,kok_saroy,,,5,10×10×5
+BR-G-6,"Granit bruschatka, chopilgan, 10×10×6 sm","Гранитная брусчатка, колотая, 10×10×6 см","Granite paving cube, split, 10×10×6 cm",paving,m2,kok_saroy,,,6,10×10×6
+BR-G-7,"Granit bruschatka, chopilgan, 10×10×7 sm","Гранитная брусчатка, колотая, 10×10×7 см","Granite paving cube, split, 10×10×7 cm",paving,m2,kok_saroy,,,7,10×10×7
+BR-G-8,"Granit bruschatka, chopilgan, 10×10×8 sm","Гранитная брусчатка, колотая, 10×10×8 см","Granite paving cube, split, 10×10×8 cm",paving,m2,kok_saroy,,,8,10×10×8
+BR-G-9,"Granit bruschatka, chopilgan, 10×10×9 sm","Гранитная брусчатка, колотая, 10×10×9 см","Granite paving cube, split, 10×10×9 cm",paving,m2,kok_saroy,,,9,10×10×9
+BR-G-10,"Granit bruschatka, chopilgan, 10×10×10 sm","Гранитная брусчатка, колотая, 10×10×10 см","Granite paving cube, split, 10×10×10 cm",paving,m2,kok_saroy,,,10,10×10×10
+BR-G-20,"Granit bruschatka, chopilgan, 10×10×20 sm","Гранитная брусчатка, колотая, 10×10×20 см","Granite paving cube, split, 10×10×20 cm",paving,m2,kok_saroy,,,20,10×10×20
+BRD-G-300x150,"Granit bordyur 300×150, fasali bilan","Гранитный бордюр 300×150, с фаской","Granite curb 300×150, chamfered",curb,m,kok_saroy,,,,300×150 × erkin
+BRD-G-300x200,"Granit bordyur 300×200, fasali bilan","Гранитный бордюр 300×200, с фаской","Granite curb 300×200, chamfered",curb,m,kok_saroy,,,,300×200 × erkin
+BRD-G-200x150,"Granit bordyur 200×150, fasali bilan","Гранитный бордюр 200×150, с фаской","Granite curb 200×150, chamfered",curb,m,kok_saroy,,,,200×150 × erkin
+BRD-G-300x100,"Granit bordyur 300×100, fasali bilan","Гранитный бордюр 300×100, с фаской","Granite curb 300×100, chamfered",curb,m,kok_saroy,,,,300×100 × erkin
+BRD-G-200x100,"Granit bordyur 200×100, fasali bilan","Гранитный бордюр 200×100, с фаской","Granite curb 200×100, chamfered",curb,m,kok_saroy,,,,200×100 × erkin
+BRD-G-200x80,"Granit bordyur 200×80, fasali bilan","Гранитный бордюр 200×80, с фаской","Granite curb 200×80, chamfered",curb,m,kok_saroy,,,,200×80 × erkin
+BRD-G-150x100,"Granit bordyur 150×100, fasali bilan","Гранитный бордюр 150×100, с фаской","Granite curb 150×100, chamfered",curb,m,kok_saroy,,,,150×100 × erkin
+BRD-G-100x40,"Granit bordyur 100×40, fasali bilan","Гранитный бордюр 100×40, с фаской","Granite curb 100×40, chamfered",curb,m,kok_saroy,,,,100×40 × erkin
+POL-A,Ko'k saroy A granit polosa,Гранитная полоса Кук сарой A,Kok Saroy A granite strip,strip,m2,kok_saroy,,,,"150×600, 200×600, 100/150/200×erkin"
+POL-B,Ko'k saroy B granit polosa,Гранитная полоса Кук сарой B,Kok Saroy B granite strip,strip,m2,kok_saroy,,,,"150×600, 200×600, 100/150/200×erkin"
+POL-BD,Black Diamond granit polosa,Гранитная полоса Black Diamond,Black Diamond granite strip,strip,m2,black_diamond,,,,"150×600, 200×600, 100/150/200×erkin"
+VBR-200x100,"Vibropress bruschatka 200×100×60 (qizil, qora, kulrang, oq)","Вибропрессованная брусчатка 200×100×60 (красная, чёрная, серая, белая)","Vibro-pressed paver 200×100×60 (red, black, grey, white)",paving,m2,,,,6,200×100×60
+VBR-400x200,"Vibropress bruschatka 400×200×60 (qizil, kulrang, oq)","Вибропрессованная брусчатка 400×200×60 (красная, серая, белая)","Vibro-pressed paver 400×200×60 (red, grey, white)",paving,m2,,,,6,400×200×60
+VBR-300x300,"Taktil plitka 300×300×60, sariq","Тактильная плитка 300×300×60, жёлтая","Tactile paver 300×300×60, yellow",paving,m2,,,,6,300×300×60
+VBRD-12x6x60,Bordyur 12×6×60 (vibropress),Бордюр 12×6×60 (вибропресс),Curb 12×6×60 (vibro-pressed),curb,m,,,,,12×6×60
+VBRD-10x20x80,Bordyur 10×20×80 (vibropress),Бордюр 10×20×80 (вибропресс),Curb 10×20×80 (vibro-pressed),curb,m,,,,,10×20×80
+VBRD-20x30x80,Bordyur 20×30×80 (vibropress),Бордюр 20×30×80 (вибропресс),Curb 20×30×80 (vibro-pressed),curb,m,,,,,20×30×80
+SHB-390,Shlakoblok 390×190×190,Шлакоблок 390×190×190,Cinder block 390×190×190,blocks,pcs,,,,,390×190×190

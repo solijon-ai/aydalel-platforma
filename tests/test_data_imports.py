@@ -184,6 +184,40 @@ async def test_cost_import_builds_history(client: httpx.AsyncClient) -> None:
     assert "product_cost.imported" in {a.action for a in await audit_actions(company.tenant_id)}
 
 
+async def test_product_import_types_attributes_by_field(client: httpx.AsyncClient) -> None:
+    """Fayldagi "1,8" — son maydoniga son bo'lib tushadi (matn rad etilmaydi); noto'g'ri son —
+    shu qator aniq xato bilan rad etiladi, qolganlari yuklanadi."""
+    company = await make_company()
+    owner, _ = await login_owner(client, company)
+    content = (
+        "sku,name_uz,category,unit,attr:thickness_cm,attr:finish,attr:size\n"
+        'KS-18,"Ko\'k saroy, 1,8 sm",granite,m2,"1,8",polished,600×erkin\n'
+        "KS-3,Ko'k saroy 3 sm,granite,m2,3,flamed,600×600\n"
+        "KS-X,Noto'g'ri,granite,m2,qalin,polished,600×600\n"
+    )
+    job = (await _upload(client, owner, "products", content.encode())).json()
+    mapping = dict(job["mapping"])
+    for header in job["headers"]:
+        if header.startswith("attr:"):
+            mapping[header] = header
+    response = await client.post(
+        f"{API}/imports/{job['id']}/commit",
+        headers=owner,
+        json={"mapping": mapping, "options": {}},
+    )
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert result["created_count"] == 2, result["errors"]
+    assert [e["row"] for e in result["errors"]] == [4]
+    assert result["errors"][0]["code"] == "validation.custom_fields"
+    products = (await client.get(f"{API}/products", headers=owner)).json()["items"]
+    by_sku = {p["sku"]: p["attributes"] for p in products}
+    assert by_sku["KS-18"]["thickness_cm"] == 1.8
+    assert by_sku["KS-3"]["thickness_cm"] == 3
+    assert by_sku["KS-3"]["finish"] == "flamed"
+    assert by_sku["KS-18"]["size"] == "600×erkin"
+
+
 # --- Bank ko'chirmasi ---
 
 
