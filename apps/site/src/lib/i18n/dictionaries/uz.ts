@@ -176,27 +176,34 @@ const uz = {
     empty: "Obyektlar xaritasi tez orada.",
   },
   room: {
-    metaTitle: "Siz uyg'onadigan xona",
+    metaTitle: "Uchastkadan tayyor uygacha",
     metaDescription:
-      "Bo'sh devorlardan tayyor yotoqxonagacha: granit pol, mebel va narxlar bitta joyda.",
-    eyebrow: "Yotoqxona",
-    title: "Siz uyg'onadigan xona",
-    subtitle: "Pastga suring — bo'sh devorlardan tayyor xonagacha. Hammasi bitta joydan.",
+      "Poydevordan tayyor hovligacha: shlakoblok, granit sokol, zinapoya, plitka, bruschatka va bordyur — narxlari bilan bitta joyda.",
+    eyebrow: "Uy va hovli",
+    title: "Uy toshdan boshlanadi",
+    subtitle:
+      "Pastga suring — bo'sh uchastkadan tayyor uy va hovligacha. Har bir tosh bitta joydan.",
     stageLabel: "Bosqich",
     stages: [
-      { title: "Pol va devorlar", text: "Sayqallangan granit pol — o'z konimiz va zavodimizdan." },
-      { title: "Mebel", text: "Karavot, matras, tumbalar — xonaga mos tanlanadi." },
-      { title: "Tayyor", text: "Nuqtalarni bosing — har bir buyumning narxi." },
+      { title: "Devorlar", text: "Shlakoblok devorlar poydevor ustida qator-qator ko'tariladi." },
+      {
+        title: "Granit",
+        text: "Qora granit sokol, granit zinapoya va ayvon plitkasi — o'z konimiz va zavodimizdan.",
+      },
+      {
+        title: "Hovli",
+        text: "Bruschatka, bordyur va yo'lka. Nuqtalarni bosing — har birining narxi.",
+      },
     ],
     hint: "Narxini ko'rish uchun nuqtani bosing",
     itemCta: "Narxini so'rash",
     onRequest: "So'rov bo'yicha",
-    totalTitle: "Shu xonada",
-    totalLine: "To'plam: {total} — yoki oyiga {monthly} dan, {months} oy",
-    totalOnly: "To'plam: {total}",
-    roomCta: "Shu xonani so'rash",
+    totalTitle: "Shu uyda",
+    summaryNote:
+      "Narxlar — eng arzon o'lcham bo'yicha \"...dan\". Maydon va o'lchamlarni yozing — aniq smeta tayyorlaymiz.",
+    roomCta: "Shu uyga smeta so'rash",
     stillAlt:
-      "Tayyor yotoqxona: sayqallangan granit pol, pushti boshli karavot, eman tumbalar, yumaloq gilam va qandil.",
+      "Tayyor bir qavatli uy: qora granit sokol, ko'k-kulrang granit zinapoya va ayvon, chopilgan granit bruschatka hovli, granit bordyurlar va qizil vibropress yo'lka.",
   },
   houses: {
     imageAlt: "Granit bloklardan qurilgan zamonaviy modulli uy, kechki yoritish",

@@ -168,30 +168,33 @@ const tr: Dictionary = {
     empty: "Proje haritası yakında.",
   },
   room: {
-    metaTitle: "Uyandığınız oda",
+    metaTitle: "Boş arsadan hazır eve",
     metaDescription:
-      "Çıplak duvarlardan hazır yatak odasına: granit zemin, mobilya ve fiyatlar tek yerde.",
-    eyebrow: "Yatak odası",
-    title: "Uyandığınız oda",
-    subtitle: "Aşağı kaydırın — çıplak duvarlardan hazır odaya. Her şey tek yerden.",
+      "Temelden hazır avluya: briket, granit subasman, basamaklar, karo, parke taşı ve bordür — fiyatlarıyla tek yerde.",
+    eyebrow: "Ev ve avlu",
+    title: "Ev taşla başlar",
+    subtitle: "Aşağı kaydırın — boş arsadan hazır eve ve avluya. Her taş tek yerden.",
     stageLabel: "Aşama",
     stages: [
+      { title: "Duvarlar", text: "Briket duvarlar temel üzerinde sıra sıra yükselir." },
       {
-        title: "Zemin ve duvarlar",
-        text: "Cilalı granit zemin — kendi ocağımızdan ve fabrikamızdan.",
+        title: "Granit",
+        text: "Siyah granit subasman, granit basamaklar ve veranda karosu — kendi ocağımızdan ve fabrikamızdan.",
       },
-      { title: "Mobilya", text: "Yatak, şilte, komodinler — odaya göre seçilir." },
-      { title: "Hazır", text: "Noktalara dokunun — her parçanın fiyatı." },
+      {
+        title: "Avlu",
+        text: "Parke taşı, bordür ve yürüyüş yolu. Noktalara dokunun — her birinin fiyatı.",
+      },
     ],
     hint: "Fiyatı görmek için noktaya dokunun",
     itemCta: "Fiyat sor",
     onRequest: "Talep üzerine",
-    totalTitle: "Bu odada",
-    totalLine: "Set: {total} — veya ayda {monthly} itibaren, {months} ay",
-    totalOnly: "Set: {total}",
-    roomCta: "Bu odayı sor",
+    totalTitle: "Bu evde",
+    summaryNote:
+      'Fiyatlar en küçük ölçü için "başlayan" fiyatlardır. Alan ve ölçüleri yazın, kesin keşif hazırlayalım.',
+    roomCta: "Bu ev için keşif iste",
     stillAlt:
-      "Hazır yatak odası: cilalı granit zemin, pembe başlıklı yatak, meşe komodinler, yuvarlak halı ve avize.",
+      "Hazır tek katlı ev: siyah granit subasman, mavi-gri granit basamaklar ve veranda, avluda yarma granit parke taşı, granit bordürler ve kırmızı parke yolu.",
   },
   houses: {
     imageAlt: "Akşam ışığında granit bloklardan yapılmış modern modüler ev",

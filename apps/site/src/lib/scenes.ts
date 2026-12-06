@@ -1,6 +1,6 @@
 /**
- * "Xona to'ladi" sahnalari: bo'sh xona scroll bilan ko'z oldida tayyor bo'ladi (pol, devorlar,
- * mebel), oxirida har bir buyum ustida narx nuqtasi. Film dvigateli — `ScrollFilm` (bosh sahifa
+ * "Uy quriladi" sahnalari: bo'sh uchastka scroll bilan ko'z oldida tayyor uyga aylanadi, oxirida
+ * har bir tosh mahsuloti ustida narx nuqtasi. Film dvigateli — `ScrollFilm` (bosh sahifa
  * filmlari bilan bir xil), narxlar — jonli katalog API'sidan (bu yerda faqat SKU va joy).
  *
  * Hozircha (PoC) sahna ma'lumoti shu faylda; keyingi qadam — `site_scenes` jadvali (RLS) va
@@ -10,7 +10,7 @@
 import type { FilmClip } from "@/components/home/ScrollFilm";
 
 export interface SceneHotspot {
-  /** Mahsulot SKU'si: mebel xonasidan yoki asosiy katalogdan (granit pol) narxi olinadi. */
+  /** Katalogdagi mahsulot SKU'si: nomi va "...dan" narxi shu yerdan olinadi. */
   sku: string;
   /** Oxirgi kadrdagi joy, kadr o'lchamiga nisbatan (0…1). */
   x: number;
@@ -18,8 +18,6 @@ export interface SceneHotspot {
 }
 
 export interface RoomScene {
-  /** "Mening mebelim" xonasi kodi (`furniture_nodes.code`): mebel narxlari va to'plam. */
-  room: string;
   clips: FilmClip[];
   widths: [number, number];
   poster: string;
@@ -34,22 +32,21 @@ export interface RoomScene {
   chapters: number[];
   /** Narx nuqtalari shu scroll ulushidan keyin ko'rinadi (film oxiri). */
   revealAt: number;
-  /** Butun xona kartasi (ro'yxat va jami narx) — oxirgi bosqich matni ketgach, nuqtalar ko'rilgandan keyin. */
+  /** Mahsulotlar ro'yxati kartasi — oxirgi bosqich matni ketgach, nuqtalar ko'rilgandan keyin. */
   summaryAt: number;
   hotspots: SceneHotspot[];
 }
 
 /**
- * Yotoqxona (Gemini 3 kalit kadr + Veo 3.1, 2 × 8 s, 720p, chokisiz ulangan, 12 kadr/s):
- * bo'sh beton xona → granit pol yotqiziladi, devorlar va arka tugaydi (film 0–0.5) → gilam,
- * karavot, tumbalar, kreslo, pardalar va qandil o'z joyiga tushadi (0.5–1).
+ * Uy (Gemini 3 kalit kadr + Veo 3.1, 2 × 8 s, 720p, chokisiz ulangan, 12 kadr/s): beton
+ * poydevor → shlakoblok devorlar ko'tariladi (film 0–0.5) → suvoq, tom, qora granit sokol,
+ * granit zinapoya va ayvon, bruschatka hovli, bordyurlar va yo'lka (0.5–1).
  */
 export const ROOM_SCENES: Record<string, RoomScene> = {
-  bedroom: {
-    room: "bedroom",
-    clips: [{ name: "room-bedroom", frames: 190 }],
+  house: {
+    clips: [{ name: "scene-house", frames: 190 }],
     widths: [960, 1280],
-    poster: "/media/film/room-bedroom/poster.webp",
+    poster: "/media/film/scene-house/poster.webp",
     aspect: 16 / 9,
     focusX: 0.5,
     timeline: [
@@ -64,10 +61,14 @@ export const ROOM_SCENES: Record<string, RoomScene> = {
     revealAt: 0.76,
     summaryAt: 1,
     hotspots: [
-      { sku: "DEMO-BED-160", x: 0.5, y: 0.52 },
-      { sku: "DEMO-MATTRESS-160", x: 0.6, y: 0.71 },
-      { sku: "DEMO-NIGHTSTAND", x: 0.648, y: 0.655 },
-      { sku: "KS-3-P", x: 0.86, y: 0.86 },
+      // Devor ichida — shlakoblok (suvoq ostida)
+      { sku: "SHB-390", x: 0.395, y: 0.42 },
+      { sku: "BD-3", x: 0.26, y: 0.57 },
+      { sku: "KS-A-P-3", x: 0.59, y: 0.575 },
+      { sku: "ZP-KS-A-3", x: 0.51, y: 0.65 },
+      { sku: "BRD-G-300x150", x: 0.12, y: 0.68 },
+      { sku: "VBR-200x100", x: 0.83, y: 0.74 },
+      { sku: "BR-G-6", x: 0.45, y: 0.78 },
     ],
   },
 };

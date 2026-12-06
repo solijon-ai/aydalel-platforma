@@ -6,15 +6,15 @@ import { ScrollFilm } from "@/components/home/ScrollFilm";
 import { scenePoint, type RoomScene } from "@/lib/scenes";
 
 /**
- * "Xona to'ladi": bo'sh xona scroll bilan tayyor bo'ladi, oxirida buyumlar ustida narx nuqtalari.
- * Nuqta bosilsa — pastdan karta (nom, narx, "Narxini so'rash"). Film tugagach — butun xona narxi
- * va bo'lib to'lash. Narxlar serverda jonli API'dan olinadi (bu yerda faqat ko'rsatish).
+ * Sahna filmi ("Uy quriladi"): bo'sh joy scroll bilan tayyor bo'ladi, oxirida mahsulotlar ustida
+ * narx nuqtalari. Nuqta bosilsa — pastdan karta (nom, narx, "Narxini so'rash"). Film tugagach —
+ * sahnadagi barcha mahsulotlar ro'yxati. Narxlar serverda jonli API'dan olinadi.
  */
 
 export interface RoomItem {
   sku: string;
   name: string;
-  /** Formatlangan narx ("320 $", "28 $ / m²"); narx yo'q bo'lsa — `null`. */
+  /** Formatlangan narx ("14,50 $ / m²"); narx yo'q bo'lsa — `null`. */
   price: string | null;
   x: number;
   y: number;
@@ -30,7 +30,7 @@ export interface RoomFilmLabels {
   itemCta: string;
   onRequest: string;
   totalTitle: string;
-  /** Masalan: "{total} — yoki oyiga {monthly} dan, {months} oy". */
+  /** Ro'yxat ostidagi izoh (masalan, smeta haqida); bo'lmasa — `null`. */
   totalLine: string | null;
   roomCta: string;
   close: string;
@@ -165,10 +165,12 @@ export function RoomFilm({ scene, items, labels, requestHref }: RoomFilmProps) {
                       <span className="absolute inset-0 animate-ping rounded-full bg-white/50" />
                       <span className="relative size-3.5 rounded-full border-2 border-white bg-accent shadow-lg" />
                     </span>
-                    <span className="hidden whitespace-nowrap rounded-full bg-ink/80 px-3 py-1.5 text-xs font-semibold text-white shadow-lg backdrop-blur-sm group-hover:bg-ink sm:inline">
-                      {item.name}
+                    {/* Katalog nomlari uzun ("…, sayqallangan, 3 sm"): yorliqda qisqaradi, narx
+                        doim ko'rinadi; to'liq nom — kartada va ro'yxatda */}
+                    <span className="hidden max-w-[17rem] items-center whitespace-nowrap rounded-full bg-ink/80 px-3 py-1.5 text-xs font-semibold text-white shadow-lg backdrop-blur-sm group-hover:bg-ink sm:flex">
+                      <span className="truncate">{item.name}</span>
                       {item.price ? (
-                        <span className="text-accent-light"> · {item.price}</span>
+                        <span className="shrink-0 text-accent-light">&nbsp;· {item.price}</span>
                       ) : null}
                     </span>
                   </button>
@@ -184,28 +186,34 @@ export function RoomFilm({ scene, items, labels, requestHref }: RoomFilmProps) {
           </p>
         </div>
 
-        {/* Butun xona: ro'yxat va jami narx — film oxirida */}
+        {/* Sahnadagi barcha mahsulotlar ro'yxati — film oxirida. Ro'yxat baland: telefonda ham
+            ekran o'rtasida turadi (pastga surilsa tugma ekrandan chiqib ketadi) */}
         <section
-          style={{ "--p": scene.summaryAt } as CSSProperties}
+          style={{ "--p": scene.summaryAt, "--a": 0.5 } as CSSProperties}
           className="film-chapter pointer-events-none inset-x-0 z-30 mx-auto max-w-6xl px-4 sm:px-6"
           aria-label={labels.totalTitle}
         >
-          <div className="pointer-events-auto max-w-sm rounded-2xl bg-[#f7f2ea] p-5 text-[#1e1b17] shadow-2xl sm:p-6">
+          <div className="pointer-events-auto max-w-sm rounded-2xl bg-[#f7f2ea] p-4 text-[#1e1b17] shadow-2xl sm:p-6">
             <p className="eyebrow text-[#8a5826]">{labels.totalTitle}</p>
-            <ul className="mt-3 divide-y divide-black/10 text-sm">
+            <ul className="mt-2 divide-y divide-black/10 text-[13px] leading-snug sm:mt-3 sm:text-sm">
               {items.map((item) => (
-                <li key={item.sku} className="flex items-baseline justify-between gap-4 py-2">
+                <li
+                  key={item.sku}
+                  className="flex items-baseline justify-between gap-4 py-1.5 sm:py-2"
+                >
                   <span>{item.name}</span>
                   <span className="shrink-0 font-semibold">{item.price ?? labels.onRequest}</span>
                 </li>
               ))}
             </ul>
             {labels.totalLine ? (
-              <p className="mt-3 text-base font-semibold">{labels.totalLine}</p>
+              <p className="mt-2 text-xs leading-relaxed text-[#1e1b17]/75 sm:mt-3 sm:text-sm">
+                {labels.totalLine}
+              </p>
             ) : null}
             <a
               href={requestHref}
-              className="mt-4 flex min-h-12 items-center justify-center rounded-full bg-[#8a5826] px-5 font-semibold text-white hover:bg-[#6f451b]"
+              className="mt-3 flex min-h-12 items-center justify-center rounded-full bg-[#8a5826] px-5 font-semibold text-white hover:bg-[#6f451b]"
             >
               {labels.roomCta}
             </a>
@@ -213,7 +221,7 @@ export function RoomFilm({ scene, items, labels, requestHref }: RoomFilmProps) {
         </section>
       </div>
 
-      {/* Bitta buyum kartasi (pastdan) */}
+      {/* Bitta mahsulot kartasi (pastdan) */}
       {active ? (
         <div
           role="dialog"

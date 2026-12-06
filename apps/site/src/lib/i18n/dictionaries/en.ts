@@ -171,30 +171,31 @@ const en: Dictionary = {
     empty: "Project map coming soon.",
   },
   room: {
-    metaTitle: "The room you wake up in",
+    metaTitle: "From an empty plot to a finished home",
     metaDescription:
-      "From bare walls to a finished bedroom: granite floor, furniture and prices in one place.",
-    eyebrow: "Bedroom",
-    title: "The room you wake up in",
-    subtitle: "Scroll down — from bare walls to a finished room. Everything from one place.",
+      "From the foundation to a finished yard: cinder blocks, a granite plinth, stairs, tiles, paving and curbs — with prices, in one place.",
+    eyebrow: "House and yard",
+    title: "A home starts with stone",
+    subtitle:
+      "Scroll down — from an empty plot to a finished house and yard. Every stone from one place.",
     stageLabel: "Stage",
     stages: [
+      { title: "Walls", text: "Cinder block walls rise course by course on the foundation." },
       {
-        title: "Floor and walls",
-        text: "Polished granite floor — from our own quarry and factory.",
+        title: "Granite",
+        text: "Black granite plinth, granite stairs and porch tiles — from our own quarry and factory.",
       },
-      { title: "Furniture", text: "Bed, mattress, nightstands — chosen to fit the room." },
-      { title: "Ready", text: "Tap the dots to see what each piece costs." },
+      { title: "Yard", text: "Paving, curbs and a garden path. Tap the dots to see each price." },
     ],
     hint: "Tap a dot to see the price",
     itemCta: "Ask for the price",
     onRequest: "On request",
-    totalTitle: "In this room",
-    totalLine: "Set: {total} — or from {monthly} a month, {months} months",
-    totalOnly: "Set: {total}",
-    roomCta: "Ask about this room",
+    totalTitle: "In this house",
+    summaryNote:
+      'Prices are "from", for the smallest size. Send us your areas and sizes and we will prepare an exact estimate.',
+    roomCta: "Get an estimate for this house",
     stillAlt:
-      "Finished bedroom: polished granite floor, bed with a pink headboard, oak nightstands, a round rug and a chandelier.",
+      "Finished single-storey house: black granite plinth, blue-grey granite stairs and porch, split granite paving in the yard, granite curbs and a red paver path.",
   },
   houses: {
     imageAlt: "A modern modular house built of granite blocks at dusk",

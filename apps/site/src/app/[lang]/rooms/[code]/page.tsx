@@ -2,17 +2,17 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { RoomFilm, type RoomItem } from "@/components/RoomFilm";
-import { getCatalog, getFurnitureNode, getProfile } from "@/lib/api";
+import { getCatalog, getProfile } from "@/lib/api";
 import { formatMoney } from "@/lib/content";
-import { format, getDictionary } from "@/lib/i18n";
+import { getDictionary } from "@/lib/i18n";
 import { INTL_LOCALE, isLocale } from "@/lib/i18n/locales";
 import { ROOM_SCENES } from "@/lib/scenes";
 import { alternates, social } from "@/lib/seo";
 import { siteName } from "@/lib/site";
 
 /**
- * "Xona to'ladi" (PoC): bo'sh xona scroll bilan ko'z oldida tayyor bo'ladi, oxirida har bir
- * buyumning jonli narxi va butun xona to'plami. Sahna — `lib/scenes.ts`, narxlar — API.
+ * "Uy quriladi" (PoC): bo'sh uchastka scroll bilan ko'z oldida tayyor uyga aylanadi, oxirida
+ * har bir tosh mahsulotining jonli "...dan" narxi. Sahna — `lib/scenes.ts`, narxlar — katalog API.
  */
 
 export const revalidate = 300;
@@ -47,34 +47,18 @@ export default async function RoomPage({ params }: Params) {
   if (!isLocale(lang) || !scene) notFound();
   const dict = getDictionary(lang);
   const intl = INTL_LOCALE[lang];
-  const [profile, catalog, room] = await Promise.all([
-    getProfile(lang),
-    getCatalog(lang),
-    getFurnitureNode(lang, scene.room).catch(() => null),
-  ]);
+  const [profile, catalog] = await Promise.all([getProfile(lang), getCatalog(lang)]);
   const currency = profile?.currency ?? "USD";
 
-  // Nuqtalar: avval mebel xonasidan, bo'lmasa asosiy katalogdan ("...dan boshlab", birligi bilan).
-  // Mahsulot topilmasa (o'chirilgan, modul yoqilmagan) — nuqta ko'rsatilmaydi.
+  // Nuqtalar katalogdan: "...dan" narxi birligi bilan (tenant valyutasida, bo'lmasa borida).
+  // Mahsulot topilmasa (o'chirilgan, ommaviy emas) — nuqta ko'rsatilmaydi.
   const items: RoomItem[] = scene.hotspots.flatMap((spot) => {
-    const furniture = room?.products.find((p) => p.sku === spot.sku);
-    if (furniture) {
-      return [
-        {
-          sku: spot.sku,
-          name: furniture.name,
-          price: furniture.price ? formatMoney(furniture.price, furniture.currency, intl) : null,
-          x: spot.x,
-          y: spot.y,
-        },
-      ];
-    }
     const product = catalog.find((p) => p.sku === spot.sku);
     if (!product) return [];
-    const amount = product.price_from[currency] ?? Object.values(product.price_from)[0];
     const priceCurrency = product.price_from[currency]
       ? currency
       : Object.keys(product.price_from)[0];
+    const amount = priceCurrency ? product.price_from[priceCurrency] : undefined;
     const unit = product.unit ? (dict.units[product.unit] ?? product.unit) : null;
     return [
       {
@@ -90,25 +74,13 @@ export default async function RoomPage({ params }: Params) {
     ];
   });
 
-  const set = room?.collections[0];
-  const total = set ? formatMoney(set.price_from, set.currency, intl) : null;
-  const totalLine = set
-    ? set.installment
-      ? format(dict.room.totalLine, {
-          total: total ?? "",
-          monthly: formatMoney(set.installment.monthly_payment, set.currency, intl),
-          months: set.installment.months,
-        })
-      : format(dict.room.totalOnly, { total: total ?? "" })
-    : null;
-
   return (
     <RoomFilm
       scene={scene}
       items={items}
       requestHref={`/${lang}#price-form`}
       labels={{
-        eyebrow: room?.name ?? dict.room.eyebrow,
+        eyebrow: dict.room.eyebrow,
         title: dict.room.title,
         subtitle: dict.room.subtitle,
         stageLabel: dict.room.stageLabel,
@@ -117,7 +89,7 @@ export default async function RoomPage({ params }: Params) {
         itemCta: dict.room.itemCta,
         onRequest: dict.room.onRequest,
         totalTitle: dict.room.totalTitle,
-        totalLine,
+        totalLine: dict.room.summaryNote,
         roomCta: dict.room.roomCta,
         close: dict.common.close,
         stillAlt: dict.room.stillAlt,

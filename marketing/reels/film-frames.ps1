@@ -7,6 +7,11 @@
 #
 #   ./film-frames.ps1 -Source out\room-bedroom.mp4 -Name room-bedroom -Fps 12 -NoGrade
 #
+# Mayda tafsilotli tashqi manzara (bruschatka, daraxtlar) og'ir chiqadi: sifat pastroq va
+# o'tkirlashsiz — hajm ~1,6 baravar kam:
+#
+#   ./film-frames.ps1 -Source out\scene-house.mp4 -Name scene-house -Fps 12 -NoGrade -Quality 62 -NoSharpen
+#
 # Natija: apps/site/public/media/film/<Name>/{960,1280}/NNN.webp va poster.webp.
 # Kadrlar soni chiqariladi — lib/film.ts dagi film ta'rifiga yoziladi.
 param(
@@ -14,6 +19,9 @@ param(
   [Parameter(Mandatory = $true)][string]$Name,
   [int]$Fps = 20,
   [switch]$NoGrade,
+  # WebP sifati (0 — standart: 960 px uchun 72, 1280 px uchun 76)
+  [int]$Quality = 0,
+  [switch]$NoSharpen,
   [string]$Ffmpeg = $(if ($env:FFMPEG_PATH) { $env:FFMPEG_PATH } else { "ffmpeg" })
 )
 $ErrorActionPreference = "Stop"
@@ -24,13 +32,14 @@ $out = Join-Path $root "apps\site\public\media\film\$Name"
 $grade = "lutrgb=r='if(lte(val\,6)\,0\,val)':g='if(lte(val\,6)\,0\,val)':b='if(lte(val\,6)\,0\,val)'," +
   "colorlevels=romin=0.0706:gomin=0.0784:bomin=0.0902,"
 if ($NoGrade) { $grade = "" }
+$sharpen = if ($NoSharpen) { "" } else { ",unsharp=5:5:0.4" }
 
 foreach ($w in 960, 1280) {
   $dir = Join-Path $out $w
   if (Test-Path $dir) { Remove-Item -Recurse -Force $dir }
   New-Item -ItemType Directory -Force $dir | Out-Null
-  $q = if ($w -eq 960) { 72 } else { 76 }
-  & $Ffmpeg -hide_banner -loglevel error -i $Source -vf "fps=$Fps,${grade}scale=${w}:-2:flags=lanczos,unsharp=5:5:0.4" -c:v libwebp -quality $q -compression_level 5 -y "$dir\%03d.webp"
+  $q = if ($Quality -gt 0) { $Quality } elseif ($w -eq 960) { 72 } else { 76 }
+  & $Ffmpeg -hide_banner -loglevel error -i $Source -vf "fps=$Fps,${grade}scale=${w}:-2:flags=lanczos$sharpen" -c:v libwebp -quality $q -compression_level 5 -y "$dir\%03d.webp"
   if ($LASTEXITCODE -ne 0) { throw "ffmpeg xatosi ($w)" }
   $files = Get-ChildItem $dir -Filter *.webp
   "{0}: {1} kadr, {2:N1} MB" -f $w, $files.Count, (($files | Measure-Object Length -Sum).Sum / 1MB)
