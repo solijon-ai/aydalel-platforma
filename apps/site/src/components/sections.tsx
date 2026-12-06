@@ -18,7 +18,6 @@ import { format, type Dictionary } from "@/lib/i18n";
 import { INTL_LOCALE, type Locale } from "@/lib/i18n/locales";
 import { photoSrc, photoSrcSet, photoWidth, type StoryPhoto } from "@/lib/media";
 
-import { CountUp } from "./CountUp";
 import { HouseStory } from "./home/HouseStory";
 import { LeadForm } from "./LeadForm";
 import { SmartImage } from "./SmartImage";
@@ -106,15 +105,12 @@ export function HeroCopy({
   eyebrow,
   scrollLabel,
   priceHref,
-  intlLocale,
 }: {
   hero: HeroBlock;
   settings: SiteSettings;
   eyebrow: string;
   scrollLabel: string;
   priceHref: string;
-  /** Ishonch raqamlari sanab chiqishi uchun (CountUp). */
-  intlLocale: string;
 }) {
   const wa = whatsappLink(settings.whatsapp);
   return (
@@ -167,7 +163,7 @@ export function HeroCopy({
                 <div key={item.label} className="flex flex-col-reverse">
                   <dt className="text-sm text-white/70">{item.label}</dt>
                   <dd className="font-serif text-4xl font-semibold text-accent-light">
-                    <CountUp value={item.value} locale={intlLocale} />
+                    {item.value}
                   </dd>
                 </div>
               ))}
@@ -188,6 +184,38 @@ export function HeroCopy({
         </div>
       </div>
     </section>
+  );
+}
+
+/**
+ * Kinetik lenta: katta so'zlar ikki qatorda, scroll bilan qarama-qarshi tomonga suriladi
+ * (yuqorisi — to'liq, pastkisi — kontur). Film va mahsulotlar orasidagi "ko'prik".
+ */
+export function KineticBand({ rows }: { rows: [string[], string[]] }) {
+  const line = (words: string[]) => [...words, ...words, ...words];
+  return (
+    <div
+      data-band
+      aria-hidden
+      className="overflow-hidden bg-cream py-10 font-serif uppercase leading-none sm:py-16"
+    >
+      {rows.map((words, r) => (
+        <div
+          key={r}
+          data-band-row={r === 0 ? "left" : "right"}
+          className={`flex w-max gap-[0.5em] whitespace-nowrap text-[clamp(3rem,9vw,8.5rem)] font-medium tracking-[0.01em] ${
+            r === 0 ? "text-stone-ink/90" : "band-outline mt-2 text-transparent"
+          }`}
+        >
+          {line(words).map((word, i) => (
+            <span key={`${word}-${i}`} className="flex items-center gap-[0.5em]">
+              {word}
+              <span className="inline-block size-[0.14em] rounded-full bg-accent/70" />
+            </span>
+          ))}
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -290,11 +318,9 @@ export function Houses({
       />
       <div className="section pt-0 sm:pt-0">
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {items.map((house, index) => (
+          {items.map((house) => (
             <article
               key={house.name}
-              data-reveal
-              style={{ "--d": index % 3 } as CSSProperties}
               className="overflow-hidden rounded-3xl bg-stone-paper ring-1 ring-black/5"
             >
               <div className="relative aspect-[16/10]">
@@ -373,8 +399,6 @@ export function Partners({
             {block.perks.map((perk, index) => (
               <li
                 key={perk}
-                data-reveal
-                style={{ "--d": index } as CSSProperties}
                 className="flex items-baseline gap-4 border-t border-stone-mid/20 pt-4"
               >
                 <span aria-hidden className="font-serif text-2xl text-accent-dark">
@@ -426,15 +450,11 @@ export function Export({
             tone="dark"
           />
           <dl className="grid grid-cols-2 gap-4">
-            <div data-reveal className="rounded-2xl bg-white/5 p-5 ring-1 ring-white/10">
+            <div className="rounded-2xl bg-white/5 p-5 ring-1 ring-white/10">
               <dt className="text-sm text-white/70">{dict.export.minOrder}</dt>
               <dd className="mt-1 font-serif text-3xl font-medium">{block.minOrder}</dd>
             </div>
-            <div
-              data-reveal
-              style={{ "--d": 1 } as CSSProperties}
-              className="rounded-2xl bg-white/5 p-5 ring-1 ring-white/10"
-            >
+            <div className="rounded-2xl bg-white/5 p-5 ring-1 ring-white/10">
               <dt className="text-sm text-white/70">{dict.export.container}</dt>
               <dd className="mt-1 font-serif text-3xl font-medium">
                 {format(dict.export.containerValue, { m2: block.containerM2, t: block.containerT })}
@@ -491,13 +511,8 @@ export function Faq({
       <div className="section grid gap-10 lg:grid-cols-[1fr_1.6fr]">
         <SectionHeading title={title} eyebrow={eyebrow} />
         <div className="divide-y divide-stone-mid/20 border-y border-stone-mid/20">
-          {items.map((item, index) => (
-            <details
-              key={item.q}
-              data-reveal
-              style={{ "--d": Math.min(index, 4) } as CSSProperties}
-              className="group py-5"
-            >
+          {items.map((item) => (
+            <details key={item.q} className="group py-5">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-serif text-xl font-medium sm:text-2xl">
                 {item.q}
                 <span

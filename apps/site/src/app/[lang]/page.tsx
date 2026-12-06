@@ -1,10 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import type { CalculatorProduct } from "@/components/Calculator";
+import { CalculatorSection, type CalculatorProduct } from "@/components/Calculator";
 import { ConfiguratorBar } from "@/components/home/ConfiguratorBar";
-import { ObjectSection } from "@/components/home/ObjectSection";
-import { ProductSlider } from "@/components/home/ProductSlider";
 import { StoneGallery } from "@/components/home/StoneGallery";
 import { StoneFilm } from "@/components/home/StoneFilm";
 import { JsonLd } from "@/components/JsonLd";
@@ -14,6 +12,7 @@ import {
   Export,
   Faq,
   HeroCopy,
+  KineticBand,
   Houses,
   Partners,
   ProjectsMap,
@@ -38,8 +37,6 @@ import { getDictionary } from "@/lib/i18n";
 import { INTL_LOCALE, isLocale } from "@/lib/i18n/locales";
 import { faqJsonLd } from "@/lib/seo";
 import { hasModule } from "@/lib/site";
-import { MY_HOME_ANCHOR } from "@/lib/siteDefaults";
-import { yardOptions } from "@/lib/yardOptions";
 
 export const revalidate = 300;
 
@@ -81,9 +78,6 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
   const faq = faqBlock(content, lang, dict);
   const stoneTools = hasModule(profile, "stone_tools");
   const calcProducts = calculatorProducts(catalog);
-  const yard = yardOptions(catalog, currency);
-  const hasYard = yard.pavers.length > 0;
-  const furnitureHref = `/${lang}/mebel`;
 
   return (
     <>
@@ -94,25 +88,8 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
             settings={settings}
             eyebrow={dict.hero.eyebrow}
             scrollLabel={dict.hero.scroll}
-            intlLocale={intlLocale}
-            priceHref={hasYard || stoneTools ? "#calculator" : "#price-form"}
+            priceHref={stoneTools ? "#calculator" : "#price-form"}
           />
-        }
-        // "Obyekt" bosqichi ostida: o'z uyingiz yoki mebelingiz hisobiga o'tish
-        finale={
-          <>
-            {hasYard ? (
-              <a href={`#${MY_HOME_ANCHOR}`} className="btn-primary">
-                {dict.obyekt.myHome}
-              </a>
-            ) : null}
-            <Link
-              href={furnitureHref}
-              className="btn border border-white/40 text-white hover:border-white"
-            >
-              {dict.obyekt.myFurniture}
-            </Link>
-          </>
         }
         eyebrow={story.eyebrow}
         title={story.title}
@@ -122,13 +99,12 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         stageLabel={dict.story.stage}
       />
 
-      {/* Film va mahsulotlar orasidagi "ko'prik": katalogdagi barcha mahsulotlar (surat va narx bilan) */}
-      <ProductSlider
-        catalog={catalog}
-        lang={lang}
-        dict={dict}
-        currency={currency}
-        profile={profile}
+      {/* Film va mahsulotlar orasidagi "ko'prik": mahsulot turlari va tosh navlari */}
+      <KineticBand
+        rows={[
+          dict.story.band,
+          viewer.variants.length ? viewer.variants.map((v) => v.name) : dict.story.band,
+        ]}
       />
 
       <section id="products" className="bg-cream">
@@ -141,18 +117,19 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
           {catalog.length ? (
             <>
               <StoneGallery
-                products={catalog}
-                limit={HOME_PRODUCTS}
+                products={catalog.slice(0, HOME_PRODUCTS)}
                 lang={lang}
                 dict={dict}
                 currency={currency}
                 variants={viewer.variants}
               />
-              <div className="mt-12 text-center">
-                <Link href={`/${lang}/products`} className="btn border border-stone-ink">
-                  {dict.products.all}
-                </Link>
-              </div>
+              {catalog.length > HOME_PRODUCTS ? (
+                <div className="mt-12 text-center">
+                  <Link href={`/${lang}/products`} className="btn border border-stone-ink">
+                    {dict.products.all}
+                  </Link>
+                </div>
+              ) : null}
             </>
           ) : (
             <p className="rounded-3xl bg-stone-paper p-6 text-stone-mid">{dict.products.empty}</p>
@@ -178,38 +155,27 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         </div>
       </section>
 
-      {/* "Obyekt": "Mening uyim" (hovli kalkulyatori) va "Mening mebelim" (konfigurator) */}
-      <ObjectSection
-        heading={
-          <SectionHeading
-            title={dict.obyekt.title}
-            subtitle={dict.obyekt.subtitle}
-            eyebrow={dict.obyekt.eyebrow}
-          />
-        }
-        labels={dict.obyekt}
-        furnitureHref={furnitureHref}
-        calculator={
-          hasYard
-            ? {
-                lang,
-                intlLocale,
-                labels: dict.yard,
-                variantLabels: dict.variants,
-                calcLabels: dict.calculator,
-                formLabels: dict.form,
-                kgLabel: dict.units.kg ?? "kg",
-                m2Label: dict.units.m2 ?? "m²",
-                mLabel: dict.units.m ?? "m",
-                pavers: yard.pavers,
-                curbs: yard.curbs,
-                ...(calculator.wastePercent !== undefined
-                  ? { wastePercent: calculator.wastePercent }
-                  : {}),
-              }
-            : null
-        }
-      />
+      {stoneTools ? (
+        // Sarlavha ham shu komponent ichida: API kalkulyatorni bermasa bo'lim butunlay yashiriladi
+        <CalculatorSection
+          heading={
+            <SectionHeading
+              title={calculator.title}
+              subtitle={calculator.subtitle}
+              eyebrow={dict.eyebrows.calculator}
+            />
+          }
+          lang={lang}
+          intlLocale={intlLocale}
+          currency={currency}
+          labels={dict.calculator}
+          formLabels={dict.form}
+          kgLabel={dict.units.kg ?? "kg"}
+          thicknesses={calculator.thicknesses}
+          finishes={calculator.finishes}
+          products={calcProducts}
+        />
+      ) : null}
 
       <section id="viewer" className="bg-stone-paper">
         <div className="section">

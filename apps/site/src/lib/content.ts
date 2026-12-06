@@ -372,8 +372,6 @@ export interface CalculatorBlock {
   subtitle: string;
   thicknesses: number[];
   finishes: Option[];
-  /** "Mening uyim": kesish va siniq uchun zaxira foizi (bo'lmasa — `DEFAULT_WASTE_PERCENT`). */
-  wastePercent?: number;
 }
 
 const DEFAULT_THICKNESSES = [1.8, 2, 3, 4, 5, 6, 8];
@@ -390,7 +388,7 @@ export function calculatorBlock(content: unknown, lang: Locale, dict: Dictionary
       label: localizedText(item.label, lang) ?? "",
     }))
     .filter((f) => f.code && f.label);
-  const result: CalculatorBlock = {
+  return {
     title: text(b, "title", lang, dict.calculator.title),
     subtitle: text(b, "subtitle", lang, dict.calculator.subtitle),
     thicknesses: thicknesses.length ? thicknesses : DEFAULT_THICKNESSES,
@@ -398,9 +396,6 @@ export function calculatorBlock(content: unknown, lang: Locale, dict: Dictionary
       ? finishes
       : Object.entries(dict.finishes).map(([code, label]) => ({ code, label })),
   };
-  const waste = num(b.waste_percent);
-  if (waste !== undefined && waste >= 0 && waste <= 50) result.wastePercent = waste;
-  return result;
 }
 
 export interface ViewerVariant {

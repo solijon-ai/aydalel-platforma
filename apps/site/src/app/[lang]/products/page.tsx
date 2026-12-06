@@ -4,17 +4,13 @@ import { notFound } from "next/navigation";
 
 import { JsonLd } from "@/components/JsonLd";
 import { ProductCard } from "@/components/ProductCard";
-import { ProductFamilyCard } from "@/components/ProductFamilyCard";
 import { getCatalog, getProfile } from "@/lib/api";
 import { categoryLabel } from "@/lib/category";
-import { categoryAnchor } from "@/lib/footer";
-import { familyView } from "@/lib/catalogView";
 import { getDictionary } from "@/lib/i18n";
 import { isLocale } from "@/lib/i18n/locales";
 import { productFallbackImage } from "@/lib/media";
 import { alternates, itemListJsonLd, social } from "@/lib/seo";
 import { siteName } from "@/lib/site";
-import { groupFamilies } from "@/lib/variants";
 
 export const revalidate = 300;
 
@@ -62,11 +58,7 @@ export default async function ProductsPage({ params }: Params) {
       <p className="section-subtitle">{dict.products.subtitle}</p>
       {catalog.length ? (
         categories.map((category) => (
-          <section
-            key={category || "_"}
-            id={category ? categoryAnchor(category) : undefined}
-            className="mt-10 scroll-mt-24"
-          >
+          <section key={category || "_"} className="mt-10">
             {category ? (
               <h2 className="mb-4 text-xl font-semibold">
                 {categoryLabel(
@@ -77,43 +69,22 @@ export default async function ProductsPage({ params }: Params) {
               </h2>
             ) : null}
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {/* Bir mahsulotning rang/o'lcham variantlari — bitta kartada (lib/variants.ts) */}
-              {groupFamilies(catalog.filter((p) => (p.category ?? "") === category)).map(
-                (family, index) => {
-                  const only = family.variants.length === 1 ? family.variants[0] : undefined;
-                  if (only) {
-                    const product = only.product;
-                    return (
-                      <ProductCard
-                        key={product.sku}
-                        product={product}
-                        lang={lang}
-                        dict={dict}
-                        currency={currency}
-                        order={index}
-                        fallback={
-                          product.photos.length
-                            ? null
-                            : productFallbackImage(product, profile, lang, dict)
-                        }
-                      />
-                    );
-                  }
-                  return (
-                    <ProductFamilyCard
-                      key={family.key}
-                      order={index}
-                      family={familyView(family, { lang, dict, currency, profile })}
-                      labels={{
-                        variants: dict.variants,
-                        inStock: dict.products.inStock,
-                        onOrder: dict.products.onOrder,
-                        details: dict.products.details,
-                      }}
-                    />
-                  );
-                },
-              )}
+              {catalog
+                .filter((p) => (p.category ?? "") === category)
+                .map((product) => (
+                  <ProductCard
+                    key={product.sku}
+                    product={product}
+                    lang={lang}
+                    dict={dict}
+                    currency={currency}
+                    fallback={
+                      product.photos.length
+                        ? null
+                        : productFallbackImage(product, profile, lang, dict)
+                    }
+                  />
+                ))}
             </div>
           </section>
         ))

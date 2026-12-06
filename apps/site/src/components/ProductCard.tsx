@@ -1,5 +1,4 @@
 import Link from "next/link";
-import type { CSSProperties } from "react";
 
 import type { Product } from "@/lib/api";
 import { mediaUrl } from "@/lib/config";
@@ -40,7 +39,6 @@ export function ProductCard({
   dict,
   currency,
   fallback = null,
-  order = 0,
 }: {
   product: Product;
   lang: Locale;
@@ -48,18 +46,12 @@ export function ProductCard({
   currency: string;
   /** Mahsulot surati bo'lmasa — kategoriya surati (`productFallbackImage`). */
   fallback?: PedestalImage | null;
-  /** Tartib raqami — kartalar ekranga navbat bilan chiqadi (ScrollReveal). */
-  order?: number;
 }) {
   const photo = product.photos.map((p) => photoUrl(p, mediaUrl)).find(Boolean);
   const price = priceFromText(product, currency, lang, dict);
   const href = `/${lang}/products/${encodeURIComponent(product.sku)}`;
   return (
-    <article
-      data-reveal
-      style={{ "--d": order % 3 } as CSSProperties}
-      className="group flex flex-col overflow-hidden rounded-2xl bg-surface shadow-sm ring-1 ring-black/5 transition hover:shadow-md"
-    >
+    <article className="group flex flex-col overflow-hidden rounded-2xl bg-surface shadow-sm ring-1 ring-black/5 transition hover:shadow-md">
       <Link href={href} className="relative block aspect-[4/3] overflow-hidden">
         {photo ? (
           <SmartImage

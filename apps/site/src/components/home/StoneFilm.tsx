@@ -27,19 +27,9 @@ export interface StoneFilmProps {
   /** Film bo'laklariga mos bosqichlar (tartib bilan): kon, kesish, ishlov, yotqizish, obyekt. */
   stages: Step[];
   stageLabel: string;
-  /** Oxirgi bosqich ("Obyekt") ostidagi tugmalar (masalan, "Mening uyim" / "Mening mebelim"). */
-  finale?: ReactNode;
 }
 
-export function StoneFilm({
-  hero,
-  eyebrow,
-  title,
-  subtitle,
-  stages,
-  stageLabel,
-  finale,
-}: StoneFilmProps) {
+export function StoneFilm({ hero, eyebrow, title, subtitle, stages, stageLabel }: StoneFilmProps) {
   const count = String(stages.length).padStart(2, "0");
   return (
     <ScrollFilm
@@ -95,9 +85,6 @@ export function StoneFilm({
                 <p className="mt-5 text-base leading-relaxed text-white/75 sm:text-lg">
                   {stage.text}
                 </p>
-                {finale && i === stages.length - 1 ? (
-                  <div className="mt-7 flex flex-wrap gap-3">{finale}</div>
-                ) : null}
               </div>
             </li>
           ))}

@@ -5,7 +5,6 @@ import type { Metadata } from "next";
 import { siteUrl } from "./config";
 import type { SiteSettings } from "./content";
 import { DEFAULT_LOCALE, LOCALES, OG_LOCALE, type Locale } from "./i18n/locales";
-import { FALLBACK_LOGO } from "./siteDefaults";
 
 /**
  * hreflang ro'yxati: `locales` dagi tillar + `x-default` (standart tilga). `base` — mutlaq manzil
@@ -142,8 +141,8 @@ export function organizationJsonLd(name: string, settings: SiteSettings, lang: L
     name,
     url,
     ...(settings.legalName ? { legalName: settings.legalName } : {}),
-    // Logotip yuklanmagan bo'lsa — sayt bilan keladigan kvadrat logotip (Google: kamida 112×112)
-    logo: settings.logoUrl || `${siteUrl}${FALLBACK_LOGO.square}`,
+    // Logotip yuklanmagan bo'lsa — sayt belgisi (Google bilim paneli uchun logo kerak)
+    logo: settings.logoUrl || `${siteUrl}/icon.svg`,
     ...(settings.phones[0] ? { telephone: settings.phones[0] } : {}),
     ...(settings.email ? { email: settings.email } : {}),
     ...(sameAs.length ? { sameAs } : {}),
