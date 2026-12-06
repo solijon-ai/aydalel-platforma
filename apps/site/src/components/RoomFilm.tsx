@@ -45,7 +45,6 @@ export interface RoomFilmProps {
   requestHref: string;
 }
 
-const TRACK_SVH = 600;
 export function RoomFilm({ scene, items, labels, requestHref }: RoomFilmProps) {
   const [revealed, setRevealed] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
@@ -90,12 +89,13 @@ export function RoomFilm({ scene, items, labels, requestHref }: RoomFilmProps) {
       poster={scene.poster}
       priority
       focusX={scene.focusX}
+      tall={scene.tall}
       timeline={scene.timeline}
       onProgress={onProgress}
     >
       <div
         className="relative text-white [text-shadow:0_2px_18px_rgb(0_0_0/0.45)]"
-        style={{ height: `${TRACK_SVH}svh` }}
+        style={{ height: `${scene.track}svh` }}
         data-film-track
       >
         <header
@@ -112,9 +112,11 @@ export function RoomFilm({ scene, items, labels, requestHref }: RoomFilmProps) {
             <li
               key={stage.title}
               style={{ "--p": scene.chapters[i] ?? 0.5 } as CSSProperties}
-              className="film-chapter inset-x-0 mx-auto max-w-6xl px-4 sm:px-6"
+              className="film-chapter film-top inset-x-0 mx-auto max-w-6xl px-4 sm:px-6"
             >
-              <div className="max-w-sm rounded-2xl bg-ink/40 p-5 backdrop-blur-sm sm:p-6">
+              {/* Fon xiralashtirilmaydi (backdrop-blur): film har scroll'da qayta chiziladi, xira
+                  qatlam esa kuchsiz telefonda har safar qayta hisoblanadi — scroll sekinlashadi */}
+              <div className="max-w-sm rounded-2xl bg-ink/60 p-5 sm:p-6">
                 <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.24em] text-accent-light">
                   <span className="font-serif text-2xl tracking-normal text-white/90">
                     {String(i + 1).padStart(2, "0")}
@@ -139,7 +141,7 @@ export function RoomFilm({ scene, items, labels, requestHref }: RoomFilmProps) {
         >
           {box
             ? items.map((item, i) => {
-                const p = scenePoint(item.x, item.y, scene.aspect, box, scene.focusX);
+                const p = scenePoint(item.x, item.y, scene.aspect, box, scene.focusX, scene.tall);
                 if (!p.visible) return null;
                 const right = p.left > box.w * 0.62;
                 return (
@@ -162,12 +164,20 @@ export function RoomFilm({ scene, items, labels, requestHref }: RoomFilmProps) {
                     }
                   >
                     <span className="relative grid size-6 shrink-0 place-items-center">
-                      <span className="absolute inset-0 animate-ping rounded-full bg-white/50" />
+                      {revealed ? (
+                        <span className="absolute inset-0 animate-ping rounded-full bg-white/50" />
+                      ) : null}
                       <span className="relative size-3.5 rounded-full border-2 border-white bg-accent shadow-lg" />
                     </span>
                     {/* Katalog nomlari uzun ("…, sayqallangan, 3 sm"): yorliqda qisqaradi, narx
                         doim ko'rinadi; to'liq nom — kartada va ro'yxatda */}
-                    <span className="hidden max-w-[17rem] items-center whitespace-nowrap rounded-full bg-ink/80 px-3 py-1.5 text-xs font-semibold text-white shadow-lg backdrop-blur-sm group-hover:bg-ink sm:flex">
+                    {/* Telefonda — faqat narx (nom kartada), joy tor */}
+                    {item.price ? (
+                      <span className="whitespace-nowrap rounded-full bg-ink/85 px-2 py-1 text-[11px] font-semibold text-accent-light shadow-lg sm:hidden">
+                        {item.price}
+                      </span>
+                    ) : null}
+                    <span className="hidden max-w-[17rem] items-center whitespace-nowrap rounded-full bg-ink/85 px-3 py-1.5 text-xs font-semibold text-white shadow-lg group-hover:bg-ink sm:flex">
                       <span className="truncate">{item.name}</span>
                       {item.price ? (
                         <span className="shrink-0 text-accent-light">&nbsp;· {item.price}</span>
@@ -178,7 +188,7 @@ export function RoomFilm({ scene, items, labels, requestHref }: RoomFilmProps) {
               })
             : null}
           <p
-            className={`absolute inset-x-0 bottom-20 text-center sm:bottom-auto sm:top-4 text-xs font-semibold uppercase tracking-[0.2em] text-white/90 transition-opacity duration-500 [text-shadow:0_1px_8px_rgb(0_0_0/0.6)] ${
+            className={`absolute inset-x-0 bottom-20 text-center text-xs landscape:bottom-auto landscape:top-4 font-semibold uppercase tracking-[0.2em] text-white/90 transition-opacity duration-500 [text-shadow:0_1px_8px_rgb(0_0_0/0.6)] ${
               revealed ? "opacity-100" : "opacity-0"
             }`}
           >

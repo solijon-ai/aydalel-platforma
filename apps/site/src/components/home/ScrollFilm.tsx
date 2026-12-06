@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 import {
   coverRect,
@@ -10,6 +10,7 @@ import {
   frameAt,
   loadOrder,
   nearestLoaded,
+  pickWidth,
   remap,
   sketchCount,
   stageRect,
@@ -36,6 +37,17 @@ export interface FilmClip {
   frames: number;
 }
 
+/**
+ * Tik ekran (telefon) uchun alohida kadrlar: videoning markaziy tik bo'lagi asl o'lchamda
+ * (`film-frames.ps1 -Crop`). Keng kadrni telefonda kesib kattalashtirishdan tiniqroq va yengilroq.
+ * Kadr soni keng kadrlar bilan bir xil bo'lishi shart (bir xil `timeline`).
+ */
+export interface FilmTall {
+  clips: FilmClip[];
+  width: number;
+  poster: string;
+}
+
 export interface ScrollFilmProps {
   clips: FilmClip[];
   /** Kadr kengliklari (px): telefon uchun kichigi, kompyuter uchun kattasi. */
@@ -46,6 +58,8 @@ export interface ScrollFilmProps {
   priority?: boolean;
   /** Telefonda kadrning qaysi qismi ko'rinadi (0…1). */
   focusX?: number;
+  /** Tik ekran uchun alohida kadrlar (bo'lmasa — keng kadr `focusX` bo'yicha kesiladi). */
+  tall?: FilmTall;
   className?: string;
   /** Har scroll kadrida ulush (0…1) — matn/rang effektlari uchun. */
   onProgress?: (progress: number) => void;
@@ -71,7 +85,7 @@ export interface ScrollFilmProps {
 }
 
 const HEADER = 64;
-const CONCURRENCY = 6;
+const CONCURRENCY = 8;
 
 export function ScrollFilm({
   clips,
@@ -79,6 +93,7 @@ export function ScrollFilm({
   poster,
   priority = false,
   focusX = 0.5,
+  tall,
   className = "",
   onProgress,
   timeline,
@@ -97,6 +112,8 @@ export function ScrollFilm({
   const wideScale = stage?.scale ?? 1;
   const focusW = stage?.focusW ?? 0.64;
   const progressRef = useRef(onProgress);
+  // Ekran tik ↔ yotiq almashsa (telefon burilsa) — boshqa kadrlar to'plami kerak
+  const [orientation, setOrientation] = useState(0);
   const timelineRef = useRef(timeline);
 
   useEffect(() => {
@@ -105,14 +122,35 @@ export function ScrollFilm({
   });
 
   useEffect(() => {
+    if (!tall) return;
+    const mql = window.matchMedia("(orientation: portrait)");
+    const onChange = () => setOrientation((n) => n + 1);
+    mql.addEventListener("change", onChange);
+    return () => mql.removeEventListener("change", onChange);
+  }, [tall]);
+
+  useEffect(() => {
     const root = rootRef.current;
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d", { alpha: false });
     if (!root || !canvas || !ctx) return;
 
-    const width = window.innerWidth < 768 ? widths[0] : widths[1];
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // Tik ekranda — alohida tik kadrlar (bo'lsa); aks holda ekran eniga yetadigan eng kichik o'lcham
+    const useTall = Boolean(tall) && canvas.clientWidth < canvas.clientHeight;
+    const set = useTall && tall ? tall.clips : clips;
+    // Sahna rejimida (bosh sahifa) obyekt ekrandan kichik chiziladi — avvalgi oddiy qoida
+    const width =
+      useTall && tall
+        ? tall.width
+        : stageBg
+          ? window.innerWidth < 768
+            ? widths[0]
+            : widths[1]
+          : pickWidth(widths, window.innerWidth, dpr);
+    const frameFocus = useTall ? 0.5 : focusX;
     const sources: string[] = [];
-    for (const clip of clips) {
+    for (const clip of set) {
       for (let i = 0; i < clip.frames; i += 1) sources.push(filmFrameSrc(clip.name, width, i));
     }
     const total = sources.length;
@@ -139,17 +177,27 @@ export function ScrollFilm({
       }
     };
 
+    // Kanvas piksellari kadrning ko'rinadigan qismidan ko'p bo'lmaydi: 1280 px kadrni 2880 px
+    // kanvasga har scroll'da chizish — ortiqcha ish (ekranda baribir shu tiniqlik); kattalashtirishni
+    // brauzer CSS orqali GPU'da bepul qiladi. Sahna rejimida (fon bilan) — to'liq DPR.
+    let frameW = 0;
+    let frameH = 0;
     const resize = () => {
       measure();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(canvas.clientWidth * dpr);
-      canvas.height = Math.round(canvas.clientHeight * dpr);
+      const cw = canvas.clientWidth;
+      const ch = canvas.clientHeight;
+      let k = dpr;
+      if (!stageBg && frameW && frameH && cw && ch) {
+        const visible = coverRect(frameW, frameH, cw, ch).sw;
+        k = Math.min(dpr, Math.max(visible / cw, 0.5));
+      }
+      canvas.width = Math.round(cw * k);
+      canvas.height = Math.round(ch * k);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
       shown = -1;
       schedule();
     };
-
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = "high";
 
     const drawFrame = (index: number) => {
       const img = images[index];
@@ -193,7 +241,7 @@ export function ScrollFilm({
         img.naturalHeight,
         canvas.width,
         canvas.height,
-        canvas.width < canvas.height ? focusX : 0.5,
+        canvas.width < canvas.height ? frameFocus : 0.5,
       );
       ctx.drawImage(img, r.sx, r.sy, r.sw, r.sh, 0, 0, canvas.width, canvas.height);
     };
@@ -266,6 +314,11 @@ export function ScrollFilm({
           if (!alive) return;
           images[index] = img;
           loaded[index] = true;
+          if (!frameW) {
+            frameW = img.naturalWidth;
+            frameH = img.naturalHeight;
+            resize();
+          }
           // Hozir ko'rinishi kerak bo'lgan kadr yaqinida bo'lsa — qayta chizish
           if (Math.abs(index - target) < 9 || shown < 0) {
             shown = -1;
@@ -322,7 +375,7 @@ export function ScrollFilm({
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", resize);
     };
-  }, [clips, widths, focusX, stageBg, shiftX, wideScale, focusW]);
+  }, [clips, widths, focusX, tall, orientation, stageBg, shiftX, wideScale, focusW]);
 
   const layer = "sticky top-16 h-[calc(100svh-4rem)]";
   if (stage) {
@@ -374,17 +427,19 @@ export function ScrollFilm({
     <div ref={rootRef} className={`relative isolate ${className}`}>
       <div aria-hidden className="pointer-events-none absolute inset-0 z-0">
         <div className={`${layer} overflow-hidden bg-ink`}>
-          {/* Birinchi kadr — JS'siz va yuklanguncha ham ko'rinadi */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={poster}
-            alt=""
-            fetchPriority={priority ? "high" : "low"}
-            loading={priority ? "eager" : "lazy"}
-            decoding="async"
-            className="absolute inset-0 size-full object-cover"
-            style={{ objectPosition: `${focusX * 100}% 50%` }}
-          />
+          {/* Birinchi kadr — JS'siz va yuklanguncha ham ko'rinadi (tik ekranda — tik kadr) */}
+          <picture>
+            {tall ? <source media="(orientation: portrait)" srcSet={tall.poster} /> : null}
+            <img
+              src={poster}
+              alt=""
+              fetchPriority={priority ? "high" : "low"}
+              loading={priority ? "eager" : "lazy"}
+              decoding="async"
+              className="absolute inset-0 size-full object-cover"
+              style={{ objectPosition: `${focusX * 100}% 50%` }}
+            />
+          </picture>
           <canvas ref={canvasRef} className="absolute inset-0 size-full" />
           {loop ? (
             <video

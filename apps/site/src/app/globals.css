@@ -449,6 +449,18 @@ html.lenis body {
   }
 }
 
+/* Telefonda (tik ekran) matn kartasi ekranning yuqori qismida — osmon ustida: pastdagi
+   mahsulotlar va narx nuqtalarini yopmaydi */
+.film-chapter.film-top {
+  --a: 0.26;
+}
+
+@media (min-aspect-ratio: 6/5) {
+  .film-chapter.film-top {
+    --a: 0.5;
+  }
+}
+
 /* Scroll'gacha: obyekt havoda sekin suzadi (qotgan kadr taassurotini bermaydi) */
 @keyframes levitate {
   0%,

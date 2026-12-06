@@ -86,7 +86,8 @@ Bo'sh uchastka va beton poydevor → shlakoblok devorlar qator-qator ko'tariladi
 qora granit sokol, granit zinapoya va ayvon plitkasi, chopilgan granit bruschatka hovli, granit
 bordyurlar va qizil vibropress yo'lka. 3 ta kalit kadr Gemini'da (bitta kamera burchagi, 16:9;
 `marketing/reels/keyframes/stone-*.jpg`), video Google Flow (Veo 3.1 Lite, 2 × 8 s, 720p,
-birinchi va oxirgi kadr orqali) bilan (2026-12-06), ffmpeg bilan chokisiz ulanib,
-`film-frames.ps1 -NoGrade -Quality 62 -NoSharpen` bilan 12 kadr/s WebP ketma-ketlikka ajratilgan
-(960 va 1280 px, 190 kadr). Kadrlar sun'iy intellekt bilan yaratilgan; ular kompaniyaning haqiqiy
+birinchi va oxirgi kadr orqali) bilan (2026-12-06), ffmpeg bilan chokisiz ulanib, xira o'tish
+va "arvoh" kadrlari kesilgan, `film-frames.ps1 -NoGrade -Quality 58 -NoSharpen` bilan 8 kadr/s
+WebP ketma-ketlikka ajratilgan (960 va 1280 px, 121 kadr; telefon uchun markaziy 600×720 bo'lak —
+`film/scene-house-tall/`). Kadrlar sun'iy intellekt bilan yaratilgan; ular kompaniyaning haqiqiy
 uyi, mahsuloti yoki obyekti emas. Nuqtalardagi nom va narxlar — jonli katalogdan.

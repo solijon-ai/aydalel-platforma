@@ -37,6 +37,20 @@ describe("xona sahnasi: nuqta joylashuvi", () => {
     expect(scenePoint(0.8, 0.5, 16 / 9, box, 0.1).visible).toBe(false);
   });
 
+  it("tik ekranda alohida tik kadr bo'lsa — nuqta shu bo'lakka o'giriladi", () => {
+    const tall = { crop: { x: 0.25, w: 0.5 }, aspect: 0.75 };
+    const box = { w: 375, h: 500 };
+    // Bo'lak markazi = keng kadr markazi → ekran markazi
+    const center = scenePoint(0.5, 0.5, 16 / 9, box, 0.1, tall);
+    expect(center.left).toBeCloseTo(187.5);
+    expect(center.top).toBeCloseTo(250);
+    // Bo'lakdan tashqaridagi nuqta (keng kadr chetida) ko'rinmaydi
+    expect(scenePoint(0.1, 0.5, 16 / 9, box, 0.5, tall).visible).toBe(false);
+    // Keng ekranda tik kadr ishlatilmaydi — oddiy hisob
+    const wide = { w: 1600, h: 900 };
+    expect(scenePoint(0.25, 0.5, 16 / 9, wide, 0.5, tall).left).toBeCloseTo(400);
+  });
+
   it("yuqori va pastki chetga juda yaqin nuqtalar yashiriladi", () => {
     const box = { w: 1600, h: 900 };
     expect(scenePoint(0.5, 0.02, 16 / 9, box).visible).toBe(false);
@@ -57,6 +71,25 @@ describe("xona sahnalari ta'rifi", () => {
           expect(existsSync(join(PUBLIC, filmFrameSrc(clip.name, width, clip.frames)))).toBe(false);
         }
       }
+    });
+
+    it(`${code}: tik kadrlar keng kadrlar bilan bir xil sonda va diskda bor`, () => {
+      const tall = scene.tall;
+      if (!tall) return;
+      expect(existsSync(join(PUBLIC, tall.poster))).toBe(true);
+      expect(tall.clips.map((c) => c.frames)).toEqual(scene.clips.map((c) => c.frames));
+      for (const clip of tall.clips) {
+        expect(existsSync(join(PUBLIC, filmFrameSrc(clip.name, tall.width, 0)))).toBe(true);
+        expect(existsSync(join(PUBLIC, filmFrameSrc(clip.name, tall.width, clip.frames - 1)))).toBe(
+          true,
+        );
+        expect(existsSync(join(PUBLIC, filmFrameSrc(clip.name, tall.width, clip.frames)))).toBe(
+          false,
+        );
+      }
+      // Bo'lak keng kadr ichida
+      expect(tall.crop.x).toBeGreaterThanOrEqual(0);
+      expect(tall.crop.x + tall.crop.w).toBeLessThanOrEqual(1);
     });
 
     it(`${code}: nuqtalar film tugagach chiqadi, xona kartasi — oxirida`, () => {
