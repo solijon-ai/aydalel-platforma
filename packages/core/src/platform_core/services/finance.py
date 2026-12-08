@@ -478,6 +478,31 @@ async def credit_term(session: AsyncSession, tenant_id: UUID, contact_id: UUID |
     return int(await settings.get_value(session, tenant_id, "default_credit_term_days"))
 
 
+async def _credit_terms(
+    session: AsyncSession, tenant_id: UUID, contact_ids: set[UUID]
+) -> dict[UUID, int]:
+    """`credit_term` bir nechta mijoz uchun: ikki so'rov bilan (mijoz limiti yoki standart muddat)."""
+    if not contact_ids:
+        return {}
+    terms: dict[UUID, int] = {
+        cid: int(term)
+        for cid, term in (
+            await session.execute(
+                select(DebtLimit.contact_id, DebtLimit.term_days).where(
+                    DebtLimit.tenant_id == tenant_id,
+                    DebtLimit.contact_id.in_(contact_ids),
+                    DebtLimit.deleted_at.is_(None),
+                )
+            )
+        ).all()
+    }
+    missing = contact_ids - terms.keys()
+    if missing:
+        default = int(await settings.get_value(session, tenant_id, "default_credit_term_days"))
+        terms.update(dict.fromkeys(missing, default))
+    return terms
+
+
 @dataclass(frozen=True, slots=True)
 class DebtRow:
     contact_id: UUID
@@ -535,18 +560,31 @@ async def debtors(
             )
         ).all()
     )
+    # Kurs va qarz muddati bitim boshiga emas, bir marta o'qiladi: aks holda har bitimga 2–4 ta
+    # so'rov ketib, direktor ekrani qarzdorlar ko'paygan sari sekinlashadi (N+1).
+    terms = await _credit_terms(
+        session, tenant_id, {d.contact_id for d, _ in rows if d.contact_id is not None}
+    )
+    rates: dict[str, Decimal] = {}
+    base = tenant.base_currency
+
+    async def rate(currency: str) -> Decimal:
+        if currency not in rates:
+            rates[currency], _ = await fx.rate_on(session, tenant_id, currency, today)
+        return rates[currency]
+
     result: dict[UUID, dict[str, Any]] = {}
     for deal, name in rows:
         assert deal.contact_id is not None  # noqa: S101 - join sharti
-        unpaid, _, _ = await fx.convert(
-            session,
-            tenant_id,
-            deal.amount - deal.paid_amount,
-            deal.currency,
-            tenant.base_currency,
-            today,
-        )
-        term = await credit_term(session, tenant_id, deal.contact_id)
+        amount = deal.amount - deal.paid_amount
+        if deal.currency == base:
+            unpaid = q2(amount)
+        else:
+            source_rate = await rate(deal.currency)
+            target_rate = await rate(base)
+            # `fx.convert` bilan bir xil hisob (yaxlitlash ham)
+            unpaid = q2(amount * source_rate / target_rate)
+        term = terms[deal.contact_id]
         won_day = local_date(deal.won_at or deal.created_at, tenant.timezone)
         due = due_by_deal.get(deal.id) or won_day + timedelta(days=term)
         days = (today - due).days

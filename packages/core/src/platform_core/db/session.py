@@ -38,12 +38,20 @@ def default_engine() -> AsyncEngine:
 
 
 async def set_scope(session: AsyncSession, **values: UUID | str | None) -> None:
-    """Joriy tranzaksiya uchun RLS kontekstini o'rnatadi (None — tozalaydi)."""
-    for key, value in values.items():
-        await session.execute(
-            text("SELECT set_config(:name, :value, true)"),
-            {"name": _GUCS[key], "value": "" if value is None else str(value)},
-        )
+    """Joriy tranzaksiya uchun RLS kontekstini o'rnatadi (None — tozalaydi).
+
+    Hammasi bitta so'rovda: har bir API so'rovi shu bilan boshlanadi, alohida so'rovlar esa bazaga
+    ortiqcha borib-kelish (round trip) qo'shardi.
+    """
+    if not values:
+        return
+    calls = ", ".join(f"set_config(:n{i}, :v{i}, true)" for i in range(len(values)))
+    params: dict[str, str] = {}
+    for i, (key, value) in enumerate(values.items()):
+        params[f"n{i}"] = _GUCS[key]
+        params[f"v{i}"] = "" if value is None else str(value)
+    # Qiymatlar faqat bog'langan parametrlar (:v0...), matnga qo'shilmaydi
+    await session.execute(text(f"SELECT {calls}"), params)
 
 
 @asynccontextmanager

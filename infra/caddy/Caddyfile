@@ -65,7 +65,15 @@
 		Content-Security-Policy "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
 		Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://{$MEDIA_DOMAIN}; font-src 'self' data:; media-src 'self' blob: https://{$MEDIA_DOMAIN}; connect-src 'self' https://{$API_DOMAIN}; frame-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
 	}
-	reverse_proxy web:3000
+	# API so'rovlari to'g'ridan-to'g'ri API'ga (Mini App kabi): Next.js serveri orqali aylanib
+	# o'tmaydi — u sahifalarni oldindan yuklash (prefetch) bilan band bo'lganda API ham kutib qolardi.
+	# Domen o'zgarmaydi, refresh cookie (SameSite=Strict) avvalgidek ishlaydi.
+	handle /api/* {
+		reverse_proxy api:8000
+	}
+	handle {
+		reverse_proxy web:3000
+	}
 }
 
 # API: webhooklar (Telegram, Meta, Payme, Click) va saytning formalari.

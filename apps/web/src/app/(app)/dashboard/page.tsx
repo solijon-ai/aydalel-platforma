@@ -352,15 +352,21 @@ function Hero({
 
 // ═══ 2. Suzuvchi e'tibor kartalari ═══════════════════════════════════════════════════════════
 
-function Attention({ d }: { d: DirectorData }) {
-  const { t, lang } = useI18n();
+/** Kutilayotgan tasdiqlar soni. Sahifa boshida ham chaqiriladi — direktor ma'lumoti bilan parallel
+ *  yuklanadi (avval ketma-ket edi: kartalar ~0,5 s kechikib chiqardi). */
+function usePendingApprovals() {
   const { can } = useAuth();
-  const approvals = useQuery({
+  return useQuery({
     queryKey: ["approvals", "pending-count"],
     queryFn: () =>
       request<Page<unknown>>("GET", "/approvals", { query: { status: "pending", limit: 50 } }),
     enabled: can("approvals.read"),
   });
+}
+
+function Attention({ d }: { d: DirectorData }) {
+  const { t, lang } = useI18n();
+  const approvals = usePendingApprovals();
   const overdue = AGING.filter((k) => k !== "current").reduce(
     (s, k) => s + Number(d.debts.aging[k] ?? 0),
     0,
@@ -1223,6 +1229,7 @@ export default function DashboardPage() {
     placeholderData: (prev) => prev,
   });
   const trend = useTrend(TREND_DAYS[period]);
+  usePendingApprovals();
   useDocumentTitle(t("nav.dashboard"));
 
   if (query.isPending) return <DashboardSkeleton />;

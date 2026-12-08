@@ -14,7 +14,7 @@ from sqlalchemy import select, update
 
 from platform_core.db.session import db_context
 from platform_core.models.crm import Deal, Notification, Task
-from platform_core.models.finance import FxRate, Invoice, Payment, StockBatch
+from platform_core.models.finance import DebtLimit, FxRate, Invoice, Payment, StockBatch
 from platform_core.services import dashboard, finance, gateways
 from platform_core.timeutil import DEFAULT_TIMEZONE, tenant_today
 from platform_workers import handlers
@@ -274,6 +274,59 @@ async def test_overdue_debt_blocks_new_credit_until_approved(client_factory: Any
             assert "credit.blocked" in str(exc)
         manager_headers = await login_staff(client, manager_email)
         assert (await client.get(f"{API}/debts", headers=manager_headers)).status_code == 403
+
+
+async def test_debtors_per_contact_terms_and_currency(client_factory: Any) -> None:
+    """Qarzdorlar ro'yxati: mijozning o'z muddati, standart muddat va boshqa valyutadagi bitim.
+
+    Kurs va muddatlar bitim boshiga emas, bir marta o'qiladi (direktor ekrani tezligi) — natija
+    avvalgi `fx.convert` / `credit_term` hisobi bilan bir xil bo'lishi shart.
+    """
+    company = await make_company()
+    await _rate(company, "USD", "12500")
+    async with client_factory() as client:
+        owner, _ = await login_owner(client, company)
+        contacts = [
+            (
+                await client.post(
+                    f"{API}/contacts",
+                    headers=owner,
+                    json={"full_name": name, "phone": phone},
+                )
+            ).json()["id"]
+            for name, phone in (("Standart", "+998901230001"), ("Uzoq muddat", "+998901230002"))
+        ]
+        in_uzs = await _won_deal(client, owner, amount="500", contact_id=contacts[0])
+        long_term = await _won_deal(client, owner, amount="800", contact_id=contacts[1])
+    async with db_context(tenant_id=company.tenant_id) as session:
+        won_at = datetime.now(UTC) - timedelta(days=45)
+        await session.execute(
+            update(Deal).where(Deal.id.in_((in_uzs["id"], long_term["id"]))).values(won_at=won_at)
+        )
+        # Bitim so'mda: 6 250 000 so'm / 12 500 = 500 $ (asosiy valyuta — USD)
+        await session.execute(
+            update(Deal)
+            .where(Deal.id == in_uzs["id"])
+            .values(currency="UZS", amount=Decimal("6250000"), paid_amount=Decimal("0"))
+        )
+        session.add(
+            DebtLimit(
+                tenant_id=company.tenant_id,
+                contact_id=contacts[1],
+                limit_amount=Decimal("10000"),
+                currency="USD",
+                term_days=60,
+            )
+        )
+        await session.flush()
+        rows = {str(r.contact_id): r for r in await finance.debtors(session, company.tenant_id)}
+    standard, extended = rows[contacts[0]], rows[contacts[1]]
+    # Standart muddat (30 kun) o'tgan: 45 − 30 = 15 kun
+    assert (standard.outstanding_base, standard.overdue_base) == (Decimal("500.00"),) * 2
+    assert (standard.max_days_overdue, standard.bucket) == (15, "0_30")
+    # Mijozning o'z muddati 60 kun — hali muddati o'tmagan
+    assert extended.outstanding_base == Decimal("800.00")
+    assert (extended.overdue_base, extended.bucket) == (Decimal("0.00"), "current")
 
 
 async def test_stock_reservation_prevents_double_sale(client_factory: Any) -> None:
