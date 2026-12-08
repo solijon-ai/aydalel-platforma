@@ -197,9 +197,9 @@ const tr: Dictionary = {
       "Hazır tek katlı ev: siyah granit subasman, mavi-gri granit basamaklar ve veranda, avluda yarma granit parke taşı, granit bordürler ve kırmızı parke yolu.",
   },
   houses: {
-    imageAlt: "Akşam ışığında granit bloklardan yapılmış modern modüler ev",
+    imageAlt: "Akşam ışığında beton bloklar ve dökme betonla yapılmış modern modüler ev",
     title: "Lego modüler evler",
-    subtitle: "Hızlı kurulan modüler evler — taksit imkânıyla.",
+    subtitle: 'Beton "Lego" bloklar ve dökme betonla yapılan modüler evler — taksit imkânıyla.',
     area: "Alan",
     from: "Fiyat",
     installment: "Taksit",
@@ -221,7 +221,7 @@ const tr: Dictionary = {
         },
         {
           title: "Beton dökümü",
-          text: "Duvarların üstüne beton hatıl dökülür: donatı betona gömülür, ev tek parça bir monolite dönüşür.",
+          text: "Donatılı boşluklara ve duvar üstündeki hatıl kalıbına beton dökülür — bloklar, donatı ve beton tek parça bir monolite dönüşür.",
         },
         {
           title: "Çatı",

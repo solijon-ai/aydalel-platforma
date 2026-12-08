@@ -198,9 +198,10 @@ const en: Dictionary = {
       "Finished single-storey house: black granite plinth, blue-grey granite stairs and porch, split granite paving in the yard, granite curbs and a red paver path.",
   },
   houses: {
-    imageAlt: "A modern modular house built of granite blocks at dusk",
+    imageAlt: "A modern modular house built of concrete blocks and poured concrete at dusk",
     title: "Lego modular houses",
-    subtitle: "Quick-to-assemble modular houses — with installment plans.",
+    subtitle:
+      'Modular houses built from concrete "Lego" blocks and poured concrete — with installment plans.',
     area: "Area",
     from: "Price",
     installment: "Installments",
@@ -222,7 +223,7 @@ const en: Dictionary = {
         },
         {
           title: "Concrete pour",
-          text: "A concrete bond beam is poured along the wall tops: the rebar is sealed in and the house becomes a monolith.",
+          text: "Concrete is poured into the reinforced block cores and the bond-beam formwork on top — blocks, rebar and concrete become one monolith.",
         },
         {
           title: "Roof",

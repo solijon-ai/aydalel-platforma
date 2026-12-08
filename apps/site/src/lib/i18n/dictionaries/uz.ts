@@ -206,9 +206,10 @@ const uz = {
       "Tayyor bir qavatli uy: qora granit sokol, ko'k-kulrang granit zinapoya va ayvon, chopilgan granit bruschatka hovli, granit bordyurlar va qizil vibropress yo'lka.",
   },
   houses: {
-    imageAlt: "Granit bloklardan qurilgan zamonaviy modulli uy, kechki yoritish",
+    imageAlt: "Beton bloklar va quyma betondan qurilgan zamonaviy modulli uy, kechki yoritish",
     title: "Lego modulli uylar",
-    subtitle: "Tez yig'iladigan modulli uylar — bo'lib to'lash imkoniyati bilan.",
+    subtitle:
+      "Beton \"Lego\" bloklar va quyma beton bilan quriladigan modulli uylar — bo'lib to'lash imkoniyati bilan.",
     area: "Maydoni",
     from: "Narxi",
     installment: "Bo'lib to'lash",
@@ -230,7 +231,7 @@ const uz = {
         },
         {
           title: "Beton quyish",
-          text: "Devor ustidan beton belbog' quyiladi: armatura ko'milib, uy bir butun monolitga aylanadi.",
+          text: "Armaturali bo'shliqlarga va devor ustidagi belbog' qolipiga beton quyiladi — bloklar, armatura va beton bir butun monolitga aylanadi.",
         },
         {
           title: "Tom",
