@@ -142,12 +142,22 @@ services:
       - python
       - -c
       - |
-        import boto3, os
+        import boto3, os, time
         c = boto3.client("s3", endpoint_url=os.environ["S3_ENDPOINT"],
             aws_access_key_id=os.environ["S3_ACCESS_KEY"],
             aws_secret_access_key=os.environ["S3_SECRET_KEY"], region_name="us-east-1")
         b = os.environ["S3_BUCKET"]
-        if b not in [x["Name"] for x in c.list_buckets().get("Buckets", [])]:
+        # Sog'liq tekshiruvidan keyin ham S3 API bir necha soniya kech ochilishi mumkin — qayta urinadi
+        for i in range(30):
+            try:
+                names = [x["Name"] for x in c.list_buckets().get("Buckets", [])]
+                break
+            except Exception as e:
+                if i == 29:
+                    raise
+                print("ombor hali tayyor emas, qayta urinish:", type(e).__name__, flush=True)
+                time.sleep(4)
+        if b not in names:
             c.create_bucket(Bucket=b)
         print("bucket tayyor:", b)
     restart: "no"

@@ -25,5 +25,7 @@ cat > /tmp/s3.json <<EOF
 }
 EOF
 
-exec weed server -dir=/data -s3 -s3.port=8333 -s3.config=/tmp/s3.json \
+# -ip.bind=0.0.0.0: konteyner bir nechta tarmoqda (backend — API, media — Caddy). Bo'lmasa weed
+# bitta aniqlangan manzilda tinglaydi va ikkinchi tarmoqdan ulanish rad etiladi (Connection refused).
+exec weed server -dir=/data -ip.bind=0.0.0.0 -s3 -s3.port=8333 -s3.config=/tmp/s3.json \
   -master.volumeSizeLimitMB=1024 -volume.max=0
