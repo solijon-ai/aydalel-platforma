@@ -57,14 +57,20 @@ va uy) kichraytirib, markazidan qirqib olingan; matnsiz, barcha tillar uchun bit
 Mahsulot sahifalari o'z suratini ishlatadi (surat bo'lmasa — shu rasm). Film yangilansa, rasm ham
 shu kadrdan qayta olinadi.
 
-## "Blokdan uygacha" filmi (`film/house/`)
+## "Poydevordan uygacha" filmi (`film/house/`)
 
-Modulli uy qurilishi: suzuvchi yer bo'lagi ustida poydevor → bloklar uchib kelib devor bo'ladi →
-armatura → beton belbog' → tom → suvoq, derazalar, chiroqlar va bog'. 6 ta kalit kadr Gemini'da
-(bitta kamera burchagi, sof qora fon; `marketing/reels/keyframes/h*.jpg`), video Kling 4.0 bilan
-(2026-11-25): 15 s asosiy klip + poydevordan devorlargacha 5 s kirish klipi, chokisiz ulangan.
-Kadrlar sun'iy intellekt bilan yaratilgan; ular kompaniyaning haqiqiy uyi yoki qurilish
-jarayonining surati emas.
+Monolit (quyma beton) modulli uy qurilishi suzuvchi yer bo'lagi ustida, texnika va ustalar bilan:
+beton mikser poydevor quyadi → kran armatura karkaslarini tushiradi → beton nasosi qolipga beton
+haydaydi → kran qolip panellarini olib ketadi, beton tom → kechki chiroqlar, oila uyga kiradi.
+Kalit kadrlar Gemini'da (bitta kamera burchagi, sof qora fon; 2026-12-08,
+`marketing/reels/keyframes/`): `m2-mixer.jpg`, `m3-crane.jpg`, `m4-pump.jpg`, `m5-strip.jpg`,
+`m6-family.jpg` hamda asos kadrlar `h1-foundation.jpg`, `c2-rebar.jpg`, `c3-pour.jpg`,
+`c5-shell.jpg`, `h6-house.jpg`. Harakatli qismlar Kling 2.5 (1080p, boshi/oxiri kadrli 5 s
+kliplar, kompaniyaning Kling hisobida, 2026-12-08): poydevor → armatura va beton quyish → monolit
+qobiq; qolgan o'tishlar kalit kadrlar orasida silliq almashinuv, butun film davomida kamera sekin
+yaqinlashadi
+(`marketing/reels/house-monolit.ps1`). Kadrlar sun'iy intellekt bilan yaratilgan; ular
+kompaniyaning haqiqiy uyi, texnikasi yoki qurilish jarayonining surati emas.
 
 ## Oldingi film (`film/stone/1280/`) — sayt ishlatmaydi, faqat reel kompozitsiyasida
 

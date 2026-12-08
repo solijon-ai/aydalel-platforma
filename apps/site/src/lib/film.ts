@@ -37,32 +37,88 @@ export const FLOAT_FILM = {
 };
 
 /**
- * "Blokdan uygacha" filmi (Kling 4.0: 5 s kirish + 15 s asosiy klip, 1080p, chokisiz ulangan):
- * sof fonda suzuvchi yer bo'lagi — poydevor → bloklar to'dasi uchib kelib devor bo'ladi →
- * armatura → beton belbog' → tom → suvoq, derazalar, chiroqlar va bog'.
+ * "Poydevordan uygacha" filmi (monolit uy, `marketing/reels/house-monolit.ps1`): sof fonda
+ * suzuvchi yer bo'lagi, texnika va ustalar bilan — beton mikser poydevor quyadi → kran armatura
+ * tushiradi → beton nasosi qolipga quyadi → kran qolipni olib ketadi, tom → kechki chiroqlar,
+ * oila uyga kiradi. Ikki Kling 2.5 klipi + kalit kadrlar orasida silliq almashinuv.
  */
 export const HOUSE_FILM = {
-  clips: [{ name: "house", frames: 301 }],
+  clips: [{ name: "house", frames: 339 }],
   widths: [960, 1280] as [number, number],
   poster: "/media/film/house/poster.webp",
   background: "#121417",
   /**
-   * Film sahnalari (ulushda): poydevor 0–0.04, bloklar to'dasi va devorlar 0.06–0.36, armatura
-   * 0.38–0.46, beton belbog' 0.48–0.56, tom 0.56–0.68, suvoq 0.72–0.84, chiroqlar va bog' 0.88–1.
+   * Film sahnalari (ulushda; butun film davomida kamera sekin yaqinlashadi): mikser 0–0.05,
+   * poydevor → armatura 0.05–0.29, kran 0.29–0.34, nasos va qolip 0.34–0.45, beton quyish →
+   * monolit qobiq 0.45–0.69, kran qolipni oladi 0.69–0.74, tayyor uy 0.8–0.83, kechki chiroqlar
+   * va oila 0.9–1.
    */
   timeline: [
     [0, 0],
-    [0.24, 0.02],
-    [0.38, 0.22],
-    [0.5, 0.45],
-    [0.64, 0.51],
-    [0.78, 0.66],
-    [0.9, 0.92],
+    [0.22, 0.035],
+    [0.3, 0.28],
+    [0.37, 0.32],
+    [0.46, 0.37],
+    [0.52, 0.4],
+    [0.6, 0.44],
+    [0.68, 0.66],
+    [0.74, 0.72],
+    [0.82, 0.82],
+    [0.88, 0.92],
     [1, 1],
   ] as [number, number][],
   intro: 0.1,
-  chapters: [0.2, 0.34, 0.48, 0.62, 0.76, 0.92],
+  chapters: [0.2, 0.34, 0.46, 0.58, 0.72, 0.88],
+  /** Film yig'ilganda kamera yaqinlashuvi (`house-monolit.ps1 -Push`) — yorliqlar shunga ergashadi. */
+  push: 0.1,
+  /**
+   * Texnika va odamlar ustidagi yorliqlar: nima qilayotgani darhol tushunarli bo'lsin. `x`, `y` —
+   * kalit kadrdagi nuqta (kadr ulushida, kamera yaqinlashuvigacha), `from`…`to` — film ulushi.
+   * Matnlar lug'atda (`houses.build.markers[key]`).
+   */
+  markers: [
+    { key: "mixer", x: 0.355, y: 0.455, from: 0, to: 0.065 },
+    { key: "crane", x: 0.468, y: 0.17, from: 0.27, to: 0.365 },
+    { key: "workers", x: 0.51, y: 0.45, from: 0.27, to: 0.365 },
+    { key: "pump", x: 0.4, y: 0.52, from: 0.375, to: 0.47 },
+    { key: "pour", x: 0.58, y: 0.19, from: 0.375, to: 0.47 },
+    { key: "strip", x: 0.453, y: 0.39, from: 0.675, to: 0.77 },
+    { key: "wall", x: 0.7, y: 0.38, from: 0.675, to: 0.77 },
+    { key: "family", x: 0.43, y: 0.49, from: 0.9, to: 1.01 },
+  ] satisfies FilmMarker[],
 };
+
+/** Film ustidagi yorliq: kadrdagi nuqta va u ko'rinadigan film oralig'i. */
+export interface FilmMarker {
+  key: string;
+  x: number;
+  y: number;
+  from: number;
+  to: number;
+}
+
+export interface FilmMarkerLabel extends FilmMarker {
+  title: string;
+  text: string;
+}
+
+/** Kamera kadr markaziga `push` ulushda yaqinlashgan filmda nuqtaning film ulushi `f` dagi o'rni. */
+export function markerPoint(
+  x: number,
+  y: number,
+  push: number,
+  f: number,
+): { x: number; y: number } {
+  const z = 1 + push * Math.min(Math.max(f, 0), 1);
+  return { x: 0.5 + (x - 0.5) * z, y: 0.5 + (y - 0.5) * z };
+}
+
+/** Yorliq shaffofligi: `from`…`to` oralig'ida 1, chetlarida `ramp` uzunlikda yumshoq. */
+export function markerOpacity(f: number, from: number, to: number, ramp = 0.012): number {
+  const a = Math.min(Math.max((f - from) / ramp, 0), 1);
+  const b = Math.min(Math.max((to - f) / ramp, 0), 1);
+  return Math.min(a, b);
+}
 
 export function filmFrameSrc(name: string, width: number, index: number): string {
   return `/media/film/${name}/${width}/${String(index + 1).padStart(3, "0")}.webp`;

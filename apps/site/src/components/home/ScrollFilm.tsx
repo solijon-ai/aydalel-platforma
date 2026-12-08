@@ -9,11 +9,14 @@ import {
   filmTier,
   frameAt,
   loadOrder,
+  markerOpacity,
+  markerPoint,
   nearestLoaded,
   pickWidth,
   remap,
   sketchCount,
   stageRect,
+  type FilmMarkerLabel,
 } from "@/lib/film";
 import { filmHints } from "@/lib/motion";
 
@@ -26,7 +29,9 @@ import { filmHints } from "@/lib/motion";
  * faqat sahifa yuklanib bo'lgach yoki foydalanuvchi scroll qila boshlagach zichlashadi — birinchi
  * ekran (LCP) bilan raqobatlashmaydi. Zichlik qurilmaga qarab (`filmTier`): trafikni tejash,
  * sekin tarmoq yoki "harakatni kamaytirish"da faqat eskiz; kuchsiz telefonda har 2-kadr.
- * Har doim bitta aniq kadr chiziladi (aralashtirish xiralik beradi).
+ * Scroll kadrlar orasida to'xtasa, ikki qo'shni kadr aralashtirib chiziladi — film "rasmlar
+ * ketma-ketligi"dek sakramaydi. Sahna rejimida `markers` — texnika va odamlar ustidagi yorliqlar
+ * (kadrdagi nuqtaga yopishadi, kamera yaqinlashuvi `push` ga ergashadi).
  * Sahifa ochilganda (scroll'gacha) film "qotib" turmaydi: `loop` — filmning boshidan olingan
  * jonli takroriy video; scroll boshlanishi bilan kanvasdagi filmga eriydi.
  * Yopishqoq kanvas — orqa qatlam; `children` (sarlavha, bosqich matnlari) uning ustidan oqadi.
@@ -81,6 +86,10 @@ export interface ScrollFilmProps {
     /** Telefonda kadrning eniga sig'adigan markaziy qismi (keng obyekt — kattaroq qiymat). */
     focusW?: number;
   };
+  /** Sahna rejimida kadrdagi nuqtalarga yopishgan yorliqlar (dekorativ — matn bobda ham bor). */
+  markers?: FilmMarkerLabel[];
+  /** Film yig'ilganda kamera yaqinlashuvi (0.1 — oxirida 10%). */
+  push?: number;
   children: ReactNode;
 }
 
@@ -100,6 +109,8 @@ export function ScrollFilm({
   fadeTo,
   loop,
   stage,
+  markers,
+  push = 0,
   children,
 }: ScrollFilmProps) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -107,6 +118,8 @@ export function ScrollFilm({
   const fadeRef = useRef<HTMLDivElement>(null);
   const loopRef = useRef<HTMLVideoElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const markersRef = useRef<HTMLDivElement>(null);
+  const markerData = useRef(markers);
   const stageBg = stage?.background;
   const shiftX = stage?.shiftX ?? 0.12;
   const wideScale = stage?.scale ?? 1;
@@ -119,6 +132,7 @@ export function ScrollFilm({
   useEffect(() => {
     progressRef.current = onProgress;
     timelineRef.current = timeline;
+    markerData.current = markers;
   });
 
   useEffect(() => {
@@ -182,6 +196,8 @@ export function ScrollFilm({
     // brauzer CSS orqali GPU'da bepul qiladi. Sahna rejimida (fon bilan) — to'liq DPR.
     let frameW = 0;
     let frameH = 0;
+    // Oxirgi chizilgan kadrning kanvasdagi o'rni (sahna rejimi) — yorliqlar shunga tayanadi
+    let rect: { dx: number; dy: number; dw: number; dh: number } | null = null;
     const resize = () => {
       measure();
       const cw = canvas.clientWidth;
@@ -199,9 +215,12 @@ export function ScrollFilm({
       schedule();
     };
 
-    const drawFrame = (index: number) => {
+    // `mix` > 0 — keyingi kadr (`next`) shu ulushda ustidan chiziladi: kadrlar orasidagi
+    // oraliq holat ko'rinadi, scroll sekin bo'lsa ham film "rasmlar ketma-ketligi"dek sakramaydi
+    const drawFrame = (index: number, next = -1, mix = 0) => {
       const img = images[index];
       if (!img) return;
+      const over = mix > 0 && next >= 0 ? images[next] : null;
       if (stageBg) {
         ctx.fillStyle = stageBg;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -216,6 +235,12 @@ export function ScrollFilm({
           wideScale,
         );
         ctx.drawImage(img, s.dx, s.dy, s.dw, s.dh);
+        rect = s;
+        if (over) {
+          ctx.globalAlpha = mix;
+          ctx.drawImage(over, s.dx, s.dy, s.dw, s.dh);
+          ctx.globalAlpha = 1;
+        }
         // Kadr cheti ekran ichida qolsa — fon rangiga yumshoq eritiladi: obyekt kadr chegarasidan
         // o'tganda keskin "kesilgan" chiziq ko'rinmaydi
         const W = canvas.width;
@@ -244,6 +269,11 @@ export function ScrollFilm({
         canvas.width < canvas.height ? frameFocus : 0.5,
       );
       ctx.drawImage(img, r.sx, r.sy, r.sw, r.sh, 0, 0, canvas.width, canvas.height);
+      if (over) {
+        ctx.globalAlpha = mix;
+        ctx.drawImage(over, r.sx, r.sy, r.sw, r.sh, 0, 0, canvas.width, canvas.height);
+        ctx.globalAlpha = 1;
+      }
     };
 
     const draw = () => {
@@ -253,17 +283,52 @@ export function ScrollFilm({
       // Sahifa scroll'i allaqachon silliq (Lenis) — bu yerda faqat yengil qo'shimcha inersiya
       current = reduced || Math.abs(diff) > total * 0.25 ? target : current + diff * 0.35;
       if (Math.abs(target - current) < 0.01) current = target;
-      const a = nearestLoaded(loaded, current);
+      // Ikki qo'shni kadr yuklangan bo'lsa — ular aralashtiriladi (16 pog'ona), aks holda eng yaqini
+      const lo = Math.floor(current);
+      const frac = current - lo;
+      const blend = !reduced && frac > 0.03 && frac < 0.97 && loaded[lo] && loaded[lo + 1];
+      const a = blend ? lo : nearestLoaded(loaded, current);
       if (a < 0) return;
-      if (a !== shown) {
-        drawFrame(a);
-        shown = a;
+      const mix = blend ? Math.round(frac * 16) / 16 : 0;
+      const key = a + mix;
+      if (key !== shown) {
+        drawFrame(a, a + 1, mix);
+        shown = key;
       }
+      placeMarkers();
       if (current !== target) schedule();
     };
 
     const schedule = () => {
       if (!raf) raf = requestAnimationFrame(draw);
+    };
+
+    // Yorliqlar: kadrdagi nuqta → ekran (CSS px); ekran chetidan chiqib ketmaydi
+    const placeMarkers = () => {
+      const box = markersRef.current;
+      const list = markerData.current;
+      if (!box || !list?.length || !rect || !canvas.width) return;
+      const f = total > 1 ? current / (total - 1) : 0;
+      const k = canvas.clientWidth / canvas.width;
+      const W = canvas.clientWidth;
+      for (let i = 0; i < list.length; i += 1) {
+        const m = list[i]!;
+        const el = box.children[i] as HTMLElement | undefined;
+        if (!el) continue;
+        const o = markerOpacity(f, m.from, m.to);
+        el.style.opacity = o.toFixed(3);
+        if (o <= 0) continue;
+        const pt = markerPoint(m.x, m.y, push, f);
+        const x = (rect.dx + pt.x * rect.dw) * k;
+        const y = (rect.dy + pt.y * rect.dh) * k;
+        el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+        const label = el.lastElementChild as HTMLElement | null;
+        if (label) {
+          const w = label.offsetWidth;
+          const shift = Math.min(Math.max(-w / 2, 8 - x), W - 8 - x - w);
+          label.style.transform = `translateX(${shift.toFixed(1)}px)`;
+        }
+      }
     };
 
     const onScroll = () => {
@@ -375,7 +440,7 @@ export function ScrollFilm({
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", resize);
     };
-  }, [clips, widths, focusX, tall, orientation, stageBg, shiftX, wideScale, focusW]);
+  }, [clips, widths, focusX, tall, orientation, stageBg, shiftX, wideScale, focusW, push]);
 
   const layer = "sticky top-16 h-[calc(100svh-4rem)]";
   if (stage) {
@@ -407,6 +472,19 @@ export function ScrollFilm({
               />
               <canvas ref={canvasRef} className="absolute inset-0 size-full" />
             </div>
+            {markers?.length ? (
+              <div ref={markersRef} className="absolute inset-0">
+                {markers.map((m) => (
+                  <div key={m.key} className="film-marker" style={{ opacity: 0 }}>
+                    <span className="film-marker-dot" />
+                    <span className="film-marker-label">
+                      <strong>{m.title}</strong>
+                      <span className="film-marker-text"> — {m.text}</span>
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : null}
             {fadeTo ? (
               <div
                 ref={fadeRef}

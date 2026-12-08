@@ -197,39 +197,115 @@ const tr: Dictionary = {
       "Hazır tek katlı ev: siyah granit subasman, mavi-gri granit basamaklar ve veranda, avluda yarma granit parke taşı, granit bordürler ve kırmızı parke yolu.",
   },
   houses: {
-    imageAlt: "Akşam ışığında beton bloklar ve dökme betonla yapılmış modern modüler ev",
+    imageAlt: "Akşam ışığında dökme beton duvarlı modern modüler ev",
     title: "Lego modüler evler",
-    subtitle: 'Beton "Lego" bloklar ve dökme betonla yapılan modüler evler — taksit imkânıyla.',
+    subtitle: "Dökme betonla yapılan monolit modüler evler — taksit imkânıyla.",
     area: "Alan",
     from: "Fiyat",
     installment: "Taksit",
     formTitle: "Modüler ev hakkında danışın",
+    planner: {
+      chatTitle: "Evinizi hesaplayalım",
+      chatNote: "3 soru · 1 dakika",
+      greeting:
+        "Merhaba! Filmdeki gibi bir ev ister misiniz? 3 soruyu yanıtlayın, size uygun seçenekleri hazırlayalım.",
+      thanks:
+        "Teşekkürler! Bir yönetici yanıtlarınıza göre ev seçeneklerini, fiyatı ve taksit koşullarını anlatacak.",
+      open: "Soruları yanıtla",
+      close: "Kapat",
+      typing: "yazıyor",
+      cta: "Böyle bir evi hesapla",
+      eyebrow: "Sizin eviniz",
+      title: "Böyle bir ev sizin arsanızda da yükselebilir",
+      text: "3 soruyu tek dokunuşla yanıtlayın — bir yönetici size uygun ev seçenekleri, fiyat ve taksit koşullarıyla dönüş yapsın.",
+      points: [
+        "Alanınıza uygun ev tipleri ve fiyatlar",
+        "Taksit koşulları",
+        "Temelden hazır eve aşamalar ve süreler",
+      ],
+      back: "Geri",
+      skip: "Soruları atla",
+      formTitle: "Kimi arayalım?",
+      submit: "Fiyat ve seçenekleri al",
+      messagePrefix: "Ev yanıtları",
+      questions: {
+        area: {
+          label: "Alan",
+          question: "Ev kaç metrekare olsun?",
+          options: ["60 m²'ye kadar", "60–100 m²", "100–150 m²", "150 m² üzeri"],
+        },
+        floors: {
+          label: "Kat",
+          question: "Kaç katlı?",
+          options: ["1 kat", "2 kat", "Henüz bilmiyorum"],
+        },
+        timing: {
+          label: "Zaman",
+          question: "İnşaata ne zaman başlamayı planlıyorsunuz?",
+          options: ["Bu sezon", "3–6 ay içinde", "Daha sonra, şimdilik araştırıyorum"],
+        },
+      },
+    },
     build: {
-      eyebrow: "Bloktan eve",
+      eyebrow: "Temelden eve",
+      markers: {
+        mixer: {
+          title: "Beton mikseri",
+          text: "temeli döker",
+        },
+        crane: {
+          title: "Vinç",
+          text: "donatı kafesini yerleştirir",
+        },
+        workers: {
+          title: "Ustalar",
+          text: "donatıyı bağlar",
+        },
+        pump: {
+          title: "Beton pompası",
+          text: "betonu kalıba basar",
+        },
+        pour: {
+          title: "Beton dökümü",
+          text: "kalıp betonla dolar",
+        },
+        strip: {
+          title: "Vinç",
+          text: "kalıp panellerini söker",
+        },
+        wall: {
+          title: "Yekpare beton duvar",
+          text: "donatı içinde kalır",
+        },
+        family: {
+          title: "Siz ve aileniz",
+          text: "yeni eve ilk adım",
+        },
+      },
       stages: [
         {
           title: "Temel",
-          text: "Arsa düzeltilir, donatı hasırı bağlanır ve üzerine sağlam bir beton plak dökülür.",
-        },
-        {
-          title: "Bloklar",
-          text: 'Fabrikamızda dökülen beton "Lego" bloklar kilit gibi birbirine geçer — duvar sıra sıra yükselir.',
+          text: "Beton mikseri gelir ve donatı hasırının üzerine sağlam bir temel plağı döker.",
         },
         {
           title: "Donatı",
-          text: "Blokların iç boşluklarına çelik donatı indirilir — duvarlar tek bir karkasa dönüşür.",
+          text: "Vinç çelik donatı kafeslerini yerine indirir — kapı ve pencere boşlukları burada belirlenir.",
+        },
+        {
+          title: "Kalıp",
+          text: 'Modüler kalıp panelleri "Lego" gibi birbirine geçer ve donatının etrafında duvarın şeklini oluşturur.',
         },
         {
           title: "Beton dökümü",
-          text: "Donatılı boşluklara ve duvar üstündeki hatıl kalıbına beton dökülür — bloklar, donatı ve beton tek parça bir monolite dönüşür.",
+          text: "Beton pompası kalıba beton basar: donatı betonun içinde kalır, duvar tek parça bir monolite dönüşür.",
         },
         {
           title: "Çatı",
-          text: "Hazır çatı plağı yerleştirilir ve koruyucu katmanla kapatılır — ev yağmur ve kardan korunur.",
+          text: "Beton priz aldıktan sonra vinç kalıp panellerini kaldırır ve üstüne beton çatı plağı dökülür.",
         },
         {
           title: "Hazır ev",
-          text: "Sıva, granit subasman, pencereler ve granit yol — akşam pencerelerde ışıklar yanar. Taksitle ödeme mümkün.",
+          text: "Sıva, granit subasman, pencereler ve granit yol. Akşam ışıklar yanar — aile yeni evine girer. Taksit imkânı var.",
         },
       ],
     },

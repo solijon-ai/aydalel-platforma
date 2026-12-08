@@ -6,7 +6,10 @@ import {
   frameAt,
   FILM_TIER_STEP,
   filmTier,
+  HOUSE_FILM,
   loadOrder,
+  markerOpacity,
+  markerPoint,
   nearestLoaded,
   pickWidth,
   sketchCount,
@@ -149,5 +152,36 @@ describe("3D ko'rgichni yuklash qoidasi", () => {
     expect(viewerAutoLoad({ effectiveType: "2g" })).toBe(false);
     expect(viewerAutoLoad({ saveData: true, cores: 8 })).toBe(false);
     expect(viewerAutoLoad({ reducedMotion: true })).toBe(false);
+  });
+});
+
+describe("film yorliqlari (texnika nomlari)", () => {
+  it("kamera yaqinlashuvida nuqta markazdan uzoqlashadi, markaz joyida qoladi", () => {
+    expect(markerPoint(0.5, 0.5, 0.1, 1)).toEqual({ x: 0.5, y: 0.5 });
+    expect(markerPoint(0.3, 0.7, 0, 1)).toEqual({ x: 0.3, y: 0.7 });
+    const p = markerPoint(0.3, 0.7, 0.1, 1);
+    expect(p.x).toBeCloseTo(0.28);
+    expect(p.y).toBeCloseTo(0.72);
+    // f chegaradan chiqsa — qisiladi
+    expect(markerPoint(0.3, 0.7, 0.1, 5)).toEqual(p);
+  });
+
+  it("shaffoflik: oraliq ichida 1, tashqarida 0, chetlarida yumshoq", () => {
+    expect(markerOpacity(0.5, 0.4, 0.6)).toBe(1);
+    expect(markerOpacity(0.3, 0.4, 0.6)).toBe(0);
+    expect(markerOpacity(0.7, 0.4, 0.6)).toBe(0);
+    expect(markerOpacity(0.406, 0.4, 0.6)).toBeCloseTo(0.5);
+  });
+
+  it("uy filmi yorliqlari kadr ichida va vaqt oralig'i to'g'ri", () => {
+    const markers = HOUSE_FILM.markers;
+    expect(markers.length).toBeGreaterThan(0);
+    for (const m of markers) {
+      expect(m.x).toBeGreaterThan(0);
+      expect(m.x).toBeLessThan(1);
+      expect(m.y).toBeGreaterThan(0);
+      expect(m.y).toBeLessThan(1);
+      expect(m.from).toBeLessThan(m.to);
+    }
   });
 });

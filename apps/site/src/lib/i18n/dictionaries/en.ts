@@ -198,40 +198,115 @@ const en: Dictionary = {
       "Finished single-storey house: black granite plinth, blue-grey granite stairs and porch, split granite paving in the yard, granite curbs and a red paver path.",
   },
   houses: {
-    imageAlt: "A modern modular house built of concrete blocks and poured concrete at dusk",
+    imageAlt: "A modern modular house with poured-concrete walls at dusk",
     title: "Lego modular houses",
-    subtitle:
-      'Modular houses built from concrete "Lego" blocks and poured concrete — with installment plans.',
+    subtitle: "Monolithic modular houses built with poured concrete — with installment plans.",
     area: "Area",
     from: "Price",
     installment: "Installments",
     formTitle: "Get advice on a modular house",
+    planner: {
+      chatTitle: "Let's price your home",
+      chatNote: "3 questions · 1 minute",
+      greeting:
+        "Hi! Would you like a house like the one in the film? Answer 3 questions and we'll pick suitable options for you.",
+      thanks:
+        "Thank you! A manager will walk you through house options, prices and installment terms based on your answers.",
+      open: "Answer the questions",
+      close: "Close",
+      typing: "typing",
+      cta: "Price a house like this",
+      eyebrow: "Your home",
+      title: "A house like this could stand on your plot too",
+      text: "Answer 3 one-tap questions — a manager will get back to you with suitable house options, prices and installment terms.",
+      points: [
+        "House types and prices for your floor area",
+        "Installment terms",
+        "Stages and timing — from foundation to finished home",
+      ],
+      back: "Back",
+      skip: "Skip the questions",
+      formTitle: "Who should we call?",
+      submit: "Get prices and options",
+      messagePrefix: "House answers",
+      questions: {
+        area: {
+          label: "Floor area",
+          question: "How large should the house be?",
+          options: ["Up to 60 m²", "60–100 m²", "100–150 m²", "Over 150 m²"],
+        },
+        floors: {
+          label: "Floors",
+          question: "How many floors?",
+          options: ["1 floor", "2 floors", "Not sure yet"],
+        },
+        timing: {
+          label: "Timing",
+          question: "When do you plan to start building?",
+          options: ["This season", "In 3–6 months", "Later, just exploring"],
+        },
+      },
+    },
     build: {
-      eyebrow: "From block to home",
+      eyebrow: "From foundation to home",
+      markers: {
+        mixer: {
+          title: "Concrete mixer",
+          text: "pours the foundation",
+        },
+        crane: {
+          title: "Crane",
+          text: "sets the rebar cage in place",
+        },
+        workers: {
+          title: "Workers",
+          text: "tie the rebar",
+        },
+        pump: {
+          title: "Concrete pump",
+          text: "pumps concrete into the formwork",
+        },
+        pour: {
+          title: "Concrete pour",
+          text: "the formwork fills with concrete",
+        },
+        strip: {
+          title: "Crane",
+          text: "lifts the formwork panels off",
+        },
+        wall: {
+          title: "Solid concrete wall",
+          text: "the rebar stays inside",
+        },
+        family: {
+          title: "You and your family",
+          text: "the first step into a new home",
+        },
+      },
       stages: [
         {
           title: "Foundation",
-          text: "The plot is levelled, a rebar mesh is tied and a solid concrete slab is poured over it.",
-        },
-        {
-          title: "Blocks",
-          text: 'Concrete "Lego" blocks from our factory lock into each other — the wall rises course by course.',
+          text: "A concrete mixer truck arrives and pours a solid foundation slab over the rebar mesh.",
         },
         {
           title: "Rebar",
-          text: "Steel rebar is lowered into the block cores — the walls become one continuous frame.",
+          text: "A crane lowers the steel rebar cages into place — door and window openings are set right here.",
+        },
+        {
+          title: "Formwork",
+          text: 'Modular formwork panels click together like "Lego" and shape the walls around the rebar.',
         },
         {
           title: "Concrete pour",
-          text: "Concrete is poured into the reinforced block cores and the bond-beam formwork on top — blocks, rebar and concrete become one monolith.",
+          text: "A concrete pump fills the formwork: the rebar stays inside and each wall becomes one solid monolith.",
         },
         {
           title: "Roof",
-          text: "A ready roof slab is set in place and sealed with a membrane — the house is protected from rain and snow.",
+          text: "Once the concrete has set, the crane lifts the formwork panels away and a concrete roof slab is cast on top.",
         },
         {
           title: "Finished home",
-          text: "Render, a granite plinth, windows and a granite path — in the evening the windows light up. Instalments available.",
+          text: "Render, a granite plinth, windows and a granite path. In the evening the lights come on — a family walks into its new home. Installment plans available.",
         },
       ],
     },

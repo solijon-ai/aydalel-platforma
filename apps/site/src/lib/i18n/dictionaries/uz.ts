@@ -206,40 +206,116 @@ const uz = {
       "Tayyor bir qavatli uy: qora granit sokol, ko'k-kulrang granit zinapoya va ayvon, chopilgan granit bruschatka hovli, granit bordyurlar va qizil vibropress yo'lka.",
   },
   houses: {
-    imageAlt: "Beton bloklar va quyma betondan qurilgan zamonaviy modulli uy, kechki yoritish",
+    imageAlt: "Quyma beton devorli zamonaviy modulli uy, kechki yoritish",
     title: "Lego modulli uylar",
     subtitle:
-      "Beton \"Lego\" bloklar va quyma beton bilan quriladigan modulli uylar — bo'lib to'lash imkoniyati bilan.",
+      "Quyma beton bilan quriladigan monolit modulli uylar — bo'lib to'lash imkoniyati bilan.",
     area: "Maydoni",
     from: "Narxi",
     installment: "Bo'lib to'lash",
     formTitle: "Modulli uy bo'yicha maslahat oling",
+    planner: {
+      chatTitle: "Uyingizni hisoblaymiz",
+      chatNote: "3 ta savol · 1 daqiqa",
+      greeting:
+        "Salom! Filmdagi kabi uy sizga ham kerakmi? 3 ta savolga javob bering — sizga mos variantlarni tayyorlaymiz.",
+      thanks:
+        "Rahmat! Menejer javoblaringiz bo'yicha uy variantlari, narxi va bo'lib to'lash shartlarini aytib beradi.",
+      open: "Savollarga javob berish",
+      close: "Yopish",
+      typing: "yozmoqda",
+      cta: "Shunday uyni hisoblash",
+      eyebrow: "Sizning uyingiz",
+      title: "Sizning uchastkangizda ham shunday uy turishi mumkin",
+      text: "3 ta savolga bir bosishda javob bering — menejer sizga mos uy variantlari, narxi va bo'lib to'lash shartlari bilan bog'lanadi.",
+      points: [
+        "Maydoningizga mos uy turlari va narxlar",
+        "Bo'lib to'lash shartlari",
+        "Poydevordan tayyor uygacha bosqichlar va muddatlar",
+      ],
+      back: "Orqaga",
+      skip: "Savollarsiz yozish",
+      formTitle: "Kimga qo'ng'iroq qilaylik?",
+      submit: "Narx va variantlarni olish",
+      messagePrefix: "Uy bo'yicha javoblar",
+      questions: {
+        area: {
+          label: "Maydon",
+          question: "Uy qancha maydonda bo'lsin?",
+          options: ["60 m² gacha", "60–100 m²", "100–150 m²", "150 m² dan ortiq"],
+        },
+        floors: {
+          label: "Qavat",
+          question: "Necha qavatli?",
+          options: ["1 qavat", "2 qavat", "Hali bilmayman"],
+        },
+        timing: {
+          label: "Muddat",
+          question: "Qurilishni qachon boshlamoqchisiz?",
+          options: ["Shu mavsumda", "3–6 oy ichida", "Keyinroq, hozircha o'rganyapman"],
+        },
+      },
+    },
     build: {
-      eyebrow: "Blokdan uygacha",
+      eyebrow: "Poydevordan uygacha",
+      markers: {
+        mixer: {
+          title: "Beton mikser",
+          text: "poydevorga beton quyadi",
+        },
+        crane: {
+          title: "Kran",
+          text: "armatura karkasini joyiga tushiradi",
+        },
+        workers: {
+          title: "Ustalar",
+          text: "armaturani bog'laydi",
+        },
+        pump: {
+          title: "Beton nasosi",
+          text: "betonni qolipga haydaydi",
+        },
+        pour: {
+          title: "Beton quyilmoqda",
+          text: "qolip ichi beton bilan to'ladi",
+        },
+        strip: {
+          title: "Kran",
+          text: "qolip panelini yechib oladi",
+        },
+        wall: {
+          title: "Yaxlit beton devor",
+          text: "armatura ichida qoldi",
+        },
+        family: {
+          title: "Siz va oilangiz",
+          text: "yangi uyga birinchi qadam",
+        },
+      },
       stages: [
         {
           title: "Poydevor",
-          text: "Uchastka tekislanadi, armatura to'ri bog'lanadi va ustidan mustahkam beton plita quyiladi.",
-        },
-        {
-          title: "Bloklar",
-          text: 'Zavodimizda quyilgan beton "Lego" bloklar qulfdek bir-biriga kiradi — devor qator-qator ko\'tariladi.',
+          text: "Beton mikser kelib, armatura to'ri ustidan mustahkam poydevor plitasini quyadi.",
         },
         {
           title: "Armatura",
-          text: "Bloklarning ichki bo'shliqlariga po'lat armatura tushiriladi — devorlar yagona karkasga aylanadi.",
+          text: "Kran po'lat armatura karkaslarini joyiga tushiradi — eshik va derazalar o'rni shu yerda belgilanadi.",
+        },
+        {
+          title: "Qolip",
+          text: 'Modulli qolip panellari "Lego" kabi bir-biriga ulanib, armatura atrofida devor shaklini hosil qiladi.',
         },
         {
           title: "Beton quyish",
-          text: "Armaturali bo'shliqlarga va devor ustidagi belbog' qolipiga beton quyiladi — bloklar, armatura va beton bir butun monolitga aylanadi.",
+          text: "Beton nasosi qolipga beton haydaydi: armatura beton ichida qoladi, devor yaxlit monolitga aylanadi.",
         },
         {
           title: "Tom",
-          text: "Tayyor tom plitasi o'rnatiladi va himoya qatlami bilan yopiladi — uy yomg'ir va qordan himoyalangan.",
+          text: "Beton qotgach kran qolip panellarini olib ketadi, ustiga beton tom plitasi quyiladi.",
         },
         {
           title: "Tayyor uy",
-          text: "Suvoq, granit sokol, derazalar va granit yo'lak — kechqurun derazalarda chiroq yonadi. Bo'lib to'lash mumkin.",
+          text: "Suvoq, granit sokol, derazalar va granit yo'lak. Kechqurun chiroqlar yonadi — oila yangi uyiga kiradi. Bo'lib to'lash mumkin.",
         },
       ],
     },

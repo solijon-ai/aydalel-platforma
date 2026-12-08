@@ -18,6 +18,7 @@ import { format, type Dictionary } from "@/lib/i18n";
 import { INTL_LOCALE, type Locale } from "@/lib/i18n/locales";
 import { photoSrc, photoSrcSet, photoWidth, type StoryPhoto } from "@/lib/media";
 
+import { HousePlanner } from "./home/HousePlanner";
 import { HouseStory } from "./home/HouseStory";
 import { LeadForm } from "./LeadForm";
 import { SmartImage } from "./SmartImage";
@@ -307,7 +308,7 @@ export function Houses({
 }) {
   return (
     <section id="houses" aria-labelledby="houses-title" className="bg-cream">
-      {/* Uy ko'z oldida quriladi: poydevor → bloklar → armatura → beton → tom → tayyor uy */}
+      {/* Uy ko'z oldida quriladi: poydevor → armatura → qolip → beton quyish → tom → tayyor uy */}
       <HouseStory
         eyebrow={dict.houses.build.eyebrow}
         title={title}
@@ -315,9 +316,13 @@ export function Houses({
         stages={dict.houses.build.stages}
         stageLabel={dict.story.stage}
         photoAlt={dict.houses.imageAlt}
+        cta={{ href: "#house-planner", label: dict.houses.planner.cta }}
+        markers={dict.houses.build.markers}
       />
       <div className="section pt-0 sm:pt-0">
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {/* Film tugagach suhbat oynasi o'zi ochiladi; bu karta ham uni ochadi */}
+        <HousePlanner lang={lang} labels={dict.form} planner={dict.houses.planner} />
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((house) => (
             <article
               key={house.name}
@@ -362,15 +367,6 @@ export function Houses({
               </div>
             </article>
           ))}
-        </div>
-        <div className="mt-10 max-w-2xl rounded-3xl bg-stone-paper p-6 ring-1 ring-black/5 sm:p-8">
-          <h3 className="mb-4 font-serif text-2xl font-medium">{dict.houses.formTitle}</h3>
-          <LeadForm
-            lang={lang}
-            labels={dict.form}
-            kind="house_request"
-            fields={["city", "message"]}
-          />
         </div>
       </div>
     </section>
