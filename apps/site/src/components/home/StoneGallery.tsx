@@ -136,13 +136,15 @@ function Arch({
             </div>
           </>
         )}
-        {/* Suzib yuruvchi teglar */}
+        {/* Suzib yuruvchi teglar. Fon xiralashtirilmaydi (backdrop-blur): har kadrda suzayotgan
+            o'nlab teg ostini qayta xiralashtirish telefonda scroll'ni qotiradi — deyarli shaffof
+            emas fon yetarli */}
         {tags.length ? (
           <ul className="absolute inset-0" aria-label={product.name}>
             {tags.map((tag, i) => (
               <li
                 key={tag}
-                className={`absolute ${TAG_POS[i] ?? ""} animate-float rounded-full bg-surface/85 px-2.5 py-1 text-xs font-medium text-stone-ink shadow-sm ring-1 ring-black/5 backdrop-blur`}
+                className={`absolute ${TAG_POS[i] ?? ""} animate-float rounded-full bg-surface/95 px-2.5 py-1 text-xs font-medium text-stone-ink shadow-sm ring-1 ring-black/5`}
               >
                 {tag}
               </li>
@@ -150,7 +152,7 @@ function Arch({
           </ul>
         ) : null}
         {product.availability === "in_stock" ? (
-          <span className="absolute left-1/2 top-[6%] -translate-x-1/2 whitespace-nowrap rounded-full bg-surface/85 px-3 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-kok-deep shadow-sm backdrop-blur-sm">
+          <span className="absolute left-1/2 top-[6%] -translate-x-1/2 whitespace-nowrap rounded-full bg-surface/95 px-3 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-kok-deep shadow-sm">
             {dict.products.inStock}
           </span>
         ) : null}

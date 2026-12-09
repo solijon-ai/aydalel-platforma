@@ -30,8 +30,13 @@ import { filmHints } from "@/lib/motion";
  * ekran (LCP) bilan raqobatlashmaydi. Zichlik qurilmaga qarab (`filmTier`): trafikni tejash,
  * sekin tarmoq yoki "harakatni kamaytirish"da faqat eskiz; kuchsiz telefonda har 2-kadr.
  * Scroll kadrlar orasida to'xtasa, ikki qo'shni kadr aralashtirib chiziladi — film "rasmlar
- * ketma-ketligi"dek sakramaydi. Sahna rejimida `markers` — texnika va odamlar ustidagi yorliqlar
- * (kadrdagi nuqtaga yopishadi, kamera yaqinlashuvi `push` ga ergashadi).
+ * ketma-ketligi"dek sakramaydi.
+ * Kadrlar siqilgan holda (Blob) saqlanadi va faqat joriy kadr atrofidagi "oyna" `ImageBitmap` ga
+ * fonda (asosiy oqimdan tashqarida) ochiladi: `<img>` ni kanvasga chizish brauzerni har safar
+ * kadrni asosiy oqimda qayta decode qilishga majburlaydi (telefonda bitta kadr ~15 ms — scroll
+ * qotadi), oynadan chiqqan bitmaplar xotiradan bo'shatiladi.
+ * Sahna rejimida `markers` — texnika va odamlar ustidagi yorliqlar (kadrdagi nuqtaga yopishadi,
+ * kamera yaqinlashuvi `push` ga ergashadi).
  * Sahifa ochilganda (scroll'gacha) film "qotib" turmaydi: `loop` — filmning boshidan olingan
  * jonli takroriy video; scroll boshlanishi bilan kanvasdagi filmga eriydi.
  * Yopishqoq kanvas — orqa qatlam; `children` (sarlavha, bosqich matnlari) uning ustidan oqadi.
@@ -94,7 +99,36 @@ export interface ScrollFilmProps {
 }
 
 const HEADER = 64;
-const CONCURRENCY = 8;
+/** Bir vaqtda yuklanadigan kadrlar (tarmoq) va fonda ochiladigan kadrlar (decode). */
+const CONCURRENCY = 6;
+const DECODERS = 3;
+
+/** Chizishga tayyor kadr: `ImageBitmap` (asosiy yo'l) yoki eski brauzerlarda `<img>`. */
+type Frame = ImageBitmap | HTMLImageElement;
+
+function frameSize(frame: Frame): [number, number] {
+  return frame instanceof HTMLImageElement
+    ? [frame.naturalWidth, frame.naturalHeight]
+    : [frame.width, frame.height];
+}
+
+function releaseFrame(frame: Frame) {
+  if (!(frame instanceof HTMLImageElement)) frame.close();
+}
+
+/** Siqilgan kadrni fonda ochish; `createImageBitmap` yo'q bo'lsa — `<img>.decode()`. */
+async function decodeFrame(blob: Blob): Promise<Frame> {
+  if (typeof createImageBitmap === "function") return createImageBitmap(blob);
+  const url = URL.createObjectURL(blob);
+  const img = new Image();
+  img.src = url;
+  try {
+    await img.decode();
+    return img;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
 
 export function ScrollFilm({
   clips,
@@ -149,7 +183,10 @@ export function ScrollFilm({
     const ctx = canvas?.getContext("2d", { alpha: false });
     if (!root || !canvas || !ctx) return;
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // Telefonda kanvas DPR 1.5 dan oshmaydi: 960 px kadr baribir shu tiniqlikda, piksellar esa
+    // 2× DPR'dagidan ~1.8 baravar kam (har scroll kadrida chiziladi)
+    const narrow = window.matchMedia("(max-width: 767px)").matches;
+    const dpr = Math.min(window.devicePixelRatio || 1, narrow ? 1.5 : 2);
     // Tik ekranda — alohida tik kadrlar (bo'lsa); aks holda ekran eniga yetadigan eng kichik o'lcham
     const useTall = Boolean(tall) && canvas.clientWidth < canvas.clientHeight;
     const set = useTall && tall ? tall.clips : clips;
@@ -168,8 +205,18 @@ export function ScrollFilm({
       for (let i = 0; i < clip.frames; i += 1) sources.push(filmFrameSrc(clip.name, width, i));
     }
     const total = sources.length;
-    const images: (HTMLImageElement | null)[] = new Array(total).fill(null);
-    const loaded: boolean[] = new Array(total).fill(false);
+    // `blobs` — yuklangan (siqilgan) kadrlar; `frames` — chizishga tayyor (ochilgan) oyna
+    const blobs: (Blob | null)[] = new Array(total).fill(null);
+    const frames = new Map<number, Frame>();
+    const ready: boolean[] = new Array(total).fill(false);
+    const decoding = new Set<number>();
+    const step = FILM_TIER_STEP[filmTier(filmHints())];
+    // Oyna: joriy kadrdan har tomonga shuncha kadr ochiq turadi (telefonda kamroq — xotira)
+    const reach = (narrow ? 12 : 24) * step;
+    const keep = reach + 6 * step;
+    let lastTarget = 0;
+    // Film ekranga yaqinmi (IntersectionObserver): uzoqda kadrlar ochilmaydi
+    let near = false;
     let alive = true;
     let raf = 0;
     let shown = -1;
@@ -178,11 +225,31 @@ export function ScrollFilm({
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+    // Telefonda (tik ekran) bob matnlari obyekt ustidan o'tayotganda so'nadi: matn joyi CSS
+    // formulasidan ma'lum (`.film-chapter`), shuning uchun layout o'qilmaydi — faqat hisob
+    // Hero matni ham (`.hero-copy`, film boshida — ulush 0) tosh ustiga chiqqanda so'nadi
+    const chapters = [
+      ...Array.from(root.querySelectorAll<HTMLElement>(".film-chapter:not(.film-top)")).map(
+        (el) => ({ el, p: parseFloat(el.style.getPropertyValue("--p")), from: 0.1, o: 1 }),
+      ),
+      ...Array.from(root.querySelectorAll<HTMLElement>(".hero-copy")).map((el) => ({
+        el,
+        p: 0,
+        from: 0.06,
+        o: 1,
+      })),
+    ];
+    let rangePx = 0;
+    let boxPx = 0;
+    let portrait = false;
     // Film o'lchamlari CSS o'zgaruvchilarida: matnlar (`.film-chapter`) aynan film ulushi `--p` da
     // ekranda turadi — hero balandligi, ekran o'lchami va manzil satri qanday bo'lmasin
     const measure = () => {
       const box = window.innerHeight - HEADER;
-      root.style.setProperty("--film-range", `${Math.max(root.offsetHeight - box, 0)}px`);
+      rangePx = Math.max(root.offsetHeight - box, 0);
+      boxPx = box;
+      portrait = window.innerWidth / Math.max(window.innerHeight, 1) < 1.2;
+      root.style.setProperty("--film-range", `${rangePx}px`);
       root.style.setProperty("--film-box", `${box}px`);
       const track = root.querySelector<HTMLElement>("[data-film-track]");
       if (track) {
@@ -207,10 +274,16 @@ export function ScrollFilm({
         const visible = coverRect(frameW, frameH, cw, ch).sw;
         k = Math.min(dpr, Math.max(visible / cw, 0.5));
       }
-      canvas.width = Math.round(cw * k);
-      canvas.height = Math.round(ch * k);
+      const w = Math.round(cw * k);
+      const h = Math.round(ch * k);
+      // Telefonda manzil satri yashirinib-chiqqanda `resize` keladi, kanvas o'lchami esa (svh)
+      // o'zgarmaydi: `canvas.width` ni qayta berish kanvasni tozalab, xotirani qayta ajratadi
+      if (w === canvas.width && h === canvas.height) return;
+      canvas.width = w;
+      canvas.height = h;
+      labelWidths = [];
       ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = "high";
+      ctx.imageSmoothingQuality = narrow ? "medium" : "high";
       shown = -1;
       schedule();
     };
@@ -218,15 +291,16 @@ export function ScrollFilm({
     // `mix` > 0 — keyingi kadr (`next`) shu ulushda ustidan chiziladi: kadrlar orasidagi
     // oraliq holat ko'rinadi, scroll sekin bo'lsa ham film "rasmlar ketma-ketligi"dek sakramaydi
     const drawFrame = (index: number, next = -1, mix = 0) => {
-      const img = images[index];
+      const img = frames.get(index);
       if (!img) return;
-      const over = mix > 0 && next >= 0 ? images[next] : null;
+      const [imgW, imgH] = frameSize(img);
+      const over = mix > 0 && next >= 0 ? frames.get(next) : undefined;
       if (stageBg) {
         ctx.fillStyle = stageBg;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         const s = stageRect(
-          img.naturalWidth,
-          img.naturalHeight,
+          imgW,
+          imgH,
           canvas.width,
           canvas.height,
           shiftX,
@@ -262,8 +336,8 @@ export function ScrollFilm({
         return;
       }
       const r = coverRect(
-        img.naturalWidth,
-        img.naturalHeight,
+        imgW,
+        imgH,
         canvas.width,
         canvas.height,
         canvas.width < canvas.height ? frameFocus : 0.5,
@@ -278,6 +352,7 @@ export function ScrollFilm({
 
     const draw = () => {
       raf = 0;
+      applyUi();
       // Inersiya: kadr scroll'ga yumshoq yetib oladi (g'ildirak "zinapoyasi" sezilmaydi)
       const diff = target - current;
       // Sahifa scroll'i allaqachon silliq (Lenis) — bu yerda faqat yengil qo'shimcha inersiya
@@ -286,8 +361,8 @@ export function ScrollFilm({
       // Ikki qo'shni kadr yuklangan bo'lsa — ular aralashtiriladi (16 pog'ona), aks holda eng yaqini
       const lo = Math.floor(current);
       const frac = current - lo;
-      const blend = !reduced && frac > 0.03 && frac < 0.97 && loaded[lo] && loaded[lo + 1];
-      const a = blend ? lo : nearestLoaded(loaded, current);
+      const blend = !reduced && frac > 0.03 && frac < 0.97 && ready[lo] && ready[lo + 1];
+      const a = blend ? lo : nearestLoaded(ready, current);
       if (a < 0) return;
       const mix = blend ? Math.round(frac * 16) / 16 : 0;
       const key = a + mix;
@@ -303,7 +378,9 @@ export function ScrollFilm({
       if (!raf) raf = requestAnimationFrame(draw);
     };
 
-    // Yorliqlar: kadrdagi nuqta → ekran (CSS px); ekran chetidan chiqib ketmaydi
+    // Yorliqlar: kadrdagi nuqta → ekran (CSS px); ekran chetidan chiqib ketmaydi. Yorliq eni bir
+    // marta o'lchanadi (har kadrda `offsetWidth` o'qish — majburiy layout, scroll qotadi)
+    let labelWidths: number[] = [];
     const placeMarkers = () => {
       const box = markersRef.current;
       const list = markerData.current;
@@ -324,17 +401,35 @@ export function ScrollFilm({
         el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
         const label = el.lastElementChild as HTMLElement | null;
         if (label) {
-          const w = label.offsetWidth;
+          const w = (labelWidths[i] ||= label.offsetWidth);
           const shift = Math.min(Math.max(-w / 2, 8 - x), W - 8 - x - w);
           label.style.transform = `translateX(${shift.toFixed(1)}px)`;
         }
       }
     };
 
+    // Scroll hodisasida faqat O'QISH (o'lcham, ulush); DOM'ga yozish — keyingi rAF'da (`applyUi`).
+    // Hodisa ichida yozish sahifadagi boshqa scroll tinglovchilarini (GSAP ScrollTrigger) majburiy
+    // layout'ga olib keladi — telefonda bu har scroll'da o'nlab millisekund. Film ekrandan uzoqda
+    // (ulush 0 yoki 1 da qotgan) bo'lsa — hech narsa qilinmaydi.
+    let progress = -1;
+    let uiProgress = -1;
     const onScroll = () => {
       const rect = root.getBoundingClientRect();
       const range = root.offsetHeight - (window.innerHeight - HEADER);
-      const progress = range > 0 ? Math.min(Math.max((HEADER - rect.top) / range, 0), 1) : 0;
+      const next = range > 0 ? Math.min(Math.max((HEADER - rect.top) / range, 0), 1) : 0;
+      if (next === progress) return;
+      progress = next;
+      target = frameAt(remap(progress, timelineRef.current), total);
+      ensureWindow();
+      // Foydalanuvchi filmni aylantira boshladi — to'liq kadrlar kerak
+      if (progress > 0.004) densify();
+      schedule();
+    };
+
+    const applyUi = () => {
+      if (progress === uiProgress || progress < 0) return;
+      uiProgress = progress;
       progressRef.current?.(progress);
       if (fadeRef.current) {
         const t = Math.min(Math.max((progress - 0.9) / 0.1, 0), 1);
@@ -350,15 +445,72 @@ export function ScrollFilm({
       }
       // Sahna: sahifa tepasida obyekt havoda sekin suzadi; scroll boshlanishi bilan to'xtaydi
       stageRef.current?.classList.toggle("levitate", progress < 0.008 && !reduced);
-      target = frameAt(remap(progress, timelineRef.current), total);
-      // Foydalanuvchi filmni aylantira boshladi — to'liq kadrlar kerak
-      if (progress > 0.004) densify();
-      schedule();
+      // Bob matni o'z joyidan (ekran pastki qismi) yuqoriga ko'tarilib obyektga yetganda so'nadi
+      for (const c of chapters) {
+        let o = 1;
+        if (stageBg && portrait && !reduced && Number.isFinite(c.p)) {
+          const up = (progress - c.p) * rangePx;
+          o = 1 - Math.min(Math.max((up - c.from * boxPx) / (0.2 * boxPx), 0), 1);
+        }
+        if (Math.abs(o - c.o) > 0.01 || (o !== c.o && (o === 0 || o === 1))) {
+          c.o = o;
+          c.el.style.opacity = o === 1 ? "" : o.toFixed(2);
+        }
+      }
+    };
+
+    // Joriy kadr atrofidagi oynani fonda ochish (avval harakat yo'nalishida), uzoqlarini bo'shatish
+    const ensureWindow = () => {
+      if (!alive || !near) return;
+      const c = Math.round(target);
+      const dir = target >= lastTarget ? 1 : -1;
+      lastTarget = target;
+      for (const [i, frame] of frames) {
+        if (Math.abs(i - c) > keep) {
+          releaseFrame(frame);
+          frames.delete(i);
+          ready[i] = false;
+        }
+      }
+      for (let d = 0; d <= reach && decoding.size < DECODERS; d += 1) {
+        for (const i of d ? [c + d * dir, c - d * dir] : [c]) {
+          if (decoding.size >= DECODERS) break;
+          if (i < 0 || i >= total || ready[i] || decoding.has(i)) continue;
+          const blob = blobs[i];
+          if (blob) startDecode(i, blob);
+        }
+      }
+    };
+    const startDecode = (index: number, blob: Blob) => {
+      decoding.add(index);
+      decodeFrame(blob)
+        .then((frame) => {
+          if (alive && !frameW) {
+            [frameW, frameH] = frameSize(frame);
+            resize();
+          }
+          if (!alive || !near || Math.abs(index - Math.round(target)) > keep) {
+            releaseFrame(frame);
+            return;
+          }
+          frames.set(index, frame);
+          ready[index] = true;
+          // Hozir ko'rinishi kerak bo'lgan kadr yaqinida bo'lsa — qayta chizish
+          if (Math.abs(index - target) < 2 * step + 1 || shown < 0) {
+            shown = -1;
+            schedule();
+          }
+        })
+        .catch(() => undefined)
+        .finally(() => {
+          decoding.delete(index);
+          ensureWindow();
+        });
     };
 
     // Kadrlarni navbat bilan yuklash (bir vaqtda bir nechta). `limit` — hozircha ruxsat etilgan
     // qism: avval faqat eskiz, `densify()` dan keyin — qurilma darajasiga mos to'liq navbat.
-    const queue = loadOrder(total, FILM_TIER_STEP[filmTier(filmHints())]);
+    const queue = loadOrder(total, step);
     let limit = Math.min(sketchCount(total), queue.length);
     let next = 0;
     let running = 0;
@@ -370,25 +522,14 @@ export function ScrollFilm({
       const index = queue[next] ?? 0;
       next += 1;
       running += 1;
-      const img = new Image();
-      img.decoding = "async";
-      img.src = sources[index] ?? "";
-      img
-        .decode()
-        .then(() => {
+      fetch(sources[index] ?? "")
+        .then((res) => (res.ok ? res.blob() : Promise.reject(new Error(String(res.status)))))
+        .then((blob) => {
           if (!alive) return;
-          images[index] = img;
-          loaded[index] = true;
-          if (!frameW) {
-            frameW = img.naturalWidth;
-            frameH = img.naturalHeight;
-            resize();
-          }
-          // Hozir ko'rinishi kerak bo'lgan kadr yaqinida bo'lsa — qayta chizish
-          if (Math.abs(index - target) < 9 || shown < 0) {
-            shown = -1;
-            schedule();
-          }
+          blobs[index] = blob;
+          // Oyna ichida bo'lsa — darhol ochiladi
+          if (Math.abs(index - target) <= reach || !frameW) ensureWindow();
+          if (!frameW && decoding.size === 0) startDecode(index, blob);
         })
         .catch(() => undefined)
         .finally(() => {
@@ -410,9 +551,20 @@ export function ScrollFilm({
     else window.addEventListener("load", onLoaded, { once: true });
 
     // Uzoqda bo'lsa yuklamaymiz; yaqinlashganda boshlanadi
+    // Film ekrandan uzoqlashsa — ochilgan kadrlar xotiradan bo'shatiladi (sahifada ikkita film:
+    // telefonda ikkalasining oynasini birga ushlab turish ~100 MB), qaytib kelganda qayta ochiladi
     const observer = new IntersectionObserver(
       (entries) => {
-        if (started || !entries.some((e) => e.isIntersecting)) return;
+        near = entries.some((e) => e.isIntersecting);
+        if (!near) {
+          for (const frame of frames.values()) releaseFrame(frame);
+          frames.clear();
+          ready.fill(false);
+          shown = -1;
+          return;
+        }
+        ensureWindow();
+        if (started) return;
         started = true;
         fill();
       },
@@ -433,6 +585,8 @@ export function ScrollFilm({
     return () => {
       alive = false;
       cancelAnimationFrame(raf);
+      for (const frame of frames.values()) releaseFrame(frame);
+      frames.clear();
       window.clearTimeout(idleTimer);
       window.removeEventListener("load", onLoaded);
       observer.disconnect();

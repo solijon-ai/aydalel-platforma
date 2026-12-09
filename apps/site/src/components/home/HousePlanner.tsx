@@ -8,6 +8,10 @@
  * Oyna o'zi bir marta ochiladi: film oxirgi bosqichi (`[data-house-end]`) ekran o'rtasiga kelganda
  * (sessiyada bir marta; yopilsa qayta ochilmaydi). Filmdagi tugma (`[data-house-chat]`) va pastdagi
  * karta ham shu oynani ochadi. Modal emas: sahifa scroll bo'laveradi, Escape yopadi.
+ *
+ * Telefonda o'zi ochilganda — ekranni yopmaydigan kichik karta ("peek": salom + tugma); to'liq
+ * oyna faqat bosilganda. Foydalanuvchi javob bermay sahifani uzoqqa aylantirsa, karta (va javobsiz
+ * oyna) o'zi yopiladi — o'qishga xalaqit bermaydi; sahifadagi karta orqali qayta ochiladi.
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -22,6 +26,9 @@ type Step = "area" | "floors" | "timing";
 const STEPS: Step[] = ["area", "floors", "timing"];
 const SEEN_KEY = "house-chat-seen";
 const TYPING_MS = 650;
+/** Javobsiz oyna shuncha ekran balandligi aylantirilgach yopiladi (telefon). */
+const AWAY_SCREENS = 1.2;
+type Mode = "closed" | "peek" | "open";
 
 type Item =
   | { kind: "bot"; key: string; text: string; step?: Step }
@@ -57,7 +64,8 @@ export function HousePlanner({
   labels: Dictionary["form"];
   planner: Planner;
 }) {
-  const [open, setOpen] = useState(false);
+  const [mode, setMode] = useState<Mode>("closed");
+  const open = mode === "open";
   const [answers, setAnswers] = useState<Partial<Record<Step, string>>>({});
   const [skipped, setSkipped] = useState(false);
   const [revealed, setRevealed] = useState(0);
@@ -84,15 +92,39 @@ export function HousePlanner({
   const last = visible[visible.length - 1];
   const pending = !typing && last?.kind === "bot" && last.step ? last.step : null;
 
-  const show = useCallback(() => {
+  const show = useCallback((auto = false) => {
     autoRef.current = true;
     try {
       sessionStorage.setItem(SEEN_KEY, "1");
     } catch {
       /* xususiy rejim — e'tiborsiz */
     }
-    setOpen(true);
+    const phone = window.matchMedia("(max-width: 639px)").matches;
+    setMode(auto && phone ? "peek" : "open");
   }, []);
+  const answered = STEPS.some((step) => answers[step]);
+
+  // Telefonda: javob berilmagan karta/oyna foydalanuvchi uzoqqa ketganda o'zi yopiladi
+  useEffect(() => {
+    if (mode === "closed" || answered) return;
+    if (!window.matchMedia("(max-width: 639px)").matches) return;
+    const anchor = window.scrollY;
+    function onScroll() {
+      if (Math.abs(window.scrollY - anchor) > window.innerHeight * AWAY_SCREENS) setMode("closed");
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [mode, answered]);
+
+  // Oyna ochiq paytda pastki "Narxni bilish" tugmasi yashirinadi (ikkita suzuvchi blok ustma-ust)
+  useEffect(() => {
+    const root = document.documentElement;
+    if (mode === "closed") delete root.dataset.chatOpen;
+    else root.dataset.chatOpen = "";
+    return () => {
+      delete root.dataset.chatOpen;
+    };
+  }, [mode]);
 
   // "Bot yozmoqda…" → keyingi xabar
   useEffect(() => {
@@ -131,7 +163,7 @@ export function HousePlanner({
       if (reached && !armed) {
         armed = true;
         timer = window.setTimeout(() => {
-          if (!autoRef.current) show();
+          if (!autoRef.current) show(true);
           window.removeEventListener("scroll", onScroll);
         }, 1000);
       } else if (!reached && armed) {
@@ -160,13 +192,13 @@ export function HousePlanner({
 
   // Escape yopadi
   useEffect(() => {
-    if (!open) return;
+    if (mode === "closed") return;
     function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") setMode("closed");
     }
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [open]);
+  }, [mode]);
 
   // Ochilganda fokus oynaga (o'zi ochilganda emas — o'qiyotgan odamni bezovta qilmaydi)
   const openFromClick = () => {
@@ -234,6 +266,45 @@ export function HousePlanner({
         </div>
       </div>
 
+      {mode === "peek" ? (
+        <div
+          role="dialog"
+          aria-modal="false"
+          aria-labelledby="house-peek-title"
+          className="house-chat fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex items-start gap-3 rounded-2xl bg-ink p-3 pr-1.5 text-white shadow-[0_12px_32px_rgb(0_0_0/0.35)] ring-1 ring-white/10"
+        >
+          <span
+            aria-hidden
+            className="grid size-9 shrink-0 place-items-center rounded-full bg-accent font-serif"
+          >
+            ⌂
+          </span>
+          <div className="min-w-0 flex-1">
+            <p id="house-peek-title" className="text-sm font-semibold">
+              {planner.chatTitle}
+            </p>
+            <p className="mt-0.5 line-clamp-2 text-xs leading-snug text-white/70">
+              {planner.greeting}
+            </p>
+            <button
+              type="button"
+              onClick={openFromClick}
+              className="mt-2.5 rounded-full bg-accent px-4 py-2 text-xs font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-light"
+            >
+              {planner.open} →
+            </button>
+          </div>
+          <button
+            type="button"
+            onClick={() => setMode("closed")}
+            aria-label={planner.close}
+            className="grid size-9 shrink-0 place-items-center rounded-full text-xl text-white/70 focus-visible:outline-2 focus-visible:outline-accent-light"
+          >
+            ×
+          </button>
+        </div>
+      ) : null}
+
       {open ? (
         <div
           ref={panelRef}
@@ -261,7 +332,7 @@ export function HousePlanner({
             </div>
             <button
               type="button"
-              onClick={() => setOpen(false)}
+              onClick={() => setMode("closed")}
               aria-label={planner.close}
               className="grid size-9 place-items-center rounded-full text-xl text-white/70 transition hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-accent-light"
             >

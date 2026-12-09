@@ -35,8 +35,9 @@ export function Header({
   ];
   const locales = LOCALES.map((code) => ({ code, name: LOCALE_NAMES[code] }));
 
+  // Telefonda backdrop-blur yo'q: o'zgaruvchan film ustida har kadrda xiralashtirish — qimmat
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-graphite/95 text-white backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-white/10 bg-graphite text-white lg:bg-graphite/95 lg:backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link href={`/${lang}`} className="flex min-w-0 items-center gap-2 font-bold">
           {logoUrl ? (

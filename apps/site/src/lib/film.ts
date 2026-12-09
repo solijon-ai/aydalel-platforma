@@ -157,7 +157,8 @@ export function frameAt(progress: number, frames: number): number {
 /**
  * Qurilma va tarmoqqa qarab film zichligi:
  *  - `full`   — barcha kadrlar (kuchli qurilma, yaxshi tarmoq);
- *  - `lite`   — har 2-kadr (xotirasi kam yoki kuchsiz telefon, 3G) — hajm ikki baravar kam;
+ *  - `lite`   — har 2-kadr (har qanday telefon, xotirasi kam qurilma, 3G) — hajm va decode ikki
+ *    baravar kam; kadrlar orasidagi aralashtirish (blend) farqni sezdirmaydi;
  *  - `sketch` — har 8-kadr (trafikni tejash, 2G, "harakatni kamaytirish") — hajmning ~1/8 qismi,
  *    film bosqichma-bosqich almashadi.
  */
@@ -178,16 +179,16 @@ export interface FilmHints {
 export function filmTier(hints: FilmHints): FilmTier {
   const net = hints.effectiveType;
   if (hints.saveData || hints.reducedMotion || net === "slow-2g" || net === "2g") return "sketch";
-  if (net === "3g" || (hints.memoryGb ?? 8) <= 4 || (hints.narrow && (hints.cores ?? 8) <= 4)) {
-    return "lite";
-  }
+  // Telefon (tor ekran) — doim `lite`: "kuchli" telefonda ham 300+ kadrni decode qilish scroll'ni
+  // qotiradi, mobil trafik ham qimmat
+  if (net === "3g" || (hints.memoryGb ?? 8) <= 4 || hints.narrow) return "lite";
   return "full";
 }
 
 /**
- * 3D ko'rgich (WebGL, three.js) o'zi yuklansinmi: faqat `full` darajadagi qurilmada. Kuchsiz
- * telefon, kam xotira, sekin tarmoq yoki trafikni tejashda — statik namuna va "3D ko'rinishni
- * ochish" tugmasi (CLAUDE.md 9.4).
+ * 3D ko'rgich (WebGL, three.js) o'zi yuklansinmi: faqat `full` darajadagi qurilmada (kompyuter).
+ * Telefon, kam xotira, sekin tarmoq yoki trafikni tejashda — statik namuna va "3D ko'rinishni
+ * ochish" tugmasi (CLAUDE.md 9.4): three.js'ni o'zi yuklash telefonda sahifani bir soniyaga qotiradi.
  */
 export function viewerAutoLoad(hints: FilmHints): boolean {
   return filmTier(hints) === "full";

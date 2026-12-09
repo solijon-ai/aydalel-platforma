@@ -133,6 +133,7 @@ export function ConfiguratorBar(props: Props) {
       <div
         className={`fixed inset-x-0 bottom-0 z-30 flex justify-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))] transition duration-500 ${show ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-6 opacity-0"}`}
         inert={!show}
+        data-floating-cta
       >
         {/* Mobil: bitta tugma */}
         <button

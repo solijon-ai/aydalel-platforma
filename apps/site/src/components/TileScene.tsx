@@ -31,12 +31,18 @@ function Tile({
   color,
   finish,
   thicknessCm,
+  onReady,
 }: {
   color: string;
   finish: string;
   thicknessCm: number;
+  onReady?: () => void;
 }) {
   const textures = usePbrTextures(SPECS);
+  // Teksturalar tayyor — statik rasm o'rnini 3D egallaydi (bo'sh oq maydon ko'rinmaydi)
+  useEffect(() => {
+    if (textures) onReady?.();
+  }, [textures, onReady]);
   const scene = useThree((state) => state.scene);
   useRoomEnvironment([scene]);
   const material = useRef<MeshPhysicalMaterial>(null);
@@ -80,6 +86,7 @@ export default function TileScene({
   thicknessCm,
   active,
   lowPower,
+  onReady,
 }: {
   color: string;
   finish: string;
@@ -87,6 +94,8 @@ export default function TileScene({
   /** Ekranda ko'rinmasa — chizish to'xtaydi. */
   active: boolean;
   lowPower: boolean;
+  /** Plitka chizishga tayyor (teksturalar yuklandi). */
+  onReady?: () => void;
 }) {
   return (
     <Canvas
@@ -98,7 +107,7 @@ export default function TileScene({
       className="tile-scene absolute inset-0"
     >
       <directionalLight position={[-5, 8, 4]} intensity={1.6} color="#fff1df" />
-      <Tile color={color} finish={finish} thicknessCm={thicknessCm} />
+      <Tile color={color} finish={finish} thicknessCm={thicknessCm} onReady={onReady} />
       <ContactShadows position={[0, 0, 0]} opacity={0.5} scale={16} blur={2.6} far={4} />
       <OrbitControls
         enablePan={false}

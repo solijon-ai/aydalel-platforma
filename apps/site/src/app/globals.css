@@ -619,3 +619,10 @@ html.lenis body {
     scale: 1;
   }
 }
+
+/* Uy suhbati oynasi ochiq — pastki suzuvchi "Narxni bilish" yashirinadi (ustma-ust tushmasin) */
+html[data-chat-open] [data-floating-cta] {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(1.5rem);
+}

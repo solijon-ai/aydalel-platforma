@@ -72,7 +72,8 @@ describe("scroll film", () => {
     expect(filmTier({ effectiveType: "3g" })).toBe("lite");
     expect(filmTier({ memoryGb: 4 })).toBe("lite");
     expect(filmTier({ cores: 4, narrow: true })).toBe("lite");
-    expect(filmTier({ cores: 8, narrow: true, memoryGb: 8, effectiveType: "4g" })).toBe("full");
+    // Kuchli telefon ham — `lite` (decode va trafik ikki baravar kam)
+    expect(filmTier({ cores: 8, narrow: true, memoryGb: 8, effectiveType: "4g" })).toBe("lite");
   });
 
   it("eng yaqin yuklangan kadr", () => {
@@ -141,12 +142,12 @@ describe("3D ko'rgichni yuklash qoidasi", () => {
   it("kuchli qurilmada o'zi yuklanadi", () => {
     expect(viewerAutoLoad({ cores: 8, memoryGb: 8, effectiveType: "4g" })).toBe(true);
     expect(viewerAutoLoad({})).toBe(true);
-    // Kuchli telefon (tor ekran, lekin 8 yadro) — 3D o'zi ochiladi
-    expect(viewerAutoLoad({ narrow: true, cores: 8, memoryGb: 8 })).toBe(true);
   });
 
   it("kuchsiz qurilma yoki sekin tarmoqda — rasm va tugma (o'zi yuklanmaydi)", () => {
     expect(viewerAutoLoad({ narrow: true, cores: 4 })).toBe(false);
+    // Kuchli telefon ham — tugma bilan (three.js'ni o'zi yuklash scroll'ni qotiradi)
+    expect(viewerAutoLoad({ narrow: true, cores: 8, memoryGb: 8 })).toBe(false);
     expect(viewerAutoLoad({ memoryGb: 4 })).toBe(false);
     expect(viewerAutoLoad({ effectiveType: "3g" })).toBe(false);
     expect(viewerAutoLoad({ effectiveType: "2g" })).toBe(false);

@@ -261,7 +261,15 @@ export function LeadForm({
   const consentErrorId = `${id}-consent-error`;
 
   return (
-    <form onSubmit={onSubmit} onInput={onInput} noValidate className="grid gap-3">
+    // `data-configurator-hide`: forma ekranda bo'lsa pastki suzuvchi "Narxni bilish" tugmasi
+    // yashirinadi — telefonda maydon va rozilik belgisini yopib qo'ymaydi
+    <form
+      onSubmit={onSubmit}
+      onInput={onInput}
+      noValidate
+      className="grid gap-3"
+      data-configurator-hide
+    >
       {kinds ? (
         <fieldset className="flex flex-wrap gap-2">
           <legend className={`${labelClass} w-full`}>{labels.kind}</legend>

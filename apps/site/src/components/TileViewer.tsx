@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { formatNumber, type Option, type ViewerVariant } from "@/lib/content";
 import type { Dictionary } from "@/lib/i18n";
@@ -41,6 +41,9 @@ export function TileViewer({
   const [requested, setRequested] = useState(false);
   const [visible, setVisible] = useState(false);
   const [onScreen, setOnScreen] = useState(false);
+  // 3D teksturalari yuklanguncha statik plitka ko'rinib turadi
+  const [ready3d, setReady3d] = useState(false);
+  const onReady = useCallback(() => setReady3d(true), []);
   const ref = useRef<HTMLDivElement>(null);
   const [variantIndex, setVariantIndex] = useState(0);
   const [finish, setFinish] = useState(finishes[0]?.code ?? "polished");
@@ -86,9 +89,11 @@ export function TileViewer({
             thicknessCm={thickness}
             active={onScreen}
             lowPower={lowPower}
+            onReady={onReady}
           />
-        ) : (
-          <div className="absolute inset-0 grid place-items-center p-8">
+        ) : null}
+        {show3d && ready3d ? null : (
+          <div className="pointer-events-none absolute inset-0 grid place-items-center p-8">
             <div className="aspect-[2/3] w-[38%] [perspective:900px]">
               <div
                 className="relative size-full rounded-[3px]"
@@ -111,10 +116,21 @@ export function TileViewer({
                   setVisible(true);
                   setRequested(true);
                 }}
-                className="btn-primary absolute bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap px-5 py-2.5 text-sm shadow-lg"
+                className="btn-primary pointer-events-auto absolute bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap px-5 py-2.5 text-sm shadow-lg"
               >
                 {labels.load}
               </button>
+            ) : null}
+            {show3d ? (
+              // 3D yuklanmoqda — statik plitka ustida kichik ko'rsatkich
+              <span
+                aria-hidden
+                className="absolute bottom-5 left-1/2 flex -translate-x-1/2 gap-1.5"
+              >
+                <span className="chat-dot" />
+                <span className="chat-dot" />
+                <span className="chat-dot" />
+              </span>
             ) : null}
             {!capable ? (
               <p className="absolute inset-x-4 bottom-3 text-center text-xs text-stone-mid">
