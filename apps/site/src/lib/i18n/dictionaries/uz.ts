@@ -488,6 +488,21 @@ const uz = {
         "Yakuniy narx buyurtma hajmi va O'zbekiston bo'ylab yetkazib berish masofasiga bog'liq.",
     },
   },
+  /** Kategoriya sahifalari (`/[lang]/[slug]`) umumiy yozuvlari; matnlar — `i18n/landings`. */
+  landing: {
+    productsTitle: "{name}: narxlar va o'lchamlar",
+    noProducts: "Narx va mavjud o'lchamlarni so'rov bo'yicha tez aytamiz — raqamingizni qoldiring.",
+    whyTitle: "Nega to'g'ridan-to'g'ri zavoddan",
+    why: [
+      "O'z konimiz va zavodimiz (Navoiy viloyati, Karmana), 10 yillik tajriba — vositachisiz, zavod narxi.",
+      "O'zbekiston bo'ylab yetkazish: o'z transportimiz va hamkorlar orqali.",
+      "To'lov: naqd, bank o'tkazmasi, Payme va Click; doimiy mijozlarga muddatli to'lov.",
+      "Namunani shourumda ko'rsatamiz yoki jo'natamiz; yotqizish — hamkor ustalar, maslahat bepul.",
+    ],
+    faqTitle: "Savol-javob",
+    related: "Boshqa mahsulotlarimiz",
+    calculator: "Og'irlik va mashinalar sonini hisoblash",
+  },
   /** Umumiy kategoriya kodlari nomi (API tarjima bermasa) — `categoryLabel`. */
   categories: {
     paving: "Bruschatka",

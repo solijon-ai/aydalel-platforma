@@ -474,6 +474,19 @@ const tr: Dictionary = {
       introCost: "Nihai fiyat sipariş hacmine ve Özbekistan içindeki teslimat mesafesine bağlıdır.",
     },
   },
+  landing: {
+    productsTitle: "{name}: fiyatlar ve ölçüler",
+    noProducts: "Fiyat ve mevcut ölçüleri talep üzerine hızla bildiriyoruz — numaranızı bırakın.",
+    whyTitle: "Neden doğrudan fabrikadan",
+    why: [
+      "Kendi ocağımız ve fabrikamız (Navoi bölgesi, Karmana), 10 yıllık deneyim — aracısız, fabrika fiyatı.",
+      "Türkiye, Avrupa ve Çin'e ihracat; minimum sipariş 1 konteyner (yaklaşık 500 m², 25 t).",
+      "Numuneyi showroomda gösteriyor veya gönderiyoruz.",
+    ],
+    faqTitle: "Sorular ve cevaplar",
+    related: "Diğer ürünlerimiz",
+    calculator: "Ağırlık ve araç sayısını hesapla",
+  },
   /** Umumiy kategoriya kodlari nomi (API tarjima bermasa) — `categoryLabel`. */
   categories: {
     paving: "Parke taşı",

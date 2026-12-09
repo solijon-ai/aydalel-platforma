@@ -17,7 +17,9 @@ import { categoryLabel } from "@/lib/category";
 import { mediaUrl, siteUrl } from "@/lib/config";
 import { formatMoney, photoUrl, pickPrice } from "@/lib/content";
 import { getDictionary } from "@/lib/i18n";
+import { getLandings } from "@/lib/i18n/landings";
 import { INTL_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
+import { landingForCategory, landingPath } from "@/lib/landings";
 import { productFallbackImage } from "@/lib/media";
 import { buildProductMeta, type ProductMeta } from "@/lib/productMeta";
 import { alternates, breadcrumbJsonLd, productJsonLd, social } from "@/lib/seo";
@@ -118,9 +120,14 @@ export default async function ProductPage({ params }: Params) {
     availability: product.availability,
     brand: siteName(profile),
   });
+  const landing = landingForCategory(product.category);
+  const landingCrumb = landing
+    ? { name: getLandings(lang)[landing].nav, path: landingPath(landing, lang) }
+    : null;
   const breadcrumbs = breadcrumbJsonLd(lang, [
     { name: dict.common.home, path: "" },
     { name: dict.nav.products, path: "/products" },
+    ...(landingCrumb ? [landingCrumb] : []),
     { name: product.name, path: `/products/${encodeURIComponent(product.sku)}` },
   ]);
   const attributes = product.attributes
@@ -130,8 +137,11 @@ export default async function ProductPage({ params }: Params) {
   return (
     <div className="section">
       <nav aria-label={dict.common.breadcrumb} className="mb-6 text-sm text-stone-mid">
-        <Link href={`/${lang}/products`} className="underline">
-          ← {dict.product.back}
+        <Link
+          href={landingCrumb ? `/${lang}${landingCrumb.path}` : `/${lang}/products`}
+          className="underline"
+        >
+          ← {landingCrumb ? landingCrumb.name : dict.product.back}
         </Link>
       </nav>
       <div className="grid gap-10 lg:grid-cols-2">

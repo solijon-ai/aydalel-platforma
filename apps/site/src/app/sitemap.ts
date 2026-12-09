@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 
 import { catalogLocalesWithOwnName } from "@/lib/api";
 import { siteUrl } from "@/lib/config";
+import { LANDING_CODES, landingPaths } from "@/lib/landings";
 import { sitemapEntries } from "@/lib/sitemapEntries";
 
 export const revalidate = 3600;
@@ -15,5 +16,9 @@ export const revalidate = 3600;
  * Faqat build paytida API xatosi bo'sh katalogga aylanadi (keyingi yangilanishda tuzaladi).
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  return sitemapEntries(siteUrl, await catalogLocalesWithOwnName());
+  return sitemapEntries(
+    siteUrl,
+    await catalogLocalesWithOwnName(),
+    LANDING_CODES.map((code) => landingPaths(code)),
+  );
 }

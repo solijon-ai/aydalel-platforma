@@ -477,6 +477,21 @@ const en: Dictionary = {
         "The final cost depends on the order volume and the delivery distance within Uzbekistan.",
     },
   },
+  landing: {
+    productsTitle: "{name}: prices and sizes",
+    noProducts:
+      "Ask us for prices and available sizes — leave your number and we will reply quickly.",
+    whyTitle: "Why buy direct from the factory",
+    why: [
+      "Our own quarry and factory (Navoi region, Karmana), 10 years of experience — no middlemen, factory prices.",
+      "Delivery across Uzbekistan with our own trucks and partners; export to Turkey, Europe and China.",
+      "Payment in cash, by bank transfer, Payme or Click; deferred payment for regular customers.",
+      "See samples in our showroom or get them sent; laying by partner craftsmen, free advice.",
+    ],
+    faqTitle: "Questions and answers",
+    related: "Our other products",
+    calculator: "Calculate weight and trucks",
+  },
   /** Umumiy kategoriya kodlari nomi (API tarjima bermasa) — `categoryLabel`. */
   categories: {
     paving: "Paving stones",

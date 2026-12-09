@@ -490,6 +490,10 @@ html.lenis body {
   animation: marker-pulse 1.8s ease-out infinite;
 }
 
+.film-marker:not(.is-on) .film-marker-dot::after {
+  animation: none;
+}
+
 .film-marker-label {
   position: absolute;
   left: 0;

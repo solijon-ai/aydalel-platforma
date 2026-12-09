@@ -43,10 +43,31 @@ export function Motion() {
       anchors: { offset: -72 },
     });
     lenis.on("scroll", ScrollTrigger.update);
-    const tick = (time: number) => lenis.raf(time * 1000);
-    gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
     document.documentElement.classList.add("smooth-scroll");
+
+    // Lenis kadr tsikli faqat kerak bo'lganda: g'ildirak/teginish/tugma/bosishda uyg'onadi va scroll
+    // to'xtagach (~0,5 s) uxlaydi. Doimiy tsikl (gsap.ticker'ga ulash) sahifa jim turganda ham
+    // har kadrda asosiy oqimni band qilardi — telefonda bu qotish va past tezlik bali (TBT/INP).
+    let rafId = 0;
+    let idle = 0;
+    const loop = (time: number) => {
+      lenis.raf(time);
+      idle = lenis.isScrolling ? 0 : idle + 1;
+      rafId = idle > 30 ? 0 : requestAnimationFrame(loop);
+    };
+    const wake = () => {
+      idle = 0;
+      if (rafId) return;
+      // Uxlagan vaqt bitta "katta qadam" bo'lib qolmasin (aks holda silliq scroll sakraydi)
+      lenis.time = performance.now();
+      rafId = requestAnimationFrame(loop);
+    };
+    const WAKE_EVENTS = ["wheel", "touchstart", "keydown", "pointerdown", "click"] as const;
+    // capture: Lenis'ning o'z tinglovchisidan oldin (vaqt hisobi to'g'ri boshlansin)
+    for (const name of WAKE_EVENTS) {
+      window.addEventListener(name, wake, { capture: true, passive: true });
+    }
 
     // Modal oyna (dialog) ochiq bo'lsa sahifa scroll'i to'xtaydi
     const sync = () => {
@@ -62,7 +83,10 @@ export function Motion() {
 
     return () => {
       observer.disconnect();
-      gsap.ticker.remove(tick);
+      for (const name of WAKE_EVENTS) {
+        window.removeEventListener(name, wake, { capture: true });
+      }
+      cancelAnimationFrame(rafId);
       lenis.destroy();
       document.documentElement.classList.remove("smooth-scroll");
     };

@@ -3,7 +3,7 @@
 import type { MetadataRoute } from "next";
 
 import { LOCALES, type Locale } from "./i18n/locales";
-import { hreflangs } from "./seo";
+import { hreflangPaths, hreflangs } from "./seo";
 
 /**
  * Barcha tillar × (bosh sahifa, katalog, maxfiylik) va har bir mahsulot faqat o'z nomi bor
@@ -14,6 +14,8 @@ import { hreflangs } from "./seo";
 export function sitemapEntries(
   base: string,
   products: ReadonlyMap<string, readonly Locale[]>,
+  /** Har tilda o'z yo'li bor sahifalar (kategoriya sahifalari) */
+  localized: readonly Readonly<Record<Locale, string>>[] = [],
 ): MetadataRoute.Sitemap {
   const pages: {
     path: string;
@@ -31,7 +33,7 @@ export function sitemapEntries(
     })),
     { path: "/privacy", locales: LOCALES, priority: 0.2, changeFrequency: "yearly" },
   ];
-  return pages.flatMap(({ path, locales, priority, changeFrequency }) => {
+  const regular = pages.flatMap(({ path, locales, priority, changeFrequency }) => {
     const languages = hreflangs(path, locales, base);
     return locales.map((lang) => ({
       url: `${base}/${lang}${path}`,
@@ -40,4 +42,17 @@ export function sitemapEntries(
       alternates: { languages },
     }));
   });
+  const landings = localized.flatMap((paths) => {
+    const languages = hreflangPaths(paths, base);
+    return LOCALES.map((lang) => ({
+      url: `${base}/${lang}${paths[lang]}`,
+      changeFrequency: "weekly" as const,
+      priority: 0.9,
+      alternates: { languages },
+    }));
+  });
+  // Kategoriya sahifalari katalogdan keyin (bosh sahifa → katalog → kategoriyalar → mahsulotlar)
+  const catalogEnd = regular.findIndex((e) => e.url.includes("/products/"));
+  const at = catalogEnd === -1 ? regular.length - LOCALES.length : catalogEnd;
+  return [...regular.slice(0, at), ...landings, ...regular.slice(at)];
 }

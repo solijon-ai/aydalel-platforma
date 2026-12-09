@@ -25,6 +25,28 @@ export function hreflangs(
 }
 
 /**
+ * Har tilda boshqa yo'l (kategoriya sahifalari: `/uz/granit-plitka`, `/ru/granitnaya-plitka`).
+ * `x-default` — standart tildagi yo'l.
+ */
+export function hreflangPaths(
+  paths: Readonly<Record<Locale, string>>,
+  base = "",
+): Record<string, string> {
+  const languages: Record<string, string> = {};
+  for (const locale of LOCALES) languages[locale] = `${base}/${locale}${paths[locale]}`;
+  languages["x-default"] = `${base}/${DEFAULT_LOCALE}${paths[DEFAULT_LOCALE]}`;
+  return languages;
+}
+
+/** `alternates()` ning har tilda alohida yo'lli varianti. */
+export function alternatesByLocale(
+  lang: Locale,
+  paths: Readonly<Record<Locale, string>>,
+): Metadata["alternates"] {
+  return { canonical: `/${lang}${paths[lang]}`, languages: hreflangPaths(paths) };
+}
+
+/**
  * `path` — tilsiz yo'l (`""`, `/products/x`, `/privacy`). `locales` — sahifaning o'z matni bor
  * tillar (standart: hammasi); tarjimasiz (inglizcha nusxa) tillar hreflang'ga kiritilmaydi.
  * Kanonik — har doim sahifaning o'zi.

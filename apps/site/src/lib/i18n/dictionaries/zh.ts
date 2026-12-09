@@ -433,6 +433,19 @@ const zh: Dictionary = {
       introCost: "最终价格取决于订单数量和乌兹别克斯坦境内的配送距离。",
     },
   },
+  landing: {
+    productsTitle: "{name}：价格与规格",
+    noProducts: "价格与现有规格可随时询价 — 请留下您的电话，我们会尽快回复。",
+    whyTitle: "为什么选择工厂直供",
+    why: [
+      "自有矿山和工厂（纳沃伊州卡尔马纳），10 年经验 — 无中间商，工厂价格。",
+      "出口中国、土耳其和欧洲；最低订量 1 个集装箱（约 500 平方米，25 吨）。",
+      "可在展厅查看样品或寄送样品。",
+    ],
+    faqTitle: "常见问题",
+    related: "其他产品",
+    calculator: "计算重量和车辆数量",
+  },
   /** Umumiy kategoriya kodlari nomi (API tarjima bermasa) — `categoryLabel`. */
   categories: {
     paving: "路面砖",

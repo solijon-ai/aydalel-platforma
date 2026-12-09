@@ -9,9 +9,9 @@
 export const LOADER_KEY = "site.loaded";
 export const LOADER_EVENT = "site:loaded";
 /** Parda kamida shuncha turadi (miltillab o'tib ketmasin) */
-const LOADER_MIN_MS = 650;
+const LOADER_MIN_MS = 450;
 /** Sekin internetda ham sahifa shundan ortiq yopiq turmaydi */
-export const LOADER_MAX_MS = 2600;
+export const LOADER_MAX_MS = 1400;
 
 export const LOADER_INIT_SCRIPT = `(function(){var d=document.documentElement;try{if(sessionStorage.getItem("${LOADER_KEY}"))return}catch(_){}d.setAttribute("data-loading","");var t=Date.now();function done(){if(!d.hasAttribute("data-loading"))return;d.removeAttribute("data-loading");try{sessionStorage.setItem("${LOADER_KEY}","1")}catch(_){}window.dispatchEvent(new Event("${LOADER_EVENT}"))}function later(){setTimeout(done,Math.max(0,${LOADER_MIN_MS}-(Date.now()-t)))}if(document.readyState==="complete")later();else window.addEventListener("load",later);setTimeout(done,${LOADER_MAX_MS})})();`;
 

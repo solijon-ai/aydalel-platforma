@@ -395,6 +395,8 @@ export function ScrollFilm({
         if (!el) continue;
         const o = markerOpacity(f, m.from, m.to);
         el.style.opacity = o.toFixed(3);
+        // Yashirin yorliqning to'xtovsiz "puls" animatsiyasi ham to'xtaydi
+        el.classList.toggle("is-on", o > 0);
         if (o <= 0) continue;
         const pt = markerPoint(m.x, m.y, push, f);
         const x = (rect.dx + pt.x * rect.dw) * k;
@@ -522,8 +524,12 @@ export function ScrollFilm({
     let sketchStart = 0;
     let sketchMs = 0;
     let sketchDone = 0;
+    // Kadrlar sahifaning birinchi ko'rinishi bilan raqobatlashmasin: yuklash sahifa yuklangach,
+    // foydalanuvchining birinchi harakatida (scroll, teginish, sichqoncha) yoki 2,5 s jimlikdan
+    // keyin boshlanadi. Film tepasidagi poster va jonli halqa shu vaqtgacha sahnani to'ldiradi.
+    let open = false;
     const fill = () => {
-      while (alive && started && running < CONCURRENCY && next < limit) loadNext();
+      while (alive && open && started && running < CONCURRENCY && next < limit) loadNext();
     };
     const loadNext = () => {
       const index = queue[next] ?? 0;
@@ -561,8 +567,21 @@ export function ScrollFilm({
     };
     // Zichlash: sahifa to'liq yuklangach (bo'sh vaqtda) yoki birinchi scroll'da
     let idleTimer = 0;
-    const onLoaded = () => {
+    let gateTimer = 0;
+    const GATE_EVENTS = ["scroll", "wheel", "touchstart", "pointermove", "keydown"] as const;
+    const openGate = () => {
+      if (open || !alive) return;
+      open = true;
+      window.clearTimeout(gateTimer);
+      for (const name of GATE_EVENTS) window.removeEventListener(name, openGate);
+      fill();
       idleTimer = window.setTimeout(densify, 1200);
+    };
+    const onLoaded = () => {
+      gateTimer = window.setTimeout(openGate, 2500);
+      for (const name of GATE_EVENTS) {
+        window.addEventListener(name, openGate, { passive: true, once: true });
+      }
     };
     if (document.readyState === "complete") onLoaded();
     else window.addEventListener("load", onLoaded, { once: true });
@@ -613,6 +632,8 @@ export function ScrollFilm({
       for (const frame of frames.values()) releaseFrame(frame);
       frames.clear();
       window.clearTimeout(idleTimer);
+      window.clearTimeout(gateTimer);
+      for (const name of GATE_EVENTS) window.removeEventListener(name, openGate);
       window.removeEventListener("load", onLoaded);
       observer.disconnect();
       prefetch.disconnect();

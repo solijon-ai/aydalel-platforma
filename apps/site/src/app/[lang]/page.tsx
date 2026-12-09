@@ -20,6 +20,8 @@ import {
 } from "@/components/sections";
 import { TileViewer } from "@/components/TileViewer";
 import { getCatalog, getProfile, type Product } from "@/lib/api";
+import { getLandings } from "@/lib/i18n/landings";
+import { LANDING_CODES, landingPath } from "@/lib/landings";
 import {
   calculatorBlock,
   exportBlock,
@@ -64,6 +66,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
   const [profile, catalog] = await Promise.all([getProfile(lang), getCatalog(lang)]);
   const content = profile?.content ?? {};
   const settings = parseSiteSettings(profile?.site, lang);
+  const landings = getLandings(lang);
   const currency = profile?.currency ?? "USD";
   const intlLocale = INTL_LOCALE[lang];
   const products = sectionText(content, "home.products", lang, {
@@ -115,6 +118,19 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
             subtitle={products.subtitle}
             eyebrow={dict.products.eyebrow}
           />
+          {/* Mahsulot turlari — kategoriya sahifalariga to'g'ridan-to'g'ri havolalar */}
+          <ul className="-mt-4 mb-10 flex flex-wrap gap-2.5 sm:-mt-6">
+            {LANDING_CODES.map((code) => (
+              <li key={code}>
+                <Link
+                  href={`/${lang}${landingPath(code, lang)}`}
+                  className="inline-block rounded-full border border-stone-ink/20 bg-stone-paper px-4 py-2 text-sm font-medium transition hover:border-stone-ink"
+                >
+                  {landings[code].nav}
+                </Link>
+              </li>
+            ))}
+          </ul>
           {catalog.length ? (
             <>
               <StoneGallery

@@ -6,6 +6,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { ProductCard } from "@/components/ProductCard";
 import { getCatalog, getProfile } from "@/lib/api";
 import { categoryLabel } from "@/lib/category";
+import { landingForCategory, landingPath } from "@/lib/landings";
 import { getDictionary } from "@/lib/i18n";
 import { isLocale } from "@/lib/i18n/locales";
 import { productFallbackImage } from "@/lib/media";
@@ -65,11 +66,24 @@ export default async function ProductsPage({ params }: Params) {
           <section key={category || "_"} className="mt-10">
             {category ? (
               <h2 className="mb-4 text-xl font-semibold">
-                {categoryLabel(
-                  category,
-                  catalog.find((p) => p.category === category)?.categoryName,
-                  dict,
-                )}
+                {(() => {
+                  const label = categoryLabel(
+                    category,
+                    catalog.find((p) => p.category === category)?.categoryName,
+                    dict,
+                  );
+                  const landing = landingForCategory(category);
+                  return landing ? (
+                    <Link
+                      href={`/${lang}${landingPath(landing, lang)}`}
+                      className="hover:underline"
+                    >
+                      {label}
+                    </Link>
+                  ) : (
+                    label
+                  );
+                })()}
               </h2>
             ) : null}
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
