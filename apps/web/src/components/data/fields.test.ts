@@ -92,6 +92,24 @@ describe("form conversion", () => {
   });
 });
 
+describe("photos field", () => {
+  const photos: FormField[] = [{ name: "photo_keys", kind: "photos" }];
+
+  it("keeps uploaded keys as a list; empty is omitted on create and cleared on patch", () => {
+    expect(initialValues(photos, { photo_keys: ["a.jpg", "b.jpg"] })).toEqual({
+      photo_keys: ["a.jpg", "b.jpg"],
+    });
+    expect(initialValues(photos)).toEqual({ photo_keys: [] });
+    expect(toBody(photos, { photo_keys: ["a.jpg"] }, "create").body).toEqual({
+      photo_keys: ["a.jpg"],
+    });
+    expect(toBody(photos, { photo_keys: [] }, "create").body).toEqual({});
+    expect(toBody(photos, { photo_keys: [] }, "patch", { photo_keys: ["a.jpg"] }).body).toEqual({
+      photo_keys: [],
+    });
+  });
+});
+
 describe("custom fields", () => {
   it("round-trips values into the JSON column and merges with existing keys", () => {
     const spread = spreadCustom(

@@ -59,6 +59,7 @@
   "approvals.already_decided": "This request has already been decided.",
   "approvals.self_decision": "You cannot decide your own request.",
   "catalog.unknown_unit": "Unknown unit of measure.",
+  "catalog.bad_photo_key": "Photos must be the company's public files.",
   "crm.duplicate_phone": "A contact with this phone number already exists.",
   "crm.merge_same": "A contact cannot be merged into itself.",
   "crm.owner_out_of_scope": "You can only assign someone from your own team.",

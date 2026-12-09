@@ -27,7 +27,9 @@ export type FieldKind =
   | "member"
   | "tags"
   | "password"
-  | "currency";
+  | "currency"
+  /** Rasmlar (ommaviy fayl kalitlari ro'yxati): yuklash, tartib, olib tashlash */
+  | "photos";
 
 export interface FormField {
   name: string;
@@ -105,6 +107,9 @@ export function initialValues(
       }
       case "tags":
         out[f.name] = Array.isArray(v) ? v.join(", ") : asString(v);
+        break;
+      case "photos":
+        out[f.name] = Array.isArray(v) ? v.filter((x) => typeof x === "string") : [];
         break;
       case "datetime":
         out[f.name] = isoToLocalInput(asString(v));
@@ -209,6 +214,14 @@ export function toBody(
         empty = list.length === 0 && mode === "create";
         break;
       }
+      case "photos": {
+        const list = Array.isArray(raw)
+          ? raw.filter((x): x is string => typeof x === "string")
+          : [];
+        value = list;
+        empty = list.length === 0 && mode === "create";
+        break;
+      }
       case "datetime": {
         const s = asString(raw);
         if (s === "") empty = true;
@@ -239,7 +252,8 @@ export function toBody(
     if (errors[f.name]) continue;
     if (empty) {
       if (f.required) errors[f.name] = "required";
-      else if (mode === "patch") body[f.name] = f.kind === "tags" ? [] : null;
+      else if (mode === "patch")
+        body[f.name] = f.kind === "tags" || f.kind === "photos" ? [] : null;
       continue;
     }
     body[f.name] = value;

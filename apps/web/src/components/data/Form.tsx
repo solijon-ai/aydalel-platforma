@@ -3,6 +3,7 @@
 import { DateInput, DateTimeInput } from "@/components/ui/date-input";
 import { JsonEditor } from "./JsonEditor";
 import { MultiChoice } from "./MultiChoice";
+import { PhotosInput } from "./Photos";
 import * as React from "react";
 import { isApiError } from "@/api/http";
 import { Button } from "@/components/ui/button";
@@ -167,6 +168,14 @@ export function FieldInput({
           describedBy={common["aria-describedby"]}
         />
       );
+    case "photos":
+      return (
+        <PhotosInput
+          id={id}
+          value={Array.isArray(value) ? (value as string[]) : []}
+          onChange={onChange}
+        />
+      );
     case "tags":
       // Variantlar berilgan bo'lsa — ro'yxatdan tanlanadi (kod/ID qo'lda yozilmaydi)
       if (field.options || field.ref) {
@@ -321,7 +330,11 @@ export function ResourceForm({
         }
         error={err ? t(ERROR_KEYS[err]) : serverErr ? t("form.invalidValue") : null}
         className={cn(
-          (f.wide || f.kind === "localized" || f.kind === "json" || f.kind === "textarea") &&
+          (f.wide ||
+            f.kind === "localized" ||
+            f.kind === "json" ||
+            f.kind === "textarea" ||
+            f.kind === "photos") &&
             "sm:col-span-2",
         )}
       >

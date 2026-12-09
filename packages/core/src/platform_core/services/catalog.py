@@ -223,6 +223,11 @@ async def _check_product(
     code = data.get("unit_code")
     if code is not None and not await unit_exists(session, principal.tenant_id, code):
         raise ValidationFailed("catalog.unknown_unit", details={"unit": code})
+    # Rasmlar saytda ochiq ko'rinadi: faqat shu kompaniyaning ommaviy fayllari
+    public_prefix = f"tenants/{principal.tenant_id}/public/"
+    for key in data.get("photo_keys") or []:
+        if not key.startswith(public_prefix) or ".." in key:
+            raise ValidationFailed("catalog.bad_photo_key", details={"field": "photo_keys"})
     if not data.get("sku"):
         # Yangi mahsulot — artikul nomdan; tahrirda bo'sh qoldirilsa — eskisi saqlanadi
         data.pop("sku", None)

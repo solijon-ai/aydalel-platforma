@@ -13,6 +13,7 @@ import { DataTable } from "@/components/data/CrudPage";
 import { LocalizedText, Money } from "@/components/data/display";
 import type { FormField } from "@/components/data/fields";
 import { FormDialog } from "@/components/data/Form";
+import { KeyThumb } from "@/components/data/Photos";
 import { Button } from "@/components/ui/button";
 import {
   BackLink,
@@ -84,7 +85,16 @@ export default function ProductDetailPage() {
           <CardHeader>
             <CardTitle>{t("common.details")}</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="flex flex-col gap-4">
+            {p.photo_keys?.length ? (
+              <ul className="grid grid-cols-3 gap-2">
+                {p.photo_keys.map((key) => (
+                  <li key={key}>
+                    <KeyThumb fileKey={key} className="aspect-square h-auto w-full" />
+                  </li>
+                ))}
+              </ul>
+            ) : null}
             <DescList
               items={[
                 { label: t("field.sku"), value: p.sku },

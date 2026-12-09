@@ -9,7 +9,7 @@
  * serverdan (`POST /furniture/collections/{id}/quote`), saytdagi bilan bir xil qoida.
  */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, ArrowRight, ImagePlus, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Plus, Trash2 } from "lucide-react";
 import * as React from "react";
 import { createResource, deleteResource, listAll, request, updateResource } from "@/api/client";
 import type {
@@ -18,7 +18,6 @@ import type {
   FurnitureProductLink,
   SetQuote,
 } from "@/api/types";
-import { useAuth } from "@/auth/AuthProvider";
 import { Money } from "@/components/data/display";
 import { LOCALIZED_LANGS, type FormField, type FormValues } from "@/components/data/fields";
 import { EntityPicker } from "@/components/data/refs";
@@ -29,7 +28,7 @@ import { Badge, Card, CardContent, CardHeader, CardTitle, Field } from "@/compon
 import { ErrorState, InlineError, Spinner } from "@/components/ui/states";
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 import { useToast } from "@/components/ui/toast";
-import { useFileLink } from "@/features/files";
+import { KeyThumb, PublicPhotoUpload } from "@/components/data/Photos";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatMoney } from "@/lib/money";
 import { localized } from "@/lib/utils";
@@ -112,89 +111,7 @@ export function cleanCharacteristics(
 
 // --- Rasmlar ----------------------------------------------------------------------------------
 
-/** Kalit bo'yicha kichik rasm (vaqtli havola, keshlangan). */
-export function KeyThumb({
-  fileKey,
-  className,
-}: {
-  fileKey: string | null | undefined;
-  className?: string;
-}) {
-  const link = useFileLink(fileKey);
-  const box = className ?? "size-16";
-  if (!fileKey) return <div className={`${box} rounded-md border bg-muted`} aria-hidden />;
-  if (link.isPending) return <div className={`${box} animate-pulse rounded-md border bg-muted`} />;
-  if (link.isError) return <div className={`${box} rounded-md border bg-muted`} aria-hidden />;
-  return (
-    // eslint-disable-next-line @next/next/no-img-element -- vaqtli imzolangan havola, optimallashtirilmaydi
-    <img
-      src={link.data.url}
-      alt=""
-      className={`${box} rounded-md border object-cover`}
-      loading="lazy"
-    />
-  );
-}
-
-/** Ommaviy rasm yuklash tugmasi: tanlangan fayllar ketma-ket yuklanadi, kalitlari qaytadi. */
-export function PublicPhotoUpload({
-  onUploaded,
-  multiple = false,
-  label,
-}: {
-  onUploaded: (keys: string[]) => Promise<unknown> | void;
-  multiple?: boolean;
-  label: string;
-}) {
-  const { t } = useI18n();
-  const { can } = useAuth();
-  const inputRef = React.useRef<HTMLInputElement>(null);
-  const upload = useMutation({
-    mutationFn: async (files: File[]) => {
-      const keys: string[] = [];
-      for (const file of files) {
-        const form = new FormData();
-        form.set("purpose", "product_photo");
-        form.set("public", "true");
-        form.set("file", file);
-        const saved = await request<{ key: string }>("POST", "/files", { form });
-        keys.push(saved.key);
-      }
-      await onUploaded(keys);
-    },
-  });
-  if (!can("catalog.manage")) {
-    return (
-      <p className="text-xs text-muted-foreground">{t("page.furnitureNode.uploadForbidden")}</p>
-    );
-  }
-  return (
-    <div className="flex flex-col gap-2">
-      <input
-        ref={inputRef}
-        type="file"
-        accept="image/jpeg,image/png,image/webp,image/avif"
-        multiple={multiple}
-        className="hidden"
-        onChange={(e) => {
-          const files = Array.from(e.target.files ?? []);
-          e.target.value = "";
-          if (files.length) upload.mutate(files);
-        }}
-      />
-      <Button
-        type="button"
-        variant="outline"
-        loading={upload.isPending}
-        onClick={() => inputRef.current?.click()}
-      >
-        <ImagePlus />
-        {label}
-      </Button>
-      <InlineError error={upload.error} />
-    </div>
-  );
-}
+export { KeyThumb, PublicPhotoUpload };
 
 /** To'plam rasmlari: yuklash, tartib, olib tashlash (birinchisi — kartada). */
 export function PhotoListEditor({

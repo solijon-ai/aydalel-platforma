@@ -3,6 +3,7 @@
 import * as React from "react";
 import { CrudPage } from "@/components/data/CrudPage";
 import type { FormField } from "@/components/data/fields";
+import { KeyThumb } from "@/components/data/Photos";
 import {
   collectCustom,
   customFormFields,
@@ -24,6 +25,7 @@ export default function ProductsPage() {
         ref: { resource: "units", valueKey: "code" },
         required: true,
       },
+      { name: "photo_keys", kind: "photos" },
       ...customFormFields(defs.data, lang),
       { name: "description", kind: "localized" },
       { name: "tags", kind: "tags" },
@@ -50,6 +52,10 @@ export default function ProductsPage() {
         { name: "active", kind: "bool" },
       ]}
       columns={[
+        {
+          key: "photo_keys",
+          render: (row) => <KeyThumb fileKey={row.photo_keys?.[0]} className="size-10" />,
+        },
         { key: "sku", kind: "mono" },
         { key: "name", kind: "localized" },
         { key: "category" },

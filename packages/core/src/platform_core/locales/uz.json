@@ -59,6 +59,7 @@
   "approvals.already_decided": "Bu so'rov bo'yicha qaror allaqachon qabul qilingan.",
   "approvals.self_decision": "O'z so'rovingizni o'zingiz tasdiqlay olmaysiz.",
   "catalog.unknown_unit": "Bunday o'lchov birligi yo'q.",
+  "catalog.bad_photo_key": "Rasm faqat kompaniyaning ommaviy fayllaridan bo'lishi kerak.",
   "crm.duplicate_phone": "Bu telefon raqamli mijoz bazada bor.",
   "crm.merge_same": "Kartani o'zi bilan birlashtirib bo'lmaydi.",
   "crm.owner_out_of_scope": "Mas'ulni faqat o'z jamoangizdan tanlay olasiz.",

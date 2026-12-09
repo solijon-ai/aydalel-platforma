@@ -254,6 +254,34 @@ async def test_product_sku_is_generated_from_name(client: httpx.AsyncClient) -> 
     assert third["sku"] == "kok-saroy-granit-3-sm-2"
 
 
+async def test_product_photos_must_be_company_public_files(client: httpx.AsyncClient) -> None:
+    """Mahsulot rasmlari saytda ochiq: faqat shu kompaniyaning ommaviy fayllari qabul qilinadi."""
+    company = await make_company()
+    owner, _ = await login_owner(client, company)
+    own_key = f"tenants/{company.tenant_id}/public/2026/12/plitka.jpg"
+    created = await client.post(
+        f"{API}/products",
+        headers=owner,
+        json={"name": {"uz": "Plitka"}, "unit_code": "m2", "photo_keys": [own_key]},
+    )
+    assert created.status_code == 201, created.text
+    assert created.json()["photo_keys"] == [own_key]
+    for bad in (
+        f"tenants/{uuid4()}/public/a.jpg",
+        f"tenants/{company.tenant_id}/private/a.jpg",
+        f"tenants/{company.tenant_id}/public/../private/a.jpg",
+    ):
+        response = await client.patch(
+            f"{API}/products/{created.json()['id']}", headers=owner, json={"photo_keys": [bad]}
+        )
+        assert response.status_code == 422, bad
+        assert response.json()["error"]["code"] == "catalog.bad_photo_key"
+    cleared = await client.patch(
+        f"{API}/products/{created.json()['id']}", headers=owner, json={"photo_keys": []}
+    )
+    assert cleared.status_code == 200 and cleared.json()["photo_keys"] == []
+
+
 async def test_import_without_sku_matches_products_by_name(client: httpx.AsyncClient) -> None:
     """Excel'da artikul ustuni bo'lmasa: yangi mahsulotga artikul avtomatik, qayta yuklashda
     nomi bo'yicha topiladi (dublikat yo'q); qoldiq va narx ham nomi bo'yicha bog'lanadi."""
