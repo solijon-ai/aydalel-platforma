@@ -6,6 +6,7 @@ import { LOCALE_NAMES, LOCALES, type Locale } from "@/lib/i18n/locales";
 import { DetailsMenu } from "./DetailsMenu";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { ThemeToggle } from "./ThemeToggle";
+import { SmartImage } from "./SmartImage";
 
 export function Header({
   lang,
@@ -41,8 +42,10 @@ export function Header({
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link href={`/${lang}`} className="flex min-w-0 items-center gap-2 font-bold">
           {logoUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={logoUrl} alt="" width={40} height={40} className="size-10 object-contain" />
+            // Optimizator orqali: yuklangan fayl katta bo'lsa ham sarlavhaga kichik WebP/AVIF
+            <span className="relative h-10 w-14 shrink-0">
+              <SmartImage src={logoUrl} alt="" sizes="56px" priority fit="contain" />
+            </span>
           ) : (
             <span aria-hidden className="granite size-8 rounded" />
           )}

@@ -21,6 +21,7 @@ import { isLocale, LOCALES, type Locale } from "@/lib/i18n/locales";
 import { siteName } from "@/lib/site";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import { alternates, organizationJsonLd, siteVerification, social } from "@/lib/seo";
+import { optimizedSrc } from "@/components/SmartImage";
 
 // `dynamicParams = false` bu yerda qo'yilmaydi: Next uni butun yo'lga qo'llaydi va build'dan
 // keyin qo'shilgan mahsulot sahifalari (`/products/[sku]`) 404 bo'lib qoladi. Noma'lum til
@@ -52,7 +53,9 @@ export async function generateMetadata({
   // Panelda yuklangan logotip — brauzer belgisi ham (yo'q bo'lsa standart icon.svg)
   const logoUrl = parseSiteSettings(profile?.site, lang).logoUrl;
   return {
-    ...(logoUrl ? { icons: { icon: logoUrl, apple: logoUrl } } : {}),
+    ...(logoUrl
+      ? { icons: { icon: optimizedSrc(logoUrl, 64), apple: optimizedSrc(logoUrl, 256) } }
+      : {}),
     metadataBase: new URL(siteUrl),
     title: { default: homeTitle, template: `%s — ${name}` },
     description: dict.meta.description,

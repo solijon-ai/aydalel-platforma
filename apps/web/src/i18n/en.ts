@@ -1573,7 +1573,7 @@ export const en: Messages = {
   "onboarding.site_contacts.hint": "A phone number or messenger — shown on the site and in quotes",
   "companyLogo.title": "Company logo",
   "companyLogo.hint":
-    "Shown in the panel menu, the website header and the browser tab icon (favicon). Upload a square PNG or WebP with a transparent background (at least 512×512).",
+    "Shown in the panel menu, the website header and the browser tab icon (favicon). Upload a square PNG or WebP with a transparent background (at least 512×512). The website updates within 5 minutes.",
   "companyLogo.upload": "Upload logo",
   "companyLogo.replace": "Replace",
   "companyLogo.remove": "Remove",

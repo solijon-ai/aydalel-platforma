@@ -3,7 +3,7 @@ import Image from "next/image";
 import { mediaUrl } from "@/lib/config";
 
 /** next/image (AVIF/WebP) faqat ruxsat etilgan hostlar uchun; boshqasi — oddiy lazy <img>. */
-function optimizable(src: string): boolean {
+export function optimizable(src: string): boolean {
   try {
     const host = new URL(src).host;
     const allowed = [mediaUrl, ...(process.env.SITE_IMAGE_HOSTS ?? "").split(",")]
@@ -22,19 +22,33 @@ function optimizable(src: string): boolean {
   }
 }
 
+/**
+ * Next rasm optimizatori orqali kichik nusxa (`/_next/image`, WebP/AVIF): logotip va favicon uchun
+ * — panelda katta (MB) fayl yuklansa ham sahifaga bir necha KB ketadi. `width` Next'ning
+ * standart o'lchamlaridan bo'lishi kerak (16, 32, 48, 64, 96, 128, 256, 384...).
+ */
+export function optimizedSrc(src: string, width: number): string {
+  if (!optimizable(src)) return src;
+  return `/_next/image?url=${encodeURIComponent(src)}&w=${width}&q=75`;
+}
+
 export function SmartImage({
   src,
   alt,
   sizes,
   priority = false,
   className = "",
+  fit = "cover",
 }: {
   src: string;
   alt: string;
   sizes: string;
   priority?: boolean;
   className?: string;
+  /** `contain` — logotip kabi kesilmasligi kerak bo'lgan rasm */
+  fit?: "cover" | "contain";
 }) {
+  const fitClass = fit === "contain" ? "object-contain" : "object-cover";
   if (optimizable(src)) {
     return (
       <Image
@@ -43,7 +57,7 @@ export function SmartImage({
         fill
         sizes={sizes}
         priority={priority}
-        className={`object-cover ${className}`}
+        className={`${fitClass} ${className}`}
       />
     );
   }
@@ -55,7 +69,7 @@ export function SmartImage({
       loading={priority ? "eager" : "lazy"}
       decoding="async"
       fetchPriority={priority ? "high" : "auto"}
-      className={`absolute inset-0 size-full object-cover ${className}`}
+      className={`absolute inset-0 size-full ${fitClass} ${className}`}
     />
   );
 }

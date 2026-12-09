@@ -1609,7 +1609,7 @@ export const uz = {
   "onboarding.site_contacts.hint": "Telefon yoki messenjer — saytda va narx taklifida ko'rinadi",
   "companyLogo.title": "Kompaniya logotipi",
   "companyLogo.hint":
-    "Panel menyusida, saytning sarlavhasida va brauzer belgisida (favicon) ko'rinadi. Shaffof fonli kvadrat PNG yoki WebP yuklang (kamida 512×512).",
+    "Panel menyusida, saytning sarlavhasida va brauzer belgisida (favicon) ko'rinadi. Shaffof fonli kvadrat PNG yoki WebP yuklang (kamida 512×512). Saytda 5 daqiqa ichida yangilanadi.",
   "companyLogo.upload": "Logotip yuklash",
   "companyLogo.replace": "Boshqasiga almashtirish",
   "companyLogo.remove": "Olib tashlash",
