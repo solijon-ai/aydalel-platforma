@@ -89,6 +89,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
             eyebrow={dict.hero.eyebrow}
             scrollLabel={dict.hero.scroll}
             priceHref={stoneTools ? "#calculator" : "#price-form"}
+            productsLabel={dict.nav.products}
           />
         }
         eyebrow={story.eyebrow}
@@ -136,7 +137,9 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
           )}
           <div className="mt-16 grid gap-6 rounded-3xl bg-stone-paper p-6 ring-1 ring-black/5 sm:p-8 lg:grid-cols-[1fr_1.4fr] lg:items-center">
             <div>
-              <h3 className="font-serif text-3xl font-medium">{dict.products.catalogTitle}</h3>
+              <h3 className="font-display text-3xl font-semibold tracking-tight">
+                {dict.products.catalogTitle}
+              </h3>
               <p className="mt-1 text-stone-mid">{dict.products.catalogText}</p>
             </div>
             <LeadForm

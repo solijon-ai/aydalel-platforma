@@ -22,6 +22,8 @@ import { siteName } from "@/lib/site";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import { alternates, organizationJsonLd, siteVerification, social } from "@/lib/seo";
 import { optimizedSrc } from "@/components/SmartImage";
+import { PageLoader } from "@/components/PageLoader";
+import { LOADER_INIT_SCRIPT } from "@/lib/loader";
 
 // `dynamicParams = false` bu yerda qo'yilmaydi: Next uni butun yo'lga qo'llaydi va build'dan
 // keyin qo'shilgan mahsulot sahifalari (`/products/[sku]`) 404 bo'lib qoladi. Noma'lum til
@@ -87,8 +89,11 @@ export default async function LangLayout({
       <head>
         {/* Kun/tun rejimi sahifa chizilishidan oldin (miltillamaydi) */}
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        {/* Birinchi tashrifdagi yuklanish pardasi (sessiyada bir marta) */}
+        <script dangerouslySetInnerHTML={{ __html: LOADER_INIT_SCRIPT }} />
       </head>
       <body className="min-h-dvh font-sans">
+        <PageLoader name={name} logoUrl={settings.logoUrl} />
         {/* Klaviatura foydalanuvchisi uchun: Tab bosilganda chiqadi, menyuni chetlab o'tadi */}
         <a
           href="#main"

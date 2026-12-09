@@ -158,7 +158,7 @@ Blok tilga xos (har til uchun alohida yozuv), lekin maydon ichida tarjimalar oby
 - Sahifalar ISR (300 s), API so'rovlari keshlanadi; build paytida katalog bir marta olinadi
   (mahsulot sahifalari katalogdan — API rate limit'iga tushmaslik uchun).
 - Hero matni LCP elementi: rasm/video kutilmaydi, video lazy.
-- Shriftlar (Inter, Cormorant Garamond) loyihaning o'zida: `next/font/local` + npm paketlari
+- Shriftlar (Inter — matn, Manrope — sarlavhalar) loyihaning o'zida: `next/font/local` + npm paketlari
   (`@fontsource-variable/*`, OFL), `src/lib/fonts.ts`. Build Google Fonts'ga ulanmaydi. Til
   to'plamlari `unicode-range` bilan bo'lingan (latin, latin-ext, cyrillic, cyrillic-ext); xitoycha —
   tizim shrifti.

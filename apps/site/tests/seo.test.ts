@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { getDictionary } from "@/lib/i18n";
 import { ERROR_LABELS } from "@/lib/i18n/dictionaries/errors";
 import { LOCALES } from "@/lib/i18n/locales";
-import { DEFAULT_OG_IMAGE, openGraph, social, twitterCard } from "@/lib/seo";
+import { breadcrumbJsonLd, DEFAULT_OG_IMAGE, openGraph, social, twitterCard } from "@/lib/seo";
 
 describe("ijtimoiy tarmoq metama'lumoti", () => {
   it("standart ulashish rasmi 1200×630 va fayl mavjud", () => {
@@ -332,5 +332,22 @@ describe("Product va Organization JSON-LD to'g'riligi", () => {
       "Mo-Fr 09:00-18:00",
       "Sa 10:00-14:00",
     ]);
+  });
+});
+
+describe("breadcrumbJsonLd", () => {
+  it("mutlaq havolalar, tartib raqami 1 dan", () => {
+    const data = breadcrumbJsonLd("ru", [
+      { name: "Главная", path: "" },
+      { name: "Продукция", path: "/products" },
+      { name: "Ko'k saroy", path: "/products/KS-30" },
+    ]) as { itemListElement: { position: number; item: string; name: string }[] };
+    expect(data.itemListElement.map((i) => i.position)).toEqual([1, 2, 3]);
+    expect(data.itemListElement[0]?.item).toMatch(/\/ru$/);
+    expect(data.itemListElement[2]?.item).toMatch(/\/ru\/products\/KS-30$/);
+  });
+
+  it("bitta element — yo'l emas", () => {
+    expect(breadcrumbJsonLd("uz", [{ name: "Bosh sahifa", path: "" }])).toBeNull();
   });
 });

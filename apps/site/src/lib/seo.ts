@@ -310,3 +310,24 @@ export function itemListJsonLd(
     })),
   };
 }
+
+/**
+ * Sahifa yo'li (BreadcrumbList): qidiruv natijasida manzil o'rniga "Bosh sahifa › Mahsulotlar ›
+ * ..." ko'rinadi. `path` — tilsiz yo'l ("" — bosh sahifa); oxirgi element joriy sahifa.
+ */
+export function breadcrumbJsonLd(
+  lang: Locale,
+  items: { name: string; path: string }[],
+): unknown | null {
+  if (items.length < 2) return null;
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      item: `${siteUrl}/${lang}${item.path}`,
+    })),
+  };
+}

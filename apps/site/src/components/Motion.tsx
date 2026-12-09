@@ -7,6 +7,8 @@ import Lenis from "lenis";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
+import { LOADER_EVENT, loaderActive } from "@/lib/loader";
+
 /**
  * Saytning harakat qatlami (yumshoq, "qo'pol" emas):
  *  - Lenis — silliq, inersiyali scroll (g'ildirakda; telefonda — tabiiy barmoq scroll'i);
@@ -97,7 +99,12 @@ export function Motion() {
       // Hero: sarlavha harflari niqob ostidan, so'ng qolgan matn va tugmalar
       const heroTitle = document.querySelector<HTMLElement>("[data-hero-title]");
       const heroItems = gsap.utils.toArray<HTMLElement>("[data-hero-item]");
-      const intro = gsap.timeline({ delay: 0.15 });
+      // Yuklanish pardasi ochiq bo'lsa — hero animatsiyasi parda eriganda boshlanadi
+      const waiting = loaderActive();
+      const intro = gsap.timeline({ delay: waiting ? 0.05 : 0.15, paused: waiting });
+      if (waiting) {
+        window.addEventListener(LOADER_EVENT, () => intro.play(), { once: true });
+      }
       if (heroTitle) {
         reveal(
           heroTitle,

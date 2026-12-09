@@ -88,7 +88,7 @@ export function HouseStory({
             >
               <div className="max-w-md">
                 <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.24em] text-accent-light">
-                  <span className="font-serif text-2xl tracking-normal text-white/90">
+                  <span className="font-display text-2xl tracking-normal text-white/90">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <span className="h-px w-10 bg-accent-light/60" />

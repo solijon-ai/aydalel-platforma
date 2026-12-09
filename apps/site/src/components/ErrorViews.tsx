@@ -18,7 +18,9 @@ export function NotFoundView() {
   const labels = ERROR_LABELS[lang];
   return (
     <div className="section text-center">
-      <p className="font-serif text-7xl font-medium text-accent-dark sm:text-8xl">404</p>
+      <p className="font-display text-7xl font-semibold tracking-tight text-accent-dark sm:text-8xl">
+        404
+      </p>
       <h1 className="section-title mt-4">{labels.notFoundTitle}</h1>
       <p className="section-subtitle mx-auto">{labels.notFoundText}</p>
       <Link href={`/${lang}`} className="btn-primary mt-8">

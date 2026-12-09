@@ -6,9 +6,15 @@
  * uchragan harflar faylini yuklaydi. Diapazonlar paketning `wght.css` faylidan olingan;
  * `tests/fonts.test.ts` ularning mosligini tekshiradi (paket yangilanganda ushlaydi).
  *
+ * Oldindan yuklanadi (preload) faqat `latin` va `cyrillic` — har sahifada 4 fayl; kengaytirilgan
+ * to'plamlar (turkcha, o'zbekcha maxsus belgilar) kerak bo'lganda yuklanadi.
+ *
  * `next/font` argumentlari literal bo'lishi shart — shuning uchun qiymatlar takrorlanadi.
  * Zaxira shrift (o'lchami moslangan Arial / Times) faqat `latin` to'plamida: u diapazonsiz,
  * shuning uchun `globals.css`dagi ro'yxatda oxirida turishi kerak.
+ *
+ * Matn — Inter, sarlavhalar — Manrope (kirill va o'zbek lotinidagi ʻ belgisi bilan bir xil
+ * qalinlikda; avvalgi ingichka serif kirill bosh harflarida notekis ko'rinardi).
  */
 
 import localFont from "next/font/local";
@@ -35,7 +41,7 @@ const interLatinExt = localFont({
   weight: "100 900",
   style: "normal",
   display: "swap",
-  preload: true,
+  preload: false,
   adjustFontFallback: false,
   variable: "--font-inter-latin-ext",
   declarations: [
@@ -79,14 +85,14 @@ const interCyrillicExt = localFont({
   ],
 });
 
-const serifLatin = localFont({
-  src: "../../node_modules/@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-wght-normal.woff2",
-  weight: "300 700",
+const displayLatin = localFont({
+  src: "../../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2",
+  weight: "200 800",
   style: "normal",
   display: "swap",
   preload: true,
-  adjustFontFallback: "Times New Roman",
-  variable: "--font-serif-display-latin",
+  adjustFontFallback: "Arial",
+  variable: "--font-display-latin",
   declarations: [
     {
       prop: "unicode-range",
@@ -96,31 +102,31 @@ const serifLatin = localFont({
   ],
 });
 
-const serifLatinExt = localFont({
-  src: "../../node_modules/@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-ext-wght-normal.woff2",
-  weight: "300 700",
+const displayLatinExt = localFont({
+  src: "../../node_modules/@fontsource-variable/manrope/files/manrope-latin-ext-wght-normal.woff2",
+  weight: "200 800",
   style: "normal",
   display: "swap",
-  preload: true,
+  preload: false,
   adjustFontFallback: false,
-  variable: "--font-serif-display-latin-ext",
+  variable: "--font-display-latin-ext",
   declarations: [
     {
       prop: "unicode-range",
       value:
-        "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF",
+        "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF",
     },
   ],
 });
 
-const serifCyrillic = localFont({
-  src: "../../node_modules/@fontsource-variable/cormorant-garamond/files/cormorant-garamond-cyrillic-wght-normal.woff2",
-  weight: "300 700",
+const displayCyrillic = localFont({
+  src: "../../node_modules/@fontsource-variable/manrope/files/manrope-cyrillic-wght-normal.woff2",
+  weight: "200 800",
   style: "normal",
   display: "swap",
   preload: true,
   adjustFontFallback: false,
-  variable: "--font-serif-display-cyrillic",
+  variable: "--font-display-cyrillic",
   declarations: [
     {
       prop: "unicode-range",
@@ -129,14 +135,14 @@ const serifCyrillic = localFont({
   ],
 });
 
-const serifCyrillicExt = localFont({
-  src: "../../node_modules/@fontsource-variable/cormorant-garamond/files/cormorant-garamond-cyrillic-ext-wght-normal.woff2",
-  weight: "300 700",
+const displayCyrillicExt = localFont({
+  src: "../../node_modules/@fontsource-variable/manrope/files/manrope-cyrillic-ext-wght-normal.woff2",
+  weight: "200 800",
   style: "normal",
   display: "swap",
   preload: false,
   adjustFontFallback: false,
-  variable: "--font-serif-display-cyrillic-ext",
+  variable: "--font-display-cyrillic-ext",
   declarations: [
     {
       prop: "unicode-range",
@@ -145,14 +151,14 @@ const serifCyrillicExt = localFont({
   ],
 });
 
-/** `<html>` ga qo'yiladi: `globals.css` shu o'zgaruvchilardan `--font-sans` / `--font-serif` yig'adi. */
+/** `<html>` ga qo'yiladi: `globals.css` shu o'zgaruvchilardan `--font-sans` / `--font-display` yig'adi. */
 export const fontVariables = [
   interLatin.variable,
   interLatinExt.variable,
   interCyrillic.variable,
   interCyrillicExt.variable,
-  serifLatin.variable,
-  serifLatinExt.variable,
-  serifCyrillic.variable,
-  serifCyrillicExt.variable,
+  displayLatin.variable,
+  displayLatinExt.variable,
+  displayCyrillic.variable,
+  displayCyrillicExt.variable,
 ].join(" ");

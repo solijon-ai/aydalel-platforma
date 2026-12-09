@@ -9,7 +9,7 @@ import { categoryLabel } from "@/lib/category";
 import { getDictionary } from "@/lib/i18n";
 import { isLocale } from "@/lib/i18n/locales";
 import { productFallbackImage } from "@/lib/media";
-import { alternates, itemListJsonLd, social } from "@/lib/seo";
+import { alternates, breadcrumbJsonLd, itemListJsonLd, social } from "@/lib/seo";
 import { siteName } from "@/lib/site";
 
 export const revalidate = 300;
@@ -46,6 +46,10 @@ export default async function ProductsPage({ params }: Params) {
     ordered.map((p) => ({ sku: p.sku, name: p.name })),
     dict.product.catalogH1,
   );
+  const breadcrumbs = breadcrumbJsonLd(lang, [
+    { name: dict.common.home, path: "" },
+    { name: dict.nav.products, path: "/products" },
+  ]);
 
   return (
     <div className="section">
@@ -92,6 +96,7 @@ export default async function ProductsPage({ params }: Params) {
         <p className="mt-8 rounded-2xl bg-surface p-6 text-stone-mid">{dict.products.empty}</p>
       )}
       {itemList ? <JsonLd data={itemList} /> : null}
+      {breadcrumbs ? <JsonLd data={breadcrumbs} /> : null}
     </div>
   );
 }

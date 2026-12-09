@@ -38,7 +38,8 @@ export function StoneFilm({ hero, eyebrow, title, subtitle, stages, stageLabel }
       poster={FLOAT_FILM.poster}
       priority
       timeline={FLOAT_FILM.timeline}
-      stage={{ background: FLOAT_FILM.background, shiftX: 0.2, scale: 0.84 }}
+      // Tosh o'ng ustunda — chapdagi hero matni bilan ustma-ust tushmaydi
+      stage={{ background: FLOAT_FILM.background, shiftX: 0.24, scale: 0.8 }}
       // Keyingi bo'lim (mahsulotlar) krem fonda — film oxiri unga eriydi
       fadeTo="var(--color-cream)"
     >
@@ -73,7 +74,7 @@ export function StoneFilm({ hero, eyebrow, title, subtitle, stages, stageLabel }
             >
               <div className="max-w-md">
                 <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.24em] text-accent-light">
-                  <span className="font-serif text-2xl tracking-normal text-white/90">
+                  <span className="font-display text-2xl tracking-normal text-white/90">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <span className="h-px w-10 bg-accent-light/60" />

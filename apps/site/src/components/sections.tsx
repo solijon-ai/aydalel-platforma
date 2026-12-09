@@ -100,83 +100,151 @@ export function SectionPhoto({
  * Telefonda (tik ekran, < 640 px) tugmalar sarlavhadan keyin, uzun matndan OLDIN turadi va
  * birinchi ekranga sig'adi (`.hero-copy` — globals.css); DOM tartibi va desktop o'zgarmaydi.
  */
+/** Hero afzalliklari belgilari (eyebrow qismlari tartibida): kon, zavod, narx. */
+const HERO_ICONS = [
+  // Tog' / kon
+  "M3 20h18L14.5 8l-3.5 6-2.5-3.5L3 20Z",
+  // Zavod
+  "M3 20V9l5 3V9l5 3V9l5 3V4h3v16H3Zm4-4h2m3 0h2m3 0h2",
+  // Narx yorlig'i
+  "M3 12V4h8l10 10-8 8L3 12Zm5-4.5h.01",
+];
+
+function HeroIcon({ index }: { index: number }) {
+  const d = HERO_ICONS[index];
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 24 24"
+      className="size-5 shrink-0"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.6}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {d ? <path d={d} /> : <circle cx="12" cy="12" r="3" />}
+    </svg>
+  );
+}
+
+/**
+ * Birinchi ekran. Keng ekranda matn chap ustunda (tosh filmi o'ngda, ular ustma-ust tushmaydi);
+ * telefonda tosh tepada, matn pastda. H1 = kalit so'zli qator (mahsulot turlari, SEO) + shior.
+ * Pastda: ishonch raqamlari (sozlamada bo'lsa) yoki afzalliklar, va "pastga" belgisi.
+ */
 export function HeroCopy({
   hero,
   settings,
   eyebrow,
   scrollLabel,
   priceHref,
+  productsLabel,
 }: {
   hero: HeroBlock;
   settings: SiteSettings;
   eyebrow: string;
   scrollLabel: string;
   priceHref: string;
+  productsLabel: string;
 }) {
   const wa = whatsappLink(settings.whatsapp);
+  const perks = eyebrow
+    .split("·")
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .slice(0, 3);
+  const column = "[@media(min-aspect-ratio:6/5)]:max-w-[min(38rem,47vw)]";
   return (
     <section id="hero" aria-labelledby="hero-title" className="relative text-white">
-      <div className="hero-copy mx-auto flex min-h-[calc(100svh-4rem)] max-w-6xl flex-col justify-end px-4 pb-12 pt-[50svh] sm:px-6 sm:pb-16 [@media(min-aspect-ratio:6/5)]:pt-24">
-        <p data-hero-item className="eyebrow relative z-30 text-accent-light">
-          {eyebrow}
-        </p>
-        {/* H1 = shior + kalit so'zli qator (SEO: mahsulot turlari sarlavhada). Stacking context
-            ochilmasin (z-index yo'q) — shior tosh ortida, kalit qator tosh ustida qoladi. */}
-        <h1 id="hero-title" className="max-w-4xl text-white">
-          <span
-            data-hero-title
-            className="display relative z-10 block text-[clamp(3.25rem,11vw,8.5rem)]"
-          >
-            {hero.title}
-          </span>{" "}
+      <div className="hero-copy mx-auto flex min-h-[calc(100svh-4rem)] max-w-6xl flex-col justify-end px-4 pb-10 pt-[50svh] sm:px-6 sm:pb-14 [@media(min-aspect-ratio:6/5)]:justify-center [@media(min-aspect-ratio:6/5)]:pb-16 [@media(min-aspect-ratio:6/5)]:pt-16">
+        <h1 id="hero-title" className={`relative z-30 max-w-xl ${column}`}>
           <span
             data-hero-item
-            className="relative z-30 mt-4 block max-w-xl text-base font-semibold leading-snug text-white/90 [text-shadow:0_2px_18px_rgb(0_0_0/0.55)] sm:text-lg"
+            className="mb-5 flex items-center gap-3 text-xs font-semibold uppercase leading-snug tracking-[0.18em] text-accent-light sm:text-sm"
           >
+            <span aria-hidden className="h-px w-8 shrink-0 bg-current" />
             {hero.keywords}
+          </span>{" "}
+          <span
+            data-hero-title
+            className="display block text-[clamp(2.75rem,11vw,4.25rem)] text-white sm:text-[clamp(3.25rem,7vw,5.25rem)] [@media(min-aspect-ratio:6/5)]:text-[clamp(3rem,5.2vw,5.5rem)]"
+          >
+            {hero.title}
           </span>
         </h1>
         <p
           data-hero-item
           data-hero-sub
-          className="relative z-30 mt-6 max-w-xl text-lg leading-relaxed text-white/80 [text-shadow:0_2px_18px_rgb(0_0_0/0.55)] sm:text-xl"
+          className={`relative z-30 mt-6 max-w-xl text-lg leading-relaxed text-white/75 sm:text-xl ${column}`}
         >
           {hero.subtitle}
         </p>
-        <div data-hero-item data-hero-cta className="relative z-30 mt-9 flex flex-wrap gap-3">
-          <a href={priceHref} className="btn-primary">
+        <div
+          data-hero-item
+          data-hero-cta
+          className="relative z-30 mt-8 flex flex-wrap items-center gap-3"
+        >
+          <a href={priceHref} className="btn-primary group">
             {hero.ctaPrice}
+            <svg
+              aria-hidden
+              viewBox="0 0 20 20"
+              className="size-4 transition-transform group-hover:translate-x-0.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+            >
+              <path d="M4 10h11m-4-5 5 5-5 5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
           </a>
           {wa ? (
             <a href={wa} target="_blank" rel="noopener" className="btn-whatsapp">
               {hero.ctaWhatsapp}
             </a>
           ) : null}
+          <a
+            href="#products"
+            className="btn border border-white/20 bg-white/5 text-white hover:border-white/40 hover:bg-white/10"
+          >
+            {productsLabel}
+          </a>
         </div>
         <div
           data-hero-item
           data-hero-foot
-          className="relative z-30 mt-12 flex flex-wrap items-end justify-between gap-8 border-t border-white/15 pt-6"
+          className={`relative z-30 mt-10 flex flex-wrap items-end justify-between gap-6 border-t border-white/12 pt-6 ${column}`}
         >
           {settings.trust.length ? (
-            <dl className="grid max-w-3xl grow grid-cols-2 gap-6 sm:grid-cols-4">
+            <dl className="grid grow grid-cols-2 gap-6 sm:grid-cols-4">
               {settings.trust.map((item) => (
                 <div key={item.label} className="flex flex-col-reverse">
-                  <dt className="text-sm text-white/70">{item.label}</dt>
-                  <dd className="font-serif text-4xl font-semibold text-accent-light">
+                  <dt className="text-sm text-white/65">{item.label}</dt>
+                  <dd className="font-display text-3xl font-bold tracking-tight text-accent-light sm:text-4xl">
                     {item.value}
                   </dd>
                 </div>
               ))}
             </dl>
+          ) : perks.length ? (
+            <ul className="flex flex-wrap gap-x-6 gap-y-3 text-sm font-medium text-white/80">
+              {perks.map((perk, i) => (
+                <li key={perk} className="flex items-center gap-2.5">
+                  <span className="grid size-9 place-items-center rounded-full border border-white/15 bg-white/5 text-accent-light">
+                    <HeroIcon index={i} />
+                  </span>
+                  {perk}
+                </li>
+              ))}
+            </ul>
           ) : (
             <span />
           )}
           <a
             href="#story"
-            className="group flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.22em] text-white/75 hover:text-white"
+            aria-label={scrollLabel}
+            className="group hidden items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-white/60 hover:text-white sm:flex"
           >
-            {scrollLabel}
             <span
               aria-hidden
               className="scroll-cue relative block h-10 w-px overflow-hidden bg-white/25 after:absolute after:inset-x-0 after:top-0 after:h-1/2 after:bg-accent-light"
@@ -198,7 +266,7 @@ export function KineticBand({ rows }: { rows: [string[], string[]] }) {
     <div
       data-band
       aria-hidden
-      className="overflow-hidden bg-cream py-10 font-serif uppercase leading-none sm:py-16"
+      className="overflow-hidden bg-cream py-10 font-display uppercase leading-none sm:py-16"
     >
       {rows.map((words, r) => (
         <div
@@ -340,7 +408,7 @@ export function Houses({
                 )}
               </div>
               <div className="p-6">
-                <h3 className="font-serif text-2xl font-medium">{house.name}</h3>
+                <h3 className="font-display text-2xl font-semibold tracking-tight">{house.name}</h3>
                 {house.text ? <p className="mt-1 text-sm text-stone-mid">{house.text}</p> : null}
                 <dl className="mt-3 grid gap-1 text-sm">
                   {house.area ? (
@@ -397,7 +465,7 @@ export function Partners({
                 key={perk}
                 className="flex items-baseline gap-4 border-t border-stone-mid/20 pt-4"
               >
-                <span aria-hidden className="font-serif text-2xl text-accent-dark">
+                <span aria-hidden className="font-display text-2xl text-accent-dark">
                   {String(index + 1).padStart(2, "0")}
                 </span>
                 <span className="text-lg">{perk}</span>
@@ -412,7 +480,9 @@ export function Partners({
           />
         </div>
         <div className="h-fit rounded-3xl bg-surface p-6 shadow-sm ring-1 ring-black/5 sm:p-8">
-          <h3 className="mb-4 font-serif text-2xl font-medium">{dict.partners.formTitle}</h3>
+          <h3 className="mb-4 font-display text-2xl font-semibold tracking-tight">
+            {dict.partners.formTitle}
+          </h3>
           <LeadForm
             lang={lang}
             labels={dict.form}
@@ -448,11 +518,13 @@ export function Export({
           <dl className="grid grid-cols-2 gap-4">
             <div className="rounded-2xl bg-white/5 p-5 ring-1 ring-white/10">
               <dt className="text-sm text-white/70">{dict.export.minOrder}</dt>
-              <dd className="mt-1 font-serif text-3xl font-medium">{block.minOrder}</dd>
+              <dd className="mt-1 font-display text-3xl font-semibold tracking-tight">
+                {block.minOrder}
+              </dd>
             </div>
             <div className="rounded-2xl bg-white/5 p-5 ring-1 ring-white/10">
               <dt className="text-sm text-white/70">{dict.export.container}</dt>
-              <dd className="mt-1 font-serif text-3xl font-medium">
+              <dd className="mt-1 font-display text-3xl font-semibold tracking-tight">
                 {format(dict.export.containerValue, { m2: block.containerM2, t: block.containerT })}
               </dd>
             </div>
@@ -474,7 +546,9 @@ export function Export({
           />
         </div>
         <div className="rounded-3xl bg-white/5 p-6 ring-1 ring-white/10 sm:p-8">
-          <h3 className="mb-4 font-serif text-2xl font-medium">{dict.export.formTitle}</h3>
+          <h3 className="mb-4 font-display text-2xl font-semibold tracking-tight">
+            {dict.export.formTitle}
+          </h3>
           <LeadForm
             lang={lang}
             labels={dict.form}
@@ -509,7 +583,7 @@ export function Faq({
         <div className="divide-y divide-stone-mid/20 border-y border-stone-mid/20">
           {items.map((item) => (
             <details key={item.q} className="group py-5">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-serif text-xl font-medium sm:text-2xl">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-xl font-semibold tracking-tight sm:text-2xl">
                 {item.q}
                 <span
                   aria-hidden
@@ -566,7 +640,7 @@ export function Contacts({
                   <dd key={phone}>
                     <a
                       href={telLink(phone)}
-                      className="font-serif text-3xl font-medium hover:text-accent-dark"
+                      className="font-display text-3xl font-semibold tracking-tight hover:text-accent-dark"
                     >
                       {phone}
                     </a>
@@ -627,7 +701,9 @@ export function Contacts({
           id="price-form"
           className="h-fit rounded-3xl bg-surface p-6 shadow-sm ring-1 ring-black/5 sm:p-8"
         >
-          <h3 className="font-serif text-3xl font-medium">{dict.contacts.formTitle}</h3>
+          <h3 className="font-display text-3xl font-semibold tracking-tight">
+            {dict.contacts.formTitle}
+          </h3>
           <p className="mb-5 mt-1 text-sm text-stone-mid">{dict.contacts.formText}</p>
           <LeadForm
             lang={lang}

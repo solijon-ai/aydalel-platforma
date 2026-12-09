@@ -240,7 +240,9 @@ export function HousePlanner({
         <div className="grid items-center gap-8 p-6 sm:p-10 lg:grid-cols-[1fr_auto] lg:gap-12">
           <div>
             <p className="eyebrow text-accent-light">{planner.eyebrow}</p>
-            <h3 className="mt-2 font-serif text-3xl font-medium sm:text-4xl">{planner.title}</h3>
+            <h3 className="mt-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
+              {planner.title}
+            </h3>
             <p className="mt-4 max-w-xl leading-relaxed text-white/75">{planner.text}</p>
             <ul className="mt-6 hidden gap-2 text-sm text-white/80 sm:grid">
               {planner.points.map((point) => (
@@ -275,7 +277,7 @@ export function HousePlanner({
         >
           <span
             aria-hidden
-            className="grid size-9 shrink-0 place-items-center rounded-full bg-accent font-serif"
+            className="grid size-9 shrink-0 place-items-center rounded-full bg-accent font-display"
           >
             ⌂
           </span>
@@ -317,7 +319,7 @@ export function HousePlanner({
           <header className="flex items-center gap-3 bg-ink px-5 py-4 text-white">
             <span
               aria-hidden
-              className="grid size-10 shrink-0 place-items-center rounded-full bg-accent font-serif text-lg"
+              className="grid size-10 shrink-0 place-items-center rounded-full bg-accent font-display text-lg"
             >
               ⌂
             </span>

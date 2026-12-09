@@ -163,7 +163,7 @@ function Arch({
             {product.categoryName}
           </p>
         ) : null}
-        <h3 className="mt-2 font-serif text-2xl font-medium leading-tight">
+        <h3 className="mt-2 font-display text-2xl font-semibold tracking-tight leading-tight">
           <Link
             href={href}
             className="after:absolute after:inset-0 after:rounded-b-2xl after:rounded-t-[999px] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-accent"
@@ -242,7 +242,11 @@ function Featured({
         <p className="max-w-md text-lg leading-relaxed text-stone-mid">
           {dict.products.featuredText}
         </p>
-        {price ? <p className="font-serif text-3xl font-medium text-accent-dark">{price}</p> : null}
+        {price ? (
+          <p className="font-display text-3xl font-semibold tracking-tight text-accent-dark">
+            {price}
+          </p>
+        ) : null}
         <span
           aria-hidden
           className="text-sm font-medium text-stone-ink underline decoration-accent/50 underline-offset-4 group-hover:decoration-accent"

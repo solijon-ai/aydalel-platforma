@@ -151,7 +151,7 @@ export function ConfiguratorBar(props: Props) {
           aria-label={barLabels.label}
           className="hidden items-stretch gap-1 rounded-full bg-ink/92 p-1.5 text-white shadow-[0_18px_40px_-12px_rgb(0_0_0/0.6)] ring-1 ring-white/10 backdrop-blur md:flex"
         >
-          <span className="hidden items-center px-4 font-serif text-lg uppercase tracking-wide text-accent-light lg:flex">
+          <span className="hidden items-center px-4 font-display text-lg uppercase tracking-wide text-accent-light lg:flex">
             {barLabels.label}
           </span>
           {props.products.length ? (

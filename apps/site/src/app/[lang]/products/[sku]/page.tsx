@@ -20,7 +20,7 @@ import { getDictionary } from "@/lib/i18n";
 import { INTL_LOCALE, isLocale, type Locale } from "@/lib/i18n/locales";
 import { productFallbackImage } from "@/lib/media";
 import { buildProductMeta, type ProductMeta } from "@/lib/productMeta";
-import { alternates, productJsonLd, social } from "@/lib/seo";
+import { alternates, breadcrumbJsonLd, productJsonLd, social } from "@/lib/seo";
 import { siteName } from "@/lib/site";
 
 export const revalidate = 300;
@@ -118,6 +118,11 @@ export default async function ProductPage({ params }: Params) {
     availability: product.availability,
     brand: siteName(profile),
   });
+  const breadcrumbs = breadcrumbJsonLd(lang, [
+    { name: dict.common.home, path: "" },
+    { name: dict.nav.products, path: "/products" },
+    { name: product.name, path: `/products/${encodeURIComponent(product.sku)}` },
+  ]);
   const attributes = product.attributes
     .map((attr) => ({ ...attr, text: attributeValue(attr.value) }))
     .filter((attr) => attr.text);
@@ -214,6 +219,7 @@ export default async function ProductPage({ params }: Params) {
         </div>
       </div>
       {productLd ? <JsonLd data={productLd} /> : null}
+      {breadcrumbs ? <JsonLd data={breadcrumbs} /> : null}
     </div>
   );
 }

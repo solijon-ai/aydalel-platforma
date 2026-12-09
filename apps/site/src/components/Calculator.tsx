@@ -255,7 +255,7 @@ export function Calculator(props: Props) {
                 <dt className="text-sm text-white/70">{labels.price}</dt>
                 {priceText ? (
                   <>
-                    <dd className="font-serif text-4xl font-semibold text-accent-light">
+                    <dd className="font-display text-4xl font-semibold text-accent-light">
                       {priceText}
                     </dd>
                     <dd className="text-xs text-white/70">{labels.priceNote}</dd>
@@ -314,7 +314,9 @@ export function Calculator(props: Props) {
               aria-hidden
               className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/30 to-transparent"
             />
-            <p className="relative max-w-sm font-serif text-2xl leading-snug">{labels.subtitle}</p>
+            <p className="relative max-w-sm font-display text-2xl leading-snug">
+              {labels.subtitle}
+            </p>
           </div>
         )}
       </div>
