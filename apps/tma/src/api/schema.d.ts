@@ -15170,6 +15170,8 @@ export interface components {
             base_currency: string;
             /** Timezone */
             timezone: string;
+            /** Logo Url */
+            logo_url?: string | null;
         };
         /** TenantPatchIn */
         TenantPatchIn: {

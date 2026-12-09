@@ -68899,6 +68899,17 @@
      "timezone": {
       "type": "string",
       "title": "Timezone"
+     },
+     "logo_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Logo Url"
      }
     },
     "type": "object",

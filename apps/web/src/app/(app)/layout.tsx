@@ -132,7 +132,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </Dialog.Portal>
       </Dialog.Root>
       <div className="relative flex min-w-0 flex-1 flex-col overflow-x-clip">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-border/70 bg-background/75 px-3 backdrop-blur-xl sm:gap-3 sm:px-6">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-border/70 bg-background/95 px-3 sm:gap-3 sm:px-6">
           <Button
             variant="ghost"
             size="icon"

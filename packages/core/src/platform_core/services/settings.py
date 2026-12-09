@@ -102,6 +102,23 @@ async def get_value(session: AsyncSession, tenant_id: UUID, key: str) -> Any:
     return (await get_settings_for(session, tenant_id))[key]
 
 
+def is_own_public_key(tenant_id: UUID, key: Any) -> bool:
+    """Kalit shu tenantning ommaviy fayliga ishora qiladimi (`tenants/{id}/public/...`)."""
+    return (
+        isinstance(key, str)
+        and key.startswith(f"tenants/{tenant_id}/public/")
+        and ".." not in key
+        and len(key) <= 300
+    )
+
+
+def logo_key(tenant_id: UUID, settings: dict[str, Any] | None) -> str | None:
+    """Kompaniya logotipi (`settings.site.logo_key`) — tekshirilgan ommaviy kalit yoki None."""
+    site = (settings or {}).get("site")
+    key = site.get("logo_key") if isinstance(site, dict) else None
+    return key if is_own_public_key(tenant_id, key) else None
+
+
 def _same_shape(default: Any, value: Any) -> bool:
     if default is None or value is None:
         return True
@@ -130,6 +147,14 @@ async def update_settings(
     ]
     if bad:
         raise ValidationFailed("validation.settings", details={"keys": sorted(bad)})
+    site = changes.get("site")
+    # Logotip — faqat shu kompaniyaning ommaviy fayli (boshqa tenant fayli yoki tashqi manzil emas)
+    if (
+        isinstance(site, dict)
+        and site.get("logo_key") is not None
+        and not is_own_public_key(tenant.id, site["logo_key"])
+    ):
+        raise ValidationFailed("settings.bad_logo")
     old = {k: current.get(k) for k in changes}
     tenant.settings = {**(tenant.settings or {}), **changes}
     await session.flush()

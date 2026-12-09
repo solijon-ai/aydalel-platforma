@@ -9,8 +9,8 @@ from platform_api.schemas import ModuleOut, TenantOut, TenantPatchIn
 from platform_core.models import Tenant
 from platform_core.modules import MODULES
 from platform_core.rbac import Principal
+from platform_core.services import public_site, tenants
 from platform_core.services import settings as settings_service
-from platform_core.services import tenants
 
 router = APIRouter(prefix="/tenant", tags=["tenant"])
 
@@ -26,7 +26,13 @@ def tenant_out(tenant: Tenant) -> TenantOut:
         default_language=tenant.default_language,
         base_currency=tenant.base_currency,
         timezone=tenant.timezone,
+        logo_url=_logo_url(tenant),
     )
+
+
+def _logo_url(tenant: Tenant) -> str | None:
+    key = settings_service.logo_key(tenant.id, tenant.settings)
+    return public_site.media_url(key) if key else None
 
 
 @router.get("", response_model=TenantOut)

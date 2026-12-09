@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/misc";
 import { ErrorState, InlineError, Spinner } from "@/components/ui/states";
 import { useToast } from "@/components/ui/toast";
+import { CompanyLogoCard } from "@/features/companyLogo";
 import { SiteContactsCard } from "@/features/siteContacts";
 import { useI18n } from "@/i18n/I18nProvider";
 import { ENUMS } from "@/lib/enums";
@@ -249,6 +250,14 @@ export default function CompanySettingsPage() {
           ) : (
             <TenantForm tenant={tenant.data} />
           )}
+        </CardContent>
+      </Card>
+      <Card id="company-logo">
+        <CardHeader>
+          <CardTitle>{t("companyLogo.title")}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <CompanyLogoCard />
         </CardContent>
       </Card>
       <Card id="site-contacts">

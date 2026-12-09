@@ -5,6 +5,7 @@ import {
   BookOpen,
   CircleHelp,
   Gauge,
+  Gavel,
   Kanban,
   Megaphone,
   Search,
@@ -30,7 +31,7 @@ import { findNavItem, isItemVisible } from "@/nav/filter";
  * Faqat foydalanuvchiga ko'rinadigan bo'limlar ko'rsatiladi (ruxsat va modul bo'yicha).
  * Holat brauzerda saqlanadi (faqat qulaylik — saqlanmasa yo'riqnoma yana chiqadi, xolos).
  */
-const KEY = "panel.guide.director.v1";
+const KEY = "panel.guide.director.v2";
 
 const listeners = new Set<() => void>();
 let forced = false;
@@ -79,6 +80,7 @@ const STEPS: Step[] = [
   { href: "/approvals", icon: Stamp, title: "guide.approvals", text: "guide.approvalsText" },
   { href: "/deals", icon: Kanban, title: "guide.deals", text: "guide.dealsText" },
   { href: "/money/overview", icon: Wallet, title: "guide.money", text: "guide.moneyText" },
+  { href: "/tenders", icon: Gavel, title: "guide.tenders", text: "guide.tendersText" },
   {
     href: "/marketing/campaigns",
     icon: Megaphone,
@@ -103,7 +105,7 @@ export function GuideButton({ variant = "default" }: { variant?: "default" | "he
       <button
         type="button"
         onClick={() => setHidden(false)}
-        className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-2 text-xs font-medium text-white/80 ring-1 ring-white/15 backdrop-blur transition-colors hover:bg-white/20 hover:text-white"
+        className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-2 text-xs font-medium text-white/80 ring-1 ring-white/15 transition-colors hover:bg-white/20 hover:text-white"
       >
         <BookOpen className="size-3.5" aria-hidden />
         {t("guide.open")}

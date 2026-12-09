@@ -82,7 +82,13 @@ async def profile(session: AsyncSession, tenant_id: UUID, lang: str) -> dict[str
             )
         )
     ).all()
-    site = (await settings.get_settings_for(session, tenant_id)).get("site") or {}
+    stored = await settings.get_settings_for(session, tenant_id)
+    site = dict(stored.get("site") or {})
+    # Panelda yuklangan logotip (kalit) → ommaviy havola; eski qo'lda yozilgan `logo_url` ustidan
+    logo = settings.logo_key(tenant_id, stored)
+    site.pop("logo_key", None)
+    if logo:
+        site["logo_url"] = media_url(logo)
     return {
         "name": tenant.name,
         "languages": tenant.languages,

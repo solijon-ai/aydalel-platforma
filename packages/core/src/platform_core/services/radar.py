@@ -11,7 +11,7 @@ Oddiy filtrdan farqi (majburiy):
 from __future__ import annotations
 
 import re
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal, InvalidOperation
 from typing import Any
 from uuid import UUID
@@ -863,7 +863,24 @@ async def event_reminders(session: AsyncSession, tenant_id: UUID) -> int:
                 related_id=event.id,
                 dedupe_key=f"event:{event.id}:{kind}:{left}",
             )
-            created += 1 if task_id else 0
+            if not task_id:
+                continue  # shu eslatma avval yuborilgan (dedupe)
+            created += 1
+            # Direktor paneli (qo'ng'iroqcha) va Telegram: ko'rgazma yaqinlashdi
+            await notifications.notify(
+                session,
+                tenant_id=tenant_id,
+                membership_ids=owners,
+                kind="event.reminder",
+                title_key=f"notify.event_{kind}",
+                params={
+                    "name": event.name[:200],
+                    "days": left,
+                    "date": moment.isoformat(),
+                    "place": ", ".join(p for p in (event.city, event.country) if p) or "—",
+                },
+                link="/radar/events",
+            )
     return created
 
 
@@ -966,6 +983,35 @@ async def _seed_filters(session: AsyncSession, tenant_id: UUID, rows: list[_Filt
     return await template_data.insert_missing(
         session, TenderFilter, tenant_id, [r.model_dump() for r in rows], key="name"
     )
+
+
+class _EventRow(template_data.Row):
+    name: str
+    city: str | None = None
+    country: str | None = None
+    starts_on: date
+    ends_on: date | None = None
+    registration_deadline: date | None = None
+    compensation_deadline: date | None = None
+    url: str | None = None
+
+
+@template_data.section("events", _EventRow)
+async def _seed_events(session: AsyncSession, tenant_id: UUID, rows: list[_EventRow]) -> int:
+    """Ko'rgazmalar taqvimi. Nom bo'yicha: o'chirilgan (soft delete) ham hisobga olinadi —
+    tenant olib tashlagan ko'rgazma qayta qo'llashda qaytib kelmaydi."""
+    existing = set(
+        (await session.scalars(select(Event.name).where(Event.tenant_id == tenant_id))).all()
+    )
+    added = 0
+    for row in rows:
+        if row.name in existing:
+            continue
+        session.add(Event(tenant_id=tenant_id, **row.model_dump()))
+        existing.add(row.name)
+        added += 1
+    await session.flush()
+    return added
 
 
 async def _tender_callback(

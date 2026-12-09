@@ -7,10 +7,11 @@ from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal
 from email.message import EmailMessage
 from typing import Any
+from uuid import UUID
 from zoneinfo import ZoneInfo
 
 import httpx
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from platform_connectors import email as email_connector
@@ -18,7 +19,7 @@ from platform_connectors import telegram
 from platform_core.config import get_settings
 from platform_core.db.session import db_context
 from platform_core.models.crm import Contact, Notification, Task
-from platform_core.models.radar import Opportunity, SequenceEnrollment, Tender
+from platform_core.models.radar import Event, Opportunity, SequenceEnrollment, Tender
 from platform_core.schemas.radar import AwardItem, TenderItem
 from platform_core.services import outbox, radar
 from platform_core.timeutil import DEFAULT_TIMEZONE, tenant_today
@@ -457,7 +458,7 @@ async def test_tender_reminders_and_event_leads(client: httpx.AsyncClient) -> No
         f"{API}/events",
         headers=owner,
         json={
-            "name": "Marmomac 2027",
+            "name": "Sinov ko'rgazmasi",
             "city": "Verona",
             "country": "IT",
             "starts_on": (_today() + timedelta(days=90)).isoformat(),
@@ -465,9 +466,23 @@ async def test_tender_reminders_and_event_leads(client: httpx.AsyncClient) -> No
     )
     assert event.status_code == 201 and event.json()["source_id"]
     async with db_context(tenant_id=company.tenant_id) as session:
+        # Shablon taqvimidagi ko'rgazmalar (sanasi bugungi kunga bog'liq) sinovga aralashmasin
+        await session.execute(
+            update(Event)
+            .where(Event.id != UUID(event.json()["id"]))
+            .values(deleted_at=datetime.now(UTC))
+        )
+    async with db_context(tenant_id=company.tenant_id) as session:
         assert await radar.event_reminders(session, company.tenant_id) == 1
+        assert await radar.event_reminders(session, company.tenant_id) == 0
         tasks = (await session.scalars(select(Task).where(Task.related_type == "event"))).all()
+        notes = (
+            await session.scalars(select(Notification).where(Notification.kind == "event.reminder"))
+        ).all()
     assert len(tasks) == 1
+    # Direktorga (radar.manage) panel/Telegram xabari — bir marta, ko'rgazma nomi va kun bilan
+    assert [n.membership_id for n in notes] == [company.owner_membership_id]
+    assert notes[0].params["days"] == "90" and notes[0].link == "/radar/events"
     lead = await client.post(
         f"{API}/events/{event.json()['id']}/leads",
         headers=owner,
@@ -639,3 +654,20 @@ async def test_outbound_sequence_requires_consent_and_unsubscribe(
     assert stored is not None and stored.consent_marketing is False
     assert enrollment.status == "unsubscribed"
     _ = Company
+
+
+async def test_template_seeds_exhibition_calendar_once() -> None:
+    """Shablondagi ko'rgazmalar yangi kompaniyaga tushadi; o'chirilgani qayta qo'llashda qaytmaydi."""
+    company = await make_company()
+    async with db_context(tenant_id=company.tenant_id) as session:
+        names = set((await session.scalars(select(Event.name))).all())
+        assert {"Marmomac 2027", "Xiamen International Stone Fair 2027", "UzBuild 2027"} <= names
+        await session.execute(
+            update(Event).where(Event.name == "Marmomac 2027").values(deleted_at=datetime.now(UTC))
+        )
+    from platform_core.services import tenants
+
+    await tenants.reapply_template(company.tenant_id)
+    async with db_context(tenant_id=company.tenant_id) as session:
+        marmomac = (await session.scalars(select(Event).where(Event.name == "Marmomac 2027"))).all()
+    assert len(marmomac) == 1 and marmomac[0].deleted_at is not None

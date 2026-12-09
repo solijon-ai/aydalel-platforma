@@ -621,13 +621,26 @@ seed:
           amount: start_price
           published_at: confirmed_date
           deadline_at: placement_term
-        url_template: "https://tender.mc.uz/tender-list/tender/{id}/view"
+        # tender.mc.uz endi shaffofxarid.uz ga yo'naltiradi; eski /tender-list/... yo'li "topilmadi" beradi
+        url_template: "https://shaffofxarid.uz/tender/tenders/{id}"
 
   tender_filters:
     - name: Granit va obodonlashtirish
       keywords: [granit, bruschatka, bordyur, plitka, obodonlashtirish, trotuar, гранит, брусчатка, бордюр, плитка, благоустройство, тротуар]
       exclude_keywords: [keramik, кафель, ламинат]
       regions: []
+
+  # Ko'rgazmalar (7.14): sanalar tashkilotchilarning rasmiy saytlaridan (2026-12-09 holatiga).
+  # Eslatmalar 90/60/30 kun oldin (`event_reminder_days`) direktorga xabar va vazifa bo'lib keladi.
+  # Nom — kalit: tenant o'chirgan yoki o'zgartirganiga qayta qo'llashda tegilmaydi.
+  events:
+    - { name: "STONE Poznań 2027", city: "Poznań", country: PL, starts_on: 2027-01-26, ends_on: 2027-01-29, url: "https://www.targistone.pl/en/" }
+    - { name: "UzBuild 2027", city: "Toshkent", country: UZ, starts_on: 2027-03-16, ends_on: 2027-03-18, url: "https://uzbuild.uz/" }
+    - { name: "Xiamen International Stone Fair 2027", city: "Xiamen", country: CN, starts_on: 2027-03-16, ends_on: 2027-03-19, url: "https://www.stonefair.org.cn/" }
+    - { name: "Marble İzmir 2027", city: "İzmir", country: TR, starts_on: 2027-04-13, ends_on: 2027-04-16, url: "https://marble.izfas.com.tr/en" }
+    - { name: "Marmomac 2027", city: "Verona", country: IT, starts_on: 2027-09-28, ends_on: 2027-10-01, url: "https://www.marmomac.com/" }
+    - { name: "Rocalia 2027", city: "Lyon", country: FR, starts_on: 2027-11-30, ends_on: 2027-12-02, url: "https://www.rocalia-events.com/" }
+    - { name: "Stone+tec 2028", city: "Nürnberg", country: DE, starts_on: 2028-06-21, ends_on: 2028-06-24, url: "https://www.stone-tec.com/en/" }
 
   # --- "Mening mebelim" (furniture moduli) ---
   # Narx bu yerda YO'Q (price: null): haqiqiy narxni xodim kiritadi — yoki materialga, yoki

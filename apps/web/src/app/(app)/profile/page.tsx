@@ -240,11 +240,11 @@ export default function ProfilePage() {
       <section className="relative animate-fade-up overflow-hidden rounded-3xl bg-gradient-to-br from-[var(--color-ink-2)] via-[var(--color-ink)] to-[var(--color-ink-deep)] p-6 text-white shadow-xl sm:p-8">
         <div
           aria-hidden
-          className="pointer-events-none absolute -left-20 -top-24 size-80 animate-drift rounded-full bg-[var(--color-brand)]/40 blur-3xl"
+          className="pointer-events-none absolute -left-20 -top-24 size-80 rounded-full bg-[var(--color-brand)]/40 blur-3xl"
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute -bottom-28 right-0 size-80 animate-drift-slow rounded-full bg-[var(--color-tone-violet)]/35 blur-3xl"
+          className="pointer-events-none absolute -bottom-28 right-0 size-80 rounded-full bg-[var(--color-tone-violet)]/35 blur-3xl"
         />
         <div className="relative flex flex-col items-start gap-5 sm:flex-row sm:items-center">
           <Avatar name={me.display_name} className="size-20 text-2xl ring-4 ring-white/20" />
@@ -255,7 +255,7 @@ export default function ProfilePage() {
               {me.roles.map((r) => (
                 <span
                   key={r}
-                  className="rounded-full bg-white/15 px-3 py-1 text-xs font-medium ring-1 ring-white/25 backdrop-blur"
+                  className="rounded-full bg-white/15 px-3 py-1 text-xs font-medium ring-1 ring-white/25"
                 >
                   {te("role", r)}
                 </span>

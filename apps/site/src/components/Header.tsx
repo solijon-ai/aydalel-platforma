@@ -42,7 +42,7 @@ export function Header({
         <Link href={`/${lang}`} className="flex min-w-0 items-center gap-2 font-bold">
           {logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={logoUrl} alt="" width={32} height={32} className="size-8 rounded" />
+            <img src={logoUrl} alt="" width={40} height={40} className="size-10 object-contain" />
           ) : (
             <span aria-hidden className="granite size-8 rounded" />
           )}

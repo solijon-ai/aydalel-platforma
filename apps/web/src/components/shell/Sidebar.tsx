@@ -12,9 +12,11 @@ import { filterNav, findNavItem, searchNav } from "@/nav/filter";
 import { NavIcon } from "@/nav/icons";
 import { cn } from "@/lib/utils";
 
-const COLLAPSED_KEY = "panel.nav.collapsed";
-/** Birinchi kirishda ochiq turadigan guruhlar; qolganlari yig'ilgan (ro'yxat bir ekranga sig'adi). */
-const OPEN_BY_DEFAULT = new Set(["main", "sales"]);
+// v2: menyu guruhlari qayta tuzildi — hamma yangi standart holatdan boshlaydi
+const COLLAPSED_KEY = "panel.nav.collapsed.v2";
+/** Birinchi kirishda ochiq turadigan guruhlar (kundalik ish); qolganlari yig'ilgan — guruh nomini
+ *  bosib ochiladi. Ro'yxat bir ekranga sig'adi. */
+const OPEN_BY_DEFAULT = new Set(["main", "sales", "radar"]);
 
 function readCollapsed(keys: readonly string[]): Set<string> {
   try {
@@ -34,6 +36,8 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const { t, te } = useI18n();
   const pathname = usePathname();
   const groups = React.useMemo(() => filterNav(NAV, access), [access]);
+  // Logotip faqat to'liq havola bo'lsa (ommaviy media manzili sozlangan); aks holda — bosh harf
+  const logoUrl = /^https?:\/\//.test(me?.tenant.logo_url ?? "") ? me?.tenant.logo_url : null;
   const active = findNavItem(groups, pathname);
   const activeGroup = groups.find((g) => g.items.some((i) => i.key === active?.key))?.key;
   const [query, setQuery] = React.useState("");
@@ -87,22 +91,31 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
       {/* Fon nurlari */}
       <div
         aria-hidden
-        className="pointer-events-none absolute -left-24 -top-24 size-72 animate-drift rounded-full bg-[var(--color-brand)]/30 blur-3xl"
+        className="pointer-events-none absolute -left-24 -top-24 size-72 rounded-full bg-[var(--color-brand)]/30 blur-3xl"
       />
       <div
         aria-hidden
-        className="pointer-events-none absolute -bottom-32 -right-24 size-72 animate-drift-slow rounded-full bg-[var(--color-brand-deep)]/25 blur-3xl"
+        className="pointer-events-none absolute -bottom-32 -right-24 size-72 rounded-full bg-[var(--color-brand-deep)]/25 blur-3xl"
       />
 
       {/* Kompaniya */}
       <div className="relative px-3 pb-2 pt-4">
-        <div className="flex items-center gap-3 rounded-2xl bg-white/[0.06] p-2.5 ring-1 ring-white/10 backdrop-blur">
-          <span
-            aria-hidden
-            className="grid size-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[var(--color-brand)] to-[var(--color-brand-deep)] text-base font-bold text-white shadow-lg shadow-black/30"
-          >
-            {(me?.tenant.name ?? "·").trim().charAt(0).toUpperCase()}
-          </span>
+        <div className="flex items-center gap-3 rounded-2xl bg-white/[0.06] p-2.5 ring-1 ring-white/10">
+          {logoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element -- kompaniya logotipi (ommaviy fayl, kichik)
+            <img
+              src={logoUrl}
+              alt=""
+              className="size-10 shrink-0 rounded-xl bg-white object-contain p-1 shadow-lg shadow-black/30"
+            />
+          ) : (
+            <span
+              aria-hidden
+              className="grid size-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[var(--color-brand)] to-[var(--color-brand-deep)] text-base font-bold text-white shadow-lg shadow-black/30"
+            >
+              {(me?.tenant.name ?? "·").trim().charAt(0).toUpperCase()}
+            </span>
+          )}
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-white">{me?.tenant.name}</p>
             <p className="truncate text-[11px] text-sidebar-foreground/60">{t("shell.product")}</p>
@@ -159,13 +172,16 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
                 aria-controls={panelId}
                 onClick={() => toggle(group.key)}
                 className={cn(
-                  "flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-[10.5px] font-semibold uppercase tracking-[0.12em] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/40",
-                  hasActive
-                    ? "text-white/80"
-                    : "text-sidebar-foreground/45 hover:text-sidebar-foreground/80",
+                  "flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-xs font-semibold tracking-wide transition-colors hover:bg-white/[0.05] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/40",
+                  hasActive ? "text-white" : "text-sidebar-foreground/70 hover:text-white",
                 )}
               >
-                <span>{t(group.label)}</span>
+                <span className="truncate">{t(group.label)}</span>
+                {!open ? (
+                  <span className="ml-auto rounded-full bg-white/10 px-1.5 text-[10px] font-medium tabular-nums text-sidebar-foreground/60">
+                    {group.items.length}
+                  </span>
+                ) : null}
                 <ChevronDown
                   aria-hidden
                   className={cn(

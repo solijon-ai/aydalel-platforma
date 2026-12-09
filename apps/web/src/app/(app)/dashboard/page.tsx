@@ -56,6 +56,7 @@ import {
   DISPLAY_CURRENCIES,
   latestRates,
 } from "@/features/currencyView";
+import { RadarTile } from "@/features/radarTile";
 import { formatRecParams } from "@/features/recommendations";
 import { useResourceAll } from "@/api/hooks";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -144,15 +145,15 @@ function Hero({
       {/* Fon: nurlar, to'r, o'sish grafigi */}
       <div
         aria-hidden
-        className="pointer-events-none absolute -left-32 -top-40 size-[34rem] animate-drift rounded-full bg-[var(--color-brand)]/30 blur-3xl"
+        className="pointer-events-none absolute -left-32 -top-40 size-[34rem] rounded-full bg-[var(--color-brand)]/30 blur-3xl"
       />
       <div
         aria-hidden
-        className="pointer-events-none absolute -bottom-48 right-[-6rem] size-[30rem] animate-drift-slow rounded-full bg-[var(--color-tone-violet)]/20 blur-3xl"
+        className="pointer-events-none absolute -bottom-48 right-[-6rem] size-[30rem] rounded-full bg-[var(--color-tone-violet)]/20 blur-3xl"
       />
       <div
         aria-hidden
-        className="pointer-events-none absolute right-1/3 top-10 size-64 animate-drift rounded-full bg-[var(--color-tone-teal)]/12 blur-3xl"
+        className="pointer-events-none absolute right-1/3 top-10 size-64 rounded-full bg-[var(--color-tone-teal)]/12 blur-3xl"
       />
       <div
         aria-hidden
@@ -208,7 +209,7 @@ function Hero({
             <GuideButton variant="hero" />
             <div
               role="tablist"
-              className="inline-flex rounded-full bg-white/10 p-1 ring-1 ring-white/15 backdrop-blur"
+              className="inline-flex rounded-full bg-white/10 p-1 ring-1 ring-white/15"
             >
               {PERIODS.map((p) => (
                 <button
@@ -232,7 +233,7 @@ function Hero({
               <div
                 role="radiogroup"
                 aria-label={t("dashboard.currency")}
-                className="inline-flex rounded-full bg-white/10 p-1 ring-1 ring-white/15 backdrop-blur"
+                className="inline-flex rounded-full bg-white/10 p-1 ring-1 ring-white/15"
               >
                 {currencies.map((c) => (
                   <button
@@ -310,7 +311,7 @@ function Hero({
               ].map((x) => (
                 <div
                   key={x.k}
-                  className="rounded-2xl bg-white/[0.07] px-4 py-3 ring-1 ring-white/10 backdrop-blur-sm"
+                  className="rounded-2xl bg-white/[0.07] px-4 py-3 ring-1 ring-white/10"
                 >
                   <dt className="truncate text-xs text-white/60">{x.k}</dt>
                   <dd className="mt-1 font-display text-xl font-bold tabular-nums">{x.v}</dd>
@@ -319,7 +320,7 @@ function Hero({
             </dl>
           </div>
 
-          <div className="grid grid-flow-col justify-center gap-3 rounded-3xl bg-white/[0.06] px-4 py-5 ring-1 ring-white/10 backdrop-blur-md sm:gap-8 sm:px-6">
+          <div className="grid grid-flow-col justify-center gap-3 rounded-3xl bg-white/[0.06] px-4 py-5 ring-1 ring-white/10 sm:gap-8 sm:px-6">
             <Ring
               value={Number(d.totals.conversion ?? 0)}
               display={formatRatio(d.totals.conversion, lang, 0)}
@@ -415,7 +416,7 @@ function Attention({ d }: { d: DirectorData }) {
   if (items.length === 0) {
     return (
       <div className="relative z-10 mx-4 -mt-8 sm:mx-8">
-        <div className="flex items-center gap-3 rounded-2xl border bg-card/95 px-5 py-4 shadow-xl backdrop-blur">
+        <div className="flex items-center gap-3 rounded-2xl border bg-card/95 px-5 py-4 shadow-xl">
           <span className="grid size-10 place-items-center rounded-xl bg-success/15 text-success">
             <CircleCheck className="size-5" aria-hidden />
           </span>
@@ -433,7 +434,7 @@ function Attention({ d }: { d: DirectorData }) {
         <Link
           key={it.label}
           href={it.href}
-          className="group flex animate-fade-up items-center gap-4 rounded-2xl border bg-card/95 p-4 shadow-xl backdrop-blur transition-all hover:-translate-y-1 hover:shadow-2xl"
+          className="group flex animate-fade-up items-center gap-4 rounded-2xl border bg-card/95 p-4 shadow-xl transition-all hover:-translate-y-1 hover:shadow-2xl"
           style={{ animationDelay: `${300 + i * 90}ms` }}
         >
           <span
@@ -1344,6 +1345,9 @@ export default function DashboardPage() {
           <InsightsTile recs={d.recommendations} currency={cur} />
         </div>
       </div>
+
+      {/* Tenderlar va ko'rgazmalar (radar moduli yoqilgan bo'lsa) */}
+      <RadarTile />
 
       {/* Kanallar + jamoa + qarz */}
       <div className="grid items-stretch gap-4 lg:grid-cols-2 2xl:grid-cols-12">

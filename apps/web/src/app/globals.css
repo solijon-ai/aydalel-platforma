@@ -188,23 +188,6 @@
   animation: grow-y 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
-/* Nurlar sekin suzadi (qahramon blok, yon menyu) */
-@keyframes drift {
-  0%,
-  100% {
-    transform: translate(0, 0) scale(1);
-  }
-  50% {
-    transform: translate(40px, 24px) scale(1.08);
-  }
-}
-.animate-drift {
-  animation: drift 14s ease-in-out infinite;
-}
-.animate-drift-slow {
-  animation: drift 20s ease-in-out infinite reverse;
-}
-
 /* Bir marta o'tadigan yaltiroq to'lqin */
 @keyframes sweep {
   from {

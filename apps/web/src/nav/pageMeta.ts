@@ -18,6 +18,8 @@ const GROUP_TONE: Record<string, string> = {
   marketing: "--color-tone-rose",
   partners: "--color-tone-violet",
   radar: "--color-tone-sky",
+  reports: "--color-tone-violet",
+  content: "--color-tone-rose",
   export: "--color-tone-teal",
   settings: "--color-brand",
   platform: "--color-brand",

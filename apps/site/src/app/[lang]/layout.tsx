@@ -49,7 +49,10 @@ export async function generateMetadata({
   const name = siteName(profile);
   // Bosh sahifa: avval mahsulot kalit so'zlari, brend oxirida (SERP'da qisqarib ketmasin)
   const homeTitle = `${dict.meta.title} | ${name}`;
+  // Panelda yuklangan logotip — brauzer belgisi ham (yo'q bo'lsa standart icon.svg)
+  const logoUrl = parseSiteSettings(profile?.site, lang).logoUrl;
   return {
+    ...(logoUrl ? { icons: { icon: logoUrl, apple: logoUrl } } : {}),
     metadataBase: new URL(siteUrl),
     title: { default: homeTitle, template: `%s — ${name}` },
     description: dict.meta.description,

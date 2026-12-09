@@ -78,6 +78,8 @@ class TenantOut(BaseModel):
     default_language: str
     base_currency: str
     timezone: str
+    # Kompaniya logotipi (Sozlamalar → Kompaniya): ommaviy rasm havolasi, yuklanmagan bo'lsa null
+    logo_url: str | None = None
 
 
 class TenantPatchIn(Strict):

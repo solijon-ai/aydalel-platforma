@@ -1,7 +1,7 @@
 "use client";
 
 import { CrudPage } from "@/components/data/CrudPage";
-import { ScoreBadge, TENDER_FIELDS } from "@/features/tenders";
+import { EimzoNote, PortalLink, ScoreBadge, TENDER_FIELDS } from "@/features/tenders";
 import { ENUMS } from "@/lib/enums";
 
 const SCORES = ["5", "6", "7", "8", "9", "10"] as const;
@@ -47,8 +47,18 @@ export default function TendersPage() {
         { key: "deadline_at", kind: "datetime" },
         { key: "source_code", kind: "mono" },
         { key: "owner_id", kind: "member" },
+        {
+          key: "url",
+          label: "page.tender.portalShort",
+          sortable: false,
+          render: (row) => <PortalLink url={row.url} compact />,
+        },
       ]}
       fields={TENDER_FIELDS}
-    />
+    >
+      <div className="mb-4">
+        <EimzoNote />
+      </div>
+    </CrudPage>
   );
 }

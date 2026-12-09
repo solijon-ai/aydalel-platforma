@@ -27,11 +27,11 @@ export function DetailHero({
     >
       <div
         aria-hidden
-        className="pointer-events-none absolute -left-20 -top-24 size-80 animate-drift rounded-full bg-[var(--color-brand)]/40 blur-3xl"
+        className="pointer-events-none absolute -left-20 -top-24 size-80 rounded-full bg-[var(--color-brand)]/40 blur-3xl"
       />
       <div
         aria-hidden
-        className="pointer-events-none absolute -bottom-28 right-0 size-80 animate-drift-slow rounded-full blur-3xl"
+        className="pointer-events-none absolute -bottom-28 right-0 size-80 rounded-full blur-3xl"
         style={{ background: `color-mix(in oklch, var(${glow}) 28%, transparent)` }}
       />
       <div className="relative flex flex-col gap-6">{children}</div>
@@ -57,7 +57,7 @@ export function HeroStat({
   hint?: React.ReactNode;
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1.5 rounded-2xl bg-white/[0.08] p-4 ring-1 ring-white/10 backdrop-blur">
+    <div className="flex min-w-0 flex-col gap-1.5 rounded-2xl bg-white/[0.08] p-4 ring-1 ring-white/10">
       <span className="flex items-center gap-2 text-xs text-white/70">
         <Icon className="size-4" style={{ color: accent }} aria-hidden />
         {label}

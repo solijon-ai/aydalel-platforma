@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { Check, ExternalLink, Flag, Pencil, X } from "lucide-react";
+import { Check, Flag, Pencil, X } from "lucide-react";
 import { useParams } from "next/navigation";
 import * as React from "react";
 import { api, unwrap, updateResource } from "@/api/client";
@@ -24,8 +24,7 @@ import {
 } from "@/components/ui/misc";
 import { ErrorState, InlineError, Spinner } from "@/components/ui/states";
 import { useToast } from "@/components/ui/toast";
-import { safeHref } from "@/features/reports";
-import { ScoreBadge, TENDER_FIELDS } from "@/features/tenders";
+import { EimzoNote, PortalLink, ScoreBadge, TENDER_FIELDS } from "@/features/tenders";
 import { useI18n } from "@/i18n/I18nProvider";
 import { ENUMS } from "@/lib/enums";
 
@@ -207,14 +206,7 @@ export default function TenderDetailPage() {
         }
         actions={
           <>
-            {safeHref(d.url) ? (
-              <Button variant="outline" asChild>
-                <a href={safeHref(d.url)} target="_blank" rel="noopener noreferrer">
-                  <ExternalLink />
-                  {t("page.tender.openPortal")}
-                </a>
-              </Button>
-            ) : null}
+            <PortalLink url={d.url} />
             {canManage && status === "new" ? (
               <>
                 <Button onClick={() => setDialog("participate")}>
@@ -246,6 +238,7 @@ export default function TenderDetailPage() {
           </>
         }
       />
+      {d.url ? <EimzoNote /> : null}
       <div className="grid gap-4 xl:grid-cols-3">
         <Card className="xl:col-span-2">
           <CardHeader>
