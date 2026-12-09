@@ -550,9 +550,20 @@ export function ScrollFilm({
     if (document.readyState === "complete") onLoaded();
     else window.addEventListener("load", onLoaded, { once: true });
 
-    // Uzoqda bo'lsa yuklamaymiz; yaqinlashganda boshlanadi
-    // Film ekrandan uzoqlashsa — ochilgan kadrlar xotiradan bo'shatiladi (sahifada ikkita film:
-    // telefonda ikkalasining oynasini birga ushlab turish ~100 MB), qaytib kelganda qayta ochiladi
+    // Uzoqda bo'lsa yuklamaymiz: film 3 ekran qolganda (siqilgan) kadrlar yuklana boshlaydi —
+    // sekin internetda ham foydalanuvchi yetib kelguncha tayyor bo'lsin
+    const prefetch = new IntersectionObserver(
+      (entries) => {
+        if (started || !entries.some((e) => e.isIntersecting)) return;
+        started = true;
+        fill();
+      },
+      { rootMargin: "300% 0px" },
+    );
+    prefetch.observe(root);
+    // Kadrlar esa faqat film yaqinida (1 ekran) ochiladi. Film ekrandan uzoqlashsa — ochilgan kadrlar
+    // xotiradan bo'shatiladi (sahifada ikkita film: telefonda ikkalasining oynasini birga ushlab
+    // turish ~100 MB), qaytib kelganda qayta ochiladi
     const observer = new IntersectionObserver(
       (entries) => {
         near = entries.some((e) => e.isIntersecting);
@@ -564,9 +575,6 @@ export function ScrollFilm({
           return;
         }
         ensureWindow();
-        if (started) return;
-        started = true;
-        fill();
       },
       { rootMargin: "100% 0px" },
     );
@@ -590,6 +598,7 @@ export function ScrollFilm({
       window.clearTimeout(idleTimer);
       window.removeEventListener("load", onLoaded);
       observer.disconnect();
+      prefetch.disconnect();
       ro.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", resize);

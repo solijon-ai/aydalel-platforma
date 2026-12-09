@@ -7,7 +7,7 @@
 # Hamma saytlar uchun umumiy xavfsizlik sarlavhalari.
 # CSP: sayt va panelda ikki qatlam (docs/server-deploy.md, 10-bo'lim):
 #   - majburiy (Content-Security-Policy) — hech narsani buzmaydigan qismi: object-src, base-uri,
-#     frame-ancestors, form-action;
+#     frame-ancestors, form-action, upgrade-insecure-requests (sayt faqat HTTPS);
 #   - to'liq ro'yxat (Content-Security-Policy-Report-Only) — brauzer konsolida buzilishlarni
 #     ko'rsatadi, hech narsani to'smaydi. Meta Pixel/GTM bilan sinalgach majburiyga o'tkaziladi.
 # Next.js ISR sahifalaridagi ichki skriptlar (`self.__next_f.push`) har sahifada boshqacha, nonce esa
@@ -50,8 +50,8 @@
 {$SITE_DOMAINS} {
 	import common
 	header {
-		Content-Security-Policy "object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'"
-		Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' 'unsafe-inline' https://connect.facebook.net https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' blob: https:; connect-src 'self' https://{$API_DOMAIN} https://www.facebook.com https://connect.facebook.net https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://*.g.doubleclick.net; frame-src https://www.openstreetmap.org https://www.facebook.com https://www.googletagmanager.com https://td.doubleclick.net; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
+		Content-Security-Policy "object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'; upgrade-insecure-requests"
+		Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' 'unsafe-inline' https://connect.facebook.net https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' blob: https:; connect-src 'self' https://{$API_DOMAIN} https://www.facebook.com https://connect.facebook.net https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://*.g.doubleclick.net; frame-src https://www.openstreetmap.org https://www.facebook.com https://www.googletagmanager.com https://td.doubleclick.net; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
 	}
 	reverse_proxy site:3000
 }

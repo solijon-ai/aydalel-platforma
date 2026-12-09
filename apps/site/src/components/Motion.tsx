@@ -69,24 +69,43 @@ export function Motion() {
   // Sahifa effektlari
   useEffect(() => {
     if (reducedMotion()) return;
+
+    // Matn bo'laklarga (qator/harf) BIR MARTA bo'linadi va animatsiya tugashi bilan oddiy matnga
+    // qaytadi. `autoSplit` ishlatilmaydi: u har yangi shrift fayli yuklanganda (sahifada birinchi
+    // uchragan belgi yoki qalinlik) sahifadagi BARCHA sarlavhalarni qayta bo'ladi — telefonda bu
+    // scroll o'rtasida ~1 s qotish edi. Qaytarilgan matn ekran eni o'zgarsa o'zi qayta tiziladi.
+    const splits: SplitText[] = [];
+    const reveal = (
+      el: HTMLElement,
+      type: "lines" | "lines,chars",
+      vars: gsap.TweenVars,
+      timeline?: gsap.core.Timeline,
+      position?: gsap.Position,
+    ) => {
+      const split = SplitText.create(el, { type, mask: "lines" });
+      splits.push(split);
+      const tween = {
+        ...vars,
+        onComplete: () => split.revert(),
+      };
+      const targets = type === "lines" ? split.lines : split.chars;
+      if (timeline) timeline.from(targets, tween, position);
+      else gsap.from(targets, tween);
+    };
+
     const ctx = gsap.context(() => {
       // Hero: sarlavha harflari niqob ostidan, so'ng qolgan matn va tugmalar
       const heroTitle = document.querySelector<HTMLElement>("[data-hero-title]");
       const heroItems = gsap.utils.toArray<HTMLElement>("[data-hero-item]");
       const intro = gsap.timeline({ delay: 0.15 });
       if (heroTitle) {
-        SplitText.create(heroTitle, {
-          type: "lines,chars",
-          mask: "lines",
-          autoSplit: true,
-          onSplit: (self) =>
-            intro.from(self.chars, {
-              yPercent: 115,
-              duration: 1.25,
-              ease: EASE,
-              stagger: 0.028,
-            }),
-        });
+        reveal(
+          heroTitle,
+          "lines,chars",
+          { yPercent: 115, duration: 1.25, ease: EASE, stagger: 0.028 },
+          intro,
+          0,
+        );
       }
       if (heroItems.length) {
         intro.from(
@@ -95,23 +114,6 @@ export function Motion() {
           heroTitle ? "-=0.85" : 0,
         );
       }
-
-      // Sarlavhalar: qatorma-qator, ekranga kirganda bir marta
-      gsap.utils.toArray<HTMLElement>("[data-lines]").forEach((el) => {
-        SplitText.create(el, {
-          type: "lines",
-          mask: "lines",
-          autoSplit: true,
-          onSplit: (self) =>
-            gsap.from(self.lines, {
-              yPercent: 110,
-              duration: 1.15,
-              ease: EASE,
-              stagger: 0.09,
-              scrollTrigger: { trigger: el, start: "top 88%", once: true },
-            }),
-        });
-      });
 
       // Kinetik lenta: qatorlar qarama-qarshi tomonga, scroll bilan
       gsap.utils.toArray<HTMLElement>("[data-band-row]").forEach((row) => {
@@ -150,39 +152,53 @@ export function Motion() {
           },
         );
       });
-
-      // Footer'dagi katta nom
-      gsap.utils.toArray<HTMLElement>("[data-wordmark]").forEach((el) => {
-        SplitText.create(el, {
-          type: "lines,chars",
-          mask: "lines",
-          autoSplit: true,
-          onSplit: (self) =>
-            gsap.from(self.chars, {
-              yPercent: 105,
-              duration: 1.3,
-              ease: EASE,
-              stagger: 0.04,
-              scrollTrigger: { trigger: el, start: "top 95%", once: true },
-            }),
-        });
-      });
     });
 
-    // Rasmlar/shriftlar yuklanib sahifa balandligi o'zgarsa — triggerlar qayta hisoblanadi
-    let raf = 0;
+    // Pastdagi sarlavhalar — shriftlar yuklangach (qator chegaralari to'g'ri bo'lsin)
+    let alive = true;
+    void (document.fonts?.ready ?? Promise.resolve()).then(() => {
+      if (!alive) return;
+      ctx.add(() => {
+        // Sarlavhalar: qatorma-qator, ekranga kirganda bir marta
+        gsap.utils.toArray<HTMLElement>("[data-lines]").forEach((el) => {
+          reveal(el, "lines", {
+            yPercent: 110,
+            duration: 1.15,
+            ease: EASE,
+            stagger: 0.09,
+            scrollTrigger: { trigger: el, start: "top 88%", once: true },
+          });
+        });
+        // Footer'dagi katta nom
+        gsap.utils.toArray<HTMLElement>("[data-wordmark]").forEach((el) => {
+          reveal(el, "lines,chars", {
+            yPercent: 105,
+            duration: 1.3,
+            ease: EASE,
+            stagger: 0.04,
+            scrollTrigger: { trigger: el, start: "top 95%", once: true },
+          });
+        });
+      });
+      ScrollTrigger.refresh();
+    });
+
+    // Rasmlar yuklanib sahifa balandligi o'zgarsa — triggerlar qayta hisoblanadi. `refresh` butun
+    // sahifani qayta o'lchaydi (telefonda qimmat): ketma-ket o'zgarishlar bitta chaqiruvga yig'iladi
+    let timer = 0;
     const refresh = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => ScrollTrigger.refresh());
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => ScrollTrigger.refresh(), 250);
     };
     const resize = new ResizeObserver(refresh);
     resize.observe(document.body);
-    void document.fonts?.ready.then(refresh);
 
     return () => {
-      cancelAnimationFrame(raf);
+      alive = false;
+      window.clearTimeout(timer);
       resize.disconnect();
       ctx.revert();
+      for (const split of splits) split.revert();
     };
   }, [pathname]);
 
