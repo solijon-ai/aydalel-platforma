@@ -343,6 +343,9 @@ Joriy serverda (`/srv/aydalel-platforma`) quyidagi tartibda:
 1. `.env.prod`ga yangi qatorlarni qo'shing (`.env.prod.example` bilan solishtiring: `diff <(cut -d= -f1 .env.prod.example | sort) <(cut -d= -f1 .env.prod | sort)`):
    - `REDIS_PASSWORD=` — **majburiy**, `openssl rand -hex 24`. Busiz deploy boshlanmaydi
      ("REDIS_PASSWORD kerak" xatosi; hech narsa o'zgarmaydi).
+   - `SITE_REVALIDATE_TOKEN=` — qo'lda kiritish shart emas: bo'sh bo'lsa `make prod-deploy` o'zi yaratadi.
+     Deploy oxirida sayt sahifalari keshi shu token bilan yangilanadi (sayt Docker build paytida API'siz
+     quriladi; busiz deploy'dan keyin ~5 daqiqa sahifalar katalog va bo'limlarsiz ko'rinardi).
    - `ALERT_TELEGRAM_CHAT_ID=` (va kerak bo'lsa `ALERT_TELEGRAM_BOT_TOKEN=`) — 7.4.
    - `OFFSITE_*` — 7.1 (hozir tayyor bo'lmasa bo'sh qoldiring, keyin qo'shasiz).
 2. Yangilash va deploy:

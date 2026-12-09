@@ -45,6 +45,39 @@ health_check() {
   done
 }
 
+# Sayt Docker build paytida API'siz quriladi: sahifalar katalog va modul bo'limlarisiz chiqadi va ISR
+# ularni faqat 5 daqiqadan keyin almashtirardi (shu vaqt sayt "bo'sh" ko'rinadi). Ishga tushgach
+# kesh ichki manzil orqali yangilanadi va har til sahifasi API ma'lumoti bilan qayta yaratiladi.
+# Har sahifa ikki marta ochiladi: birinchisi qayta yaratishni boshlaydi, ikkinchisi tayyorini oladi.
+# Xato deploy'ni to'xtatmaydi — eng yomon holatda sahifalar 5 daqiqada o'zi yangilanadi.
+# (Quyidagi JS bash'ning bittalik qo'shtirnog'i ichida: unda apostrof bo'lmasin.)
+refresh_site() {
+  if "${PROD[@]}" exec -T site node -e '
+    const base = "http://127.0.0.1:3000";
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    (async () => {
+      const res = await fetch(base + "/api/revalidate", {
+        method: "POST",
+        headers: { "x-revalidate-token": process.env.SITE_REVALIDATE_TOKEN || "" },
+      });
+      if (!res.ok) throw new Error("revalidate HTTP " + res.status);
+      const { paths } = await res.json();
+      for (let round = 0; round < 2; round += 1) {
+        for (const path of paths) {
+          const page = await fetch(base + path);
+          if (!page.ok) throw new Error(path + " HTTP " + page.status);
+          await page.arrayBuffer();
+        }
+        await sleep(3000);
+      }
+    })().catch((e) => { console.error(String(e)); process.exit(1); });
+  '; then
+    log "Sayt sahifalari yangi ma'lumot bilan yangilandi"
+  else
+    log "OGOHLANTIRISH: sayt keshi yangilanmadi — sahifalar 5 daqiqada o'zi yangilanadi"
+  fi
+}
+
 prune_old_tags() {
   # Tarixdagi oxirgi KEEP_VERSIONS versiyadan eskilarining SHA belgilari olib tashlanadi
   local keep old img
@@ -102,6 +135,8 @@ deploy() {
     die "xizmatlar ishga tushmadi (make prod-logs S=migrate / S=api). Orqaga qaytish: make prod-rollback"
   fi
 
+  refresh_site
+
   log "Tekshiruv (HTTPS)..."
   if ! health_check; then
     notify "Deploy $sha: tekshiruvdan o'tmadi. Orqaga: make prod-rollback"
@@ -129,6 +164,7 @@ rollback() {
   # --no-deps: migrate ishga tushmaydi (eski kod yangi sxemani "pastga" tushira olmaydi)
   "${PROD[@]}" up -d --no-build --no-deps --wait api worker beat web site caddy \
     || die "eski versiya ham ishga tushmadi — make prod-logs S=api"
+  refresh_site
   health_check || die "eski versiya tekshiruvdan o'tmadi — make prod-logs S=api"
   echo "$target" >> "$HISTORY"
   notify "Orqaga qaytarildi: $target (kod papkasi hali ham $(git rev-parse --short=7 HEAD) da)"
