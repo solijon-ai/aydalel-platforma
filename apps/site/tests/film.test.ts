@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   coverRect,
+  densityStep,
   filmFrameSrc,
   frameAt,
   FILM_TIER_STEP,
@@ -184,5 +185,24 @@ describe("film yorliqlari (texnika nomlari)", () => {
       expect(m.y).toBeLessThan(1);
       expect(m.from).toBeLessThan(m.to);
     }
+  });
+});
+
+describe("densityStep (haqiqiy aloqa tezligi bo'yicha zichlik)", () => {
+  it("tez aloqada — qurilma darajasi o'zgarmaydi", () => {
+    expect(densityStep(2000, 1)).toBe(1);
+    expect(densityStep(null, 1)).toBe(1);
+  });
+
+  it("sekin aloqada — har 2- yoki 4-kadr", () => {
+    expect(densityStep(200, 1)).toBe(2);
+    expect(densityStep(60, 1)).toBe(4);
+  });
+
+  it("qurilma darajasidan zichroq bo'lmaydi; tanlangan qadam loadOrder prefiksi", () => {
+    expect(densityStep(200, 8)).toBe(8);
+    const full = loadOrder(291, 1);
+    const half = loadOrder(291, densityStep(200, 1));
+    expect(full.slice(0, half.length)).toEqual(half);
   });
 });

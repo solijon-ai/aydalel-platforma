@@ -50,7 +50,21 @@ const nextConfig: NextConfig = {
     dangerouslyAllowLocalIP: !isProduction,
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // Film kadrlari, teksturalar, videolar (`public/media`): nomi xeshsiz, lekin deyarli
+      // o'zgarmaydi. Avval `max-age=0` edi — har tashrifda (deploy'dan keyin esa to'liq) 300+
+      // kadr serverdan qayta so'ralardi va film scroll'da qotardi. 30 kun kesh + fonda yangilash.
+      {
+        source: "/media/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=2592000, stale-while-revalidate=604800",
+          },
+        ],
+      },
+    ];
   },
 };
 

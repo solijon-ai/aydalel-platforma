@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 
 import {
   coverRect,
+  densityStep,
   FILM_TIER_STEP,
   filmFrameSrc,
   filmTier,
@@ -511,22 +512,35 @@ export function ScrollFilm({
     // Kadrlarni navbat bilan yuklash (bir vaqtda bir nechta). `limit` — hozircha ruxsat etilgan
     // qism: avval faqat eskiz, `densify()` dan keyin — qurilma darajasiga mos to'liq navbat.
     const queue = loadOrder(total, step);
-    let limit = Math.min(sketchCount(total), queue.length);
+    const sketch = Math.min(sketchCount(total), queue.length);
+    let limit = sketch;
     let next = 0;
     let running = 0;
     let started = false;
+    // Eskiz kadrlari qanchalik tez kelyapti (haqiqiy aloqa tezligi) — zichlik shunga qarab
+    let sketchBytes = 0;
+    let sketchStart = 0;
+    let sketchMs = 0;
+    let sketchDone = 0;
     const fill = () => {
       while (alive && started && running < CONCURRENCY && next < limit) loadNext();
     };
     const loadNext = () => {
       const index = queue[next] ?? 0;
+      const inSketch = next < sketch;
       next += 1;
       running += 1;
+      if (inSketch && !sketchStart) sketchStart = performance.now();
       fetch(sources[index] ?? "")
         .then((res) => (res.ok ? res.blob() : Promise.reject(new Error(String(res.status)))))
         .then((blob) => {
           if (!alive) return;
           blobs[index] = blob;
+          if (inSketch) {
+            sketchBytes += blob.size;
+            sketchDone += 1;
+            if (sketchDone === sketch) sketchMs = performance.now() - sketchStart;
+          }
           // Oyna ichida bo'lsa — darhol ochiladi
           if (Math.abs(index - target) <= reach || !frameW) ensureWindow();
           if (!frameW && decoding.size === 0) startDecode(index, blob);
@@ -538,8 +552,11 @@ export function ScrollFilm({
         });
     };
     const densify = () => {
-      if (limit === queue.length) return;
-      limit = queue.length;
+      if (limit > sketch || limit === queue.length) return;
+      // Eskiz hali tugamagan bo'lsa — shu paytgacha kelgan kadrlar bo'yicha
+      const ms = sketchMs || (sketchStart ? performance.now() - sketchStart : 0);
+      const speed = sketchDone >= 4 && ms > 0 ? sketchBytes / ms : null;
+      limit = Math.max(loadOrder(total, densityStep(speed, step)).length, sketch);
       fill();
     };
     // Zichlash: sahifa to'liq yuklangach (bo'sh vaqtda) yoki birinchi scroll'da

@@ -197,6 +197,19 @@ export function viewerAutoLoad(hints: FilmHints): boolean {
 /** Daraja → kadrlar qadami (`loadOrder` ning `minStep` i). */
 export const FILM_TIER_STEP: Record<FilmTier, number> = { full: 1, lite: 2, sketch: 8 };
 
+/**
+ * Haqiqiy tezlikka qarab zichlik: eskiz kadrlari qanchalik tez kelganidan (bayt / ms ≈ KB/s)
+ * keyingi kadrlar qadami. Sekin aloqada 300 kadrning hammasini kutish o'rniga har 2- yoki 4-kadr
+ * yuklanadi — film butun uzunligi bo'ylab tezroq "to'ladi" va scroll'da qotmaydi
+ * (oraliq kadrlar qo'shni kadrlarni aralashtirib chiziladi). `baseStep` dan zichroq bo'lmaydi.
+ */
+export function densityStep(bytesPerMs: number | null, baseStep: number): number {
+  if (bytesPerMs === null || !Number.isFinite(bytesPerMs)) return baseStep;
+  if (bytesPerMs < 120) return Math.max(baseStep, 4);
+  if (bytesPerMs < 350) return Math.max(baseStep, 2);
+  return baseStep;
+}
+
 /** "Eskiz" bosqichidagi kadrlar soni (har 8-kadr + oxirgi kadr) — bular darhol yuklanadi. */
 export function sketchCount(frames: number): number {
   if (frames <= 0) return 0;
