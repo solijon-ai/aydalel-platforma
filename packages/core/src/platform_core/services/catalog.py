@@ -3,6 +3,8 @@ tannarx. Keskin narx o'zgarishi tasdiqsiz qo'llanmaydi."""
 
 from __future__ import annotations
 
+import re
+import unicodedata
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from decimal import Decimal
@@ -10,7 +12,7 @@ from typing import Any
 from uuid import UUID
 
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from platform_core import resources
@@ -115,12 +117,117 @@ LEAD_SOURCES = resources.register(
 )
 
 
-async def _check_unit(
+# Artikul (SKU) avtomatik: nomdan lotincha qisqa kod ("Ko'k saroy" → "kok-saroy"); band bo'lsa
+# "-2", "-3"... Kod sayt manzilida ham ishlatiladi (`/products/<sku>`), shuning uchun faqat
+# lotin harf, raqam va chiziqcha.
+_CYRILLIC = {
+    ch: ("" if lat == "-" else lat)  # "-" — tushib qoladigan harf (ъ, ь)
+    for ch, lat in zip(
+        "абвгдеёжзийклмнопрстуфхцчшщъыьэюяўқғҳ",
+        [
+            "a",
+            "b",
+            "v",
+            "g",
+            "d",
+            "e",
+            "yo",
+            "j",
+            "z",
+            "i",
+            "y",
+            "k",
+            "l",
+            "m",
+            "n",
+            "o",
+            "p",
+            "r",
+            "s",
+            "t",
+            "u",
+            "f",
+            "h",
+            "ts",
+            "ch",
+            "sh",
+            "sch",
+            "-",
+            "y",
+            "-",
+            "e",
+            "yu",
+            "ya",
+            "o",
+            "q",
+            "g",
+            "h",
+        ],
+        strict=True,
+    )
+}
+# NFKD bilan lotinga tushmaydigan belgilar ("10×20" → "10x20", turkcha "ı")
+_SKU_EXTRA = {"×": "x", "ı": "i", "ß": "ss", "æ": "ae", "ø": "o", "ł": "l", "đ": "d"}
+_SKU_NAME_LANGS = ("uz", "en", "ru")
+SKU_BASE_MAX = 60
+
+
+def sku_base(name: dict[str, Any]) -> str:
+    """Mahsulot nomidan artikul asosi. Lotin nom bo'lmasa (masalan, faqat xitoycha) — "p"."""
+    langs = [*_SKU_NAME_LANGS, *(k for k in name if k not in _SKU_NAME_LANGS)]
+    for lang in langs:
+        value = name.get(lang)
+        if not isinstance(value, str) or not value.strip():
+            continue
+        lowered = value.strip().lower()
+        chars = "".join(
+            _CYRILLIC[ch] if ch in _CYRILLIC else _SKU_EXTRA.get(ch, ch) for ch in lowered
+        )
+        chars = chars.replace("-", " ")
+        ascii_text = unicodedata.normalize("NFKD", chars).encode("ascii", "ignore").decode()
+        # O'zbekcha tutuq belgisi (o', g') so'zni bo'lmaydi: "ko'k" → "kok"
+        ascii_text = re.sub(r"['`]", "", ascii_text)
+        slug = re.sub(r"[^a-z0-9]+", "-", ascii_text).strip("-")
+        if slug:
+            if len(slug) > SKU_BASE_MAX:
+                slug = slug[:SKU_BASE_MAX].rsplit("-", 1)[0] or slug[:SKU_BASE_MAX]
+            return slug
+    return "p"
+
+
+async def unique_sku(session: AsyncSession, tenant_id: UUID, name: dict[str, Any]) -> str:
+    """Kompaniya ichida band bo'lmagan artikul: `kok-saroy`, `kok-saroy-2`, ..."""
+    base = sku_base(name)
+    taken = set(
+        (
+            await session.scalars(
+                select(Product.sku).where(
+                    Product.tenant_id == tenant_id,
+                    Product.deleted_at.is_(None),
+                    (Product.sku == base) | Product.sku.like(f"{base}-%"),
+                )
+            )
+        ).all()
+    )
+    if base not in taken:
+        return base
+    n = 2
+    while f"{base}-{n}" in taken:
+        n += 1
+    return f"{base}-{n}"
+
+
+async def _check_product(
     session: AsyncSession, principal: Principal, data: dict[str, Any], existing: Any
 ) -> dict[str, Any]:
     code = data.get("unit_code")
     if code is not None and not await unit_exists(session, principal.tenant_id, code):
         raise ValidationFailed("catalog.unknown_unit", details={"unit": code})
+    if not data.get("sku"):
+        # Yangi mahsulot — artikul nomdan; tahrirda bo'sh qoldirilsa — eskisi saqlanadi
+        data.pop("sku", None)
+        if existing is None:
+            data["sku"] = await unique_sku(session, principal.tenant_id, data.get("name") or {})
     return data
 
 
@@ -138,7 +245,7 @@ PRODUCTS = resources.register(
         filters=("category", "unit_code", "is_public", "active", "tags"),
         custom_fields_entity="product",
         custom_fields_column="attributes",
-        before_save=_check_unit,
+        before_save=_check_product,
     )
 )
 
@@ -286,6 +393,29 @@ async def find_product_by_sku(session: AsyncSession, tenant_id: UUID, sku: str) 
         )
     )
     return product
+
+
+async def find_products_by_name(
+    session: AsyncSession, tenant_id: UUID, name: str, *, limit: int = 2
+) -> list[Product]:
+    """Nomi (istalgan tildagi, katta-kichik harfsiz) aynan mos mahsulotlar — artikulsiz importlar
+    uchun. Bir nechta chiqsa, chaqiruvchi "noaniq" deb rad etadi."""
+    value = name.strip().lower()
+    if not value:
+        return []
+    found = await session.scalars(
+        select(Product)
+        .where(
+            Product.tenant_id == tenant_id,
+            Product.deleted_at.is_(None),
+            text(
+                "EXISTS (SELECT 1 FROM jsonb_each_text(products.name) AS n "
+                "WHERE lower(btrim(n.value)) = :product_name)"
+            ).bindparams(product_name=value),
+        )
+        .limit(limit)
+    )
+    return list(found.all())
 
 
 async def find_price_list(session: AsyncSession, tenant_id: UUID, code: str) -> PriceList | None:

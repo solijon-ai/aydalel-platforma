@@ -218,6 +218,76 @@ async def test_product_import_types_attributes_by_field(client: httpx.AsyncClien
     assert by_sku["KS-18"]["size"] == "600×erkin"
 
 
+async def test_product_sku_is_generated_from_name(client: httpx.AsyncClient) -> None:
+    """Artikulni mijoz yozmaydi: nomdan lotincha kod, band bo'lsa raqam qo'shiladi; o'z kodi
+    (1C) berilsa — o'sha; tahrirda bo'sh qoldirilsa eskisi saqlanadi."""
+    company = await make_company()
+    owner, _ = await login_owner(client, company)
+
+    async def create(body: dict[str, Any]) -> dict[str, Any]:
+        response = await client.post(f"{API}/products", headers=owner, json=body)
+        assert response.status_code == 201, response.text
+        return dict(response.json())
+
+    first = await create({"name": {"uz": "Ko'k saroy granit 3 sm"}, "unit_code": "m2"})
+    assert first["sku"] == "kok-saroy-granit-3-sm"
+    second = await create({"name": {"uz": "Ko'k saroy granit 3 sm"}, "unit_code": "m2"})
+    assert second["sku"] == "kok-saroy-granit-3-sm-2"
+    russian = await create({"name": {"ru": "Брусчатка 10×20"}, "unit_code": "m2"})
+    assert russian["sku"] == "bruschatka-10x20"
+    chinese = await create({"name": {"zh": "花岗岩"}, "unit_code": "m2"})
+    assert chinese["sku"] == "p"
+    own = await create({"sku": "1C-00042", "name": {"uz": "Bordyur"}, "unit_code": "m2"})
+    assert own["sku"] == "1C-00042"
+
+    cleared = await client.patch(
+        f"{API}/products/{first['id']}",
+        headers=owner,
+        json={"sku": None, "name": {"uz": "Ko'k saroy 3 sm"}},
+    )
+    assert cleared.status_code == 200, cleared.text
+    assert cleared.json()["sku"] == "kok-saroy-granit-3-sm"
+    # O'chirilgan mahsulotning kodi yana ishlatiladi (faol mahsulotlar orasida noyob)
+    deleted = await client.delete(f"{API}/products/{second['id']}", headers=owner)
+    assert deleted.status_code == 204, deleted.text
+    third = await create({"name": {"uz": "Ko'k saroy granit 3 sm"}, "unit_code": "m2"})
+    assert third["sku"] == "kok-saroy-granit-3-sm-2"
+
+
+async def test_import_without_sku_matches_products_by_name(client: httpx.AsyncClient) -> None:
+    """Excel'da artikul ustuni bo'lmasa: yangi mahsulotga artikul avtomatik, qayta yuklashda
+    nomi bo'yicha topiladi (dublikat yo'q); qoldiq va narx ham nomi bo'yicha bog'lanadi."""
+    company = await make_company()
+    owner, _ = await login_owner(client, company)
+    content = b"Nomi;Birlik\nKo'k saroy 3 sm;m2\nBlack Diamond 2 sm;m2\n"
+    first = await _commit(client, owner, (await _upload(client, owner, "products", content)).json())
+    assert first["created_count"] == 2, first["errors"]
+    again = await _commit(client, owner, (await _upload(client, owner, "products", content)).json())
+    assert (again["created_count"], again["skipped_count"]) == (0, 2), again["errors"]
+    products = (await client.get(f"{API}/products", headers=owner)).json()["items"]
+    assert sorted(p["sku"] for p in products) == ["black-diamond-2-sm", "kok-saroy-3-sm"]
+
+    stock = "Номенклатура;Склад;Количество\nKO'K SAROY 3 SM;Navoiy;5\nYo'q mahsulot;Navoiy;1\n"
+    job = (await _upload(client, owner, "stock", stock.encode())).json()
+    assert job["mapping"]["Номенклатура"] == "name"
+    result = await _commit(client, owner, job)
+    assert result["created_count"] == 1, result["errors"]
+    assert [e["code"] for e in result["errors"]] == ["import.unknown_sku"]
+
+    # Bir xil nomli ikki mahsulot — qaysi biri ekani noaniq, qator rad etiladi
+    twin = await client.post(
+        f"{API}/products",
+        headers=owner,
+        json={"name": {"uz": "Black Diamond 2 sm"}, "unit_code": "m2"},
+    )
+    assert twin.status_code == 201, twin.text
+    ambiguous_file = b"Nomi;Ombor;Qoldiq\nBlack Diamond 2 sm;Navoiy;3\n"
+    ambiguous = await _commit(
+        client, owner, (await _upload(client, owner, "stock", ambiguous_file)).json()
+    )
+    assert [e["code"] for e in ambiguous["errors"]] == ["import.ambiguous_product"]
+
+
 # --- Bank ko'chirmasi ---
 
 

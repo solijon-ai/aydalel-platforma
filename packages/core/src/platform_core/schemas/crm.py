@@ -171,7 +171,9 @@ class MergeIn(In):
 
 
 class ProductIn(In):
-    sku: str = Field(min_length=1, max_length=80, pattern=r"^\S(.*\S)?$")
+    # Ixtiyoriy: bo'sh bo'lsa nomdan avtomatik yaratiladi (`catalog.unique_sku`). 1C yoki o'z
+    # kodlari bo'lsa — shu yerda beriladi
+    sku: str | None = Field(default=None, min_length=1, max_length=80, pattern=r"^\S(.*\S)?$")
     name: Localized
     category: Code | None = None
     unit_code: Code

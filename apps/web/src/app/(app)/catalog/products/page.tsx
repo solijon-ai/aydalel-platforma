@@ -16,7 +16,6 @@ export default function ProductsPage() {
   const defs = useCustomFieldDefs("product");
   const fields = React.useMemo<FormField[]>(
     () => [
-      { name: "sku", kind: "text", required: true },
       { name: "name", kind: "localized", required: true },
       { name: "category", kind: "text" },
       {
@@ -30,6 +29,8 @@ export default function ProductsPage() {
       { name: "tags", kind: "tags" },
       { name: "is_public", kind: "bool", default: true },
       { name: "active", kind: "bool", default: true },
+      // Artikul nomdan avtomatik yaratiladi — maydon "Qo'shimcha" bo'limida, ixtiyoriy
+      { name: "sku", kind: "text", advanced: true, hint: "page.products.skuHint" },
     ],
     [defs.data, lang],
   );

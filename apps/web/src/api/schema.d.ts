@@ -12936,7 +12936,7 @@ export interface components {
         /** ProductIn */
         ProductIn: {
             /** Sku */
-            sku: string;
+            sku?: string | null;
             /** Name */
             name: {
                 [key: string]: string;

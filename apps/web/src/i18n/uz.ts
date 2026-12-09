@@ -354,8 +354,10 @@ export const uz = {
   "importError.import.name_or_phone_required": "Ism yoki telefon kerak",
   "importError.import.duplicate_in_file": "Faylda takrorlangan",
   "importError.import.name_required": "Nomi kerak",
-  "importError.import.sku_required": "Artikul (SKU) kerak",
-  "importError.import.unknown_sku": "Bunday artikul yo'q",
+  "importError.import.sku_required": "Artikul yoki mahsulot nomi kerak",
+  "importError.import.unknown_sku": "Bunday mahsulot topilmadi",
+  "importError.import.ambiguous_product":
+    "Bu nomli mahsulot bir nechta — artikul ustunini qo'shing",
   "importError.import.unknown_price_list": "Bunday narx turi yo'q",
   "importError.crm.duplicate_phone": "Bu telefon bilan mijoz bor",
   "importError.import.bad_date": "Sana noto'g'ri",
@@ -736,6 +738,8 @@ export const uz = {
   "field.shortcut": "Qisqa buyruq",
   "field.signed_on": "Imzolangan",
   "field.sku": "Artikul (SKU)",
+  "page.products.skuHint":
+    "Bo'sh qoldiring — nomdan o'zi yaratiladi. 1C yoki o'z kodingiz bo'lsa, shu yerga yozing",
   "field.source": "Manba",
   "field.source_id": "Manba",
   "field.spend": "Xarajat",

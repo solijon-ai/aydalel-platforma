@@ -16,7 +16,7 @@ from __future__ import annotations
 import csv
 import io
 import re
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Iterable
 from datetime import UTC, date, datetime, time
 from decimal import Decimal, InvalidOperation
 from typing import Any
@@ -89,6 +89,8 @@ FIELDS: dict[str, dict[str, tuple[str, ...]]] = {
         "price_list": ("narx turi", "тип цены", "price list", "price type"),
         "amount": ("narx", "цена", "price", "amount", "summa"),
         "min_price": ("minimal narx", "мин. цена", "min price"),
+        # Artikul bo'lmasa — mahsulot nomi bo'yicha (oxirida: boshqa ustunlar avval moslanadi)
+        "name": ("nomi", "mahsulot", "название", "наименование", "номенклатура", "name"),
     },
     # Ombor qoldig'i (1C "Остатки товаров" eksporti ham shu sarlavhalar bilan tanib olinadi).
     "stock": {
@@ -100,6 +102,8 @@ FIELDS: dict[str, dict[str, tuple[str, ...]]] = {
         "unit": ("birlik", "единица", "ед.изм", "ед. изм.", "unit"),
         "received_on": ("kelgan sana", "дата поступления", "received", "received on"),
         "note": ("izoh", "комментарий", "note", "примечание"),
+        # Artikul bo'lmasa — mahsulot nomi bo'yicha (oxirida: boshqa ustunlar avval moslanadi)
+        "name": ("nomi", "mahsulot", "название", "наименование", "номенклатура", "name"),
     },
     # Tannarx tarixi (1C "Себестоимость" eksporti).
     "costs": {
@@ -108,6 +112,8 @@ FIELDS: dict[str, dict[str, tuple[str, ...]]] = {
         "currency": ("valyuta", "валюта", "currency"),
         "valid_from": ("sana", "дата", "date", "valid from", "действует с"),
         "batch_ref": ("partiya", "партия", "batch", "документ"),
+        # Artikul bo'lmasa — mahsulot nomi bo'yicha (oxirida: boshqa ustunlar avval moslanadi)
+        "name": ("nomi", "mahsulot", "название", "наименование", "номенклатура", "name"),
     },
     # Bank ko'chirmasi: kirim/chiqim alohida ustunda yoki bitta summa (manfiy — chiqim).
     "bank": {
@@ -547,9 +553,8 @@ async def _typed_attributes(
 async def _import_product(
     session: AsyncSession, principal: Principal, row: Row, options: dict[str, Any]
 ) -> str:
+    # Artikul ixtiyoriy: bo'lmasa mahsulot nomi bo'yicha topiladi, yangisiga artikul avtomatik
     sku = row.get("sku", "")
-    if not sku:
-        raise ValidationFailed("import.sku_required")
     name = {lang: row[f"name_{lang}"] for lang in ("uz", "ru", "en") if row.get(f"name_{lang}")}
     if not name:
         raise ValidationFailed("import.name_required")
@@ -564,17 +569,20 @@ async def _import_product(
         },
     )
     data: dict[str, Any] = {
-        "sku": sku,
+        "sku": sku or None,
         "name": name,
         "category": (row.get("category") or "").lower().replace(" ", "_") or None,
         "unit_code": unit,
         "attributes": attributes,
     }
-    existing = await catalog.find_product_by_sku(session, principal.tenant_id, sku)
+    if sku:
+        existing = await catalog.find_product_by_sku(session, principal.tenant_id, sku)
+    else:
+        existing = await _product_by_name(session, principal, name.values())
     if existing is not None:
         if not options.get("update_existing"):
             return "skipped"
-        data.pop("sku")
+        data.pop("sku", None)
         await resources.update_item(
             session, principal, catalog.PRODUCTS, existing.id, data, obj=existing
         )
@@ -592,9 +600,7 @@ async def _import_product(
 async def _import_price(
     session: AsyncSession, principal: Principal, row: Row, options: dict[str, Any]
 ) -> str:
-    product = await catalog.find_product_by_sku(session, principal.tenant_id, row.get("sku", ""))
-    if product is None:
-        raise ValidationFailed("import.unknown_sku")
+    product = await _product(session, principal, row)
     code = (row.get("price_list") or options.get("price_list") or "").lower()
     price_list = await catalog.find_price_list(session, principal.tenant_id, code)
     if price_list is None:
@@ -669,10 +675,29 @@ def _once_in_file(options: dict[str, Any], key: tuple[Any, ...]) -> None:
     seen.add(key)
 
 
-async def _product(session: AsyncSession, principal: Principal, sku: str) -> Any:
-    if not sku:
-        raise ValidationFailed("import.sku_required")
-    product = await catalog.find_product_by_sku(session, principal.tenant_id, sku)
+async def _product_by_name(
+    session: AsyncSession, principal: Principal, names: Iterable[str]
+) -> Any:
+    """Nomi aynan mos (istalgan tilda) bitta mahsulot; topilmasa None, bir nechta bo'lsa — xato."""
+    for name in names:
+        found = await catalog.find_products_by_name(session, principal.tenant_id, name)
+        if len(found) > 1:
+            raise ValidationFailed("import.ambiguous_product", details={"name": name[:100]})
+        if found:
+            return found[0]
+    return None
+
+
+async def _product(session: AsyncSession, principal: Principal, row: Row) -> Any:
+    """Narx/qoldiq/tannarx qatoridagi mahsulot: artikul bo'yicha, bo'lmasa — nomi bo'yicha."""
+    sku = row.get("sku", "")
+    if sku:
+        product = await catalog.find_product_by_sku(session, principal.tenant_id, sku)
+    else:
+        name = row.get("name", "")
+        if not name:
+            raise ValidationFailed("import.sku_required")
+        product = await _product_by_name(session, principal, [name])
     if product is None:
         raise ValidationFailed("import.unknown_sku")
     return product
@@ -682,7 +707,7 @@ async def _import_stock(
     session: AsyncSession, principal: Principal, row: Row, options: dict[str, Any]
 ) -> str:
     """Qoldiq: SKU + partiya bo'yicha. Mavjud partiya — qoldig'i yangilanadi (1C kunlik)."""
-    product = await _product(session, principal, row.get("sku", ""))
+    product = await _product(session, principal, row)
     batch_code = (row.get("batch_code") or str(options.get("default_batch") or "") or "main")[:100]
     _once_in_file(options, (product.id, batch_code))
     quantity = parse_amount(row.get("quantity"))
@@ -736,7 +761,7 @@ async def _import_cost(
     session: AsyncSession, principal: Principal, row: Row, options: dict[str, Any]
 ) -> str:
     """Tannarx tarixi: (SKU, valyuta, sana) bo'yicha bitta yozuv; yangi sana — tarixga qo'shiladi."""
-    product = await _product(session, principal, row.get("sku", ""))
+    product = await _product(session, principal, row)
     currency = str(
         row.get("currency") or options.get("currency") or options["base_currency"]
     ).upper()

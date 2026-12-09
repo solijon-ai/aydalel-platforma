@@ -60508,10 +60508,17 @@
    "ProductIn": {
     "properties": {
      "sku": {
-      "type": "string",
-      "maxLength": 80,
-      "minLength": 1,
-      "pattern": "^\\S(.*\\S)?$",
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 80,
+        "minLength": 1,
+        "pattern": "^\\S(.*\\S)?$"
+       },
+       {
+        "type": "null"
+       }
+      ],
       "title": "Sku"
      },
      "name": {
@@ -60594,7 +60601,6 @@
     "additionalProperties": false,
     "type": "object",
     "required": [
-     "sku",
      "name",
      "unit_code"
     ],
