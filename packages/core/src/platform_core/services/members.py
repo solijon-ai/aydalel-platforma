@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from uuid import UUID
@@ -225,13 +225,17 @@ async def add_member(
     session: AsyncSession,
     principal: Principal,
     *,
-    lookup: AccountLookup,
+    lookup: AccountLookup | Sequence[AccountLookup],
     display_name: str,
     role_codes: list[str],
     reports_to_id: UUID | None = None,
     password: str | None = None,
 ) -> MemberView:
-    """Xodim qo'shadi. Shaxs boshqa kompaniyada allaqachon bo'lsa — o'sha shaxsga bog'lanadi."""
+    """Xodim qo'shadi. Shaxs boshqa kompaniyada allaqachon bo'lsa — o'sha shaxsga bog'lanadi.
+
+    Bir nechta kalit (Telegram ID, email, telefon) birga berilishi mumkin — `find_or_create_account`.
+    """
+    lookups = [lookup] if isinstance(lookup, AccountLookup) else list(lookup)
     from platform_core.services import billing
 
     await billing.assert_seat_available(session, principal.tenant_id)
@@ -242,7 +246,7 @@ async def add_member(
         await _validate_reports_to(session, principal.tenant_id, None, reports_to_id)
 
     account, created = await find_or_create_account(
-        session, lookup, full_name=display_name, locale=principal.locale, password=password
+        session, lookups, full_name=display_name, locale=principal.locale, password=password
     )
     membership = (
         await session.execute(
@@ -279,7 +283,11 @@ async def add_member(
         action="member.added",
         object_type="membership",
         object_id=membership.id,
-        new={"display_name": display_name, "roles": role_codes, "lookup": lookup.kind},
+        new={
+            "display_name": display_name,
+            "roles": role_codes,
+            "lookup": "+".join(item.kind for item in lookups),
+        },
     )
     await outbox.emit(
         session,

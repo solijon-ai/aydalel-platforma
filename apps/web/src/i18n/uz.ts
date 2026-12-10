@@ -2082,8 +2082,7 @@ export const uz = {
     "Veb-panelga kirish uchun. Xodim birinchi kirgach, Profil bo'limida o'zinikiga almashtiradi.",
   "members.generate": "Yaratish",
   "members.contactHint":
-    "Email, telefon yoki Telegram ID dan bittasini kiriting. Telegram ID bilan qo'shilgan xodim Mini App'ga parolsiz kiradi; email yoki telefon bilan qo'shilganiga vaqtinchalik parol kerak. Bu odamning hisobi avvaldan bo'lsa, eski paroli o'zgarmaydi.",
-  "members.oneContact": "Faqat bittasini kiriting: email, telefon yoki Telegram ID",
+    "Email, telefon va Telegram ID — bittasi yoki hammasi (bitta odamniki). Telegram ID bor xodim Mini App'ga parolsiz kiradi; veb-panelga email yoki telefon va vaqtinchalik parol bilan kiradi. Bu odamning hisobi avvaldan bo'lsa, eski paroli o'zgarmaydi.",
   "members.passwordRequired":
     'Email yoki telefon bilan qo\'shilgan xodim parolsiz kira olmaydi — vaqtinchalik parol kiriting yoki "Yaratish"ni bosing',
   "members.passwordShort": "Parol kamida {n} belgidan iborat bo'lsin",

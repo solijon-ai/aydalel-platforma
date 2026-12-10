@@ -146,7 +146,7 @@ class MemberPage(BaseModel):
 
 
 class MemberCreateIn(Strict):
-    """Shaxs aynan bitta kalit bilan ko'rsatiladi: Telegram ID, email yoki telefon."""
+    """Shaxs kalitlari: Telegram ID, email, telefon — kamida bittasi (bir nechtasi ham mumkin)."""
 
     display_name: Name
     telegram_id: int | None = Field(default=None, gt=0)
@@ -160,9 +160,9 @@ class MemberCreateIn(Strict):
     password: str | None = Field(default=None, min_length=10, max_length=1024)
 
     @model_validator(mode="after")
-    def _one_identifier(self) -> Self:
-        if sum(v is not None for v in (self.telegram_id, self.email, self.phone)) != 1:
-            raise ValueError("telegram_id, email yoki phone dan aynan bittasi kerak")
+    def _identifier_required(self) -> Self:
+        if all(v is None for v in (self.telegram_id, self.email, self.phone)):
+            raise ValueError("telegram_id, email yoki phone dan kamida bittasi kerak")
         return self
 
 

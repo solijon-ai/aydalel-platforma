@@ -33,24 +33,22 @@ export interface InviteDraft {
 
 export type InviteProblem =
   | "members.contactRequired"
-  | "members.oneContact"
   | "form.invalidInt"
   | "members.passwordRequired"
   | "members.passwordShort";
 
 /**
  * Taklif formasidagi xato (bo'lmasa `null`).
- * - Shaxs aynan bitta kalit bilan ko'rsatiladi (API ham shuni talab qiladi).
- * - Email yoki telefon bilan qo'shilgan xodimda Telegram bog'lanmagan — parolsiz u hech qayerdan
- *   kira olmaydi, shuning uchun vaqtinchalik parol majburiy.
+ * - Kamida bitta kalit kerak; email, telefon va Telegram ID birga ham kiritilishi mumkin (bitta
+ *   odamniki bo'lishi shart — buni server tekshiradi).
+ * - Telegram ID siz (faqat email/telefon) qo'shilgan xodim parolsiz hech qayerdan kira olmaydi,
+ *   shuning uchun vaqtinchalik parol majburiy.
  */
 export function inviteProblem(draft: InviteDraft): InviteProblem | null {
   const email = draft.email.trim();
   const phone = draft.phone.trim();
   const telegram = draft.telegram.trim();
-  const filled = [email, phone, telegram].filter(Boolean).length;
-  if (filled === 0) return "members.contactRequired";
-  if (filled > 1) return "members.oneContact";
+  if (!email && !phone && !telegram) return "members.contactRequired";
   if (telegram && !/^\d+$/.test(telegram)) return "form.invalidInt";
   if (!telegram && draft.password === "") return "members.passwordRequired";
   if (draft.password !== "" && draft.password.length < MIN_PASSWORD_LENGTH)

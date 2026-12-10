@@ -25,13 +25,16 @@ Reader = Annotated[Principal, Depends(require_permission("members.read"))]
 Manager = Annotated[Principal, Depends(require_permission("members.manage"))]
 
 
-def _lookup(body: MemberCreateIn) -> AccountLookup:
+def _lookups(body: MemberCreateIn) -> list[AccountLookup]:
+    """Kiritilgan barcha kalitlar (sxema kamida bittasini kafolatlaydi)."""
+    lookups: list[AccountLookup] = []
     if body.telegram_id is not None:
-        return AccountLookup.telegram(body.telegram_id)
+        lookups.append(AccountLookup.telegram(body.telegram_id))
     if body.email is not None:
-        return AccountLookup.email(body.email)
-    assert body.phone is not None  # noqa: S101 - sxema aynan bitta kalitni kafolatlaydi
-    return AccountLookup.phone(body.phone)
+        lookups.append(AccountLookup.email(body.email))
+    if body.phone is not None:
+        lookups.append(AccountLookup.phone(body.phone))
+    return lookups
 
 
 @router.get("", response_model=MemberPage)
@@ -55,7 +58,7 @@ async def add_member(body: MemberCreateIn, session: SessionDep, principal: Manag
     member = await members.add_member(
         session,
         principal,
-        lookup=_lookup(body),
+        lookup=_lookups(body),
         display_name=body.display_name,
         role_codes=list(body.roles),
         reports_to_id=body.reports_to_id,

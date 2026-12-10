@@ -2044,8 +2044,7 @@ export const en: Messages = {
     "For signing in to the web panel. The member changes it under Profile after first sign-in.",
   "members.generate": "Generate",
   "members.contactHint":
-    "Enter exactly one of email, phone or Telegram ID. With a Telegram ID the member signs in to the Mini App without a password; email or phone needs a temporary password. If the person already has an account, their existing password is not changed.",
-  "members.oneContact": "Enter only one of email, phone or Telegram ID",
+    "Email, phone and Telegram ID — one or all of them (of the same person). With a Telegram ID the member signs in to the Mini App without a password; the web panel uses email or phone and the temporary password. If the person already has an account, their existing password is not changed.",
   "members.passwordRequired":
     "A member added by email or phone cannot sign in without a password — enter a temporary one or press Generate",
   "members.passwordShort": "The password must be at least {n} characters",

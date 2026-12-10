@@ -107,7 +107,9 @@ function MemberDialog({
         return;
       }
       toast.success(member ? t("common.saved") : t("members.invited"));
-      if (!member && password) setIssued({ login: email.trim() || phone.trim(), password });
+      // Kirish ma'lumoti faqat email/telefon bilan (faqat Telegram bo'lsa — login yo'q)
+      const login = email.trim() || phone.trim();
+      if (!member && password && login) setIssued({ login, password });
       else onClose();
     } catch (err) {
       setError(err);

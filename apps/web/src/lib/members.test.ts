@@ -10,11 +10,11 @@ describe("inviteProblem", () => {
     expect(draft({ email: "   " })).toBe("members.contactRequired");
   });
 
-  it("aynan bitta kalit — API ikkitasini qabul qilmaydi", () => {
-    expect(draft({ email: "a@b.uz", phone: "+998901234567", password: "x".repeat(12) })).toBe(
-      "members.oneContact",
-    );
-    expect(draft({ email: "a@b.uz", telegram: "123" })).toBe("members.oneContact");
+  it("email, telefon va Telegram ID birga kiritilishi mumkin", () => {
+    expect(draft({ email: "a@b.uz", phone: "+998901234567", password: "x".repeat(12) })).toBeNull();
+    // Telegram ID bor — Mini App'ga parolsiz kiradi, parol ixtiyoriy
+    expect(draft({ email: "a@b.uz", phone: "+998901234567", telegram: "123" })).toBeNull();
+    expect(draft({ email: "a@b.uz", telegram: "@ism" })).toBe("form.invalidInt");
   });
 
   it("Telegram ID faqat raqam", () => {

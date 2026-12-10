@@ -206,15 +206,6 @@ async def test_member_input_is_validated(client: httpx.AsyncClient) -> None:
     headers, _ = await login_owner(client, company)
     cases: list[tuple[dict[str, object], str]] = [
         ({"display_name": "A", "roles": ["manager"]}, "validation.invalid"),
-        (
-            {
-                "display_name": "A",
-                "email": "a@b.uz",
-                "phone": "+998901234567",
-                "roles": ["manager"],
-            },
-            "validation.invalid",
-        ),
         ({"display_name": "A", "email": "a@b.uz", "roles": []}, "validation.invalid"),
         ({"display_name": "A", "email": "email-emas", "roles": ["manager"]}, "validation.email"),
         ({"display_name": "A", "phone": "901234567", "roles": ["manager"]}, "validation.phone"),
@@ -547,3 +538,90 @@ async def test_deactivation_transfers_work_to_another_member(
     entry = (await audit_actions(company.tenant_id, "member.work_transferred"))[-1]
     assert entry.new_values["to"] == str(successor.id)
     assert entry.new_values["contacts"] == 1 and entry.new_values["deals"] == 1
+
+
+def _phone() -> str:
+    return f"+998{uuid4().int % 10**9:09d}"
+
+
+def _telegram_id() -> int:
+    return uuid4().int % 10**12 + 10**6
+
+
+async def test_member_added_with_email_phone_and_telegram_together(
+    client: httpx.AsyncClient,
+) -> None:
+    """Yangi shaxs uchala kalit bilan yaratiladi; audit qaysi kalitlar berilganini yozadi."""
+    company = await make_company()
+    headers, _ = await login_owner(client, company)
+    email, phone, telegram_id = unique_email("uchala"), _phone(), _telegram_id()
+
+    created = await client.post(
+        f"{API}/members",
+        headers=headers,
+        json={
+            "display_name": "Uchala kalit",
+            "email": email,
+            "phone": phone,
+            "telegram_id": telegram_id,
+            "roles": ["manager"],
+            "password": "Vaqtinchalik-parol-1",
+        },
+    )
+    assert created.status_code == 201, created.text
+    member = created.json()
+    assert (member["email"], member["phone"], member["telegram_id"]) == (email, phone, telegram_id)
+    assert member["password_set"] is True
+    entry = (await audit_actions(company.tenant_id, "member.added"))[-1]
+    assert entry.new_values["lookup"] == "tg+email+phone"
+
+    # Xuddi shu shaxs boshqa kompaniyaga: hamma kalit unga tegishli — bog'lanadi, paroli o'zgarmaydi
+    other = await make_company()
+    other_headers, _ = await login_owner(client, other)
+    linked = await client.post(
+        f"{API}/members",
+        headers=other_headers,
+        json={
+            "display_name": "Uchala kalit",
+            "email": email,
+            "telegram_id": telegram_id,
+            "roles": ["manager"],
+            "password": "Boshqa-parol-12345",
+        },
+    )
+    assert linked.status_code == 201, linked.text
+    assert linked.json()["id"] != member["id"]
+    assert linked.json()["password_set"] is False
+
+
+async def test_member_identifiers_must_belong_to_one_person(client: httpx.AsyncClient) -> None:
+    """Mavjud shaxsga yangi kalit qo'shilmaydi; turli shaxslarning kalitlari aralashmaydi."""
+    company = await make_company()
+    headers, _ = await login_owner(client, company)
+    first = unique_email("birinchi")
+    second_tg = _telegram_id()
+    for body in (
+        {"display_name": "Birinchi", "email": first, "password": "Vaqtinchalik-parol-1"},
+        {"display_name": "Ikkinchi", "telegram_id": second_tg},
+    ):
+        response = await client.post(
+            f"{API}/members", headers=headers, json={**body, "roles": ["manager"]}
+        )
+        assert response.status_code == 201, response.text
+
+    other = await make_company()
+    other_headers, _ = await login_owner(client, other)
+    cases: list[tuple[dict[str, object], str]] = [
+        # Ikki xil odamning email va Telegram ID si
+        ({"email": first, "telegram_id": second_tg}, "members.identity_conflict"),
+        # Mavjud odam + unda yo'q telefon — boshqa kompaniya admini unga kalit qo'sha olmaydi
+        ({"email": first, "phone": _phone()}, "members.identity_mismatch"),
+        ({"telegram_id": second_tg, "email": unique_email("yot")}, "members.identity_mismatch"),
+    ]
+    for body, code in cases:
+        response = await client.post(
+            f"{API}/members",
+            headers=other_headers,
+            json={"display_name": "Aralash", "roles": ["manager"], **body},
+        )
+        assert (response.status_code, error_code(response)) == (409, code), body

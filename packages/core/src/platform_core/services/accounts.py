@@ -6,6 +6,7 @@ import hashlib
 import hmac
 import re
 import time
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal
 from uuid import UUID
@@ -15,7 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from platform_core.config import get_settings
 from platform_core.db.session import set_scope
-from platform_core.errors import NotFound, ValidationFailed
+from platform_core.errors import Conflict, NotFound, ValidationFailed
 from platform_core.models import Account
 from platform_core.security.passwords import hash_password
 
@@ -71,22 +72,41 @@ async def find_account(session: AsyncSession, lookup: AccountLookup) -> Account 
 
 async def find_or_create_account(
     session: AsyncSession,
-    lookup: AccountLookup,
+    lookup: AccountLookup | Sequence[AccountLookup],
     *,
     full_name: str,
     locale: str = "uz",
     password: str | None = None,
 ) -> tuple[Account, bool]:
-    """Aniq kalit bo'yicha topadi yoki yaratadi. (shaxs, yangi_yaratildimi) qaytaradi."""
-    await set_scope(session, login_lookup=lookup.key)
+    """Aniq kalit(lar) bo'yicha topadi yoki yaratadi. (shaxs, yangi_yaratildimi) qaytaradi.
+
+    Bir nechta kalit (Telegram ID, email, telefon) berilsa — hammasi bitta shaxsniki bo'lishi shart:
+    - hech biri topilmasa, yangi shaxs barcha kalitlar bilan yaratiladi;
+    - topilgan shaxsda kiritilgan kalitlarning hammasi bo'lishi kerak. Mavjud shaxsga kalit
+      qo'shilmaydi (u boshqa kompaniyada ham bo'lishi mumkin — Telegram'ni o'zi ulaydi);
+    - kalitlar turli shaxslarga tegishli bo'lsa — rad etiladi.
+    """
+    lookups = list(dict.fromkeys([lookup] if isinstance(lookup, AccountLookup) else lookup))
+    if not lookups:
+        raise ValidationFailed("members.contact_required")
+    found: list[Account | None] = []
     try:
-        account = await find_account(session, lookup)
-        if account is not None:
-            return account, False
+        for item in lookups:
+            await set_scope(session, login_lookup=item.key)
+            found.append(await find_account(session, item))
+        accounts = {account.id: account for account in found if account is not None}
+        if len(accounts) > 1:
+            raise Conflict("members.identity_conflict")
+        if accounts:
+            if None in found:
+                raise Conflict("members.identity_mismatch")
+            return next(iter(accounts.values())), False
+        values = {item.kind: item.value for item in lookups}
+        # RLS: yangi qator joriy kalitga mos (u ham shu qatorda) — WITH CHECK o'tadi
         account = Account(
-            telegram_id=int(lookup.value) if lookup.kind == "tg" else None,
-            email=lookup.value if lookup.kind == "email" else None,
-            phone=lookup.value if lookup.kind == "phone" else None,
+            telegram_id=int(values["tg"]) if "tg" in values else None,
+            email=values.get("email"),
+            phone=values.get("phone"),
             full_name=full_name,
             locale=locale,
             password_hash=hash_password(password) if password else None,
