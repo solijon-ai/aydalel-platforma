@@ -36,10 +36,6 @@ const uz = {
     subtitle: "Bitta granit bloki — konimizdan obyektingizgacha. Har bir bosqich o'z qo'limizda.",
     band: ["Granit plitka", "Bruschatka", "Bordyur", "Polosa", "Zinapoya", "Fasad"],
     stage: "Bosqich",
-    myHome: "Mening uyim",
-    myHomeText: "Hovli, yo'lak va zinapoya: maydonni kiriting — narx, og'irlik va mashinalar soni.",
-    myFurniture: "Mening mebelim",
-    myFurnitureText: "Xona bo'yicha tayyor to'plam yoki o'z o'lchamingizdagi mebel — narxi bilan.",
     finish: "Ishlov",
     alts: [
       "Granit koni: kran kondan katta granit blokni ko'tarmoqda",
@@ -550,6 +546,9 @@ const uz = {
   footer: {
     rights: "Barcha huquqlar himoyalangan.",
     privacy: "Maxfiylik siyosati",
+    ctaTitle: "Loyihangiz uchun narxni bilib oling",
+    ctaText: "Maydon va qalinlikni ayting — menejer 15 daqiqa ichida bog'lanadi.",
+    sections: "Bo'limlar",
   },
   errors: ERROR_LABELS.uz,
   common: {

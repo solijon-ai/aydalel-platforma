@@ -35,10 +35,6 @@ const zh: Dictionary = {
     subtitle: "一块花岗岩荒料 — 从我们的矿山到您的工地。每个环节都由我们亲手完成。",
     band: ["花岗岩板", "铺路石", "路缘石", "条石", "台阶", "外立面"],
     stage: "阶段",
-    myHome: "我的房子",
-    myHomeText: "庭院、小路和台阶：输入面积 — 价格、重量和车辆数量。",
-    myFurniture: "我的家具",
-    myFurnitureText: "按房间的成套家具或按您尺寸定制 — 附价格。",
     finish: "表面处理",
     alts: [
       "花岗岩矿场：起重机正在吊起一块大型花岗岩荒料",
@@ -477,7 +473,13 @@ const zh: Dictionary = {
     strip: "条石",
     houses: "模块化房屋",
   },
-  footer: { rights: "版权所有。", privacy: "隐私政策" },
+  footer: {
+    rights: "版权所有。",
+    privacy: "隐私政策",
+    ctaTitle: "获取您项目的报价",
+    ctaText: "告诉我们面积和厚度 — 经理将在 15 分钟内联系您。",
+    sections: "栏目",
+  },
   errors: ERROR_LABELS.zh,
   common: {
     close: "关闭",

@@ -6,7 +6,6 @@
  * Scroll filmni oldinga-orqaga suradi; matn (server render) obyekt yonidan oqib o'tadi.
  */
 
-import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 
 import type { Step } from "@/lib/content";
@@ -28,19 +27,9 @@ export interface StoneFilmProps {
   /** Film bo'laklariga mos bosqichlar (tartib bilan): kon, kesish, ishlov, yotqizish, obyekt. */
   stages: Step[];
   stageLabel: string;
-  /** Oxirgi bosqich ("Obyekt") ostidagi tugmalar: "Mening uyim" / "Mening mebelim" */
-  finale?: ReactNode;
 }
 
-export function StoneFilm({
-  hero,
-  eyebrow,
-  title,
-  subtitle,
-  stages,
-  stageLabel,
-  finale,
-}: StoneFilmProps) {
+export function StoneFilm({ hero, eyebrow, title, subtitle, stages, stageLabel }: StoneFilmProps) {
   const count = String(stages.length).padStart(2, "0");
   return (
     <ScrollFilm
@@ -98,55 +87,10 @@ export function StoneFilm({
                   {stage.text}
                 </p>
               </div>
-              {finale && i === stages.length - 1 ? (
-                <div className="mt-8 grid max-w-xl gap-3 sm:grid-cols-2">{finale}</div>
-              ) : null}
             </li>
           ))}
         </ol>
       </section>
     </ScrollFilm>
-  );
-}
-
-/**
- * Film oxiridagi tugma-karta: sarlavha (tugma) va ostida nima qilishi haqida bir qator.
- * Ichki sahifa — `Link`, shu sahifadagi bo'lim (`#...`) — oddiy havola.
- */
-export function FilmAction({
-  href,
-  title,
-  text,
-  primary = false,
-}: {
-  href: string;
-  title: string;
-  text: string;
-  primary?: boolean;
-}) {
-  const className = `group grid gap-1.5 rounded-2xl p-4 ring-1 backdrop-blur-sm transition sm:p-5 ${
-    primary
-      ? "bg-accent-dark/90 ring-accent-light/40 hover:bg-accent-dark"
-      : "bg-white/10 ring-white/20 hover:bg-white/15"
-  }`;
-  const body = (
-    <>
-      <span className="flex items-center justify-between gap-3 font-display text-xl font-semibold tracking-tight text-white">
-        {title}
-        <span aria-hidden className="transition group-hover:translate-x-1">
-          →
-        </span>
-      </span>
-      <span className="text-sm leading-snug text-white/80">{text}</span>
-    </>
-  );
-  return href.startsWith("#") ? (
-    <a href={href} className={className}>
-      {body}
-    </a>
-  ) : (
-    <Link href={href} className={className}>
-      {body}
-    </Link>
   );
 }

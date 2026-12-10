@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { CalculatorSection, type CalculatorProduct } from "@/components/Calculator";
 import { ConfiguratorBar } from "@/components/home/ConfiguratorBar";
 import { StoneGallery } from "@/components/home/StoneGallery";
-import { FilmAction, StoneFilm } from "@/components/home/StoneFilm";
+import { StoneFilm } from "@/components/home/StoneFilm";
 import { JsonLd } from "@/components/JsonLd";
 import { LeadForm } from "@/components/LeadForm";
 import {
@@ -109,28 +109,6 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         // Filmdagi besh bosqich: kon, kesish, ishlov, yotqizish, obyekt
         stages={story.stages}
         stageLabel={dict.story.stage}
-        // "Obyekt" bosqichi ostida: o'z hovlingiz hisobi yoki mebel katalogiga o'tish
-        finale={
-          stoneTools || hasModule(profile, "furniture") ? (
-            <>
-              {stoneTools ? (
-                <FilmAction
-                  href="#calculator"
-                  title={dict.story.myHome}
-                  text={dict.story.myHomeText}
-                  primary
-                />
-              ) : null}
-              {hasModule(profile, "furniture") ? (
-                <FilmAction
-                  href={`/${lang}/mebel`}
-                  title={dict.story.myFurniture}
-                  text={dict.story.myFurnitureText}
-                />
-              ) : null}
-            </>
-          ) : null
-        }
       />
 
       {/* Film va mahsulotlar orasidagi "ko'prik": mahsulot turlari va tosh navlari */}

@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import type { Dictionary } from "@/lib/i18n";
 import { LOCALE_NAMES, LOCALES, type Locale } from "@/lib/i18n/locales";
+import { navLinks } from "@/lib/nav";
 
 import { DetailsMenu } from "./DetailsMenu";
 import { LanguageSwitcher } from "./LanguageSwitcher";
@@ -21,19 +22,7 @@ export function Header({
   logoUrl?: string;
   modules: string[];
 }) {
-  // Katalog — alohida sahifa (Next <Link>); qolganlari bosh sahifa bo'limlariga havola
-  const links: { href: string; label: string; route?: boolean }[] = [
-    { href: `/${lang}/products`, label: dict.nav.products, route: true },
-    ...(modules.includes("stone_tools")
-      ? [{ href: `/${lang}#calculator`, label: dict.nav.calculator }]
-      : []),
-    ...(modules.includes("export") ? [{ href: `/${lang}#export`, label: dict.nav.export }] : []),
-    ...(modules.includes("partners")
-      ? [{ href: `/${lang}#partners`, label: dict.nav.partners }]
-      : []),
-    { href: `/${lang}#faq`, label: dict.nav.faq },
-    { href: `/${lang}#contacts`, label: dict.nav.contacts },
-  ];
+  const links = navLinks(lang, dict, modules);
   const locales = LOCALES.map((code) => ({ code, name: LOCALE_NAMES[code] }));
 
   // Telefonda backdrop-blur yo'q: o'zgaruvchan film ustida har kadrda xiralashtirish — qimmat

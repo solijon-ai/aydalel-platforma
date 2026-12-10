@@ -36,10 +36,6 @@ const tr: Dictionary = {
     subtitle: "Tek bir granit blok — ocağımızdan projenize. Her aşama kendi elimizde.",
     band: ["Granit karo", "Parke taşı", "Bordür", "Şerit", "Basamak", "Cephe"],
     stage: "Aşama",
-    myHome: "Evim",
-    myHomeText: "Bahçe, yollar ve basamaklar: alanı girin — fiyat, ağırlık ve araç sayısı.",
-    myFurniture: "Mobilyam",
-    myFurnitureText: "Odaya göre hazır takımlar veya ölçünüze göre mobilya — fiyatıyla.",
     finish: "Yüzey",
     alts: [
       "Granit ocağı: vinç büyük bir granit bloğu kaldırıyor",
@@ -528,7 +524,13 @@ const tr: Dictionary = {
     strip: "Şerit taşlar",
     houses: "Modüler evler",
   },
-  footer: { rights: "Tüm hakları saklıdır.", privacy: "Gizlilik politikası" },
+  footer: {
+    rights: "Tüm hakları saklıdır.",
+    privacy: "Gizlilik politikası",
+    ctaTitle: "Projeniz için fiyat alın",
+    ctaText: "Alanı ve kalınlığı söyleyin — yönetici 15 dakika içinde dönüş yapar.",
+    sections: "Bölümler",
+  },
   errors: ERROR_LABELS.tr,
   common: {
     close: "Kapat",

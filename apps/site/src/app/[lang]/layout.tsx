@@ -107,7 +107,7 @@ export default async function LangLayout({
         <main id="main" tabIndex={-1} className="outline-none">
           {children}
         </main>
-        <Footer lang={lang} dict={dict} name={name} settings={settings} />
+        <Footer lang={lang} dict={dict} name={name} settings={settings} modules={modules} />
         <Analytics pixelId={metaPixelId} gtagId={gtagId} />
         <AttributionCapture />
         <ScrollReveal />

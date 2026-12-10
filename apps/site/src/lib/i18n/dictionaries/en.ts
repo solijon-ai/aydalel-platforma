@@ -36,10 +36,6 @@ const en: Dictionary = {
     subtitle: "One granite block — from our quarry to your project. Every step in our own hands.",
     band: ["Granite tiles", "Paving stones", "Curbs", "Strips", "Steps", "Facades"],
     stage: "Stage",
-    myHome: "My home",
-    myHomeText: "Yard, paths and stairs: enter the area — price, weight and number of trucks.",
-    myFurniture: "My furniture",
-    myFurnitureText: "Ready-made room sets or furniture made to your size — with prices.",
     finish: "Finish",
     alts: [
       "Granite quarry: a crane lifts a large granite block",
@@ -536,7 +532,13 @@ const en: Dictionary = {
     strip: "Strips",
     houses: "Modular houses",
   },
-  footer: { rights: "All rights reserved.", privacy: "Privacy policy" },
+  footer: {
+    rights: "All rights reserved.",
+    privacy: "Privacy policy",
+    ctaTitle: "Get a price for your project",
+    ctaText: "Tell us the area and thickness — a manager will get back within 15 minutes.",
+    sections: "Sections",
+  },
   errors: ERROR_LABELS.en,
   common: {
     close: "Close",

@@ -384,14 +384,14 @@ export function Houses({
         stages={dict.houses.build.stages}
         stageLabel={dict.story.stage}
         photoAlt={dict.houses.imageAlt}
-        cta={{ href: "#house-planner", label: dict.houses.planner.cta }}
+        cta={{ href: "#price-form", label: dict.houses.planner.cta }}
         markers={dict.houses.build.markers}
       />
-      <div className="section pt-0 sm:pt-0">
-        {/* Film tugagach suhbat oynasi o'zi ochiladi; bu karta ham uni ochadi */}
-        <HousePlanner lang={lang} labels={dict.form} planner={dict.houses.planner} />
-        {items.length ? (
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {/* Film tugagach suhbat oynasi (3 savol) o'zi ochiladi */}
+      <HousePlanner lang={lang} labels={dict.form} planner={dict.houses.planner} />
+      {items.length ? (
+        <div className="section pt-0 sm:pt-0">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {items.map((house) => (
               <article
                 key={house.name}
@@ -439,8 +439,8 @@ export function Houses({
               </article>
             ))}
           </div>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
     </section>
   );
 }

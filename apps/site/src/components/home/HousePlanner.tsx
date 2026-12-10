@@ -5,13 +5,10 @@
  * qavat, muddat), javob tugmalari bitta bosish. So'ng ism va telefon. Javoblar so'rov matniga
  * qo'shiladi (`extraMessage`) — menejer qo'ng'iroqdan oldin mijoz nimani xohlashini biladi.
  *
- * Oyna o'zi bir marta ochiladi: film oxirgi bosqichi (`[data-house-end]`) ekran o'rtasiga kelganda
- * (sessiyada bir marta; yopilsa qayta ochilmaydi). Filmdagi tugma (`[data-house-chat]`) va pastdagi
- * karta ham shu oynani ochadi. Modal emas: sahifa scroll bo'laveradi, Escape yopadi.
- *
- * Telefonda o'zi ochilganda — ekranni yopmaydigan kichik karta ("peek": salom + tugma); to'liq
- * oyna faqat bosilganda. Foydalanuvchi javob bermay sahifani uzoqqa aylantirsa, karta (va javobsiz
- * oyna) o'zi yopiladi — o'qishga xalaqit bermaydi; sahifadagi karta orqali qayta ochiladi.
+ * Oyna scroll'da o'zi ochiladi va savollar darhol boshlanadi: film oxirgi bosqichi
+ * (`[data-house-end]`) ekran o'rtasiga kelganda (sessiyada bir marta; yopilsa qayta ochilmaydi).
+ * Filmdagi tugma (`[data-house-chat]`) ham shu oynani ochadi. Modal emas: sahifa scroll bo'laveradi,
+ * Escape yopadi. Telefonda javob bermay sahifani uzoqqa aylantirsa — oyna o'zi yopiladi.
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -28,7 +25,7 @@ const SEEN_KEY = "house-chat-seen";
 const TYPING_MS = 650;
 /** Javobsiz oyna shuncha ekran balandligi aylantirilgach yopiladi (telefon). */
 const AWAY_SCREENS = 1.2;
-type Mode = "closed" | "peek" | "open";
+type Mode = "closed" | "open";
 
 type Item =
   | { kind: "bot"; key: string; text: string; step?: Step }
@@ -92,15 +89,14 @@ export function HousePlanner({
   const last = visible[visible.length - 1];
   const pending = !typing && last?.kind === "bot" && last.step ? last.step : null;
 
-  const show = useCallback((auto = false) => {
+  const show = useCallback(() => {
     autoRef.current = true;
     try {
       sessionStorage.setItem(SEEN_KEY, "1");
     } catch {
       /* xususiy rejim — e'tiborsiz */
     }
-    const phone = window.matchMedia("(max-width: 639px)").matches;
-    setMode(auto && phone ? "peek" : "open");
+    setMode("open");
   }, []);
   const answered = STEPS.some((step) => answers[step]);
 
@@ -163,7 +159,7 @@ export function HousePlanner({
       if (reached && !armed) {
         armed = true;
         timer = window.setTimeout(() => {
-          if (!autoRef.current) show(true);
+          if (!autoRef.current) show();
           window.removeEventListener("scroll", onScroll);
         }, 1000);
       } else if (!reached && armed) {
@@ -181,6 +177,8 @@ export function HousePlanner({
       if (!target?.closest("[data-house-chat]")) return;
       event.preventDefault();
       show();
+      // Bosib ochilganda fokus oynaga (o'zi ochilganda emas — o'qiyotgan odamni bezovta qilmaydi)
+      window.setTimeout(() => panelRef.current?.focus(), 0);
     }
     document.addEventListener("click", onClick);
     return () => {
@@ -199,12 +197,6 @@ export function HousePlanner({
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [mode]);
-
-  // Ochilganda fokus oynaga (o'zi ochilganda emas — o'qiyotgan odamni bezovta qilmaydi)
-  const openFromClick = () => {
-    show();
-    window.setTimeout(() => panelRef.current?.focus(), 0);
-  };
 
   function answer(step: Step, option: string) {
     setAnswers((prev) => ({ ...prev, [step]: option }));
@@ -232,81 +224,6 @@ export function HousePlanner({
 
   return (
     <>
-      {/* Sahifadagi karta — oynani ochadi */}
-      <div
-        id="house-planner"
-        className="scroll-mt-24 overflow-hidden rounded-3xl bg-ink text-white ring-1 ring-black/5"
-      >
-        <div className="grid items-center gap-8 p-6 sm:p-10 lg:grid-cols-[1fr_auto] lg:gap-12">
-          <div>
-            <p className="eyebrow text-accent-light">{planner.eyebrow}</p>
-            <h3 className="mt-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
-              {planner.title}
-            </h3>
-            <p className="mt-4 max-w-xl leading-relaxed text-white/75">{planner.text}</p>
-            <ul className="mt-6 hidden gap-2 text-sm text-white/80 sm:grid">
-              {planner.points.map((point) => (
-                <li key={point} className="flex items-start gap-2">
-                  <span
-                    aria-hidden
-                    className="mt-1.5 size-1.5 shrink-0 rounded-full bg-accent-light"
-                  />
-                  {point}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <button
-            type="button"
-            onClick={openFromClick}
-            aria-haspopup="dialog"
-            aria-expanded={open}
-            className="btn-primary justify-self-start"
-          >
-            {planner.open} →
-          </button>
-        </div>
-      </div>
-
-      {mode === "peek" ? (
-        <div
-          role="dialog"
-          aria-modal="false"
-          aria-labelledby="house-peek-title"
-          className="house-chat fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex items-start gap-3 rounded-2xl bg-ink p-3 pr-1.5 text-white shadow-[0_12px_32px_rgb(0_0_0/0.35)] ring-1 ring-white/10"
-        >
-          <span
-            aria-hidden
-            className="grid size-9 shrink-0 place-items-center rounded-full bg-accent font-display"
-          >
-            ⌂
-          </span>
-          <div className="min-w-0 flex-1">
-            <p id="house-peek-title" className="text-sm font-semibold">
-              {planner.chatTitle}
-            </p>
-            <p className="mt-0.5 line-clamp-2 text-xs leading-snug text-white/70">
-              {planner.greeting}
-            </p>
-            <button
-              type="button"
-              onClick={openFromClick}
-              className="mt-2.5 rounded-full bg-accent px-4 py-2 text-xs font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-light"
-            >
-              {planner.open} →
-            </button>
-          </div>
-          <button
-            type="button"
-            onClick={() => setMode("closed")}
-            aria-label={planner.close}
-            className="grid size-9 shrink-0 place-items-center rounded-full text-xl text-white/70 focus-visible:outline-2 focus-visible:outline-accent-light"
-          >
-            ×
-          </button>
-        </div>
-      ) : null}
-
       {open ? (
         <div
           ref={panelRef}
