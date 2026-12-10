@@ -6,7 +6,7 @@ import { api, unwrap } from "@/api/client";
 import { Money, Num } from "@/components/data/display";
 import { EntityPicker } from "@/components/data/refs";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Input, Select } from "@/components/ui/input";
 import {
   Card,
   CardContent,
@@ -19,6 +19,7 @@ import {
 import { InlineError } from "@/components/ui/states";
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 import { useI18n } from "@/i18n/I18nProvider";
+import { countryOptions } from "@/lib/countries";
 import { isDecimal, normalizeDecimalInput } from "@/lib/decimal";
 import { getUiLang } from "@/lib/uiContext";
 
@@ -26,7 +27,8 @@ const COUNTRY_RE = /^[A-Z]{2}$/;
 const norm = (v: string) => normalizeDecimalInput(v, getUiLang()) ?? v.trim();
 
 export default function ExportCalculatorPage() {
-  const { t, tx } = useI18n();
+  const { t, tx, lang } = useI18n();
+  const countries = React.useMemo(() => countryOptions(lang), [lang]);
   const [product, setProduct] = React.useState<string | null>(null);
   const [area, setArea] = React.useState("");
   const [thickness, setThickness] = React.useState("");
@@ -102,18 +104,20 @@ export default function ExportCalculatorPage() {
                   onChange={(e) => setThickness(e.target.value)}
                 />
               </Field>
-              <Field
-                label={t("field.destination_country")}
-                htmlFor="ex-country"
-                required
-                hint={t("page.events.countryHint")}
-              >
-                <Input
+              <Field label={t("field.destination_country")} htmlFor="ex-country" required>
+                {/* Davlat nomi bilan tanlanadi (2 harfli kodni yodlash shart emas) */}
+                <Select
                   id="ex-country"
-                  maxLength={2}
                   value={country}
-                  onChange={(e) => setCountry(e.target.value.toUpperCase())}
-                />
+                  onChange={(e) => setCountry(e.target.value)}
+                >
+                  <option value="">{t("common.choose")}</option>
+                  {countries.map((c) => (
+                    <option key={c.code} value={c.code}>
+                      {c.name} ({c.code})
+                    </option>
+                  ))}
+                </Select>
               </Field>
               {invalid ? (
                 <p className="text-sm text-destructive sm:col-span-2" role="alert">

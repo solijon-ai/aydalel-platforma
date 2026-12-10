@@ -285,6 +285,7 @@
   "furniture.room_required": "A set can only be linked to a room.",
   "furniture.qty_bounds": "Quantities must satisfy min ≤ default ≤ max.",
   "furniture.qty_range": "The selected quantity is outside the allowed range.",
+  "finance.fx_rate_official": "This rate was fetched automatically from the Central Bank (CBU) and cannot be edited or deleted. If you need a different rate, add a manual one.",
   "furniture.unknown_item": "This product is not part of the set.",
   "furniture.duplicate_item": "The same product is listed twice.",
   "furniture.empty_set": "Choose at least one item of the set.",

@@ -51,9 +51,38 @@ export function useDuration() {
   );
 }
 
+/** Shart qiymati: oddiy son/matn, ro'yxat yoki shablondagi `{setting, times}` (sozlama × N). */
+function useConditionValue() {
+  const { tx } = useI18n();
+  return React.useCallback(
+    (value: unknown): string => {
+      if (Array.isArray(value)) return value.map(str).join(", ");
+      if (value && typeof value === "object") {
+        const ref = value as Record<string, unknown>;
+        const name = str(ref.setting);
+        if (!name) return "";
+        const label = tx(`settings.key.${name}`, undefined, humanize(name));
+        const times = str(ref.times);
+        return times && times !== "1" ? `${label} × ${times}` : label;
+      }
+      return str(value);
+    },
+    [tx],
+  );
+}
+
+/** Kutish shartlari ("minutes_waiting ≥ 30") odam tilida: "30 daqiqadan ko'p kutdi". */
+const WAIT_TEXT: Record<string, "automation.wait.more" | "automation.wait.less"> = {
+  gt: "automation.wait.more",
+  gte: "automation.wait.more",
+  lt: "automation.wait.less",
+  lte: "automation.wait.less",
+};
+
 /** Shartlar: bo'sh bo'lsa "Har doim", aks holda "Bosqich turi = won" kabi qatorlar. */
 export function RuleConditions({ value }: { value: unknown }) {
   const { t, tf, tx } = useI18n();
+  const conditionValue = useConditionValue();
   const list = asList(value);
   if (list.length === 0)
     return <span className="text-muted-foreground">{t("automation.always")}</span>;
@@ -61,9 +90,11 @@ export function RuleConditions({ value }: { value: unknown }) {
     <ul className="flex flex-col gap-0.5 text-sm">
       {list.map((c, i) => {
         const op = str(c.op) || "eq";
-        const shown = Array.isArray(c.value)
-          ? (c.value as unknown[]).map(str).join(", ")
-          : str(c.value);
+        const shown = conditionValue(c.value);
+        const wait = WAIT_TEXT[op];
+        if (str(c.field) === "minutes_waiting" && wait && /^\d+(\.\d+)?$/.test(shown)) {
+          return <li key={i}>{t(wait, { n: shown })}</li>;
+        }
         return (
           <li key={i}>
             {tf(str(c.field))} {tx(`automation.op.${op}`, undefined, op)}

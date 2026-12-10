@@ -285,6 +285,7 @@
   "furniture.room_required": "To'plam faqat xonaga (room) bog'lanadi.",
   "furniture.qty_bounds": "Miqdorlar: eng kami ≤ standart ≤ eng ko'pi bo'lishi kerak.",
   "furniture.qty_range": "Tanlangan miqdor ruxsat etilgan chegaradan tashqarida.",
+  "finance.fx_rate_official": "Bu kurs Markaziy bankdan (CBU) avtomatik olingan — uni o'zgartirib yoki o'chirib bo'lmaydi. Boshqa kurs kerak bo'lsa, qo'lda yangi kurs qo'shing.",
   "furniture.unknown_item": "Bu mahsulot to'plam tarkibida yo'q.",
   "furniture.duplicate_item": "Bitta mahsulot ikki marta ko'rsatilgan.",
   "furniture.empty_set": "To'plamdan kamida bitta mahsulot tanlang.",

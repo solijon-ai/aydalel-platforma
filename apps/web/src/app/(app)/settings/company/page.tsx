@@ -19,6 +19,7 @@ import {
 import { ErrorState, InlineError, Spinner } from "@/components/ui/states";
 import { useToast } from "@/components/ui/toast";
 import { CompanyLogoCard } from "@/features/companyLogo";
+import { currencyChoices, useCurrencyLabel } from "@/features/currencyName";
 import { SiteContactsCard } from "@/features/siteContacts";
 import { useI18n } from "@/i18n/I18nProvider";
 import { ENUMS } from "@/lib/enums";
@@ -35,6 +36,7 @@ function TenantForm({ tenant }: { tenant: S["TenantOut"] }) {
   const [error, setError] = React.useState<unknown>(null);
   const [busy, setBusy] = React.useState(false);
   const readOnly = !can("tenant.manage");
+  const currencyLabel = useCurrencyLabel();
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
@@ -115,10 +117,18 @@ function TenantForm({ tenant }: { tenant: S["TenantOut"] }) {
         htmlFor="t-cur"
         hint={t("settings.baseCurrencyHint")}
       >
-        <Input id="t-cur" value={tenant.base_currency} disabled />
+        {/* Asosiy valyuta kompaniya ochilganda belgilanadi: to'lovlar shu valyutada qotirilgan
+            summalar bilan saqlanadi, shuning uchun bu yerda faqat ko'rsatiladi (nomi bilan). */}
+        <Select id="t-cur" value={tenant.base_currency} disabled>
+          {currencyChoices(tenant.base_currency).map((code) => (
+            <option key={code} value={code}>
+              {currencyLabel(code)}
+            </option>
+          ))}
+        </Select>
       </Field>
       <Field label={t("settings.template")} htmlFor="t-tpl">
-        <Input id="t-tpl" value={tenant.template_key} disabled />
+        <Input id="t-tpl" value={te("template", tenant.template_key)} disabled />
       </Field>
       <div className="sm:col-span-2">
         <InlineError error={error} />

@@ -63,6 +63,9 @@ DEFAULTS: dict[str, Any] = {
     "next_step_required": False,
     # KPI: oyning shu kunidan keyin rejadan orqada qolish haqida ogohlantirish.
     "kpi_alert_day": 10,
+    # Dala savdosi xaritasi (7.10): obyekt hali bo'lmaganda xarita shu joydan ochiladi.
+    # Platforma standarti — O'zbekiston; kompaniya o'z shahrini (lat, lng, zoom) kiritadi.
+    "map_center": {"lat": 41.3, "lng": 64.5, "zoom": 6},
     # Sayt (9-bo'lim): aloqa ma'lumotlari, ishonch raqamlari (mijoz tasdiqlagani).
     "site": {},
     # Tenderlar va ko'rgazmalar (7.14)

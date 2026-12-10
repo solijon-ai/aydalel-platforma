@@ -342,10 +342,12 @@ async def stone_calculation(
             math.ceil(weight / Decimal(str(container["max_kg"]))),
         )
     price: dict[str, str] = {}
+    unit_price: dict[str, str] = {}
     if body.sku:
         items = await public_site.catalog(session, tenant_id, "uz", sku=body.sku)
         if items:
             for currency, amount in items[0]["price_from"].items():
+                unit_price[currency] = str(q2(Decimal(amount)))
                 price[currency] = str(q2(Decimal(amount) * body.area_m2))
     return StoneCalcOut(
         area_m2=str(body.area_m2),
@@ -357,4 +359,5 @@ async def stone_calculation(
         vehicles_needed=vehicles_needed,
         containers=containers,
         price=price,
+        unit_price=unit_price,
     )

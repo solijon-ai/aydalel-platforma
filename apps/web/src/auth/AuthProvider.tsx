@@ -169,6 +169,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           permissions: me.permissions,
           enabledModules: me.tenant.enabled_modules,
           platformAdmin: me.platform_admin ?? false,
+          hasSubscription: me.has_subscription ?? false,
         }
       : EMPTY_ACCESS;
     return {

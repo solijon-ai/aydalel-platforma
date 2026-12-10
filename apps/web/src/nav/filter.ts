@@ -9,10 +9,19 @@ export function isItemVisible(item: NavItem, access: AccessInfo): boolean {
   return true;
 }
 
+/**
+ * Menyuda ko'rsatiladimi. Ruxsatdan tashqari: obuna bo'limi shartnoma asosida ishlaydigan
+ * (obunasi yo'q) kompaniyada menyudan yashiriladi — sahifaning o'zi ochiladi va buni tushuntiradi.
+ */
+function isListed(item: NavItem, access: AccessInfo): boolean {
+  if (item.subscription && !access.hasSubscription) return false;
+  return isItemVisible(item, access);
+}
+
 /** Foydalanuvchiga ko'rinadigan bo'limlar (bo'sh guruhlar tashlab ketiladi). */
 export function filterNav(groups: readonly NavGroup[], access: AccessInfo): NavGroup[] {
   return groups
-    .map((g) => ({ ...g, items: g.items.filter((i) => isItemVisible(i, access)) }))
+    .map((g) => ({ ...g, items: g.items.filter((i) => isListed(i, access)) }))
     .filter((g) => g.items.length > 0);
 }
 

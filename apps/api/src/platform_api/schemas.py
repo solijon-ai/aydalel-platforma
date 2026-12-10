@@ -133,6 +133,9 @@ class MeOut(BaseModel):
     # Platforma admini (super admin): panelda "Platforma" bo'limi ko'rinadi.
     platform_admin: bool = False
     tenant: TenantOut
+    # Kompaniya tarif (obuna) asosida ishlaydimi. Obunasi yo'q — shartnoma/qo'lda kelishilgan
+    # rejim: panelda "Obuna" bo'limi va tarif tanlash ko'rsatilmaydi.
+    has_subscription: bool = False
 
 
 class TelegramLinkOut(BaseModel):

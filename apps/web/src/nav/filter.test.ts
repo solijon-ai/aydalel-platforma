@@ -237,3 +237,20 @@ describe("role home page and menu search", () => {
     expect(searchNav(groups, "  ", label)).toHaveLength(groups.length);
   });
 });
+
+describe("obuna bo'limi", () => {
+  const owner: AccessInfo = {
+    permissions: { "billing.manage": "all", "tenant.manage": "all" },
+    enabledModules: ["crm", "finance"],
+  };
+
+  it("shartnoma asosidagi (obunasiz) kompaniyada menyuda ko'rinmaydi", () => {
+    expect(keys(owner)).not.toContain("billing");
+    expect(keys({ ...owner, hasSubscription: true })).toContain("billing");
+  });
+
+  it("sahifaning o'zi ochiladi (shartnoma haqida tushuntiradi)", () => {
+    const item = findNavItem(NAV, "/settings/billing");
+    expect(item && isItemVisible(item, owner)).toBe(true);
+  });
+});

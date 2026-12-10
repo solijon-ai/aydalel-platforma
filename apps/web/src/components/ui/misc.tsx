@@ -165,8 +165,9 @@ export function PageHeader({
 }) {
   useDocumentTitle(typeof title === "string" ? title : null);
   const meta = pageMetaFor(usePathname() ?? "");
+  // Keng ekranda tugmalar doim o'ngda: uzun izoh ularni sarlavha ostiga (chapga) surib yubormaydi
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-3 animate-fade-up">
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-3 animate-fade-up sm:flex-nowrap">
       <div className="min-w-0">
         {back ? (
           <div className="mb-2">
@@ -194,7 +195,9 @@ export function PageHeader({
           </div>
         </div>
       </div>
-      {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
+      {actions ? (
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-2">{actions}</div>
+      ) : null}
     </div>
   );
 }

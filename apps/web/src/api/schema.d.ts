@@ -3727,7 +3727,9 @@ export interface paths {
         };
         /**
          * fx-rates: ro'yxat
-         * @description Filtrlar: currency, source
+         * @description Valyuta kurslari. CBU kurslari avtomatik keladi va o'zgartirilmaydi.
+         *
+         *     Filtrlar: currency, source
          *
          *     Oraliq (`__gte`/`__lte`): day
          */
@@ -11797,6 +11799,11 @@ export interface components {
              */
             platform_admin?: boolean;
             tenant: components["schemas"]["TenantOut"];
+            /**
+             * Has Subscription
+             * @default false
+             */
+            has_subscription?: boolean;
         };
         /** MePatchIn */
         MePatchIn: {
@@ -14964,6 +14971,10 @@ export interface components {
             price?: {
                 [key: string]: string;
             };
+            /** Unit Price */
+            unit_price?: {
+                [key: string]: string;
+            };
         };
         /** SubscriptionIn */
         SubscriptionIn: {
@@ -16184,6 +16195,18 @@ export interface components {
             change_pct?: string | null;
             /** Approval Id */
             approval_id?: string | null;
+            /** Product Sku */
+            product_sku?: string | null;
+            /** Product Name */
+            product_name?: {
+                [key: string]: unknown;
+            } | null;
+            /** Product Deleted */
+            product_deleted?: boolean | null;
+            /** Price List Name */
+            price_list_name?: {
+                [key: string]: unknown;
+            } | null;
         };
         /** _HistoryFieldsOutPage */
         _HistoryFieldsOutPage: {

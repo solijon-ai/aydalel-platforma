@@ -169,4 +169,6 @@ class StoneCalcOut(BaseModel):
     vehicle: str | None
     vehicles_needed: int
     containers: int
+    # Jami narx (maydon × 1 m² narxi) va 1 m² narxi — valyuta bo'yicha (ommaviy narx turlari).
     price: dict[str, str] = Field(default_factory=dict)
+    unit_price: dict[str, str] = Field(default_factory=dict)
