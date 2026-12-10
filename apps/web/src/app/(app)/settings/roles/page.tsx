@@ -7,6 +7,7 @@ import { api, unwrap } from "@/api/client";
 import type { Role, S } from "@/api/types";
 import { useAuth } from "@/auth/AuthProvider";
 import { ConfirmDialog, useUnsavedGuard } from "@/components/data/Form";
+import { RowActionsMenu, type RowAction } from "@/components/data/RowActions";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import { Checkbox, Input, Select } from "@/components/ui/input";
@@ -241,7 +242,6 @@ export default function RolesPage() {
             <THead>
               <tr>
                 <TH>{t("field.name")}</TH>
-                <TH>{t("field.code")}</TH>
                 <TH>{t("roles.grants")}</TH>
                 <TH>2FA</TH>
                 {canManage ? <TH className="w-px" /> : null}
@@ -254,33 +254,37 @@ export default function RolesPage() {
                     {localized(r.name, lang, r.code)}
                     {r.is_system ? <Badge className="ml-2">{t("roles.system")}</Badge> : null}
                   </TD>
-                  <TD className="font-mono text-xs">{r.code}</TD>
                   <TD className="tabular-nums">
                     {r.code === "owner" ? t("roles.allGrants") : r.grants.length}
                   </TD>
                   <TD>{r.requires_2fa ? t("common.yes") : t("common.no")}</TD>
                   {canManage ? (
                     <TD className="whitespace-nowrap text-right">
-                      {r.code !== "owner" ? (
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          aria-label={t("common.edit")}
-                          onClick={() => setEditing(r)}
-                        >
-                          <Pencil />
-                        </Button>
-                      ) : null}
-                      {!r.is_system ? (
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          aria-label={t("common.delete")}
-                          onClick={() => setDeleting(r)}
-                        >
-                          <Trash2 className="text-destructive" />
-                        </Button>
-                      ) : null}
+                      <RowActionsMenu
+                        actions={[
+                          ...(r.code !== "owner"
+                            ? [
+                                {
+                                  key: "edit",
+                                  label: t("common.edit"),
+                                  icon: Pencil,
+                                  onSelect: () => setEditing(r),
+                                } satisfies RowAction,
+                              ]
+                            : []),
+                          ...(!r.is_system
+                            ? [
+                                {
+                                  key: "delete",
+                                  label: t("common.delete"),
+                                  icon: Trash2,
+                                  destructive: true,
+                                  onSelect: () => setDeleting(r),
+                                } satisfies RowAction,
+                              ]
+                            : []),
+                        ]}
+                      />
                     </TD>
                   ) : null}
                 </TR>
@@ -300,7 +304,11 @@ export default function RolesPage() {
         open={Boolean(deleting)}
         onOpenChange={(v) => !v && setDeleting(null)}
         title={t("common.deleteConfirmTitle")}
-        description={t("common.deleteConfirmText")}
+        description={
+          deleting
+            ? t("list.deleteNamedText", { name: localized(deleting.name, lang, deleting.code) })
+            : t("common.deleteConfirmText")
+        }
         confirmLabel={t("common.delete")}
         destructive
         onConfirm={async () => {

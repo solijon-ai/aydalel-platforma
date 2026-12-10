@@ -2377,6 +2377,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Global Search
+         * @description Mijoz (ism, telefon, email), bitim (nomi) va tender (nomi, buyurtmachi, lot) bo'yicha.
+         *
+         *     Telefon istalgan ko'rinishda yozilishi mumkin ("90 123-45-67", "+998 90 123"). Har bir
+         *     guruhda ko'pi bilan `limit` ta natija; ruxsat bo'lmagan guruh bo'sh qaytadi.
+         */
+        get: operations["global_search_api_v1_search_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/public/{slug}/houses": {
         parameters: {
             query?: never;
@@ -14026,6 +14049,31 @@ export interface components {
             /** Note */
             note?: string | null;
         };
+        /** SearchHitOut */
+        SearchHitOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /** Subtitle */
+            subtitle?: string | null;
+            /** Amount */
+            amount?: string | null;
+            /** Currency */
+            currency?: string | null;
+        };
+        /** SearchOut */
+        SearchOut: {
+            /** Contacts */
+            contacts?: components["schemas"]["SearchHitOut"][];
+            /** Deals */
+            deals?: components["schemas"]["SearchHitOut"][];
+            /** Tenders */
+            tenders?: components["schemas"]["SearchHitOut"][];
+        };
         /** SecretIn */
         SecretIn: {
             /** Value */
@@ -20751,6 +20799,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ContactKindOut"][];
+                };
+            };
+        };
+    };
+    global_search_api_v1_search_get: {
+        parameters: {
+            query: {
+                q: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

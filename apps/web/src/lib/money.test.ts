@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { add, cmp, isDecimal, multiplyStrings, parseDec, sumStrings, toFixed } from "./decimal";
-import { formatDelta, formatMoney, formatNumber, formatRatio, signOf } from "./money";
+import { formatDelta, formatMoney, formatNumber, formatRate, formatRatio, signOf } from "./money";
 
 describe("decimal", () => {
   it("parses and prints without float errors", () => {
@@ -45,6 +45,21 @@ describe("money formatting", () => {
     expect(formatMoney("-1000", "USD", "ru")).toBe("-1 000,00 USD");
     expect(formatMoney(null, "USD", "en")).toBe("—");
     expect(formatMoney("999.999", null, "en")).toBe("1,000.00");
+  });
+
+  it("drops zero tiyin for UZS but keeps real fractions", () => {
+    expect(formatMoney("660000.0", "UZS", "uz")).toBe("660\u00a0000 UZS");
+    expect(formatMoney("660000.00", "uzs", "en")).toBe("660,000 uzs");
+    expect(formatMoney("660000.5", "UZS", "ru")).toBe("660\u00a0000,50 UZS");
+    expect(formatMoney("0", "USD", "uz")).toBe("0,00 USD");
+    expect(formatMoney("0", "UZS", "uz")).toBe("0 UZS");
+  });
+
+  it("formats rates without useless zeros", () => {
+    expect(formatRate("12650.000000", "uz")).toBe("12\u00a0650,00");
+    expect(formatRate("237.340000", "en")).toBe("237.34");
+    expect(formatRate("0.0000790", "en")).toBe("0.000079");
+    expect(formatRate(null, "en")).toBe("—");
   });
 
   it("formats numbers with given digits", () => {

@@ -18,12 +18,12 @@ export default function KpiPlansPage() {
       description="page.kpiPlans.description"
       managePermission="kpi.manage"
       filters={[
-        { name: "period", kind: "date" },
+        { name: "period", kind: "month" },
         { name: "membership_id", kind: "member" },
         { name: "metric", kind: "select", options: metrics, enumGroup: "kpiMetric" },
       ]}
       columns={[
-        { key: "period", kind: "date" },
+        { key: "period", kind: "month" },
         {
           key: "membership_id",
           render: (row) =>
@@ -38,7 +38,7 @@ export default function KpiPlansPage() {
         { key: "target", kind: "decimal" },
       ]}
       fields={[
-        { name: "period", kind: "date", required: true, hint: "page.kpiPlans.periodHint" },
+        { name: "period", kind: "month", required: true, hint: "page.kpiPlans.periodHint" },
         {
           name: "metric",
           kind: "select",

@@ -2,10 +2,11 @@
 
 import * as React from "react";
 import { useAuth } from "@/auth/AuthProvider";
+import { useMonthLabel } from "@/components/ui/calendar";
 import { Badge } from "@/components/ui/misc";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatDate, formatDateTime } from "@/lib/format";
-import { formatMoney, formatNumber, formatRatio } from "@/lib/money";
+import { formatMoney, formatNumber, formatRate, formatRatio } from "@/lib/money";
 import { localized } from "@/lib/utils";
 
 export function Money({
@@ -36,6 +37,12 @@ export function Num({
   return <span className="tabular-nums">{formatNumber(value, lang, digits)}</span>;
 }
 
+/** Kurs/koeffitsiyent: ortiqcha nollarsiz ("12650.000000" → "12 650,00"). */
+export function Rate({ value }: { value: string | number | null | undefined }) {
+  const { lang } = useI18n();
+  return <span className="tabular-nums whitespace-nowrap">{formatRate(value, lang)}</span>;
+}
+
 export function Ratio({ value }: { value: string | null | undefined }) {
   const { lang } = useI18n();
   return <span className="tabular-nums">{formatRatio(value, lang)}</span>;
@@ -50,6 +57,12 @@ export function DateText({ value, time }: { value: string | null | undefined; ti
       {time ? formatDateTime(value, lang, tz) : formatDate(value, lang, tz)}
     </span>
   );
+}
+
+/** Oy: "2026-12-01" → "Dekabr 2026" (interfeys tilida). */
+export function MonthText({ value }: { value: string | null | undefined }) {
+  const label = useMonthLabel();
+  return <span className="whitespace-nowrap">{label(value) || "—"}</span>;
 }
 
 export function BoolText({ value }: { value: boolean | null | undefined }) {

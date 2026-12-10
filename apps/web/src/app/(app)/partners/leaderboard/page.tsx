@@ -50,7 +50,7 @@ export default function PartnersLeaderboardPage() {
                 ),
               },
               { key: "name" },
-              { key: "code", kind: "mono" },
+              { key: "code", kind: "mono", showInList: true },
               { key: "level" },
               { key: "points_year", kind: "int" },
             ]}

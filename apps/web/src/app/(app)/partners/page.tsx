@@ -55,7 +55,7 @@ export default function PartnersPage() {
           { name: "active", kind: "bool" },
         ]}
         columns={[
-          { key: "code", kind: "mono" },
+          { key: "code", kind: "mono", showInList: true },
           { key: "contact_id", kind: "ref", ref: "contacts" },
           { key: "kind", kind: "enum", enumGroup: "partnerKind" },
           { key: "business" },

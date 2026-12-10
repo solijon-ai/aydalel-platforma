@@ -32,6 +32,7 @@ from platform_api.routers import (
     reports,
     roles,
     sales,
+    search,
     tenant,
     webhooks,
 )
@@ -101,6 +102,7 @@ def create_app() -> FastAPI:
         marketing,
         radar,
         panel,
+        search,
         houses,
         reports,
         platform,

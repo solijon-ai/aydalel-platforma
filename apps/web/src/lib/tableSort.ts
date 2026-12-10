@@ -7,7 +7,7 @@ export interface SortState {
   dir: SortDir;
 }
 
-const NUMERIC_KINDS: ReadonlySet<string> = new Set(["money", "decimal", "int", "ratio"]);
+const NUMERIC_KINDS: ReadonlySet<string> = new Set(["money", "decimal", "int", "ratio", "rate"]);
 
 /** Qiymati oddiy (matn, son, sana, belgi) ustunlar; havola va JSON ustunlari saralanmaydi. */
 const SORTABLE_KINDS: ReadonlySet<string> = new Set([
@@ -16,8 +16,10 @@ const SORTABLE_KINDS: ReadonlySet<string> = new Set([
   "decimal",
   "int",
   "ratio",
+  "rate",
   "date",
   "datetime",
+  "month",
   "bool",
   "enum",
   "mono",

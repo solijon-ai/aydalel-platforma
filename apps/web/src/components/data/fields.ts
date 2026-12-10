@@ -19,6 +19,8 @@ export type FieldKind =
   | "decimal"
   | "date"
   | "datetime"
+  /** Oy (qiymat — oyning birinchi kuni, YYYY-MM-01); interfeys tilidagi oy tanlagich */
+  | "month"
   | "bool"
   | "select"
   | "json"

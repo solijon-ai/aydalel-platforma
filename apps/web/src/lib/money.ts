@@ -44,7 +44,13 @@ export function formatNumber(
   return formatDec(d, digits, lang);
 }
 
-/** Pul summasi: "1 250,00 USD". Qiymat bo'lmasa "—". */
+/**
+ * Mayda birligi amalda ishlatilmaydigan valyutalar: kasr qismi nol bo'lsa ",00" yozilmaydi
+ * ("660 000 UZS"). Kasr bo'lsa — to'liq ko'rsatiladi (aniqlik yo'qolmaydi).
+ */
+const WHOLE_UNIT_CURRENCIES: ReadonlySet<string> = new Set(["UZS", "JPY", "KRW"]);
+
+/** Pul summasi: "1 250,00 USD", "660 000 UZS". Qiymat bo'lmasa "—". */
 export function formatMoney(
   value: string | number | null | undefined,
   currency: string | null | undefined,
@@ -52,8 +58,28 @@ export function formatMoney(
 ): string {
   const d = parseDec(value);
   if (!d) return "—";
-  const text = formatDec(d, 2, lang);
+  const whole =
+    Boolean(currency && WHOLE_UNIT_CURRENCIES.has(currency.toUpperCase())) &&
+    rescale(d, 2).units % 100n === 0n;
+  const text = formatDec(d, whole ? 0 : 2, lang);
   return currency ? `${text} ${currency}` : text;
+}
+
+/**
+ * Kurs yoki koeffitsiyent: ortiqcha nollarsiz, kamida 2 xona, ko'pi bilan `maxDigits`
+ * ("12650.000000" → "12 650,00", "237.340000" → "237,34", "0.0000790" → "0,000079").
+ */
+export function formatRate(
+  value: string | number | null | undefined,
+  lang: UiLang,
+  maxDigits = 6,
+): string {
+  const d = parseDec(value);
+  if (!d) return "—";
+  const fixed = toFixed(rescale(d, maxDigits), maxDigits);
+  const frac = fixed.split(".")[1] ?? "";
+  const digits = Math.max(2, frac.replace(/0+$/, "").length);
+  return formatDec(d, Math.min(digits, maxDigits), lang);
 }
 
 /** Ulush (0.1234) → "12,3%". */

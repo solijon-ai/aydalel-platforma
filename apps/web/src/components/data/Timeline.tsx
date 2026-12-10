@@ -13,6 +13,7 @@ import {
 import Link from "next/link";
 import type { TimelineEntry } from "@/api/types";
 import { useI18n } from "@/i18n/I18nProvider";
+import { formatMoney, type UiLang } from "@/lib/money";
 import { DateText } from "./display";
 
 const ICONS: Record<string, typeof Circle> = {
@@ -33,8 +34,16 @@ const LINKS: Record<string, (id: string) => string> = {
   conversation: (id) => `/inbox?conversation=${id}`,
 };
 
+/** Sarlavha faqat summadan iborat bo'lsa ("660000.00 UZS") — interfeys formatida. */
+const MONEY_TITLE = /^(-?\d+(?:\.\d+)?) ([A-Z]{3})$/;
+
+export function timelineTitle(title: string, lang: UiLang): string {
+  const m = MONEY_TITLE.exec(title);
+  return m ? formatMoney(m[1], m[2], lang) : title;
+}
+
 export function Timeline({ entries }: { entries: readonly TimelineEntry[] }) {
-  const { te } = useI18n();
+  const { te, lang } = useI18n();
   return (
     <ol className="relative flex flex-col gap-4 border-l pl-5">
       {entries.map((e, i) => {
@@ -48,10 +57,10 @@ export function Timeline({ entries }: { entries: readonly TimelineEntry[] }) {
             <div className="flex flex-wrap items-baseline gap-x-2 text-sm [overflow-wrap:anywhere]">
               {href ? (
                 <Link href={href} className="font-medium text-primary hover:underline">
-                  {e.title}
+                  {timelineTitle(e.title, lang)}
                 </Link>
               ) : (
-                <span className="font-medium">{e.title}</span>
+                <span className="font-medium">{timelineTitle(e.title, lang)}</span>
               )}
               <span className="text-xs text-muted-foreground">{te("timeline", e.kind)}</span>
             </div>

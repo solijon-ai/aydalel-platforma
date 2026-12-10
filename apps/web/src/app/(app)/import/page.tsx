@@ -5,7 +5,9 @@ import { Check, FileSpreadsheet, FlaskConical, Landmark, RotateCcw, Upload } fro
 import * as React from "react";
 import { request } from "@/api/client";
 import type { ImportJob } from "@/api/types";
+import { DateText, Money } from "@/components/data/display";
 import { EntityPicker } from "@/components/data/refs";
+import { DateInput } from "@/components/ui/date-input";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Input, Select } from "@/components/ui/input";
 import {
@@ -170,11 +172,13 @@ function BankMatches() {
         {(matches.data ?? []).map((m) => (
           <div key={m.payment_id} className="rounded-md border p-3">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <span className="font-medium tabular-nums">
-                {m.unallocated} {m.currency}
-              </span>
+              <Money
+                value={m.unallocated}
+                currency={m.currency}
+                className="font-medium tabular-nums"
+              />
               <span className="text-xs text-muted-foreground">
-                № {m.reference ?? "—"} · {m.received_at.slice(0, 10)}
+                № {m.reference ?? "—"} · <DateText value={m.received_at} />
               </span>
             </div>
             {m.note ? <p className="mt-1 text-xs text-muted-foreground">{m.note}</p> : null}
@@ -185,7 +189,8 @@ function BankMatches() {
                 {m.candidates.map((c) => (
                   <li key={c.id} className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-sm">
-                      {c.label} · <span className="tabular-nums">{c.outstanding}</span> {c.currency}{" "}
+                      {c.label} ·{" "}
+                      <Money value={c.outstanding} currency={c.currency} className="tabular-nums" />{" "}
                       {c.reasons.map((r) => (
                         <Badge key={r} tone="success" className="ml-1">
                           {tx(`import.reason.${r}`, undefined, r)}
@@ -509,12 +514,7 @@ export default function ImportPage() {
               ) : null}
               {usedEntity === "costs" ? (
                 <Field label={t("import.validFromDefault")} htmlFor="imp-from">
-                  <Input
-                    id="imp-from"
-                    type="date"
-                    value={validFrom}
-                    onChange={(e) => setValidFrom(e.target.value)}
-                  />
+                  <DateInput id="imp-from" value={validFrom} onChange={setValidFrom} />
                 </Field>
               ) : null}
               {usedEntity === "stock" ? (

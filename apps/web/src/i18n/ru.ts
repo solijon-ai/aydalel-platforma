@@ -1273,14 +1273,14 @@ export const ru: Messages = {
   "page.kpiTeam.legend":
     "В каждой ячейке: факт / план (% выполнения). Зелёный — план выполнен, красный — ниже 70%.",
   "page.kpiPlans.description": "Месячный план по компании, менеджеру или каналу.",
-  "page.kpiPlans.periodHint": "Любой день месяца — приводится к началу месяца",
+  "page.kpiPlans.periodHint": "Месяц, на который ставится план",
   "page.kpiPlans.memberHint": "Пусто — план всей компании",
   "page.kpiPlans.channelHint": "Необязательный код канала (например: instagram)",
   "page.kpiPlans.company": "Вся компания",
   "page.bonuses.description": "Бонусы по итогам месяца: расчёт → утверждение → выплата.",
   "page.bonuses.calculate": "Рассчитать за месяц",
   "page.bonuses.calculated": "Рассчитано бонусов: {count}",
-  "page.bonuses.periodHint": "Любой день месяца; утверждённые и выплаченные не меняются",
+  "page.bonuses.periodHint": "Утверждённые и выплаченные премии не пересчитываются",
   "page.bonuses.fixedPeriod": "Период только оклада",
   "page.bonuses.formula": "{percent}% от: {base}",
   "page.compensations.description":
@@ -1970,7 +1970,7 @@ export const ru: Messages = {
   "nav.reports": "Показатели",
   "page.reports.description": "За выбранный период: каналы и реклама, менеджеры, рынки.",
   "page.reports.markets": "Рынки",
-  "shell.navSearch": "Поиск по меню",
+  "shell.navSearch": "Поиск: раздел, клиент, сделка…",
   "shell.navNoResults": "Ничего не найдено",
   "login.forgotHint": "Забыли пароль? Обратитесь к администратору компании — он установит новый.",
   "deals.items.pickProductFirst": "Выберите товар — здесь появятся виды цен",
@@ -2407,6 +2407,59 @@ export const ru: Messages = {
   "dashboard.greeting": "Здравствуйте, {name}",
   "dashboard.subtitle": "{range} · коротко о том, что происходит в компании",
   // audit-E: shu guruhning yangi kalitlari shu qatordan keyin
+  "list.moreActions": "Другие действия",
+  "list.openCard": "Открыть карточку",
+  "list.emptyGoTo": "Перейти в «{section}»",
+  "list.deleteNamedText": "«{name}» будет удалено. Продолжить?",
+  "search.searching": "Поиск…",
+  "search.sections": "Разделы",
+  "calendar.monthsLong":
+    "Январь,Февраль,Март,Апрель,Май,Июнь,Июль,Август,Сентябрь,Октябрь,Ноябрь,Декабрь",
+  "calendar.monthsShort": "Янв,Фев,Мар,Апр,Май,Июн,Июл,Авг,Сен,Окт,Ноя,Дек",
+  "calendar.weekdaysShort": "Пн,Вт,Ср,Чт,Пт,Сб,Вс",
+  "calendar.monthYear": "{month} {year}",
+  "calendar.prevMonth": "Предыдущий месяц",
+  "calendar.nextMonth": "Следующий месяц",
+  "calendar.prevYear": "Предыдущий год",
+  "calendar.nextYear": "Следующий год",
+  "calendar.today": "Сегодня",
+  "calendar.pickMonth": "Выберите месяц",
+  "empty.quotes.title": "Коммерческих предложений пока нет",
+  "empty.quotes.hint":
+    "КП составляется в карточке сделки: добавьте товары в сделку и нажмите «КП». Все составленные предложения собираются здесь.",
+  "empty.reservations.title": "Резервов нет",
+  "empty.reservations.hint":
+    "Товар резервируется из карточки сделки. Зарезервированный остаток не сможет продать другой менеджер; активные резервы видны здесь.",
+  "empty.calls.title": "Звонков пока нет",
+  "empty.calls.hint":
+    "Звонки записываются автоматически после подключения телефонии и привязываются к карточке клиента. Подключите телефонию в разделе интеграций.",
+  "empty.visits.title": "Визитов пока нет",
+  "empty.visits.hint":
+    "Менеджер отмечает визит на объект в Telegram-приложении (геолокация, фото, результат) — он появится здесь.",
+  "empty.exportDocuments.title": "Экспортных документов нет",
+  "empty.exportDocuments.hint":
+    "Проформа, инвойс и упаковочный лист создаются в карточке экспортной отгрузки. Сначала создайте отгрузку.",
+  "empty.loyaltyPoints.title": "Баллы пока не начислены",
+  "empty.loyaltyPoints.hint":
+    "Баллы начисляются автоматически, когда клиент, приведённый мастером или партнёром по его коду, совершает покупку. Сначала добавьте партнёров и выдайте им коды.",
+  "empty.bonuses.title": "Бонусы ещё не рассчитаны",
+  "empty.bonuses.hint":
+    "Бонус рассчитывается по схеме оплаты сотрудника и результату месяца. Задайте схему, затем нажмите «Рассчитать за месяц».",
+  "empty.cashback.title": "Записей кешбэка нет",
+  "empty.cashback.hint":
+    "Кешбэк начисляется автоматически, когда выиграна сделка клиента, приведённого партнёром; выплаты партнёру тоже попадают в этот журнал.",
+  "empty.deals.title": "Сделок пока нет",
+  "empty.deals.hint":
+    "Сделка открывается автоматически при заявке (сайт, бот, Instagram), или менеджер создаёт её в воронке.",
+  "empty.priceHistory.title": "Изменений цен нет",
+  "empty.priceHistory.hint":
+    "Когда цена товара меняется, здесь сохраняется, кто, когда и на сколько её изменил.",
+  "empty.tenderAwards.title": "Архив победителей пуст",
+  "empty.tenderAwards.hint":
+    "Когда источники тендеров включены, сборщик подтягивает и итоги: кто и по какой цене выиграл. Включите источники в разделе источников тендеров.",
+  "empty.touchpoints.title": "Касаний пока нет",
+  "empty.touchpoints.hint":
+    "Касание записывается автоматически, когда посетитель приходит на сайт по ссылке с UTM-метками или из рекламы. Добавьте UTM-метки в рекламные ссылки.",
   "dashboard.subtitleLoading": "Загружаем данные…",
   "dashboard.attention": "Требует вашего внимания",
   "dashboard.pendingApprovals": "Запросы на согласование",
