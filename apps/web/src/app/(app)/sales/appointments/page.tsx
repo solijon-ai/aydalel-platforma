@@ -1,9 +1,44 @@
 "use client";
 
+import * as React from "react";
 import { CrudPage } from "@/components/data/CrudPage";
+import { PageHeader, Tabs } from "@/components/ui/misc";
+import { APPOINTMENT_FIELDS, AppointmentsCalendar } from "@/features/appointmentsCalendar";
+import { useI18n } from "@/i18n/I18nProvider";
 import { ENUMS } from "@/lib/enums";
 
+type View = "list" | "week" | "month";
+
 export default function AppointmentsPage() {
+  const { t } = useI18n();
+  const [view, setView] = React.useState<View>("list");
+  const switcher = (
+    <div className="mb-4">
+      <Tabs<View>
+        value={view}
+        onChange={setView}
+        items={[
+          { value: "list", label: t("appointments.view.list") },
+          { value: "week", label: t("appointments.view.week") },
+          { value: "month", label: t("appointments.view.month") },
+        ]}
+      />
+    </div>
+  );
+
+  if (view !== "list") {
+    return (
+      <div>
+        <PageHeader
+          title={t("nav.appointments")}
+          description={t("page.appointments.description")}
+        />
+        {switcher}
+        <AppointmentsCalendar view={view} onViewChange={setView} />
+      </div>
+    );
+  }
+
   return (
     <CrudPage
       resource="appointments"
@@ -37,28 +72,9 @@ export default function AppointmentsPage() {
         { key: "owner_id", kind: "member" },
         { key: "result" },
       ]}
-      fields={[
-        { name: "scheduled_at", kind: "datetime", required: true },
-        {
-          name: "kind",
-          kind: "select",
-          options: ENUMS.appointmentKind,
-          enumGroup: "appointmentKind",
-          default: "meeting",
-        },
-        {
-          name: "status",
-          kind: "select",
-          options: ENUMS.appointmentStatus,
-          enumGroup: "appointmentStatus",
-          default: "scheduled",
-          hint: "page.appointments.statusHint",
-        },
-        { name: "owner_id", kind: "member" },
-        { name: "deal_id", kind: "ref", ref: { resource: "deals" } },
-        { name: "contact_id", kind: "ref", ref: { resource: "contacts" } },
-        { name: "result", kind: "textarea" },
-      ]}
-    />
+      fields={APPOINTMENT_FIELDS}
+    >
+      {switcher}
+    </CrudPage>
   );
 }

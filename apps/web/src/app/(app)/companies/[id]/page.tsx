@@ -34,7 +34,7 @@ import {
 import { EmptyState, ErrorState, Spinner } from "@/components/ui/states";
 import { useToast } from "@/components/ui/toast";
 import { CF_PREFIX, collectCustom, spreadCustom } from "@/features/customFields";
-import { DuplicateLink, useCompanyFields } from "@/features/crm";
+import { DuplicateLink, normalizePlaceFields, useCompanyFields } from "@/features/crm";
 import { DealCreateDialog } from "@/features/deals";
 import { DetailHero, HERO_GHOST_BUTTON, HERO_SOLID_BUTTON, HeroStat } from "@/features/detailHero";
 import { LoadMoreRow } from "@/components/data/ListState";
@@ -278,7 +278,9 @@ export default function CompanyDetailPage() {
           mode="patch"
           renderErrorExtra={(error) => <DuplicateLink error={error} base="/companies" />}
           onSubmit={async (body) => {
-            const prepared = collectCustom(body, "custom_fields", c.custom_fields);
+            const prepared = normalizePlaceFields(
+              collectCustom(body, "custom_fields", c.custom_fields),
+            );
             if (Object.keys(prepared).length)
               await updateResource("companies", id, prepared as S["CompanyInPatch"]);
             await qc.invalidateQueries({ queryKey: ["companies"] });

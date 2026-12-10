@@ -352,6 +352,21 @@ seed:
           priority: high
           assignee: owner
           due_in_minutes: 5
+    # Menejer topilmasa (lead_roles rolida hech kim yo'q) — so'rov mas'ulsiz qolmasin: bir marta
+    # rahbarga xabar. Menejer paydo bo'lishi bilan worker uni avtomatik taqsimlaydi.
+    - code: new_lead_unassigned
+      name: Yangi so'rov mas'ulsiz — rahbarga xabar
+      trigger: deal.created
+      conditions:
+        - { field: owner_id, op: empty }
+      actions:
+        - type: notify
+          to: "role:sales_head"
+          fallback: role:owner
+          kind: sales.lead_unassigned
+          title_key: notify.lead_unassigned
+          params: { title: "{title}" }
+          link: "/deals/{id}"
     - code: won_referral
       name: Shartnomadan keyin tavsiya so'rash
       trigger: deal.won

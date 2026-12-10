@@ -202,6 +202,26 @@ export function FieldInput({
         );
       }
       return <Input {...common} value={text} onChange={(e) => onChange(e.target.value)} />;
+    case "text":
+      if (field.suggestions?.length) {
+        return (
+          <>
+            <Input
+              {...common}
+              list={`${id}-suggestions`}
+              autoComplete="off"
+              value={text}
+              onChange={(e) => onChange(e.target.value)}
+            />
+            <datalist id={`${id}-suggestions`}>
+              {field.suggestions.map((s) => (
+                <option key={s} value={s} />
+              ))}
+            </datalist>
+          </>
+        );
+      }
+      return <Input {...common} value={text} onChange={(e) => onChange(e.target.value)} />;
     default:
       return (
         <Input

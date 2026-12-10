@@ -3,6 +3,8 @@
 import { useQuery } from "@tanstack/react-query";
 import {
   CalendarClock,
+  ChevronLeft,
+  ChevronRight,
   GripVertical,
   List,
   Plus,
@@ -25,13 +27,23 @@ import { Select } from "@/components/ui/input";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge, PageHeader } from "@/components/ui/misc";
 import { ErrorState, LoadMore, Spinner } from "@/components/ui/states";
-import { DealCreateDialog, useStageMove } from "@/features/deals";
+import { DealAmount, DealCreateDialog, useStageMove } from "@/features/deals";
 import { sumStrings } from "@/lib/decimal";
 import { formatMoney } from "@/lib/money";
 import { useI18n } from "@/i18n/I18nProvider";
 import { cn, localized } from "@/lib/utils";
 
 type KanbanStage = S["KanbanStage"];
+type NextStepInfo = { next_step?: string | null; next_step_at?: string | null };
+
+function parseNextStep(raw: string): NextStepInfo | undefined {
+  try {
+    const value: unknown = JSON.parse(raw);
+    return value && typeof value === "object" ? (value as NextStepInfo) : undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 /** Ochiq bosqichlar navbat bilan shu ranglarda; yutildi — yashil, yo'qotildi — qizil. */
 const OPEN_TONES = [
@@ -70,6 +82,11 @@ function DealCard({
       onDragStart={(e) => {
         e.dataTransfer.setData("text/deal-id", deal.id);
         e.dataTransfer.setData("text/deal-stage", deal.stage_id ?? "");
+        // Keyingi qadam bormi — tashlangan ustunda tekshiriladi (yo'q bo'lsa so'raladi)
+        e.dataTransfer.setData(
+          "text/deal-next-step",
+          JSON.stringify({ next_step: deal.next_step ?? null, next_step_at: deal.next_step_at }),
+        );
         e.dataTransfer.effectAllowed = "move";
       }}
       style={{ borderLeftColor: `var(${tone})` }}
@@ -94,7 +111,7 @@ function DealCard({
         ) : null}
       </div>
       <p className="mt-2 font-display text-lg font-bold tabular-nums leading-none">
-        <Money value={deal.amount} currency={deal.currency} />
+        <DealAmount value={deal.amount} currency={deal.currency} emptyClassName="text-xs" />
       </p>
       {deal.approval_status === "pending" ? (
         <Badge tone="warning" className="mt-2">
@@ -165,7 +182,7 @@ function StageColumn({
   stage: KanbanStage;
   stages: readonly KanbanStage[];
   canMove: boolean;
-  onMove: (dealId: string, stage: KanbanStage) => void;
+  onMove: (dealId: string, stage: KanbanStage, deal?: NextStepInfo) => void;
   movingId: string | null;
   tone: string;
   /** Bu bosqich summasining voronkadagi ulushi (0..1) */
@@ -189,14 +206,17 @@ function StageColumn({
         setOver(false);
         const id = e.dataTransfer.getData("text/deal-id");
         // Karta o'z ustuniga tashlansa — hech narsa o'zgarmaydi
-        if (id && e.dataTransfer.getData("text/deal-stage") !== stage.id) onMove(id, stage);
+        if (id && e.dataTransfer.getData("text/deal-stage") !== stage.id) {
+          onMove(id, stage, parseNextStep(e.dataTransfer.getData("text/deal-next-step")));
+        }
       }}
       style={{
         animationDelay: `${index * 60}ms`,
-        background: `color-mix(in oklch, var(${tone}) 5%, var(--color-muted))`,
         ...(over ? { boxShadow: `0 0 0 2px var(${tone})` } : {}),
       }}
-      className="flex w-76 shrink-0 animate-fade-up flex-col overflow-hidden rounded-2xl border transition-shadow"
+      // Hamma ustun bir xil fonda (bosqich rangi — faqat yuqoridagi chiziq va nuqtada); ekranga
+      // sig'sa kengayadi, sig'masa 15rem gacha torayib gorizontal aylantiriladi.
+      className="flex min-w-60 max-w-80 flex-1 basis-60 animate-fade-up flex-col overflow-hidden rounded-2xl border bg-muted/50 transition-shadow"
     >
       <span aria-hidden className="h-1 w-full" style={{ background: `var(${tone})` }} />
       <header className="flex flex-col gap-2 px-3.5 pb-3 pt-3">
@@ -245,13 +265,85 @@ function StageColumn({
               canMove={canMove}
               busy={movingId === deal.id}
               tone={tone}
-              onMove={(s) => onMove(deal.id, s)}
+              onMove={(s) => onMove(deal.id, s, deal)}
             />
           ))
         )}
         <LoadMore {...list} />
       </div>
     </section>
+  );
+}
+
+/**
+ * Ustunlar ekranga sig'masa: chetlarda soyali "davomi bor" belgisi va o'ng/chap tugmalar —
+ * gorizontal aylantirish ko'rinmay qolmasin (sichqoncha g'ildiragi bilan ham ishlaydi).
+ */
+function ScrollBoard({ children }: { children: React.ReactNode }) {
+  const { t } = useI18n();
+  const ref = React.useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = React.useState({ left: false, right: false });
+  const update = React.useCallback(() => {
+    const el = ref.current;
+    if (!el) return;
+    setEdges({
+      left: el.scrollLeft > 4,
+      right: el.scrollLeft + el.clientWidth < el.scrollWidth - 4,
+    });
+  }, []);
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    for (const child of Array.from(el.children)) observer.observe(child);
+    return () => observer.disconnect();
+  }, [update, children]);
+  const scrollBy = (dir: -1 | 1) => {
+    const el = ref.current;
+    if (el) el.scrollBy({ left: dir * Math.max(240, el.clientWidth * 0.7), behavior: "smooth" });
+  };
+  const arrow =
+    "absolute top-24 z-10 grid size-10 place-items-center rounded-full border bg-card text-foreground shadow-lg transition hover:bg-muted";
+  return (
+    <div className="relative -mx-3 sm:-mx-6">
+      <div ref={ref} onScroll={update} className="flex gap-3 overflow-x-auto px-3 pb-4 sm:px-6">
+        {children}
+      </div>
+      {edges.left ? (
+        <>
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-y-0 left-0 w-12 bg-gradient-to-r from-background to-transparent"
+          />
+          <button
+            type="button"
+            className={cn(arrow, "left-1")}
+            aria-label={t("deals.scrollLeft")}
+            onClick={() => scrollBy(-1)}
+          >
+            <ChevronLeft className="size-5" />
+          </button>
+        </>
+      ) : null}
+      {edges.right ? (
+        <>
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-background to-transparent"
+          />
+          <button
+            type="button"
+            className={cn(arrow, "right-1")}
+            aria-label={t("deals.scrollRight")}
+            onClick={() => scrollBy(1)}
+          >
+            <ChevronRight className="size-5" />
+          </button>
+        </>
+      ) : null}
+    </div>
   );
 }
 
@@ -405,7 +497,7 @@ export default function DealsKanbanPage() {
               delay={180}
             />
           </div>
-          <div className="relative -mx-3 flex gap-4 overflow-x-auto px-3 pb-4 sm:-mx-6 sm:px-6">
+          <ScrollBoard>
             {stages.map((stage, i) => (
               <StageColumn
                 key={stage.id}
@@ -416,10 +508,10 @@ export default function DealsKanbanPage() {
                 tone={tones[i] ?? "--color-brand"}
                 share={num(stage.amount) / maxAmount}
                 index={i}
-                onMove={(dealId, s) => void move(dealId, s)}
+                onMove={(dealId, s, deal) => void move(dealId, s, null, deal)}
               />
             ))}
-          </div>
+          </ScrollBoard>
         </>
       )}
       {dialogs}

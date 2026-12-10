@@ -8,7 +8,7 @@ import { useAuth } from "@/auth/AuthProvider";
 import { CrudPage } from "@/components/data/CrudPage";
 import { Button } from "@/components/ui/button";
 import { Money } from "@/components/data/display";
-import { DealCreateDialog } from "@/features/deals";
+import { DealAmount, DealCreateDialog } from "@/features/deals";
 import { useI18n } from "@/i18n/I18nProvider";
 import { ENUMS } from "@/lib/enums";
 
@@ -64,7 +64,12 @@ export default function DealsListPage() {
           { key: "contact_id", kind: "ref", ref: "contacts" },
           // Qisqa sarlavha: egasida foyda ustuni qo'shilganda jadval ekranga sig'ishi uchun
           { key: "owner_id", kind: "member", label: "field.assignee_id" },
-          { key: "amount", kind: "money", currencyKey: "currency" },
+          {
+            key: "amount",
+            kind: "money",
+            currencyKey: "currency",
+            render: (row) => <DealAmount value={row.amount} currency={row.currency} />,
+          },
           { key: "paid_amount", kind: "money", currencyKey: "currency" },
           {
             key: "profit_amount",

@@ -21,6 +21,23 @@ from platform_core.schemas.crm import CompanyIn, ContactIn, IdentityIn, Timeline
 from platform_core.services import audit, outbox, settings
 
 
+def capitalize_name(value: str) -> str:
+    """Ism bosh harf bilan: "mirzodbek aliyev" → "Mirzodbek Aliyev", "o'g'li" → "O'g'li".
+
+    Hammasi kichik harf bilan yozilgan bo'lsa — har so'z (va chiziqcha bilan ajratilgan qism) ning
+    birinchi harfi katta qilinadi. Katta harf ataylab ishlatilgan bo'lsa ("Alisher aka", "McDonald")
+    — faqat birinchi harf. Qolgan harflar o'zgarmaydi; "@user" va raqamlar tegilmaydi.
+    """
+
+    def part(word: str) -> str:
+        return word[:1].upper() + word[1:] if word[:1].islower() else word
+
+    text = " ".join(value.split())
+    if any(ch.isupper() for ch in text):
+        return part(text)
+    return " ".join("-".join(part(p) for p in word.split("-")) for word in text.split(" "))
+
+
 async def _country_code(session: AsyncSession, tenant_id: UUID) -> str:
     return str(await settings.get_value(session, tenant_id, "phone_country_code"))
 
@@ -42,6 +59,8 @@ async def find_by_phone(
 async def _normalize_contact(
     session: AsyncSession, principal: Principal, data: dict[str, Any], existing: Contact | None
 ) -> dict[str, Any]:
+    if data.get("full_name"):
+        data["full_name"] = capitalize_name(data["full_name"]) or data["full_name"]
     code = await _country_code(session, principal.tenant_id)
     for key in ("phone", "phone2"):
         if data.get(key) is not None:
@@ -193,7 +212,12 @@ async def resolve_contact(
     if contact is None:
         contact = Contact(
             tenant_id=tenant_id,
-            full_name=(full_name or normalized or external_id or "—")[:300],
+            full_name=(
+                (capitalize_name(full_name) if full_name else None)
+                or normalized
+                or external_id
+                or "—"
+            )[:300],
             phone=normalized,
             email=email.lower() if email else None,
             owner_id=owner_id,
@@ -221,7 +245,7 @@ async def resolve_contact(
         if normalized and not contact.phone:
             contact.phone = normalized
         if full_name and contact.full_name in {contact.phone, external_id, "—"}:
-            contact.full_name = full_name[:300]
+            contact.full_name = (capitalize_name(full_name) or full_name)[:300]
     if channel and external_id:
         exists = await session.scalar(
             select(ContactIdentity.id).where(

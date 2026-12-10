@@ -346,11 +346,21 @@ async def move_stage(
     stage_id: UUID,
     lost_reason_id: UUID | None = None,
     lost_note: str | None = None,
+    enforce_next_step: bool = False,
 ) -> Deal:
+    """`enforce_next_step` — xodim qo'lda o'tkazganda (API): tenant sozlamasi
+    `next_step_required` yoqilgan bo'lsa, ochiq bosqichga faqat kelajakdagi keyingi qadam bilan."""
     deal = await load_deal(session, principal, deal_id, manage=True)
     stage = await get_stage(session, principal.tenant_id, stage_id)
     if stage.id == deal.stage_id:
         return deal
+    if (
+        enforce_next_step
+        and stage.kind == "open"
+        and (deal.next_step_at is None or deal.next_step_at <= datetime.now(UTC))
+        and await settings.get_value(session, principal.tenant_id, "next_step_required")
+    ):
+        raise ValidationFailed("deals.next_step_required")
     if stage.kind == "lost":
         if lost_reason_id is None:
             raise ValidationFailed("deals.lost_reason_required")

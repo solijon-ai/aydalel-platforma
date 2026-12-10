@@ -43,25 +43,19 @@ import {
   QuotesCard,
   ReservationsCard,
 } from "@/features/dealSections";
-import { useDealFields, useStageMove, useStages } from "@/features/deals";
+import {
+  DealAmount,
+  NEXT_STEP_FIELDS,
+  useDealFields,
+  useStageMove,
+  useStages,
+} from "@/features/deals";
+import { DealMethodCard, DealWarnings } from "@/features/dealMethod";
 import { HeroStat } from "@/features/detailHero";
 import { useI18n } from "@/i18n/I18nProvider";
-import { ENUMS } from "@/lib/enums";
 import { formatRatio } from "@/lib/money";
 import { cn, localized } from "@/lib/utils";
 import { ContactKindName } from "@/features/contactKinds";
-
-const NEXT_STEP_FIELDS: readonly FormField[] = [
-  { name: "title", kind: "text", required: true, wide: true },
-  { name: "due_at", kind: "datetime", required: true },
-  {
-    name: "kind",
-    kind: "select",
-    options: ENUMS.nextStepKind,
-    enumGroup: "nextStepKind",
-    default: "follow_up",
-  },
-];
 
 const RETHINK_FIELDS: readonly FormField[] = [
   { name: "days", kind: "int", hint: "deals.rethinkHint" },
@@ -96,6 +90,13 @@ export default function DealDetailPage() {
   return (
     <div className="flex flex-col gap-4">
       <BackLink href="/deals" label={t("nav.deals")} />
+
+      <DealWarnings
+        deal={d}
+        canManage={canManage}
+        onAssign={() => setEditing(true)}
+        onNextStep={() => setNextStep(true)}
+      />
 
       <section className="relative animate-fade-up overflow-hidden rounded-3xl bg-gradient-to-br from-[var(--color-ink-2)] via-[var(--color-ink)] to-[var(--color-ink-deep)] p-6 text-white shadow-xl sm:p-8">
         <div
@@ -198,7 +199,11 @@ export default function DealDetailPage() {
 
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <HeroStat icon={Wallet} label={t("field.amount")} accent="var(--color-brand-soft)">
-              <Money value={d.amount} currency={d.currency} />
+              <DealAmount
+                value={d.amount}
+                currency={d.currency}
+                emptyClassName="text-base text-white/70"
+              />
             </HeroStat>
             <HeroStat
               icon={CircleDollarSign}
@@ -263,7 +268,7 @@ export default function DealDetailPage() {
                       type="button"
                       disabled={!canManage || current || moving === d.id}
                       aria-current={current ? "step" : undefined}
-                      onClick={() => void move(d.id, s, d.stage_id)}
+                      onClick={() => void move(d.id, s, d.stage_id, d)}
                       className={cn(
                         "flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition-all disabled:cursor-default",
                         current &&
@@ -336,7 +341,7 @@ export default function DealDetailPage() {
                   {
                     label: t("field.amount"),
                     value: (
-                      <Money
+                      <DealAmount
                         value={d.amount}
                         currency={d.currency}
                         className="font-display text-base font-bold"
@@ -378,6 +383,7 @@ export default function DealDetailPage() {
               />
             </CardContent>
           </Card>
+          <DealMethodCard deal={d} canManage={canManage} />
           <Card>
             <CardHeader>
               <CardTitle>{t("common.details")}</CardTitle>

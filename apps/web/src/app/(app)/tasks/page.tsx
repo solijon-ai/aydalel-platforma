@@ -1,10 +1,10 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { AlarmClock, CalendarCheck, CheckCircle2, ListTodo } from "lucide-react";
+import { AlarmClock, CalendarCheck, CheckCircle2, ListTodo, Plus } from "lucide-react";
 import * as React from "react";
-import { api, unwrap } from "@/api/client";
-import type { ListParams } from "@/api/types";
+import { api, createResource, unwrap } from "@/api/client";
+import type { ListParams, S } from "@/api/types";
 import { useAuth } from "@/auth/AuthProvider";
 import { CrudPage } from "@/components/data/CrudPage";
 import { DateText } from "@/components/data/display";
@@ -27,8 +27,11 @@ export default function TasksPage() {
   const { me, can } = useAuth();
   const toast = useToast();
   const qc = useQueryClient();
-  const [tab, setTab] = React.useState<Tab>("today");
+  // Tanlanmagan bo'lsa: bugungi vazifalar bor — "Bugun", yo'q — "Barcha ochiq" (bo'sh ro'yxat
+  // ochilib, ochiq vazifalar boshqa tabda ko'rinmay qolmasin).
+  const [picked, setTab] = React.useState<Tab | null>(null);
   const [completing, setCompleting] = React.useState<string | null>(null);
+  const [creating, setCreating] = React.useState(false);
   // Vaqt chegaralari har 5 daqiqada yangilanadi (so'rov kaliti orada barqaror turadi);
   // kun oxiri — tenant vaqt zonasida.
   const [clock, setClock] = React.useState(() => ({
@@ -53,7 +56,6 @@ export default function TasksPage() {
       done: { status: "done" },
     };
   }, [me, now, endOfDay]);
-  const params = byTab[tab];
   const ready = Boolean(me);
   const counts = {
     today: useCount("tasks", byTab.today, ready),
@@ -61,6 +63,9 @@ export default function TasksPage() {
     open: useCount("tasks", byTab.open, ready),
     done: useCount("tasks", byTab.done, ready),
   };
+  const tab: Tab = picked ?? (counts.today === 0 && (counts.open ?? 0) > 0 ? "open" : "today");
+  const params = byTab[tab];
+  const canManage = can("tasks.manage");
 
   const fields: FormField[] = [
     { name: "title", kind: "text", required: true, wide: true },
@@ -98,7 +103,16 @@ export default function TasksPage() {
         defaultParams={params}
         emptyTitle={t(`tasks.empty.${tab}`)}
         emptyHint={t(`tasks.emptyHint.${tab}`)}
-        createDefaults={{ assignee_id: me?.membership_id, kind: "todo", priority: "normal" }}
+        // Bitta "Yangi vazifa" tugmasi sarlavhada (bo'sh ro'yxatdagi ikkinchi tugma takrorlanmasin)
+        canCreate={false}
+        headerActions={
+          canManage ? (
+            <Button onClick={() => setCreating(true)}>
+              <Plus />
+              {t("tasks.new")}
+            </Button>
+          ) : null
+        }
         filters={[
           { name: "kind", kind: "select", options: ENUMS.taskKind, enumGroup: "taskKind" },
           { name: "priority", kind: "select", options: ENUMS.priority, enumGroup: "priority" },
@@ -143,7 +157,7 @@ export default function TasksPage() {
         ]}
         fields={fields}
         extraActions={(row) =>
-          row.status === "open" && can("tasks.manage") ? (
+          row.status === "open" && canManage ? (
             <Button
               variant="ghost"
               size="icon"
@@ -195,6 +209,21 @@ export default function TasksPage() {
           ]}
         />
       </CrudPage>
+      <FormDialog
+        open={creating}
+        onOpenChange={setCreating}
+        title={t("tasks.new")}
+        wide
+        fields={fields}
+        source={{ assignee_id: me?.membership_id, kind: "todo", priority: "normal" }}
+        mode="create"
+        onSubmit={async (body) => {
+          await createResource("tasks", body as S["TaskIn"]);
+          await qc.invalidateQueries({ queryKey: ["tasks"] });
+          toast.success(t("common.created"));
+          setCreating(false);
+        }}
+      />
       <FormDialog
         open={Boolean(completing)}
         onOpenChange={(v) => !v && setCompleting(null)}

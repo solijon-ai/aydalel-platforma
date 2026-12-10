@@ -4,7 +4,7 @@ import { CrudPage } from "@/components/data/CrudPage";
 import { Avatar } from "@/components/ui/avatar";
 import { collectCustom, spreadCustom } from "@/features/customFields";
 import { ContactKindName, useContactKinds } from "@/features/contactKinds";
-import { DuplicateLink, useContactFields } from "@/features/crm";
+import { DuplicateLink, normalizePlaceFields, useContactFields } from "@/features/crm";
 import { ENUMS } from "@/lib/enums";
 
 export default function ContactsPage() {
@@ -61,7 +61,9 @@ export default function ContactsPage() {
       rowHref={(row) => `/contacts/${row.id}`}
       fields={fields}
       toFormSource={(row) => spreadCustom(row, "custom_fields") ?? row}
-      prepare={(body, _mode, source) => collectCustom(body, "custom_fields", source?.custom_fields)}
+      prepare={(body, _mode, source) =>
+        normalizePlaceFields(collectCustom(body, "custom_fields", source?.custom_fields))
+      }
       renderErrorExtra={(error) => <DuplicateLink error={error} base="/contacts" />}
     />
   );

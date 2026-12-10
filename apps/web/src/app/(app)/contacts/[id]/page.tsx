@@ -42,8 +42,8 @@ import {
 import { EmptyState, ErrorState, Spinner } from "@/components/ui/states";
 import { useToast } from "@/components/ui/toast";
 import { collectCustom, CF_PREFIX, spreadCustom } from "@/features/customFields";
-import { DuplicateLink, useContactFields } from "@/features/crm";
-import { DealCreateDialog } from "@/features/deals";
+import { DuplicateLink, normalizePlaceFields, useContactFields } from "@/features/crm";
+import { DealAmount, DealCreateDialog } from "@/features/deals";
 import { DetailHero, HERO_GHOST_BUTTON, HERO_SOLID_BUTTON, HeroStat } from "@/features/detailHero";
 import { cn } from "@/lib/utils";
 import { LoadMoreRow } from "@/components/data/ListState";
@@ -464,7 +464,12 @@ export default function ContactDetailPage() {
                   columns={[
                     { key: "title" },
                     { key: "stage_id", kind: "ref", ref: "pipeline-stages" },
-                    { key: "amount", kind: "money", currencyKey: "currency" },
+                    {
+                      key: "amount",
+                      kind: "money",
+                      currencyKey: "currency",
+                      render: (r) => <DealAmount value={r.amount} currency={r.currency} />,
+                    },
                     { key: "paid_amount", kind: "money", currencyKey: "currency" },
                     { key: "created_at", kind: "date" },
                   ]}
@@ -503,7 +508,9 @@ export default function ContactDetailPage() {
           mode="patch"
           renderErrorExtra={(error) => <DuplicateLink error={error} base="/contacts" />}
           onSubmit={async (body) => {
-            const prepared = collectCustom(body, "custom_fields", c.custom_fields);
+            const prepared = normalizePlaceFields(
+              collectCustom(body, "custom_fields", c.custom_fields),
+            );
             if (Object.keys(prepared).length)
               await updateResource("contacts", id, prepared as S["ContactInPatch"]);
             await qc.invalidateQueries({ queryKey: ["contacts"] });

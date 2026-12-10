@@ -6,17 +6,59 @@ import { api, createResource, unwrap } from "@/api/client";
 import { isApiError } from "@/api/http";
 import { useResourceAll } from "@/api/hooks";
 import type { S } from "@/api/types";
+import { Money } from "@/components/data/display";
 import type { FormField } from "@/components/data/fields";
 import { ConfirmDialog, FormDialog } from "@/components/data/Form";
 import { useErrorMessage } from "@/components/ui/states";
 import { useToast } from "@/components/ui/toast";
 import { useI18n } from "@/i18n/I18nProvider";
 import { ENUMS } from "@/lib/enums";
+import { cn } from "@/lib/utils";
 import { useContactKinds } from "./contactKinds";
 import { collectCustom, customFormFields, useCustomFieldDefs } from "./customFields";
+import { nextStepState } from "./dealMethod";
 
 /** Bitimni yutilgan deb belgilashda qarz bo'yicha bloklovchi xatolar → tasdiq so'rash mumkin. */
 export const CREDIT_ERRORS = ["credit.overdue", "credit.limit_exceeded", "credit.blocked"];
+
+/** Keyingi qadam: nima va qachon (7.17 — "o'ylab ko'raman" o'rniga aniq sana). */
+export const NEXT_STEP_FIELDS: readonly FormField[] = [
+  { name: "title", kind: "text", required: true, wide: true, hint: "deals.nextStepTitleHint" },
+  { name: "due_at", kind: "datetime", required: true },
+  {
+    name: "kind",
+    kind: "select",
+    options: ENUMS.nextStepKind,
+    enumGroup: "nextStepKind",
+    default: "follow_up",
+  },
+];
+
+/**
+ * Bitim summasi. Pozitsiya qo'shilmagan (summa 0) bitimda "0,00 USD" o'rniga "Summa kiritilmagan" —
+ * nol summani haqiqiy summa deb o'qib qolmaslik uchun.
+ */
+export function DealAmount({
+  value,
+  currency,
+  className,
+  emptyClassName,
+}: {
+  value: string | number | null | undefined;
+  currency?: string | null;
+  className?: string;
+  emptyClassName?: string;
+}) {
+  const { t } = useI18n();
+  if (!Number(value ?? 0)) {
+    return (
+      <span className={cn("text-sm font-normal italic text-muted-foreground", emptyClassName)}>
+        {t("deals.noAmount")}
+      </span>
+    );
+  }
+  return <Money value={value} currency={currency} className={className} />;
+}
 
 export function useDealFields(options: { withStage?: boolean } = {}): FormField[] {
   const { lang } = useI18n();
@@ -102,6 +144,8 @@ export function useStageMove(onMoved?: () => void) {
   const [credit, setCredit] = React.useState<{ dealId: string; message: string } | null>(null);
   const [moving, setMoving] = React.useState<string | null>(null);
   const [won, setWon] = React.useState<{ dealId: string; stageId: string } | null>(null);
+  // Ochiq bosqichga o'tkazishdan oldin keyingi qadam (sana bilan) so'raladi
+  const [step, setStep] = React.useState<{ dealId: string; stageId: string } | null>(null);
 
   const done = React.useCallback(async () => {
     await qc.invalidateQueries({ queryKey: ["deals"] });
@@ -133,6 +177,8 @@ export function useStageMove(onMoved?: () => void) {
       } catch (err) {
         if (isApiError(err) && CREDIT_ERRORS.includes(err.code)) {
           setCredit({ dealId, message: errorMessage(err) });
+        } else if (isApiError(err) && err.code === "deals.next_step_required") {
+          setStep({ dealId, stageId });
         } else if (isApiError(err) && err.code === "deals.approval_pending") {
           toast.info(errorMessage(err));
         } else {
@@ -148,16 +194,20 @@ export function useStageMove(onMoved?: () => void) {
   /**
    * `fromStageId` — bitimning hozirgi bosqichi: o'sha bosqichning o'ziga tashlansa so'rov ketmaydi.
    * "Yo'qotildi" — sabab so'raladi; "yutildi" — tasdiq (bitim yopiladi, hisobotlarga tushadi).
+   * `deal` berilsa va unda kelajakdagi keyingi qadam bo'lmasa — ochiq bosqichga o'tkazishdan oldin
+   * keyingi qadam so'raladi (sotuv metodikasi: har bitimda aniq sanali keyingi qadam).
    */
   const move = React.useCallback(
     async (
       dealId: string,
       stage: { id: string; kind?: string | null },
       fromStageId?: string | null,
+      deal?: { next_step?: string | null; next_step_at?: string | null },
     ) => {
       if (fromStageId && fromStageId === stage.id) return;
       if (stage.kind === "lost") setLost({ dealId, stageId: stage.id });
       else if (stage.kind === "won") setWon({ dealId, stageId: stage.id });
+      else if (deal && nextStepState(deal) !== "ok") setStep({ dealId, stageId: stage.id });
       else await submit(dealId, stage.id);
     },
     [submit],
@@ -175,6 +225,27 @@ export function useStageMove(onMoved?: () => void) {
           const target = won;
           setWon(null);
           if (target) await submit(target.dealId, target.stageId);
+        }}
+      />
+      <FormDialog
+        open={Boolean(step)}
+        onOpenChange={(v) => !v && setStep(null)}
+        title={t("deals.nextStepRequired")}
+        fields={NEXT_STEP_FIELDS}
+        mode="create"
+        submitLabel={t("deals.nextStepAndMove")}
+        onSubmit={async (body) => {
+          if (!step) return;
+          await unwrap(
+            api.POST("/api/v1/deals/{deal_id}/next-step", {
+              params: { path: { deal_id: step.dealId } },
+              body: body as S["NextStepIn"],
+            }),
+          );
+          const target = step;
+          setStep(null);
+          await qc.invalidateQueries({ queryKey: ["tasks"] });
+          await submit(target.dealId, target.stageId);
         }}
       />
       <FormDialog

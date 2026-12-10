@@ -3,7 +3,7 @@
 import { CrudPage } from "@/components/data/CrudPage";
 import { collectCustom, spreadCustom } from "@/features/customFields";
 import { ContactKindName } from "@/features/contactKinds";
-import { DuplicateLink, useCompanyFields } from "@/features/crm";
+import { DuplicateLink, normalizePlaceFields, useCompanyFields } from "@/features/crm";
 
 export default function CompaniesPage() {
   const fields = useCompanyFields();
@@ -52,7 +52,9 @@ export default function CompaniesPage() {
       rowHref={(row) => `/companies/${row.id}`}
       fields={fields}
       toFormSource={(row) => spreadCustom(row, "custom_fields") ?? row}
-      prepare={(body, _mode, source) => collectCustom(body, "custom_fields", source?.custom_fields)}
+      prepare={(body, _mode, source) =>
+        normalizePlaceFields(collectCustom(body, "custom_fields", source?.custom_fields))
+      }
       renderErrorExtra={(error) => <DuplicateLink error={error} base="/companies" />}
     />
   );

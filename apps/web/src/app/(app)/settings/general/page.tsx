@@ -76,7 +76,14 @@ const SECTIONS: Section[] = [
   {
     id: "team",
     icon: Users,
-    keys: ["lead_roles", "smart_assignment", "kpi_alert_day", "bonus_scheme"],
+    keys: [
+      "lead_roles",
+      "smart_assignment",
+      "auto_assign_unowned_days",
+      "next_step_required",
+      "kpi_alert_day",
+      "bonus_scheme",
+    ],
   },
   {
     id: "reports",
