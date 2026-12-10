@@ -15,8 +15,7 @@ import { LOADER_EVENT, loaderActive } from "@/lib/loader";
  *  - `[data-lines]` — sarlavha qatorlari niqob ostidan ko'tarilib chiqadi;
  *  - `[data-hero-title]` / `[data-hero-item]` — sahifa ochilganda hero harfma-harf paydo bo'ladi;
  *  - `[data-band-row]` — kinetik lenta: qatorlar scroll bilan qarama-qarshi suriladi;
- *  - `[data-parallax="N"]` — rasm o'z ramkasi ichida ±N% suzadi;
- *  - `[data-wordmark]` — footer'dagi katta nom harfma-harf ko'tariladi.
+ *  - `[data-parallax="N"]` — rasm o'z ramkasi ichida ±N% suzadi.
  * Hammasi faqat JS ishlaganda qo'llanadi (JS'siz sahifa to'liq o'qiladi), `prefers-reduced-motion`
  * da umuman o'chadi. Sahifa almashganda effektlar qaytariladi va qayta quriladi.
  */
@@ -198,16 +197,6 @@ export function Motion() {
             ease: EASE,
             stagger: 0.09,
             scrollTrigger: { trigger: el, start: "top 88%", once: true },
-          });
-        });
-        // Footer'dagi katta nom
-        gsap.utils.toArray<HTMLElement>("[data-wordmark]").forEach((el) => {
-          reveal(el, "lines,chars", {
-            yPercent: 105,
-            duration: 1.3,
-            ease: EASE,
-            stagger: 0.04,
-            scrollTrigger: { trigger: el, start: "top 95%", once: true },
           });
         });
       });

@@ -387,8 +387,7 @@ html.lenis body {
 
 /* SplitText qator niqoblari: pastga tushuvchi harflar (g, y, q) kesilmasin */
 [data-lines] > div,
-[data-hero-title] > div,
-[data-wordmark] > div {
+[data-hero-title] > div {
   padding-bottom: 0.1em;
   margin-bottom: -0.1em;
 }
