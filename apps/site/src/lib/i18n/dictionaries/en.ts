@@ -36,6 +36,10 @@ const en: Dictionary = {
     subtitle: "One granite block — from our quarry to your project. Every step in our own hands.",
     band: ["Granite tiles", "Paving stones", "Curbs", "Strips", "Steps", "Facades"],
     stage: "Stage",
+    myHome: "My home",
+    myHomeText: "Yard, paths and stairs: enter the area — price, weight and number of trucks.",
+    myFurniture: "My furniture",
+    myFurnitureText: "Ready-made room sets or furniture made to your size — with prices.",
     finish: "Finish",
     alts: [
       "Granite quarry: a crane lifts a large granite block",
@@ -126,6 +130,9 @@ const en: Dictionary = {
     containers: "Containers",
     price: "Estimated price",
     priceNote: "A manager will confirm the exact price.",
+    previewTitle: "After the calculation you'll know",
+    previewNote:
+      "Send the result to a manager in one click — we'll confirm the exact price and delivery time.",
     sendTitle: "Send your calculation — we'll confirm the exact price and delivery time",
     error: "Could not calculate. Check the values or message us.",
     areaInvalid: "Enter the area as a number greater than zero, e.g. 120 or 85.5.",
@@ -336,6 +343,19 @@ const en: Dictionary = {
     sample: "Request a sample",
     inquiry: "Question / request a quote",
     formTitle: "Export inquiry",
+    stepsTitle: "How export works",
+    steps: [
+      { title: "Sample", text: "We send a sample — see the colour and finish in advance." },
+      {
+        title: "Proforma invoice",
+        text: "Volume, price and terms: loading in Navoi or delivery to destination.",
+      },
+      { title: "Loading", text: "On pallets, ~{m2} m² / {t} t per container." },
+      {
+        title: "Documents",
+        text: "Invoice, packing list and certificates — shipped with the cargo.",
+      },
+    ],
   },
   faq: {
     title: "Frequently asked questions",
@@ -371,6 +391,18 @@ const en: Dictionary = {
     formTitle: "Get a price",
     formText: "Leave your number — we will call back within 15 minutes.",
     map: "Map",
+    nextTitle: "What happens next",
+    next: [
+      { title: "You send a request", text: "Form, phone or messenger — whichever suits you." },
+      {
+        title: "A manager gets in touch",
+        text: "Clarifies area, thickness and address — within 15 minutes.",
+      },
+      {
+        title: "You get an exact quote",
+        text: "Price, weight and delivery; we can show a sample if you like.",
+      },
+    ],
   },
   form: {
     name: "Your name",

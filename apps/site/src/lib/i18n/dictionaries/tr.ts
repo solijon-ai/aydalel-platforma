@@ -36,6 +36,10 @@ const tr: Dictionary = {
     subtitle: "Tek bir granit blok — ocağımızdan projenize. Her aşama kendi elimizde.",
     band: ["Granit karo", "Parke taşı", "Bordür", "Şerit", "Basamak", "Cephe"],
     stage: "Aşama",
+    myHome: "Evim",
+    myHomeText: "Bahçe, yollar ve basamaklar: alanı girin — fiyat, ağırlık ve araç sayısı.",
+    myFurniture: "Mobilyam",
+    myFurnitureText: "Odaya göre hazır takımlar veya ölçünüze göre mobilya — fiyatıyla.",
     finish: "Yüzey",
     alts: [
       "Granit ocağı: vinç büyük bir granit bloğu kaldırıyor",
@@ -126,6 +130,9 @@ const tr: Dictionary = {
     containers: "Konteynerler",
     price: "Tahmini fiyat",
     priceNote: "Kesin fiyatı müşteri temsilcisi onaylar.",
+    previewTitle: "Hesaplamadan sonra öğreneceksiniz",
+    previewNote:
+      "Sonucu tek tıkla yöneticiye gönderin — kesin fiyatı ve teslim süresini bildirelim.",
     sendTitle: "Hesabı gönderin — kesin fiyatı ve teslim süresini bildirelim",
     error: "Hesaplanamadı. Değerleri kontrol edin veya bize yazın.",
     areaInvalid: "Alanı sıfırdan büyük bir sayı olarak girin, örneğin 120 veya 85,5.",
@@ -335,6 +342,16 @@ const tr: Dictionary = {
     sample: "Numune iste",
     inquiry: "Soru / teklif iste",
     formTitle: "İhracat talebi",
+    stepsTitle: "İhracat nasıl işler",
+    steps: [
+      { title: "Numune", text: "Numune göndeririz — rengi ve yüzeyi önceden görürsünüz." },
+      {
+        title: "Proforma fatura",
+        text: "Miktar, fiyat ve şartlar: Navoi'de yükleme veya varış noktasına kadar.",
+      },
+      { title: "Yükleme", text: "Paletlerde, konteyner başına ~{m2} m² / {t} t." },
+      { title: "Belgeler", text: "Fatura, çeki listesi ve sertifikalar — yükle birlikte." },
+    ],
   },
   faq: {
     title: "Sıkça sorulan sorular",
@@ -370,6 +387,18 @@ const tr: Dictionary = {
     formTitle: "Fiyat öğren",
     formText: "Numaranızı bırakın — 15 dakika içinde arayalım.",
     map: "Harita",
+    nextTitle: "Talepten sonra ne olur",
+    next: [
+      { title: "Talep bırakırsınız", text: "Form, telefon veya mesajlaşma — hangisi uygunsa." },
+      {
+        title: "Yönetici size ulaşır",
+        text: "Alanı, kalınlığı ve adresi netleştirir — 15 dakika içinde.",
+      },
+      {
+        title: "Kesin hesap alırsınız",
+        text: "Fiyat, ağırlık ve teslimat; isterseniz numune gösteririz.",
+      },
+    ],
   },
   form: {
     name: "Adınız",

@@ -1,6 +1,6 @@
 /** Bosh sahifa bo'limlari (server komponentlar; formalar — kichik client komponentlar). */
 
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import {
   telLink,
@@ -566,6 +566,27 @@ export function Export({
             countries={countryOptions(INTL_LOCALE[lang])}
           />
         </div>
+        {/* Namunadan hujjatlargacha — to'rt qadam */}
+        <div className="lg:col-span-2">
+          <h3 className="mb-5 font-display text-2xl font-semibold tracking-tight">
+            {dict.export.stepsTitle}
+          </h3>
+          <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {dict.export.steps.map((step, i) => (
+              <li key={step.title} className="rounded-2xl bg-white/5 p-5 ring-1 ring-white/10">
+                <span className="font-display text-sm font-semibold tracking-[0.2em] text-accent-light">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <p className="mt-3 font-display text-xl font-semibold tracking-tight">
+                  {step.title}
+                </p>
+                <p className="mt-2 text-sm leading-relaxed text-white/70">
+                  {format(step.text, { m2: block.containerM2, t: block.containerT })}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
     </section>
   );
@@ -636,46 +657,44 @@ export function Contacts({
             subtitle={dict.contacts.subtitle}
             eyebrow={dict.eyebrows.contacts}
           />
-          <dl className="grid gap-5">
+          <dl className="grid gap-3">
             {settings.phones.length ? (
-              <div>
-                <dt className="text-sm text-stone-mid">{dict.contacts.phones}</dt>
+              <ContactRow icon="phone" label={dict.contacts.phones}>
                 {settings.phones.map((phone) => (
                   <dd key={phone}>
                     <a
                       href={telLink(phone)}
-                      className="font-display text-3xl font-semibold tracking-tight hover:text-accent-dark"
+                      className="font-display text-2xl font-semibold tracking-tight hover:text-accent-dark sm:text-3xl"
                     >
                       {phone}
                     </a>
                   </dd>
                 ))}
-              </div>
+              </ContactRow>
             ) : null}
             {settings.address ? (
-              <div>
-                <dt className="text-sm text-stone-mid">{dict.contacts.address}</dt>
-                <dd>{settings.address}</dd>
-              </div>
+              <ContactRow icon="pin" label={dict.contacts.address}>
+                <dd className="font-medium">{settings.address}</dd>
+              </ContactRow>
             ) : null}
             {settings.email ? (
-              <div>
-                <dt className="text-sm text-stone-mid">{dict.contacts.email}</dt>
+              <ContactRow icon="mail" label={dict.contacts.email}>
                 <dd>
-                  <a href={`mailto:${settings.email}`} className="hover:text-accent-dark">
+                  <a
+                    href={`mailto:${settings.email}`}
+                    className="font-medium hover:text-accent-dark"
+                  >
                     {settings.email}
                   </a>
                 </dd>
-              </div>
+              </ContactRow>
             ) : null}
-            <div>
-              <dt className="text-sm text-stone-mid">{dict.contacts.hours}</dt>
-              <dd>{settings.hours ?? dict.contacts.always}</dd>
-            </div>
+            <ContactRow icon="clock" label={dict.contacts.hours}>
+              <dd className="font-medium">{settings.hours ?? dict.contacts.always}</dd>
+            </ContactRow>
             {messengers.length ? (
-              <div>
-                <dt className="mb-2 text-sm text-stone-mid">{dict.contacts.messengers}</dt>
-                <dd className="flex flex-wrap gap-2">
+              <ContactRow icon="chat" label={dict.contacts.messengers}>
+                <dd className="mt-1 flex flex-wrap gap-2">
                   {messengers.map((m) => (
                     <a
                       key={m.label}
@@ -688,9 +707,28 @@ export function Contacts({
                     </a>
                   ))}
                 </dd>
-              </div>
+              </ContactRow>
             ) : null}
           </dl>
+          {/* So'rovdan keyingi uch qadam — mijoz nima kutishini biladi */}
+          <div className="mt-8">
+            <h3 className="mb-4 font-display text-xl font-semibold tracking-tight">
+              {dict.contacts.nextTitle}
+            </h3>
+            <ol className="grid gap-4">
+              {dict.contacts.next.map((step, i) => (
+                <li key={step.title} className="flex gap-4">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-ink font-display text-sm font-semibold text-white">
+                    {i + 1}
+                  </span>
+                  <div>
+                    <p className="font-semibold">{step.title}</p>
+                    <p className="text-sm leading-relaxed text-stone-mid">{step.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
           {mapSrc ? (
             <iframe
               title={dict.contacts.map}
@@ -703,7 +741,7 @@ export function Contacts({
         </div>
         <div
           id="price-form"
-          className="h-fit rounded-3xl bg-surface p-6 shadow-sm ring-1 ring-black/5 sm:p-8"
+          className="h-fit rounded-3xl bg-surface p-6 shadow-sm ring-1 ring-black/5 sm:p-8 lg:sticky lg:top-24"
         >
           <h3 className="font-display text-3xl font-semibold tracking-tight">
             {dict.contacts.formTitle}
@@ -718,5 +756,48 @@ export function Contacts({
         </div>
       </div>
     </section>
+  );
+}
+
+const CONTACT_ICONS = {
+  phone:
+    "M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2",
+  pin: "M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zm0-8.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5",
+  mail: "M4 6h16v12H4zm0 0 8 7 8-7",
+  clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zm0-13v4l3 2",
+  chat: "M4 5h16v11H9l-5 4z",
+} as const;
+
+/** Aloqa qatori: belgi + yorliq + qiymat(lar) (`dd`). */
+function ContactRow({
+  icon,
+  label,
+  children,
+}: {
+  icon: keyof typeof CONTACT_ICONS;
+  label: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex items-start gap-4 rounded-2xl bg-surface/70 p-4 ring-1 ring-black/5">
+      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent-light/25 text-accent-dark">
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden
+          className="size-5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.8}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d={CONTACT_ICONS[icon]} />
+        </svg>
+      </span>
+      <div className="min-w-0">
+        <dt className="text-sm text-stone-mid">{label}</dt>
+        {children}
+      </div>
+    </div>
   );
 }

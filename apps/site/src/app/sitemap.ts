@@ -2,9 +2,11 @@ import type { MetadataRoute } from "next";
 
 import { catalogLocalesWithOwnName, getProfile } from "@/lib/api";
 import { siteUrl } from "@/lib/config";
+import { furnitureSitemapPaths } from "@/lib/furnitureCatalogApi";
 import { LANDING_CODES, landingPaths } from "@/lib/landings";
 import { realPhotosFor } from "@/lib/realPhotos";
 import { sitemapEntries } from "@/lib/sitemapEntries";
+import { hasModule } from "@/lib/site";
 
 export const revalidate = 3600;
 
@@ -18,6 +20,8 @@ export const revalidate = 3600;
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [products, profile] = await Promise.all([catalogLocalesWithOwnName(), getProfile("uz")]);
+  const furniture = hasModule(profile, "furniture");
+  const furniturePaths = furniture ? await furnitureSitemapPaths("uz") : [];
   return sitemapEntries(
     siteUrl,
     products,
@@ -25,5 +29,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       paths: landingPaths(code),
       images: realPhotosFor(code, profile).map((photo) => `${siteUrl}${photo.src}`),
     })),
+    { furniture, furniturePaths },
   );
 }

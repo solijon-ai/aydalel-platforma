@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { CalculatorSection, type CalculatorProduct } from "@/components/Calculator";
 import { ConfiguratorBar } from "@/components/home/ConfiguratorBar";
 import { StoneGallery } from "@/components/home/StoneGallery";
-import { StoneFilm } from "@/components/home/StoneFilm";
+import { FilmAction, StoneFilm } from "@/components/home/StoneFilm";
 import { JsonLd } from "@/components/JsonLd";
 import { LeadForm } from "@/components/LeadForm";
 import {
@@ -22,6 +22,7 @@ import { TileViewer } from "@/components/TileViewer";
 import { getCatalog, getHouses, getProfile, type Product } from "@/lib/api";
 import { mediaUrl } from "@/lib/config";
 import { houseCards } from "@/lib/houses";
+import { realPhotosFor } from "@/lib/realPhotos";
 import { getLandings } from "@/lib/i18n/landings";
 import { LANDING_CODES, landingPath } from "@/lib/landings";
 import {
@@ -108,6 +109,28 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         // Filmdagi besh bosqich: kon, kesish, ishlov, yotqizish, obyekt
         stages={story.stages}
         stageLabel={dict.story.stage}
+        // "Obyekt" bosqichi ostida: o'z hovlingiz hisobi yoki mebel katalogiga o'tish
+        finale={
+          stoneTools || hasModule(profile, "furniture") ? (
+            <>
+              {stoneTools ? (
+                <FilmAction
+                  href="#calculator"
+                  title={dict.story.myHome}
+                  text={dict.story.myHomeText}
+                  primary
+                />
+              ) : null}
+              {hasModule(profile, "furniture") ? (
+                <FilmAction
+                  href={`/${lang}/mebel`}
+                  title={dict.story.myFurniture}
+                  text={dict.story.myFurnitureText}
+                />
+              ) : null}
+            </>
+          ) : null
+        }
       />
 
       {/* Film va mahsulotlar orasidagi "ko'prik": mahsulot turlari va tosh navlari */}
@@ -200,6 +223,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
           thicknesses={calculator.thicknesses}
           finishes={calculator.finishes}
           products={calcProducts}
+          previewImage={realPhotosFor("granite", profile)[0]?.src}
         />
       ) : null}
 

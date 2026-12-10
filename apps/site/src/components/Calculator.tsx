@@ -51,6 +51,8 @@ interface Props {
   onHidden?: () => void;
   /** `split` — bo'lim (ikki ustun), `stacked` — panel ichida (bir ustun). */
   layout?: "split" | "stacked";
+  /** Hisobdan oldingi o'ng panel foni (mahsulotning haqiqiy surati); bo'lmasa — granit to'qimasi */
+  previewImage?: string;
 }
 
 type State =
@@ -308,14 +310,40 @@ export function Calculator(props: Props) {
             </div>
           </div>
         ) : stacked ? null : (
-          <div className="relative flex h-full min-h-48 items-end overflow-hidden rounded-3xl bg-ink p-6 text-white">
-            <span aria-hidden className="granite absolute inset-0 opacity-70" />
+          // Hisobdan oldin: natijada nima chiqishi (narx, og'irlik, paddon, transport) — bo'sh qiymatlar bilan
+          <div className="relative flex h-full min-h-72 flex-col justify-between gap-6 overflow-hidden rounded-3xl bg-ink p-6 text-white sm:p-7">
+            {props.previewImage ? (
+              // eslint-disable-next-line @next/next/no-img-element -- tayyor WebP, dekor fon
+              <img
+                src={props.previewImage}
+                alt=""
+                aria-hidden
+                loading="lazy"
+                decoding="async"
+                className="absolute inset-0 size-full object-cover opacity-45"
+              />
+            ) : (
+              <span aria-hidden className="granite absolute inset-0 opacity-60" />
+            )}
             <span
               aria-hidden
-              className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/30 to-transparent"
+              className="absolute inset-0 bg-gradient-to-br from-ink/95 via-ink/75 to-ink/40"
             />
-            <p className="relative max-w-sm font-display text-2xl leading-snug">
-              {labels.subtitle}
+            <p className="relative text-sm font-semibold uppercase tracking-[0.2em] text-accent-light">
+              {labels.previewTitle}
+            </p>
+            <dl className="relative grid grid-cols-2 gap-x-6 gap-y-4">
+              {[labels.price, labels.weight, labels.pallets, labels.vehicles].map((label) => (
+                <div key={label} className="border-t border-white/15 pt-3">
+                  <dt className="text-sm text-white/70">{label}</dt>
+                  <dd aria-hidden className="font-display text-3xl font-semibold text-white/35">
+                    —
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <p className="relative max-w-sm text-sm leading-relaxed text-white/80">
+              {labels.previewNote}
             </p>
           </div>
         )}

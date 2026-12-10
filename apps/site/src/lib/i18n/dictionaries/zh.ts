@@ -35,6 +35,10 @@ const zh: Dictionary = {
     subtitle: "一块花岗岩荒料 — 从我们的矿山到您的工地。每个环节都由我们亲手完成。",
     band: ["花岗岩板", "铺路石", "路缘石", "条石", "台阶", "外立面"],
     stage: "阶段",
+    myHome: "我的房子",
+    myHomeText: "庭院、小路和台阶：输入面积 — 价格、重量和车辆数量。",
+    myFurniture: "我的家具",
+    myFurnitureText: "按房间的成套家具或按您尺寸定制 — 附价格。",
     finish: "表面处理",
     alts: [
       "花岗岩矿场：起重机正在吊起一块大型花岗岩荒料",
@@ -124,6 +128,8 @@ const zh: Dictionary = {
     containers: "集装箱",
     price: "预估价格",
     priceNote: "最终价格由销售经理确认。",
+    previewTitle: "计算后您将知道",
+    previewNote: "一键将结果发送给经理 — 我们会确认准确价格和交货时间。",
     sendTitle: "发送计算结果 — 我们将告知准确价格和交货时间",
     error: "无法计算。请检查数值或联系我们。",
     areaInvalid: "请输入大于零的面积数值，例如 120 或 85.5。",
@@ -303,6 +309,13 @@ const zh: Dictionary = {
     sample: "申请样品",
     inquiry: "咨询 / 询价",
     formTitle: "出口询盘",
+    stepsTitle: "出口流程",
+    steps: [
+      { title: "样品", text: "我们寄送样品 — 提前确认颜色和表面处理。" },
+      { title: "形式发票", text: "数量、价格和条款：纳沃伊装货或送至目的地。" },
+      { title: "装货", text: "托盘包装，每个集装箱约 {m2} m² / {t} 吨。" },
+      { title: "单据", text: "发票、装箱单和证书 — 随货提供。" },
+    ],
   },
   faq: {
     title: "常见问题",
@@ -329,6 +342,12 @@ const zh: Dictionary = {
     formTitle: "询价",
     formText: "留下您的电话 — 我们将在 15 分钟内回电。",
     map: "地图",
+    nextTitle: "提交后会怎样",
+    next: [
+      { title: "您提交请求", text: "表单、电话或即时通讯 — 任选其一。" },
+      { title: "经理与您联系", text: "15 分钟内确认面积、厚度和地址。" },
+      { title: "您获得准确报价", text: "价格、重量和运输；如需可展示样品。" },
+    ],
   },
   form: {
     name: "您的姓名",

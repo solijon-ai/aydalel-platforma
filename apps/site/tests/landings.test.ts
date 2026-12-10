@@ -16,7 +16,7 @@ import { alternatesByLocale, hreflangPaths } from "@/lib/seo";
 import { sitemapEntries } from "@/lib/sitemapEntries";
 
 /** `[lang]` ostidagi statik yo'llar — kategoriya slugi ular bilan to'qnashmasin */
-const RESERVED = ["products", "privacy", "rooms"];
+const RESERVED = ["products", "privacy", "rooms", "mebel"];
 /** Xitoycha matn qisqa (belgi = bo'g'in), shuning uchun alohida chegara */
 const DESCRIPTION_RANGE = { latin: [100, 165], zh: [40, 100] } as const;
 

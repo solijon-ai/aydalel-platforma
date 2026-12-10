@@ -22,6 +22,8 @@ export function sitemapEntries(
   products: ReadonlyMap<string, readonly Locale[]>,
   /** Har tilda o'z yo'li bor sahifalar (kategoriya sahifalari) */
   localized: readonly LocalizedPage[] = [],
+  /** "Mening mebelim": `/mebel` va xona/modul/to'plam yo'llari — faqat `furniture` moduli bilan */
+  options: { furniture?: boolean; furniturePaths?: readonly string[] } = {},
 ): MetadataRoute.Sitemap {
   const pages: {
     path: string;
@@ -37,6 +39,18 @@ export function sitemapEntries(
       priority: 0.7,
       changeFrequency: "daily" as const,
     })),
+    // "Mening mebelim" — faqat `furniture` moduli yoqilgan kompaniyada (aks holda sahifa 404).
+    ...(options.furniture
+      ? [
+          { path: "/mebel", locales: LOCALES, priority: 0.6, changeFrequency: "weekly" as const },
+          ...(options.furniturePaths ?? []).map((path) => ({
+            path,
+            locales: LOCALES,
+            priority: 0.5,
+            changeFrequency: "weekly" as const,
+          })),
+        ]
+      : []),
     { path: "/privacy", locales: LOCALES, priority: 0.2, changeFrequency: "yearly" },
   ];
   const regular = pages.flatMap(({ path, locales, priority, changeFrequency }) => {
