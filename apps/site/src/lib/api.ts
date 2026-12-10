@@ -10,6 +10,7 @@ import "server-only";
 import { ApiUnavailableError, fetchJson, isBuildPhase } from "./apiFetch";
 import { REVALIDATE_SECONDS, serverApiUrl, tenantSlug } from "./config";
 import { DEFAULT_LOCALE, LOCALES, type Locale } from "./i18n/locales";
+import { parseHouses, type PublicHouses } from "./houses";
 import { localesWithOwnName } from "./localized";
 
 export interface ProductAttribute {
@@ -129,6 +130,15 @@ export async function getCatalog(lang: Locale): Promise<Product[]> {
     throw new ApiUnavailableError("API catalog response is not a list");
   }
   return data.map(parseProduct).filter((p): p is Product => p !== null);
+}
+
+/** Saytda ko'rsatiladigan uy turlari va bo'lib to'lash rejalari; API ishlamasa — bo'sh. */
+export async function getHouses(lang: Locale): Promise<PublicHouses> {
+  const data = await getJson(
+    `/api/v1/public/${encodeURIComponent(tenantSlug)}/houses?lang=${lang}`,
+    ["site-houses"],
+  ).catch(() => null);
+  return data ? parseHouses(data) : { types: [], plans: [] };
 }
 
 /**

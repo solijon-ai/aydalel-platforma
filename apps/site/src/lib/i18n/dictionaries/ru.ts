@@ -201,6 +201,8 @@ const ru: Dictionary = {
     area: "Площадь",
     from: "Цена",
     installment: "Рассрочка",
+    roomsCount: "{n} комн.",
+    installmentMonths: "до {n} мес.",
     formTitle: "Получите консультацию по модульному дому",
     planner: {
       chatTitle: "Рассчитаем ваш дом",
@@ -307,10 +309,6 @@ const ru: Dictionary = {
         },
       ],
     },
-    defaultItems: [
-      { name: "Малый дом", text: "Для дачи и гостевого дома." },
-      { name: "Семейный дом", text: "Для постоянного проживания, 2–3 комнаты." },
-    ],
   },
   partners: {
     imageAlt: "Мастер в перчатках укладывает гранитную плитку киянкой",

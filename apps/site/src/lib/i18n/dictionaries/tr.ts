@@ -203,6 +203,8 @@ const tr: Dictionary = {
     area: "Alan",
     from: "Fiyat",
     installment: "Taksit",
+    roomsCount: "{n} oda",
+    installmentMonths: "{n} aya kadar",
     formTitle: "Modüler ev hakkında danışın",
     planner: {
       chatTitle: "Evinizi hesaplayalım",
@@ -309,10 +311,6 @@ const tr: Dictionary = {
         },
       ],
     },
-    defaultItems: [
-      { name: "Küçük ev", text: "Yazlık veya misafir evi için." },
-      { name: "Aile evi", text: "Sürekli yaşam için, 2–3 oda." },
-    ],
   },
   partners: {
     imageAlt: "Eldivenli eller tokmakla granit karo döşüyor",

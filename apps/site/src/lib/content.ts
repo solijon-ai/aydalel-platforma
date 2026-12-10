@@ -358,7 +358,7 @@ export function housesBlock(
   return {
     title: text(b, "title", lang, dict.houses.title),
     subtitle: text(b, "subtitle", lang, dict.houses.subtitle),
-    items: items.length ? items : dict.houses.defaultItems,
+    items,
   };
 }
 

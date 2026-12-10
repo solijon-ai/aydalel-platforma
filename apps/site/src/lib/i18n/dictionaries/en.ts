@@ -204,6 +204,8 @@ const en: Dictionary = {
     area: "Area",
     from: "Price",
     installment: "Installments",
+    roomsCount: "{n} rooms",
+    installmentMonths: "up to {n} months",
     formTitle: "Get advice on a modular house",
     planner: {
       chatTitle: "Let's price your home",
@@ -310,10 +312,6 @@ const en: Dictionary = {
         },
       ],
     },
-    defaultItems: [
-      { name: "Small house", text: "For a country or guest house." },
-      { name: "Family house", text: "For permanent living, 2–3 rooms." },
-    ],
   },
   partners: {
     imageAlt: "Gloved hands laying a granite tile with a mallet",

@@ -390,52 +390,56 @@ export function Houses({
       <div className="section pt-0 sm:pt-0">
         {/* Film tugagach suhbat oynasi o'zi ochiladi; bu karta ham uni ochadi */}
         <HousePlanner lang={lang} labels={dict.form} planner={dict.houses.planner} />
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {items.map((house) => (
-            <article
-              key={house.name}
-              className="overflow-hidden rounded-3xl bg-stone-paper ring-1 ring-black/5"
-            >
-              <div className="relative aspect-[16/10]">
-                {house.imageUrl ? (
-                  <SmartImage
-                    src={house.imageUrl}
-                    alt={house.name}
-                    sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                  />
-                ) : (
-                  <span aria-hidden className="granite absolute inset-0 opacity-80" />
-                )}
-              </div>
-              <div className="p-6">
-                <h3 className="font-display text-2xl font-semibold tracking-tight">{house.name}</h3>
-                {house.text ? <p className="mt-1 text-sm text-stone-mid">{house.text}</p> : null}
-                <dl className="mt-3 grid gap-1 text-sm">
-                  {house.area ? (
-                    <div className="flex justify-between gap-2">
-                      <dt className="text-stone-mid">{dict.houses.area}</dt>
-                      <dd>
-                        {house.area} {dict.units.m2}
-                      </dd>
-                    </div>
-                  ) : null}
-                  {house.price ? (
-                    <div className="flex justify-between gap-2">
-                      <dt className="text-stone-mid">{dict.houses.from}</dt>
-                      <dd className="font-semibold text-accent-dark">{house.price}</dd>
-                    </div>
-                  ) : null}
-                  {house.installment ? (
-                    <div className="flex justify-between gap-2">
-                      <dt className="text-stone-mid">{dict.houses.installment}</dt>
-                      <dd>{house.installment}</dd>
-                    </div>
-                  ) : null}
-                </dl>
-              </div>
-            </article>
-          ))}
-        </div>
+        {items.length ? (
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {items.map((house) => (
+              <article
+                key={house.name}
+                className="overflow-hidden rounded-3xl bg-stone-paper ring-1 ring-black/5"
+              >
+                <div className="relative aspect-[16/10]">
+                  {house.imageUrl ? (
+                    <SmartImage
+                      src={house.imageUrl}
+                      alt={house.name}
+                      sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                    />
+                  ) : (
+                    <span aria-hidden className="granite absolute inset-0 opacity-80" />
+                  )}
+                </div>
+                <div className="p-6">
+                  <h3 className="font-display text-2xl font-semibold tracking-tight">
+                    {house.name}
+                  </h3>
+                  {house.text ? <p className="mt-1 text-sm text-stone-mid">{house.text}</p> : null}
+                  <dl className="mt-3 grid gap-1 text-sm">
+                    {house.area ? (
+                      <div className="flex justify-between gap-2">
+                        <dt className="text-stone-mid">{dict.houses.area}</dt>
+                        <dd>
+                          {house.area} {dict.units.m2}
+                        </dd>
+                      </div>
+                    ) : null}
+                    {house.price ? (
+                      <div className="flex justify-between gap-2">
+                        <dt className="text-stone-mid">{dict.houses.from}</dt>
+                        <dd className="font-semibold text-accent-dark">{house.price}</dd>
+                      </div>
+                    ) : null}
+                    {house.installment ? (
+                      <div className="flex justify-between gap-2">
+                        <dt className="text-stone-mid">{dict.houses.installment}</dt>
+                        <dd>{house.installment}</dd>
+                      </div>
+                    ) : null}
+                  </dl>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : null}
       </div>
     </section>
   );

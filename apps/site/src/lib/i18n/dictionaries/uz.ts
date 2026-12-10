@@ -213,6 +213,8 @@ const uz = {
     area: "Maydoni",
     from: "Narxi",
     installment: "Bo'lib to'lash",
+    roomsCount: "{n} xona",
+    installmentMonths: "{n} oygacha",
     formTitle: "Modulli uy bo'yicha maslahat oling",
     planner: {
       chatTitle: "Uyingizni hisoblaymiz",
@@ -319,10 +321,6 @@ const uz = {
         },
       ],
     },
-    defaultItems: [
-      { name: "Kichik uy", text: "Dala hovli va mehmon uyi uchun." },
-      { name: "Oilaviy uy", text: "Doimiy yashash uchun, 2–3 xona." },
-    ],
   },
   partners: {
     imageAlt: "Usta qo'lqopda granit plitkani bolg'acha bilan yotqizmoqda",

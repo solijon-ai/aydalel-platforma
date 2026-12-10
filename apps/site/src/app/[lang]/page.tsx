@@ -19,7 +19,9 @@ import {
   SectionHeading,
 } from "@/components/sections";
 import { TileViewer } from "@/components/TileViewer";
-import { getCatalog, getProfile, type Product } from "@/lib/api";
+import { getCatalog, getHouses, getProfile, type Product } from "@/lib/api";
+import { mediaUrl } from "@/lib/config";
+import { houseCards } from "@/lib/houses";
 import { getLandings } from "@/lib/i18n/landings";
 import { LANDING_CODES, landingPath } from "@/lib/landings";
 import {
@@ -64,7 +66,12 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
   if (!isLocale(lang)) notFound();
   const dict = getDictionary(lang);
   const [profile, catalog] = await Promise.all([getProfile(lang), getCatalog(lang)]);
+  // Uy turlari — panel katalogidan (faqat modulli uylar moduli yoqilgan kompaniyada)
+  const houses = hasModule(profile, "modular_houses")
+    ? await getHouses(lang)
+    : { types: [], plans: [] };
   const content = profile?.content ?? {};
+  const housesContent = housesBlock(content, lang, dict);
   const settings = parseSiteSettings(profile?.site, lang);
   const landings = getLandings(lang);
   const currency = profile?.currency ?? "USD";
@@ -221,7 +228,16 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       />
 
       {hasModule(profile, "modular_houses") ? (
-        <Houses lang={lang} dict={dict} {...housesBlock(content, lang, dict)} />
+        <Houses
+          lang={lang}
+          dict={dict}
+          title={housesContent.title}
+          subtitle={housesContent.subtitle}
+          items={houseCards(houses, housesContent.items, lang, mediaUrl, {
+            rooms: dict.houses.roomsCount,
+            months: dict.houses.installmentMonths,
+          })}
+        />
       ) : null}
       {hasModule(profile, "partners") ? (
         <Partners lang={lang} dict={dict} block={partnersBlock(content, lang, dict)} />

@@ -193,6 +193,8 @@ const zh: Dictionary = {
     area: "面积",
     from: "价格",
     installment: "分期付款",
+    roomsCount: "{n} 室",
+    installmentMonths: "最长 {n} 个月",
     formTitle: "咨询模块化房屋",
     planner: {
       chatTitle: "为您估算房子",
@@ -281,10 +283,6 @@ const zh: Dictionary = {
         },
       ],
     },
-    defaultItems: [
-      { name: "小型房屋", text: "适用于别墅或客房。" },
-      { name: "家庭住宅", text: "适合长期居住，2–3 个房间。" },
-    ],
   },
   partners: {
     imageAlt: "戴手套的工匠用橡胶锤铺设花岗岩地砖",
