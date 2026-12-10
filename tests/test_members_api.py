@@ -697,3 +697,77 @@ async def test_member_profile_saved_per_company_and_masked_in_audit(
     ):
         response = await client.patch(f"{API}/members/{member['id']}", headers=headers, json=bad)
         assert response.status_code == 422, bad
+
+
+async def test_member_contacts_can_be_corrected(client: httpx.AsyncClient) -> None:
+    """Taklifda xato yozilgan telefonni egasi to'g'rilaydi; band qiymat va begona shaxs — rad."""
+    company = await make_company()
+    headers, _ = await login_owner(client, company)
+    email = unique_email("tuzat")
+    created = await client.post(
+        f"{API}/members",
+        headers=headers,
+        json={
+            "display_name": "Tuzatiladi",
+            "email": email,
+            "roles": ["marketer"],
+            "password": "Vaqtinchalik-parol-1",
+        },
+    )
+    assert created.status_code == 201, created.text
+    member_id = created.json()["id"]
+    url = f"{API}/members/{member_id}/contacts"
+
+    # +998 dan keyin aniq 9 raqam: ortiqcha raqamli telefon qabul qilinmaydi
+    bad = await client.put(url, headers=headers, json={"phone": "+9989905006026"})
+    assert (bad.status_code, error_code(bad)) == (422, "validation.phone")
+
+    phone = _phone()
+    spaced = f"{phone[:6]} {phone[6:9]} {phone[9:11]} {phone[11:]}"
+    fixed = await client.put(url, headers=headers, json={"phone": spaced})
+    assert fixed.status_code == 200, fixed.text
+    assert (fixed.json()["phone"], fixed.json()["email"]) == (phone, email)
+    entry = (await audit_actions(company.tenant_id, "member.contacts_changed"))[-1]
+    assert entry.new_values["phone"] != phone  # auditda maskalangan
+
+    # Yangi telefon bilan kira oladi
+    login = await client.post(
+        f"{API}/auth/login", json={"login": phone, "password": "Vaqtinchalik-parol-1"}
+    )
+    assert login.status_code == 200, login.text
+
+    # Emailni o'chirish mumkin (telefon qoldi); ikkalasini ham — Telegram yo'q bo'lsa, yo'q
+    cleared = await client.put(url, headers=headers, json={"email": None})
+    assert (cleared.status_code, cleared.json()["email"]) == (200, None)
+    empty = await client.put(url, headers=headers, json={"phone": ""})
+    assert (empty.status_code, error_code(empty)) == (422, "members.contact_required")
+
+    # Boshqa odamning telefoni — band
+    other_phone = _phone()
+    other = await client.post(
+        f"{API}/members",
+        headers=headers,
+        json={"display_name": "Boshqa", "phone": other_phone, "roles": ["manager"]},
+    )
+    assert other.status_code == 201, other.text
+    taken = await client.put(url, headers=headers, json={"phone": other_phone})
+    assert (taken.status_code, error_code(taken)) == (409, "members.contact_taken")
+
+    # Boshqa kompaniyada ham ishlaydigan shaxs — bu yerdan o'zgartirilmaydi
+    second = await make_company()
+    second_headers, _ = await login_owner(client, second)
+    linked = await client.post(
+        f"{API}/members",
+        headers=second_headers,
+        json={"display_name": "Ikki joyda", "phone": phone, "roles": ["manager"]},
+    )
+    assert linked.status_code == 201, linked.text
+    shared = await client.put(url, headers=headers, json={"phone": _phone()})
+    assert (shared.status_code, error_code(shared)) == (409, "members.contact_shared")
+
+    own = await client.put(
+        f"{API}/members/{company.owner_membership_id}/contacts",
+        headers=headers,
+        json={"phone": _phone()},
+    )
+    assert (own.status_code, error_code(own)) == (409, "members.contact_self")

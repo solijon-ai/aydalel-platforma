@@ -363,6 +363,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/members/{membership_id}/contacts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Change Member Contacts
+         * @description Xodimning kirish email/telefonini to'g'rilash (shu kompaniyagagina tegishli shaxs uchun).
+         */
+        put: operations["change_member_contacts_api_v1_members__membership_id__contacts_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/members/{membership_id}/password": {
         parameters: {
             query?: never;
@@ -11752,6 +11772,16 @@ export interface components {
             display_name?: string | null;
         };
         /**
+         * MemberContactsIn
+         * @description Kirish email/telefonini to'g'rilash: faqat yuborilgan maydon o'zgaradi, `null` — o'chiradi.
+         */
+        MemberContactsIn: {
+            /** Email */
+            email?: string | null;
+            /** Phone */
+            phone?: string | null;
+        };
+        /**
          * MemberCreateIn
          * @description Shaxs kalitlari: Telegram ID, email, telefon — kamida bittasi (bir nechtasi ham mumkin).
          */
@@ -16989,6 +17019,41 @@ export interface operations {
         requestBody?: {
             content: {
                 "application/json": components["schemas"]["DeactivateIn"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_member_contacts_api_v1_members__membership_id__contacts_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                membership_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemberContactsIn"];
             };
         };
         responses: {

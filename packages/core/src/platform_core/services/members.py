@@ -18,7 +18,7 @@ from platform_core.models.inbox import Conversation
 from platform_core.rbac import Principal, Scope
 from platform_core.security.passwords import hash_password
 from platform_core.services import audit, outbox
-from platform_core.services.accounts import AccountLookup, find_or_create_account
+from platform_core.services.accounts import AccountLookup, find_account, find_or_create_account
 from platform_core.services.auth import revoke_sessions
 from platform_core.services.roles import OWNER, RoleView, assert_can_grant, get_roles_by_codes
 
@@ -508,6 +508,93 @@ async def deactivate_member(
                 object_id=membership.id,
                 new={"to": str(transfer_to_id), **moved},
             )
+    return await _load_view(session, principal.tenant_id, Membership.id == membership.id)
+
+
+async def change_contacts(
+    session: AsyncSession,
+    principal: Principal,
+    membership_id: UUID,
+    contacts: Mapping[str, AccountLookup | None],
+) -> MemberView:
+    """Xodimning kirish email/telefonini o'zgartiradi (masalan, taklifda xato yozilgan raqam).
+
+    `contacts`: kalit `email`/`phone`; berilmagani o'zgarmaydi, `None` — o'chiriladi. Shaxs (`accounts`) kompaniyalarga umumiy,
+    shuning uchun cheklovlar parol tiklash bilan bir xil: o'zinikini, o'zidan kengroq ruxsatli
+    xodimnikini, boshqa kompaniyada ham ishlaydigan yoki platforma admini bo'lgan shaxsnikini
+    o'zgartirib bo'lmaydi. Yangi qiymat boshqa shaxsda band bo'lsa — rad etiladi.
+    """
+    from platform_core.services import platform_settings
+
+    membership = await _get(session, principal.tenant_id, membership_id)
+    if membership.id == principal.membership_id:
+        raise Conflict("members.contact_self")
+    if membership.status != "active":
+        raise Conflict("members.password_inactive")
+    await _assert_can_manage(session, principal, membership)
+
+    changes = dict(contacts)
+    if not set(changes) <= {"email", "phone"}:
+        raise ValueError(f"noma'lum maydon: {sorted(changes)}")
+
+    # Band emasligi: boshqa shaxsning qatori faqat aniq kalit bilan ko'rinadi (login_lookup)
+    taken: list[Account] = []
+    try:
+        for lookup in changes.values():
+            if lookup is not None:
+                await set_scope(session, login_lookup=lookup.key)
+                found = await find_account(session, lookup)
+                if found is not None and found.id != membership.account_id:
+                    taken.append(found)
+    finally:
+        await set_scope(session, login_lookup=None)
+    if taken:
+        raise Conflict("members.contact_taken")
+
+    old: dict[str, object] = {}
+    new: dict[str, object] = {}
+    await set_scope(session, account_id=membership.account_id)
+    try:
+        elsewhere = await session.scalar(
+            select(func.count())
+            .select_from(Membership)
+            .where(
+                Membership.account_id == membership.account_id,
+                Membership.tenant_id != principal.tenant_id,
+                Membership.status == "active",
+                Membership.deleted_at.is_(None),
+            )
+        )
+        if elsewhere or await platform_settings.is_admin(session, membership.account_id):
+            raise Conflict("members.contact_shared")
+        account = await session.get(Account, membership.account_id)
+        if account is None:
+            raise NotFound()
+        values = {
+            key: lookup.value if lookup is not None else None for key, lookup in changes.items()
+        }
+        final = {"email": account.email, "phone": account.phone, **values}
+        if final["email"] is None and final["phone"] is None and account.telegram_id is None:
+            raise ValidationFailed("members.contact_required")
+        for key, value in values.items():
+            if getattr(account, key) != value:
+                old[key], new[key] = getattr(account, key), value
+                setattr(account, key, value)
+        await session.flush()
+    finally:
+        await set_scope(session, account_id=principal.account_id)
+
+    if new:
+        await audit.record(
+            session,
+            tenant_id=principal.tenant_id,
+            actor=principal,
+            action="member.contacts_changed",
+            object_type="membership",
+            object_id=membership.id,
+            old=old,
+            new=new,
+        )
     return await _load_view(session, principal.tenant_id, Membership.id == membership.id)
 
 

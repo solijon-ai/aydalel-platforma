@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import asdict
 from typing import Annotated
 from uuid import UUID
@@ -9,6 +10,7 @@ from pydantic import BaseModel
 
 from platform_api.deps import SessionDep, page_limit, require_permission, track_rows
 from platform_api.schemas import (
+    MemberContactsIn,
     MemberCreateIn,
     MemberOut,
     MemberPage,
@@ -114,6 +116,24 @@ async def deactivate_member(
         membership_id,
         transfer_to_id=body.transfer_to_id if body else None,
     )
+    return MemberOut(**asdict(member))
+
+
+def _contact(value: str | None, make: Callable[[str], AccountLookup]) -> AccountLookup | None:
+    return make(value) if value is not None and value.strip() else None
+
+
+@router.put("/{membership_id}/contacts", response_model=MemberOut)
+async def change_member_contacts(
+    membership_id: UUID, body: MemberContactsIn, session: SessionDep, principal: Manager
+) -> MemberOut:
+    """Xodimning kirish email/telefonini to'g'rilash (shu kompaniyagagina tegishli shaxs uchun)."""
+    changes: dict[str, AccountLookup | None] = {}
+    if "email" in body.model_fields_set:
+        changes["email"] = _contact(body.email, AccountLookup.email)
+    if "phone" in body.model_fields_set:
+        changes["phone"] = _contact(body.phone, AccountLookup.phone)
+    member = await members.change_contacts(session, principal, membership_id, changes)
     return MemberOut(**asdict(member))
 
 

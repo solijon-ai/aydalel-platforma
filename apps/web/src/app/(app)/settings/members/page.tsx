@@ -123,6 +123,18 @@ function MemberDialog({
     let passwordSet = false;
     try {
       if (member) {
+        // Kirish email/telefoni alohida: shaxs umumiy, server qattiqroq tekshiradi
+        const contacts: { email?: string | null; phone?: string | null } = {};
+        if (email.trim() !== (member.email ?? "")) contacts.email = email.trim() || null;
+        if (phone.trim() !== (member.phone ?? "")) contacts.phone = phone.trim() || null;
+        if (Object.keys(contacts).length > 0) {
+          await unwrap(
+            api.PUT("/api/v1/members/{membership_id}/contacts", {
+              params: { path: { membership_id: member.id } },
+              body: contacts,
+            }),
+          );
+        }
         await unwrap(
           api.PATCH("/api/v1/members/{membership_id}", {
             params: { path: { membership_id: member.id } },
@@ -229,24 +241,30 @@ function MemberDialog({
           <Field label={t("field.reports_to_id")} htmlFor="m-reports">
             <MemberPicker id="m-reports" value={reportsTo} onChange={setReportsTo} />
           </Field>
+          <Field label={t("field.email")} htmlFor="m-email">
+            <Input
+              id="m-email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </Field>
+          <Field label={t("field.phone")} htmlFor="m-phone" hint={t("members.phoneHint")}>
+            <Input
+              id="m-phone"
+              type="tel"
+              placeholder="+998 90 123 45 67"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+            />
+          </Field>
+          {member ? (
+            <p className="text-xs text-muted-foreground sm:col-span-2">
+              {t("members.contactsEditHint")}
+            </p>
+          ) : null}
           {!member ? (
             <>
-              <Field label={t("field.email")} htmlFor="m-email">
-                <Input
-                  id="m-email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </Field>
-              <Field label={t("field.phone")} htmlFor="m-phone">
-                <Input
-                  id="m-phone"
-                  type="tel"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                />
-              </Field>
               <Field label={t("field.telegram_id")} htmlFor="m-tg" hint={t("members.telegramHint")}>
                 <Input
                   id="m-tg"

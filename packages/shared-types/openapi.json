@@ -930,6 +930,65 @@
     }
    }
   },
+  "/api/v1/members/{membership_id}/contacts": {
+   "put": {
+    "tags": [
+     "members"
+    ],
+    "summary": "Change Member Contacts",
+    "description": "Xodimning kirish email/telefonini to'g'rilash (shu kompaniyagagina tegishli shaxs uchun).",
+    "operationId": "change_member_contacts_api_v1_members__membership_id__contacts_put",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "membership_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Membership Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MemberContactsIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MemberOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/members/{membership_id}/password": {
    "post": {
     "tags": [
@@ -56327,6 +56386,38 @@
     "additionalProperties": false,
     "type": "object",
     "title": "MePatchIn"
+   },
+   "MemberContactsIn": {
+    "properties": {
+     "email": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 254
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Email"
+     },
+     "phone": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 32
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phone"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "MemberContactsIn",
+    "description": "Kirish email/telefonini to'g'rilash: faqat yuborilgan maydon o'zgaradi, `null` — o'chiradi."
    },
    "MemberCreateIn": {
     "properties": {

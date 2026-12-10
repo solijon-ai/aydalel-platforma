@@ -21,6 +21,8 @@ from platform_core.models import Account
 from platform_core.security.passwords import hash_password
 
 _PHONE = re.compile(r"^\+[1-9][0-9]{6,14}$")
+# O'zbekiston raqami: +998 va aniq 9 raqam (ortiqcha yoki yetishmagan raqam — xato)
+_PHONE_UZ = re.compile(r"^\+998[0-9]{9}$")
 _EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
@@ -49,7 +51,7 @@ class AccountLookup:
     @classmethod
     def phone(cls, phone: str) -> AccountLookup:
         value = re.sub(r"[\s\-()]", "", phone)
-        if not _PHONE.match(value):
+        if not _PHONE.match(value) or (value.startswith("+998") and not _PHONE_UZ.match(value)):
             raise ValidationFailed("validation.phone")
         return cls("phone", value)
 

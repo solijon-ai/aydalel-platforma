@@ -2086,6 +2086,9 @@ export const uz = {
   "members.generate": "Yaratish",
   "members.contactHint":
     "Email, telefon va Telegram ID — bittasi yoki hammasi (bitta odamniki). Telegram ID bor xodim Mini App'ga parolsiz kiradi; veb-panelga email yoki telefon va vaqtinchalik parol bilan kiradi. Bu odamning hisobi avvaldan bo'lsa, eski paroli o'zgarmaydi.",
+  "members.phoneHint": "+998 va 9 ta raqam, masalan +998 90 123 45 67",
+  "members.contactsEditHint":
+    "Email yoki telefon xato yozilgan bo'lsa, shu yerda to'g'rilang — xodim yangisi bilan kiradi. Boshqa kompaniyada ham ishlaydigan xodimniki o'zgartirilmaydi.",
   "members.passwordRequired":
     'Email yoki telefon bilan qo\'shilgan xodim parolsiz kira olmaydi — vaqtinchalik parol kiriting yoki "Yaratish"ni bosing',
   "members.passwordShort": "Parol kamida {n} belgidan iborat bo'lsin",

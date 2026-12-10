@@ -214,6 +214,19 @@ class MemberCreateIn(MemberProfileIn):
         return self
 
 
+class MemberContactsIn(Strict):
+    """Kirish email/telefonini to'g'rilash: faqat yuborilgan maydon o'zgaradi, `null` — o'chiradi."""
+
+    email: str | None = Field(default=None, max_length=254)
+    phone: str | None = Field(default=None, max_length=32)
+
+    @model_validator(mode="after")
+    def _something_sent(self) -> Self:
+        if not self.model_fields_set:
+            raise ValueError("email yoki phone kerak")
+        return self
+
+
 class MemberPasswordIn(Strict):
     """Admin o'rnatadigan vaqtinchalik parol (xodim keyin profilida almashtiradi)."""
 
