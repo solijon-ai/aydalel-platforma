@@ -24,7 +24,7 @@ import {
   type CalendarView,
   dayKey,
   rangeParams,
-} from "@/lib/calendar";
+} from "@/lib/appointmentDays";
 import { ENUMS } from "@/lib/enums";
 import { isoToLocalInput, localInputToIso, todayIso } from "@/lib/format";
 import { cn } from "@/lib/utils";

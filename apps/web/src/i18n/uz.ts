@@ -482,7 +482,6 @@ export const uz = {
   "settings.hint.churn_interval_multiplier": 'Shuncha baravar oshsa — mijoz "ketgan" hisoblanadi.',
   "settings.hint.default_credit_term_days":
     "Qarzga berilgan yuk uchun to'lov muddati (mijozga alohida belgilanmagan bo'lsa).",
-  // audit-A: shu guruhning yangi kalitlari shu qatordan keyin
   "settings.key.tender_min_score": "Tender xabari: baho kamida",
   "settings.hint.tender_min_score":
     'Yangi lot haqida xabar va direktor ekranidagi "qaror kutayotgan tenderlar" soni shu bahodan (1–10) boshlab. Pastroq baholi lotlar ham Tenderlar ro\'yxatida qoladi.',
@@ -992,7 +991,6 @@ export const uz = {
   "enum.importEntity.costs": "Tannarx",
   "enum.importEntity.bank": "Bank ko'chirmasi",
   "enum.importEntity.social": "LinkedIn statistikasi",
-  // audit-B: shu guruhning yangi kalitlari shu qatordan keyin
   "dashboard.compare.prev": "Oldingi davr ({range}): {value}",
   "dashboard.compare.none": "Taqqoslash uchun ma'lumot yo'q",
   "dashboard.trendWeekly": "Haftalik trend",
@@ -1500,7 +1498,6 @@ export const uz = {
   "page.partners.cashbackHint": "Bo'sh — sozlamadagi standart",
   "page.partners.codeHint": "Bo'sh — avtomatik (katta harf va raqam, masalan USTA-001)",
   "page.partners.currencyHint": "Keshbek valyutasi (bo'sh — asosiy)",
-  // audit-C: shu guruhning yangi kalitlari shu qatordan keyin
   "deals.warn.noOwner": "Mas'ul yo'q",
   "deals.warn.noOwnerHint":
     "Bitimga menejer tayinlang — aks holda mijoz bilan hech kim bog'lanmaydi.",
@@ -2056,7 +2053,6 @@ export const uz = {
   "enum.sourceChannel.tender": "Tender",
   "enum.sourceChannel.field": "Dala savdosi",
   "enum.sourceChannel.partner": "Hamkor",
-  // audit-D: shu guruhning yangi kalitlari shu qatordan keyin
   "page.retention.audienceEmpty": "Bu auditoriyada hozircha mijoz yo'q",
   "enum.currency.USD": "AQSh dollari",
   "enum.currency.UZS": "So'm",
@@ -2592,7 +2588,6 @@ export const uz = {
   "dashboard.attention": "E'tiboringizni kutmoqda",
   "dashboard.pendingApprovals": "Tasdiq kutayotgan so'rovlar",
   "dashboard.overdueDebt": "Muddati o'tgan qarz",
-  // audit-E: shu guruhning yangi kalitlari shu qatordan keyin
   "list.moreActions": "Boshqa amallar",
   "list.openCard": "Kartani ochish",
   "list.emptyGoTo": "«{section}» bo'limiga o'tish",

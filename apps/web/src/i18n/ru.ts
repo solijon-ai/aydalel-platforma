@@ -473,7 +473,6 @@ export const ru: Messages = {
   "settings.hint.points_per_unit": "Баллов за каждую единицу (м², шт. или сумму).",
   "settings.hint.partner_levels": "Уровни: когда баллы достигают порога, растёт процент кэшбэка.",
   "settings.hint.bonus_scheme": "Первые месяцы только оклад, затем процент с продаж.",
-  // audit-A: shu guruhning yangi kalitlari shu qatordan keyin
   "settings.key.tender_min_score": "Уведомления о тендерах: оценка не ниже",
   "settings.hint.tender_min_score":
     "Уведомление о новом лоте и счётчик «тендеры, ждущие решения» на экране директора — начиная с этой оценки (1–10). Лоты с более низкой оценкой остаются в списке тендеров.",
@@ -975,7 +974,6 @@ export const ru: Messages = {
   "enum.integrationKind.facebook": "Facebook",
   "enum.integrationKind.whatsapp": "WhatsApp",
   "enum.integrationKind.meta_ads": "Meta Ads",
-  // audit-B: shu guruhning yangi kalitlari shu qatordan keyin
   "dashboard.compare.prev": "Пред. период ({range}): {value}",
   "dashboard.compare.none": "Нет данных для сравнения",
   "dashboard.trendWeekly": "Недельный тренд",
@@ -1476,7 +1474,6 @@ export const ru: Messages = {
   "page.partners.pointsHint": "Положительное — начислить, отрицательное — списать",
   "page.leaderboard.description": "Годовая игра: рейтинг по баллам за этот год.",
   "page.leaderboard.rank": "Место",
-  // audit-C: shu guruhning yangi kalitlari shu qatordan keyin
   "deals.warn.noOwner": "Нет ответственного",
   "deals.warn.noOwnerHint": "Назначьте менеджера — иначе с клиентом никто не свяжется.",
   "deals.warn.assign": "Назначить",
@@ -2022,7 +2019,6 @@ export const ru: Messages = {
   "enum.sourceChannel.email": "Email",
   "enum.sourceChannel.walk_in": "Пришёл в шоурум",
   "enum.sourceChannel.referral": "Рекомендация",
-  // audit-D: shu guruhning yangi kalitlari shu qatordan keyin
   "page.retention.audienceEmpty": "В этой аудитории пока нет клиентов",
   "enum.currency.USD": "Доллар США",
   "enum.currency.UZS": "Сум",
@@ -2549,7 +2545,6 @@ export const ru: Messages = {
   "common.whatIsThis": "Что это?",
   "dashboard.greeting": "Здравствуйте, {name}",
   "dashboard.subtitle": "{range} · коротко о том, что происходит в компании",
-  // audit-E: shu guruhning yangi kalitlari shu qatordan keyin
   "list.moreActions": "Другие действия",
   "list.openCard": "Открыть карточку",
   "list.emptyGoTo": "Перейти в «{section}»",

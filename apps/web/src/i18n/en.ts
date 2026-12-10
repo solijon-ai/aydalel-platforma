@@ -474,7 +474,6 @@ export const en: Messages = {
   "settings.hint.points_per_unit": "Points per unit (m², piece or amount).",
   "settings.hint.partner_levels":
     "Levels: reaching the points threshold raises the cashback percent.",
-  // audit-A: shu guruhning yangi kalitlari shu qatordan keyin
   "settings.key.tender_min_score": "Tender alerts: minimum score",
   "settings.hint.tender_min_score":
     'New-lot alerts and the director screen\'s "tenders awaiting a decision" count start at this score (1–10). Lower-scored lots stay in the Tenders list.',
@@ -974,7 +973,6 @@ export const en: Messages = {
   "enum.importEntity.social": "LinkedIn stats",
   "enum.integrationKind.telegram_bot": "Telegram bot",
   "enum.integrationKind.instagram": "Instagram",
-  // audit-B: shu guruhning yangi kalitlari shu qatordan keyin
   "dashboard.compare.prev": "Previous period ({range}): {value}",
   "dashboard.compare.none": "No data to compare with",
   "dashboard.trendWeekly": "Weekly trend",
@@ -1472,7 +1470,6 @@ export const en: Messages = {
   "page.partners.payout": "Pay out cashback",
   "page.partners.adjustPoints": "Adjust points",
   "page.partners.pointsHint": "Positive to add, negative to deduct",
-  // audit-C: shu guruhning yangi kalitlari shu qatordan keyin
   "deals.warn.noOwner": "No owner",
   "deals.warn.noOwnerHint": "Assign a manager — otherwise nobody will contact the client.",
   "deals.warn.assign": "Assign",
@@ -2018,7 +2015,6 @@ export const en: Messages = {
   "enum.sourceChannel.walk_in": "Walk-in",
   "enum.sourceChannel.referral": "Referral",
   "enum.sourceChannel.exhibition": "Exhibition",
-  // audit-D: shu guruhning yangi kalitlari shu qatordan keyin
   "page.retention.audienceEmpty": "This audience has no customers yet",
   "enum.currency.USD": "US dollar",
   "enum.currency.UZS": "Uzbek sum",
@@ -2545,7 +2541,6 @@ export const en: Messages = {
   "common.whatIsThis": "What is this?",
   "dashboard.greeting": "Hello, {name}",
   "dashboard.subtitle": "{range} · a quick look at how the company is doing",
-  // audit-E: shu guruhning yangi kalitlari shu qatordan keyin
   "list.moreActions": "More actions",
   "list.openCard": "Open card",
   "list.emptyGoTo": "Go to {section}",

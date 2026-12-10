@@ -53,6 +53,7 @@ import {
 } from "@/features/currencyView";
 import { ONBOARDING_STEP_HREF } from "@/features/onboarding";
 import { useRecText } from "@/features/recommendations";
+import { useTenderMinScore } from "@/features/tenders";
 import { useI18n } from "@/i18n/I18nProvider";
 import type { MessageKey } from "@/i18n/messages";
 import { formatDuration } from "@/lib/duration";
@@ -396,9 +397,10 @@ function useActions(d: DirectorData): Action[] {
   const { can, hasModule } = useAuth();
   const approvals = usePendingApprovals();
   const radarOn = hasModule("radar") && can("radar.read");
+  const minScore = useTenderMinScore();
   const tenders = useResourceList(
     "tenders",
-    { status: "new", deadline_at__gte: todayIso() },
+    { status: "new", deadline_at__gte: todayIso(), score__gte: minScore },
     { enabled: radarOn, limit: 1, withTotal: true },
   );
   const items: Action[] = [];
@@ -447,7 +449,7 @@ function useActions(d: DirectorData): Action[] {
       icon: Gavel,
       title: t("dashboard.focus.tenders", { n: tenderCount }),
       text: t("dashboard.focus.tendersText"),
-      href: "/tenders",
+      href: `/tenders?status=new&score__gte=${minScore}`,
     });
   // Barqaror saralash: avval muhimlari, bir xil darajada — qo'shilgan tartibda
   return items

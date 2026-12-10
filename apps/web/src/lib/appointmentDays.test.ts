@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { addDays, addMonths, calendarDays, dayKey, rangeParams, startOfWeek } from "./appointmentDays";
+import {
+  addDays,
+  addMonths,
+  calendarDays,
+  dayKey,
+  rangeParams,
+  startOfWeek,
+} from "./appointmentDays";
 
 describe("calendar", () => {
   it("hafta dushanbadan boshlanadi", () => {

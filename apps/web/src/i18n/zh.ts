@@ -449,7 +449,6 @@ export const zh: Messages = {
   "settings.pipelinesDescription": "销售、招标和出口流程。指标依据阶段类型计算。",
   "settings.probabilityHint": "成交概率，%",
   "settings.slug": "简称（URL）",
-  // audit-A: shu guruhning yangi kalitlari shu qatordan keyin
   "settings.key.tender_min_score": "招标提醒：最低评分",
   "settings.hint.tender_min_score":
     "新标段提醒及总经理屏幕上“待决定的招标”数量从此评分（1–10）起计算。评分较低的标段仍保留在招标列表中。",
@@ -926,7 +925,6 @@ export const zh: Messages = {
   "enum.integrationKind.payme": "Payme",
   "enum.integrationKind.click": "Click",
   "enum.integrationKind.bank": "银行",
-  // audit-B: shu guruhning yangi kalitlari shu qatordan keyin
   "dashboard.compare.prev": "上一周期（{range}）：{value}",
   "dashboard.compare.none": "暂无可对比的数据",
   "dashboard.trendWeekly": "每周趋势",
@@ -1400,7 +1398,6 @@ export const zh: Messages = {
   "page.partners.pointsHint": "正数为增加，负数为扣减",
   "page.leaderboard.description": "年度竞赛：按本年度获得的积分排名。",
   "page.leaderboard.rank": "排名",
-  // audit-C: shu guruhning yangi kalitlari shu qatordan keyin
   "deals.warn.noOwner": "无负责人",
   "deals.warn.noOwnerHint": "请为交易指派经理，否则没有人会联系客户。",
   "deals.warn.assign": "指派",
@@ -1920,7 +1917,6 @@ export const zh: Messages = {
   "enum.event.schedule.hourly": "每小时（定时）",
   "enum.sourceChannel.instagram": "Instagram",
   "enum.sourceChannel.facebook": "Facebook",
-  // audit-D: shu guruhning yangi kalitlari shu qatordan keyin
   "page.retention.audienceEmpty": "该受众暂无客户",
   "enum.currency.USD": "美元",
   "enum.currency.UZS": "乌兹别克斯坦苏姆",
@@ -2420,7 +2416,6 @@ export const zh: Messages = {
   "login.feature1Text": "按日、周、月查看销售额、收款和利润",
   "login.feature2": "每条广告带来多少收益",
   "login.feature2Text": "每条线索的来源及 ROAS",
-  // audit-E: shu guruhning yangi kalitlari shu qatordan keyin
   "list.moreActions": "更多操作",
   "list.openCard": "打开卡片",
   "list.emptyGoTo": "前往“{section}”",
