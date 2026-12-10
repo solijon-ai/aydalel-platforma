@@ -345,7 +345,7 @@ export interface DirectorData {
   by_market: (Bucket & { market: string })[];
   fx_missing: string[];
   net_profit?: string;
-  compare: Record<string, string | null>;
+  compare: DirectorCompare;
   debts: {
     aging: Record<string, string>;
     overdue_total: string;
@@ -353,6 +353,31 @@ export interface DirectorData {
   };
   recommendations: Recommendation[];
   open_pipeline: { count: number; amount: string };
+  /** So'rovga javob me'yori (daqiqa): `warn` — ogohlantirish, `escalate` — jiddiy */
+  speed_norm?: { warn: number; escalate: number } | null;
+  /** Bitim yuritadigan faol xodimlar soni */
+  sales_team?: number | null;
+}
+
+/** Oldingi davrning o'zi — o'zgarish foizi yonida ko'rsatiladi. */
+export interface DirectorPrevious {
+  start: string;
+  end: string;
+  leads: number;
+  won: number;
+  revenue: string;
+  cash_in: string;
+  profit?: string | null;
+}
+
+/** Oldingi davrga nisbatan o'zgarish (ulush); oldingi davr nol bo'lsa — null. */
+export interface DirectorCompare {
+  leads: string | null;
+  won: string | null;
+  revenue: string | null;
+  cash_in: string | null;
+  profit?: string | null;
+  previous?: DirectorPrevious | null;
 }
 
 export interface TrendPoint {

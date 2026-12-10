@@ -273,6 +273,50 @@ async def test_weekly_summary_ai_and_rules_fallback(fake_llm: FakeLlm) -> None:
     assert [i.source for i in insights] == ["ai", "rules"]
     assert insights[0].content["problems"][1] == "Instagram ROAS 0.8"
     assert len(notes) == 2 and "Instagram" in notes[0].params["text"]
+    # Qoidaga asoslangan xulosa ham to'liq: natija jumlasi + tavsiya (kod emas, matn).
+    rules = insights[1].content
+    assert rules["result"].startswith("Hafta:") and "o'tgan hafta" in rules["result"].lower()
+    assert rules["recommendations"] and all(" " in r for r in rules["recommendations"])
+    assert "Hafta:" in notes[1].params["text"]
+
+
+async def test_weekly_rules_fallback_lists_problems_and_actions() -> None:
+    from platform_core.services import ai as ai_service
+
+    data = {
+        "this_week": {"currency": "USD", "cash_in": "0", "totals": {"leads": 3, "won": 0}},
+        "previous_week_totals": {"leads": 1, "won": 0, "revenue": "0"},
+        "rule_based_tips": [
+            {
+                "code": "funnel_slow_lead",
+                "severity": "high",
+                "params": {"minutes": 12254, "limit": 5},
+            },
+            {"code": "deals_no_owner", "severity": "medium", "params": {"count": 2}},
+            {
+                "code": "ads_scale_up",
+                "severity": "low",
+                "params": {"source": "Instagram", "roas": "3.50"},
+            },
+        ],
+    }
+    content = ai_service.rules_summary(data, "uz")
+    assert content["problems"] == [
+        "So'rovga javob sekin: o'rtacha 8 kun 12 soat (me'yor 5 daq)",
+        "2 ta ochiq bitimga mas'ul biriktirilmagan",
+    ]
+    assert len(content["recommendations"]) == 3
+    assert content["ads"] == [
+        {
+            "source": "Instagram",
+            "action": "scale",
+            "why": '"Instagram" yaxshi ishlayapti: ROAS 3,50',
+        }
+    ]
+    assert [t["code"] for t in content["tips"]["problems"]] == [
+        "funnel_slow_lead",
+        "deals_no_owner",
+    ]
 
 
 async def test_staff_ai_question_respects_scope(client_factory: Any, fake_llm: FakeLlm) -> None:

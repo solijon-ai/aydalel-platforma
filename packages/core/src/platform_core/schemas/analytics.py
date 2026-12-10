@@ -93,6 +93,19 @@ class DirectorOwnerOut(OwnerBucketOut):
     name: str | None
 
 
+class DirectorPreviousOut(BaseModel):
+    """Oldingi (taqqoslanadigan) davr qiymatlari — o'zgarish foizi yonida ko'rsatish uchun."""
+
+    start: str
+    end: str
+    leads: int
+    won: int
+    revenue: Decimal
+    cash_in: Decimal
+    # `finance.view_margin` bo'lsagina:
+    profit: Decimal | None = None
+
+
 class DirectorCompareOut(BaseModel):
     """Oldingi davrga nisbatan o'zgarish (ulush); oldingi davr nol bo'lsa — null."""
 
@@ -102,6 +115,15 @@ class DirectorCompareOut(BaseModel):
     cash_in: Decimal | None
     # `finance.view_margin` bo'lsagina:
     profit: Decimal | None = None
+    # Oldingi davrning o'zi (qiymatlar va sanalar)
+    previous: DirectorPreviousOut | None = None
+
+
+class SpeedNormOut(BaseModel):
+    """So'rovga javob me'yori (daqiqa): `warn` dan oshsa — ogohlantirish, `escalate` dan — jiddiy."""
+
+    warn: int
+    escalate: int
 
 
 class DirectorDebtOut(BaseModel):
@@ -135,9 +157,13 @@ class DirectorOut(ReportOut):
     debts: DirectorDebtsOut
     recommendations: list[RecommendationOut]
     open_pipeline: OpenPipelineOut
+    speed_norm: SpeedNormOut | None = None
+    # Bitim yuritadigan faol xodimlar soni (rolida `deals.manage`)
+    sales_team: int | None = None
 
 
 class TrendPointOut(BaseModel):
+    # Guruh boshi: kun, hafta (dushanba) yoki oy (1-kuni)
     day: date
     leads: int
     won: int
@@ -159,4 +185,6 @@ class FunnelOut(BaseModel):
     offer_rate: Decimal | None
     close_rate: Decimal | None
     cash_collected: Decimal | None
+    # So'rovlar `min_leads` dan kam bo'lsa "tor joy" xulosasi chiqarilmaydi (null).
     bottleneck: Literal["scheduled", "held", "offered", "won"] | None
+    min_leads: int = 20

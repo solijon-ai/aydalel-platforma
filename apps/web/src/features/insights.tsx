@@ -5,11 +5,11 @@ import { AlertTriangle, CheckCircle2, Megaphone, Sparkles } from "lucide-react";
 import type * as React from "react";
 import Link from "next/link";
 import { api, unwrap } from "@/api/client";
-import type { Insight } from "@/api/types";
+import type { Insight, Recommendation } from "@/api/types";
 import { DateText, EnumBadge } from "@/components/data/display";
 import { Card } from "@/components/ui/misc";
 import { useI18n } from "@/i18n/I18nProvider";
-import { REC_CODES } from "./recommendations";
+import { REC_CODES, useRecText } from "./recommendations";
 
 export function useInsights(kind?: string) {
   return useQuery({
@@ -37,12 +37,46 @@ function useLine() {
   };
 }
 
+const isRec = (v: unknown): v is Recommendation =>
+  typeof v === "object" &&
+  v !== null &&
+  typeof (v as Recommendation).code === "string" &&
+  typeof (v as Recommendation).params === "object";
+
+/**
+ * Qoidaga asoslangan xulosada server xom tavsiyalarni ham saqlaydi (`content.tips`): ular
+ * o'quvchining tilida, direktor ekranidagi matnlar bilan ko'rsatiladi. Bo'lmasa — saqlangan matn.
+ */
+function useRuleLines(content: Record<string, unknown>): {
+  problems: string[];
+  recommendations: string[];
+} | null {
+  const recText = useRecText();
+  const tips = content.tips as Record<string, unknown> | undefined;
+  if (!tips || typeof tips !== "object") return null;
+  const currency = typeof tips.currency === "string" ? tips.currency : "";
+  const list = (v: unknown) => (Array.isArray(v) ? v.filter(isRec) : []);
+  const problems = list(tips.problems)
+    .map((r) => recText(r, currency)?.what)
+    .filter((s): s is string => Boolean(s));
+  const recommendations = list(tips.recommendations)
+    .map((r) => {
+      const text = recText(r, currency);
+      return text?.action ?? text?.what;
+    })
+    .filter((s): s is string => Boolean(s));
+  return recommendations.length || problems.length ? { problems, recommendations } : null;
+}
+
 export function InsightCard({ insight, link }: { insight: Insight; link?: boolean }) {
   const { t, te } = useI18n();
   const line = useLine();
   const content = insight.content as Record<string, unknown>;
-  const problems = Array.isArray(content.problems) ? content.problems : [];
-  const recommendations = Array.isArray(content.recommendations) ? content.recommendations : [];
+  const rules = useRuleLines(content);
+  const problems = rules?.problems ?? (Array.isArray(content.problems) ? content.problems : []);
+  const recommendations =
+    rules?.recommendations ??
+    (Array.isArray(content.recommendations) ? content.recommendations : []);
   const ads = (Array.isArray(content.ads) ? content.ads : []) as AdAdvice[];
   const title = (
     <>

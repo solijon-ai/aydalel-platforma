@@ -3,14 +3,16 @@ staff_bot Telegram'ga ham yetkazadi."""
 
 from __future__ import annotations
 
+import contextlib
 from collections.abc import Iterable, Mapping
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import Any
 from uuid import UUID
 
 from sqlalchemy import func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from platform_core.formatting import fmt_amount, fmt_date
 from platform_core.i18n import translate
 from platform_core.models import Membership, MembershipRole, Role, RolePermission
 from platform_core.models.crm import Notification
@@ -99,8 +101,31 @@ async def notify(
     return created
 
 
+# Summa parametrlari: matnda «660 000», «134 247 461,68» ko'rinishida (o'quvchi tilida).
+_MONEY_PARAMS = frozenset(
+    {"amount", "revenue", "profit", "cash", "overdue", "forecast", "plan", "spend", "balance"}
+)
+# Sana parametrlari: ISO (2026-12-15) → 15.12.2026.
+_DATE_PARAMS = frozenset({"date", "deadline"})
+
+
+def render_params(params: Mapping[str, Any] | None, lang: str) -> dict[str, str]:
+    """Parametrlarni ko'rsatish uchun formatlaydi. Saqlangan qiymat o'zgarmaydi (xom satr) —
+    shuning uchun til o'quvchining tiliga qarab tanlanadi."""
+    out: dict[str, str] = {}
+    for key, raw in (params or {}).items():
+        value = str(raw)
+        if key in _MONEY_PARAMS:
+            value = fmt_amount(value, lang)
+        elif key in _DATE_PARAMS:
+            with contextlib.suppress(ValueError):
+                value = fmt_date(date.fromisoformat(value))
+        out[key] = value
+    return out
+
+
 def render(notification: Notification, lang: str) -> str:
-    return translate(notification.title_key, lang, notification.params)
+    return translate(notification.title_key, lang, render_params(notification.params, lang))
 
 
 async def list_for(

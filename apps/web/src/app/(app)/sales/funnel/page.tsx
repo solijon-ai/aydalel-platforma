@@ -123,6 +123,20 @@ export default function FunnelPage() {
               hint={t("funnel.cashCollectedHint")}
             />
           </div>
+          {!data.bottleneck && (data.stages[0]?.count ?? 0) < (data.min_leads ?? 20) ? (
+            // Kam so'rovda "tor joy" — tasodif: xulosa chiqarilmaydi.
+            <Card>
+              <CardContent className="flex flex-col gap-1 p-4 text-sm">
+                <p className="font-medium">
+                  {t("funnel.minLeads", {
+                    n: data.min_leads ?? 20,
+                    leads: data.stages[0]?.count ?? 0,
+                  })}
+                </p>
+                <p className="text-muted-foreground">{t("funnel.minLeadsHint")}</p>
+              </CardContent>
+            </Card>
+          ) : null}
           {data.bottleneck ? (
             <Card className="border-destructive/40">
               <CardContent className="flex items-start gap-3 p-4">

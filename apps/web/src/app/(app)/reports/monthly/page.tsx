@@ -21,6 +21,31 @@ function previousMonth(): string {
 }
 
 /**
+ * Holat: qanday yaratilgan (avtomatik / qo'lda) va Telegram'ga yuborilganmi. Qo'lda yaratilgani
+ * yuborilmaydi — unga "yuborilmadi" deyilmaydi.
+ */
+function ReportStatus({ trigger, sentAt }: { trigger: string; sentAt?: string | null }) {
+  const { t } = useI18n();
+  const auto = trigger === "schedule";
+  return (
+    <div className="flex flex-wrap items-center gap-1.5 text-xs">
+      <span className="rounded-full bg-muted px-2 py-0.5 font-medium">
+        {auto ? t("page.monthly.statusAuto") : t("page.monthly.statusManual")}
+      </span>
+      {sentAt ? (
+        <span className="rounded-full bg-success/12 px-2 py-0.5 font-medium text-success">
+          {t("page.monthly.statusSent")} · <DateText value={sentAt} time />
+        </span>
+      ) : auto ? (
+        <span className="rounded-full bg-warning/15 px-2 py-0.5 font-medium text-[oklch(0.5_0.12_70)] dark:text-warning">
+          {t("page.monthly.statusNotSent")}
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+/**
  * Oylik PDF hisobot (7.6): ro'yxat, tanlangan oy uchun yaratish va vaqtli imzolangan
  * havola orqali yuklab olish. Marjali versiyani faqat `finance.view_margin` egasi ko'radi
  * (server tomonda kesiladi).
@@ -95,6 +120,7 @@ export default function MonthlyReportsPage() {
           </CardContent>
         </Card>
       ) : null}
+      <p className="text-xs text-muted-foreground">{t("page.monthly.autoHint")}</p>
       <InlineError error={linkError} />
       {list.isLoading ? (
         <Skeleton className="h-40" />
@@ -109,8 +135,7 @@ export default function MonthlyReportsPage() {
               <TR>
                 <TH>{t("page.monthly.month")}</TH>
                 <TH>{t("page.monthly.margin")}</TH>
-                <TH>{t("page.monthly.trigger")}</TH>
-                <TH>{t("page.monthly.sentAt")}</TH>
+                <TH>{t("page.monthly.status")}</TH>
                 <TH>{t("page.monthly.createdAt")}</TH>
                 <TH />
               </TR>
@@ -123,12 +148,7 @@ export default function MonthlyReportsPage() {
                     <BoolText value={r.includes_margin} />
                   </TD>
                   <TD>
-                    {r.trigger === "schedule"
-                      ? t("page.monthly.triggerSchedule")
-                      : t("page.monthly.triggerManual")}
-                  </TD>
-                  <TD>
-                    <DateText value={r.sent_at} time />
+                    <ReportStatus trigger={r.trigger} sentAt={r.sent_at} />
                   </TD>
                   <TD>
                     <DateText value={r.created_at} time />

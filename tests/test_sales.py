@@ -8,6 +8,7 @@ import json
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from typing import Any
+from unittest.mock import patch
 from uuid import uuid4
 
 import httpx
@@ -137,7 +138,14 @@ async def test_funnel_shows_bottleneck(client: httpx.AsyncClient) -> None:
     counts = {s["code"]: s["count"] for s in data["stages"]}
     assert counts == {"leads": 4, "scheduled": 3, "held": 3, "offered": 2, "won": 1}
     assert data["close_rate"] == "0.5000" and data["show_rate"] == "1.0000"
-    assert data["bottleneck"] == "won"
+    # 4 ta so'rovda "tor joy" xulosasi chiqarilmaydi (kamida 20 ta kerak) — ulushlar esa bor.
+    assert data["bottleneck"] is None and data["min_leads"] == 20
+    async with db_context(tenant_id=company.tenant_id) as session:
+        start = datetime.now(UTC) - timedelta(days=2)
+        end = datetime.now(UTC) + timedelta(days=2)
+        with patch.object(sales_method, "FUNNEL_MIN_LEADS", 4):
+            enough = await sales_method.funnel(session, company.tenant_id, start, end)
+    assert enough["bottleneck"] == "won"
 
 
 async def test_speed_to_lead_alerts_owner_then_head(client: httpx.AsyncClient) -> None:
