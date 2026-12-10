@@ -26,32 +26,15 @@ import { NAV } from "@/nav/config";
 import { findNavItem, isItemVisible } from "@/nav/filter";
 
 /**
- * Direktor uchun "panel bo'yicha 1 daqiqalik yo'l": birinchi kirishda o'zi ochiladi, keyin
- * "Yo'riqnoma" tugmasi bilan. Har qadam — bo'lim nima uchun kerak va bir bosishda o'tish.
+ * Direktor uchun "panel bo'yicha 1 daqiqalik yo'l": faqat "Yo'riqnoma" tugmasi bosilganda ochiladi
+ * (ekranni doim egallab turmasin). Har qadam — bo'lim nima uchun kerak va bir bosishda o'tish.
  * Faqat foydalanuvchiga ko'rinadigan bo'limlar ko'rsatiladi (ruxsat va modul bo'yicha).
- * Holat brauzerda saqlanadi (faqat qulaylik — saqlanmasa yo'riqnoma yana chiqadi, xolos).
  */
-const KEY = "panel.guide.director.v2";
-
 const listeners = new Set<() => void>();
-let forced = false;
-
-function readHidden(): boolean {
-  try {
-    return window.localStorage.getItem(KEY) === "hidden";
-  } catch {
-    return false;
-  }
-}
+let open = false;
 
 function setHidden(hidden: boolean): void {
-  try {
-    if (hidden) window.localStorage.setItem(KEY, "hidden");
-    else window.localStorage.removeItem(KEY);
-  } catch {
-    // brauzer saqlashga ruxsat bermasa — faqat shu sahifada
-  }
-  forced = !hidden;
+  open = !hidden;
   listeners.forEach((l) => l());
 }
 
@@ -63,7 +46,7 @@ function subscribe(cb: () => void): () => void {
 function useGuideOpen(): boolean {
   return React.useSyncExternalStore(
     subscribe,
-    () => forced || !readHidden(),
+    () => open,
     () => false,
   );
 }

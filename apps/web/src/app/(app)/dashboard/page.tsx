@@ -3,28 +3,24 @@
 import { useQuery } from "@tanstack/react-query";
 import {
   ArrowRight,
-  ArrowUpRight,
   Banknote,
   BriefcaseBusiness,
+  ChevronDown,
   CircleCheck,
-  Clock,
-  Coins,
-  Crown,
+  Gavel,
   HandCoins,
   Lightbulb,
-  Megaphone,
-  PiggyBank,
   Receipt,
-  Sparkles,
   Stamp,
-  UserPlus,
+  TrendingUp,
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
-import { Area, AreaChart, CartesianGrid, Cell, Pie, PieChart, XAxis, YAxis } from "recharts";
+import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { request } from "@/api/client";
-import type { DirectorData, Page, Recommendation, SourceRow, TrendPoint } from "@/api/types";
+import { useResourceAll, useResourceList } from "@/api/hooks";
+import type { DirectorData, Page, SourceRow, TrendPoint } from "@/api/types";
 import { useAuth } from "@/auth/AuthProvider";
 import { Money } from "@/components/data/display";
 import { Alert } from "@/components/ui/alert";
@@ -40,14 +36,11 @@ import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
 import { belowOne, compact, DeltaPill } from "@/features/analyticsKit";
 import { DirectorGuide, GuideButton } from "@/features/directorGuide";
 import {
-  Avatar,
   ChannelMark,
   CountMoney,
   channelColor,
-  Ring,
   Tile,
   TileHeader,
-  useCountUp,
 } from "@/features/directorVisuals";
 import {
   conversionFactor,
@@ -56,14 +49,20 @@ import {
   DISPLAY_CURRENCIES,
   latestRates,
 } from "@/features/currencyView";
-import { RadarTile } from "@/features/radarTile";
 import { formatRecParams } from "@/features/recommendations";
-import { useResourceAll } from "@/api/hooks";
 import { useI18n } from "@/i18n/I18nProvider";
 import type { MessageKey } from "@/i18n/messages";
 import { formatDate, todayIso } from "@/lib/format";
-import { formatMoney, formatNumber, formatRatio, signOf, type UiLang } from "@/lib/money";
+import { formatMoney, formatNumber, formatRatio, type UiLang } from "@/lib/money";
 import { cn } from "@/lib/utils";
+
+/*
+ * Direktor ekrani — faqat eng muhimi, yuqoridan pastga:
+ *   1) 4 ta asosiy raqam: sotuv, kassa, foyda, muddati o'tgan qarz;
+ *   2) "E'tibor bering": qaroringizni kutayotgan ishlar va tavsiyalar (nima → nima qilish);
+ *   3) savdo voronkasi va grafik; 4) menejerlar va kanallar;
+ *   5) qolgan ko'rsatkichlar yig'ilgan holda (bosilsa ochiladi).
+ */
 
 type Period = "today" | "week" | "month" | "quarter" | "year";
 const PERIODS: readonly Period[] = ["today", "week", "month", "quarter", "year"];
@@ -74,7 +73,7 @@ const TREND_DAYS: Record<Period, number> = {
   quarter: 90,
   year: 365,
 };
-const AGING = ["current", "0_30", "31_60", "60_plus"] as const;
+const OVERDUE_BUCKETS = ["0_30", "31_60", "60_plus"] as const;
 
 function useTrend(days: number) {
   return useQuery({
@@ -83,278 +82,7 @@ function useTrend(days: number) {
   });
 }
 
-/** Jamlangan yig'indi: [1, 2, 3] → [1, 3, 6] (davr boshidan beri o'sish). */
-function runningTotal(values: number[]): number[] {
-  return values.reduce<number[]>((acc, v) => [...acc, (acc.at(-1) ?? 0) + v], []);
-}
-
-/** Ulush (0..1): `a / b`, nolga bo'linmaydi. Faqat ko'rsatish uchun. */
-function share(
-  a: string | number | null | undefined,
-  b: string | number | null | undefined,
-): number {
-  const x = Number(a ?? 0);
-  const y = Number(b ?? 0);
-  return y > 0 ? x / y : 0;
-}
-
-// ═══ 1. Qahramon bloki ════════════════════════════════════════════════════════════════════════
-
-function Hero({
-  d,
-  period,
-  onPeriod,
-  trend,
-  currencies,
-  onCurrency,
-  rateNote,
-}: {
-  d: DirectorData;
-  period: Period;
-  onPeriod: (p: Period) => void;
-  trend: TrendPoint[];
-  /** Tanlash mumkin bo'lgan valyutalar (kursi bor); bitta bo'lsa almashtirgich chiqmaydi */
-  currencies: string[];
-  onCurrency: (c: string) => void;
-  /** "1 USD = 12 750 so'm · 28.11.2026" — asosiy valyutadan boshqasi tanlanganda */
-  rateNote: string | null;
-}) {
-  const { t, lang } = useI18n();
-  const { me, canViewMargin } = useAuth();
-  const cur = d.currency;
-  const revenue = useCountUp(Number(d.totals.revenue));
-  const cumulative = React.useMemo(() => {
-    const totals = runningTotal(trend.map((p) => Number(p.revenue)));
-    return trend.map((p, i) => ({ day: p.day, value: totals[i] ?? 0 }));
-  }, [trend]);
-  const margin = canViewMargin && d.totals.margin !== undefined && d.totals.margin !== null;
-  const hour = new Date().getHours();
-  const greet: MessageKey =
-    hour < 12
-      ? "dashboard.hero.morning"
-      : hour < 18
-        ? "dashboard.hero.day"
-        : "dashboard.hero.evening";
-  const sign = signOf(d.compare.revenue);
-  const collected = share(d.cash_in, d.totals.revenue);
-  // So'mda son uzun (288 405 000) — shrift kichrayadi, blokdan chiqib ketmaydi
-  const bigNumber = formatNumber(Number(d.totals.revenue), lang, 0);
-
-  return (
-    <section className="relative isolate overflow-clip rounded-3xl bg-[var(--color-ink)] text-white shadow-2xl">
-      {/* Fon: nurlar, to'r, o'sish grafigi */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -left-32 -top-40 size-[34rem] rounded-full bg-[var(--color-brand)]/30 blur-3xl"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -bottom-48 right-[-6rem] size-[30rem] rounded-full bg-[var(--color-tone-violet)]/20 blur-3xl"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute right-1/3 top-10 size-64 rounded-full bg-[var(--color-tone-teal)]/12 blur-3xl"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-[0.08] [background-image:linear-gradient(rgb(255_255_255/0.5)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.5)_1px,transparent_1px)] [background-size:44px_44px] [mask-image:radial-gradient(ellipse_at_top_left,black,transparent_75%)]"
-      />
-      {cumulative.length > 1 ? (
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-[55%] opacity-90"
-        >
-          <ChartContainer
-            config={{ value: { label: "", color: "var(--color-brand-soft)" } }}
-            className="h-full"
-          >
-            <AreaChart data={cumulative} margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
-              <defs>
-                <linearGradient id="hero-fill" x1="0" x2="0" y1="0" y2="1">
-                  <stop offset="0%" stopColor="var(--color-brand-soft)" stopOpacity={0.35} />
-                  <stop offset="100%" stopColor="var(--color-brand-soft)" stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <Area
-                dataKey="value"
-                type="monotone"
-                stroke="var(--color-brand-soft)"
-                strokeWidth={2.5}
-                fill="url(#hero-fill)"
-                animationDuration={1600}
-                style={{ filter: "drop-shadow(0 0 8px var(--color-brand-soft))" }}
-              />
-            </AreaChart>
-          </ChartContainer>
-        </div>
-      ) : null}
-
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-y-0 left-0 w-1/3 animate-sweep bg-gradient-to-r from-transparent via-white/[0.07] to-transparent"
-      />
-      <div className="relative flex flex-col gap-8 p-6 pb-14 sm:p-8 sm:pb-16 lg:p-10 lg:pb-16">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <span className="relative flex size-2.5">
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-[var(--color-brand-soft)] opacity-60" />
-              <span className="relative inline-flex size-2.5 rounded-full bg-[var(--color-brand-soft)]" />
-            </span>
-            <p className="text-sm text-white/70">
-              {t(greet, { name: me?.display_name ?? "" })} ·{" "}
-              {`${formatDate(d.period.start, lang)} — ${formatDate(lastDay(d.period.end), lang)}`}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <GuideButton variant="hero" />
-            <div
-              role="tablist"
-              className="inline-flex rounded-full bg-white/10 p-1 ring-1 ring-white/15"
-            >
-              {PERIODS.map((p) => (
-                <button
-                  key={p}
-                  type="button"
-                  role="tab"
-                  aria-selected={period === p}
-                  onClick={() => onPeriod(p)}
-                  className={cn(
-                    "rounded-full px-3.5 py-1.5 text-xs font-medium transition-all",
-                    period === p
-                      ? "bg-white text-[var(--color-ink)] shadow"
-                      : "text-white/70 hover:text-white",
-                  )}
-                >
-                  {t(`dashboard.period.${p}` as MessageKey)}
-                </button>
-              ))}
-            </div>
-            {currencies.length > 1 ? (
-              <div
-                role="radiogroup"
-                aria-label={t("dashboard.currency")}
-                className="inline-flex rounded-full bg-white/10 p-1 ring-1 ring-white/15"
-              >
-                {currencies.map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    role="radio"
-                    aria-checked={d.currency === c}
-                    onClick={() => onCurrency(c)}
-                    className={cn(
-                      "rounded-full px-3 py-1.5 text-xs font-semibold tracking-wide transition-all",
-                      d.currency === c
-                        ? "bg-[var(--color-brand)] text-[var(--color-ink)] shadow"
-                        : "text-white/70 hover:text-white",
-                    )}
-                  >
-                    {c}
-                  </button>
-                ))}
-              </div>
-            ) : null}
-          </div>
-        </div>
-
-        <div className="grid items-end gap-10 lg:grid-cols-[minmax(0,1fr)_auto]">
-          <div className="min-w-0">
-            <p className="flex items-center gap-2 text-sm font-medium uppercase tracking-[0.18em] text-white/60">
-              {t("dashboard.hero.salesLabel")}
-              <InfoTip
-                text={t("dashboard.help.revenue")}
-                className="text-white/60 hover:text-white"
-              />
-            </p>
-            <p className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <span
-                className={cn(
-                  "bg-gradient-to-br from-white via-white to-[var(--color-brand-soft)] bg-clip-text font-display font-bold leading-none tracking-tight text-transparent tabular-nums",
-                  bigNumber.length > 9
-                    ? "text-4xl sm:text-5xl lg:text-6xl"
-                    : "text-5xl sm:text-6xl lg:text-7xl",
-                )}
-              >
-                {formatNumber(revenue, lang, 0)}
-              </span>
-              <span className="text-2xl font-medium text-white/60">{cur}</span>
-            </p>
-            <div className="mt-5 flex flex-wrap items-center gap-3 text-sm">
-              {d.compare.revenue !== null && d.compare.revenue !== undefined ? (
-                <span
-                  className={cn(
-                    "inline-flex items-center gap-1 rounded-full px-3 py-1 font-semibold ring-1",
-                    sign === -1
-                      ? "bg-[oklch(0.6_0.2_25)]/20 text-[oklch(0.85_0.1_25)] ring-[oklch(0.7_0.2_25)]/40"
-                      : "bg-[oklch(0.75_0.17_150)]/20 text-[oklch(0.88_0.13_150)] ring-[oklch(0.75_0.17_150)]/40",
-                  )}
-                >
-                  <ArrowUpRight className={cn("size-4", sign === -1 && "rotate-90")} aria-hidden />
-                  {formatRatio(d.compare.revenue, lang)}
-                </span>
-              ) : null}
-              <span className="text-white/60">{t("dashboard.hero.vsPrev")}</span>
-              {rateNote ? (
-                <span className="rounded-full bg-white/10 px-2.5 py-1 text-xs text-white/70 ring-1 ring-white/10">
-                  {rateNote}
-                </span>
-              ) : null}
-            </div>
-            <dl className="mt-8 grid max-w-xl grid-cols-3 gap-3">
-              {[
-                { k: t("dashboard.leads"), v: formatNumber(d.totals.leads, lang, 0) },
-                { k: t("dashboard.won"), v: formatNumber(d.totals.won, lang, 0) },
-                {
-                  k: t("dashboard.avgDeal"),
-                  v: d.totals.avg_deal ? compact(Number(d.totals.avg_deal), lang) : "—",
-                },
-              ].map((x) => (
-                <div
-                  key={x.k}
-                  className="rounded-2xl bg-white/[0.07] px-4 py-3 ring-1 ring-white/10"
-                >
-                  <dt className="truncate text-xs text-white/60">{x.k}</dt>
-                  <dd className="mt-1 font-display text-xl font-bold tabular-nums">{x.v}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-
-          <div className="grid grid-flow-col justify-center gap-3 rounded-3xl bg-white/[0.06] px-4 py-5 ring-1 ring-white/10 sm:gap-8 sm:px-6">
-            <Ring
-              value={Number(d.totals.conversion ?? 0)}
-              display={formatRatio(d.totals.conversion, lang, 0)}
-              label={t("dashboard.conversion")}
-              color="var(--color-tone-amber)"
-              labelClassName="text-white/70"
-            />
-            {margin ? (
-              <Ring
-                value={Number(d.totals.margin ?? 0)}
-                display={formatRatio(d.totals.margin, lang, 0)}
-                label={t("dashboard.margin")}
-                color="var(--color-tone-violet)"
-                labelClassName="text-white/70"
-              />
-            ) : null}
-            <Ring
-              value={collected}
-              display={formatRatio(String(collected), lang, 0)}
-              label={t("dashboard.hero.collected")}
-              color="var(--color-tone-teal)"
-              labelClassName="text-white/70"
-            />
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ═══ 2. Suzuvchi e'tibor kartalari ═══════════════════════════════════════════════════════════
-
-/** Kutilayotgan tasdiqlar soni. Sahifa boshida ham chaqiriladi — direktor ma'lumoti bilan parallel
- *  yuklanadi (avval ketma-ket edi: kartalar ~0,5 s kechikib chiqardi). */
+/** Kutilayotgan tasdiqlar. Sahifa boshida ham chaqiriladi — direktor ma'lumoti bilan parallel. */
 function usePendingApprovals() {
   const { can } = useAuth();
   return useQuery({
@@ -365,183 +93,462 @@ function usePendingApprovals() {
   });
 }
 
-function Attention({ d }: { d: DirectorData }) {
-  const { t, lang } = useI18n();
-  const approvals = usePendingApprovals();
-  const overdue = AGING.filter((k) => k !== "current").reduce(
-    (s, k) => s + Number(d.debts.aging[k] ?? 0),
-    0,
-  );
-  const urgent = d.recommendations.filter((r) => r.severity === "high").length;
-  const pending = approvals.data?.items.length ?? 0;
-  const items: {
-    icon: LucideIcon;
-    label: string;
-    value: string;
-    href: string;
-    tone: "amber" | "rose" | "violet";
-  }[] = [];
-  if (pending > 0)
-    items.push({
-      icon: Stamp,
-      label: t("dashboard.pendingApprovals"),
-      value: approvals.data?.next_cursor ? "50+" : String(pending),
-      href: "/approvals",
-      tone: "amber",
-    });
-  if (overdue > 0)
-    items.push({
-      icon: Receipt,
-      label: t("dashboard.overdueDebt"),
-      value: formatMoney(String(overdue), d.currency, lang),
-      href: "/money/debts",
-      tone: "rose",
-    });
-  if (urgent > 0)
-    items.push({
-      icon: Lightbulb,
-      label: t("dashboard.urgentRecs"),
-      value: String(urgent),
-      href: "#insights",
-      tone: "violet",
-    });
+/** Ulush (0..1): `a / b`, nolga bo'linmaydi. Faqat ko'rsatish uchun. */
+function share(a: string | number | null | undefined, b: string | number | null | undefined) {
+  const x = Number(a ?? 0);
+  const y = Number(b ?? 0);
+  return y > 0 ? x / y : 0;
+}
 
-  const tones = {
-    amber:
-      "from-[var(--color-tone-amber)] to-[color-mix(in_oklch,var(--color-tone-amber)_70%,black)]",
-    rose: "from-[var(--color-tone-rose)] to-[color-mix(in_oklch,var(--color-tone-rose)_70%,black)]",
-    violet:
-      "from-[var(--color-tone-violet)] to-[color-mix(in_oklch,var(--color-tone-violet)_70%,black)]",
-  };
-  if (items.length === 0) {
-    return (
-      <div className="relative z-10 mx-4 -mt-8 sm:mx-8">
-        <div className="flex items-center gap-3 rounded-2xl border bg-card/95 px-5 py-4 shadow-xl">
-          <span className="grid size-10 place-items-center rounded-xl bg-success/15 text-success">
-            <CircleCheck className="size-5" aria-hidden />
-          </span>
-          <p className="text-sm font-medium">{t("dashboard.allClear")}</p>
-        </div>
-      </div>
-    );
-  }
+function overdueTotal(d: DirectorData): number {
+  return OVERDUE_BUCKETS.reduce((s, k) => s + Number(d.debts.aging[k] ?? 0), 0);
+}
+
+function debtTotal(d: DirectorData): number {
+  return Object.values(d.debts.aging).reduce<number>((s, v) => s + Number(v ?? 0), 0);
+}
+
+// ═══ Sarlavha: salom, davr, valyuta ══════════════════════════════════════════════════════════
+
+function Segmented<T extends string>({
+  options,
+  value,
+  onChange,
+  label,
+  render,
+  kind,
+}: {
+  options: readonly T[];
+  value: T;
+  onChange: (v: T) => void;
+  label: string;
+  render: (v: T) => string;
+  kind: "tab" | "radio";
+}) {
   return (
     <div
-      className="relative z-10 mx-4 -mt-9 grid gap-3 sm:mx-8 sm:grid-cols-2 lg:grid-cols-3"
-      aria-label={t("dashboard.attention")}
+      role={kind === "tab" ? "tablist" : "radiogroup"}
+      aria-label={label}
+      className="inline-flex rounded-full border bg-card p-1 shadow-sm"
     >
-      {items.map((it, i) => (
-        <Link
-          key={it.label}
-          href={it.href}
-          className="group flex animate-fade-up items-center gap-4 rounded-2xl border bg-card/95 p-4 shadow-xl transition-all hover:-translate-y-1 hover:shadow-2xl"
-          style={{ animationDelay: `${300 + i * 90}ms` }}
+      {options.map((o) => (
+        <button
+          key={o}
+          type="button"
+          role={kind}
+          aria-selected={kind === "tab" ? value === o : undefined}
+          aria-checked={kind === "radio" ? value === o : undefined}
+          onClick={() => onChange(o)}
+          className={cn(
+            "rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
+            value === o
+              ? "bg-primary text-primary-foreground shadow-sm"
+              : "text-muted-foreground hover:text-foreground",
+          )}
         >
-          <span
-            className={cn(
-              "grid size-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br text-white shadow-lg",
-              tones[it.tone],
-            )}
-          >
-            <it.icon className="size-5" aria-hidden />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-xs text-muted-foreground">{it.label}</span>
-            <span className="block truncate font-display text-lg font-bold tabular-nums">
-              {it.value}
-            </span>
-          </span>
-          <span className="grid size-8 place-items-center rounded-full bg-muted transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-            <ArrowRight className="size-4" aria-hidden />
-          </span>
-        </Link>
+          {render(o)}
+        </button>
       ))}
     </div>
   );
 }
 
-// ═══ 3. Pul kartalari (rangli, sparkline bilan) ═══════════════════════════════════════════════
+function Header({
+  d,
+  period,
+  onPeriod,
+  currencies,
+  onCurrency,
+  rateNote,
+}: {
+  d: DirectorData;
+  period: Period;
+  onPeriod: (p: Period) => void;
+  /** Tanlash mumkin bo'lgan valyutalar (kursi bor); bitta bo'lsa almashtirgich chiqmaydi */
+  currencies: string[];
+  onCurrency: (c: string) => void;
+  /** "1 USD = 12 750 so'm · 28.11.2026" — asosiy valyutadan boshqasi tanlanganda */
+  rateNote: string | null;
+}) {
+  const { t, lang } = useI18n();
+  const { me } = useAuth();
+  const hour = new Date().getHours();
+  const greet: MessageKey =
+    hour < 12
+      ? "dashboard.hero.morning"
+      : hour < 18
+        ? "dashboard.hero.day"
+        : "dashboard.hero.evening";
+  const range = `${formatDate(d.period.start, lang)} — ${formatDate(lastDay(d.period.end), lang)}`;
+  return (
+    <header className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
+      <div className="min-w-0">
+        <h1 className="truncate font-display text-2xl font-bold tracking-tight sm:text-3xl">
+          {t(greet, { name: me?.display_name ?? "" })}
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {range}
+          {rateNote ? ` · ${rateNote}` : ""}
+        </p>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <GuideButton />
+        <Segmented
+          kind="tab"
+          label={t("dashboard.periodLabel")}
+          options={PERIODS}
+          value={period}
+          onChange={onPeriod}
+          render={(p) => t(`dashboard.period.${p}` as MessageKey)}
+        />
+        {currencies.length > 1 ? (
+          <Segmented
+            kind="radio"
+            label={t("dashboard.currency")}
+            options={currencies}
+            value={d.currency}
+            onChange={onCurrency}
+            render={(c) => c}
+          />
+        ) : null}
+      </div>
+    </header>
+  );
+}
 
-function MoneyTile({
+// ═══ 1. Asosiy raqamlar ═════════════════════════════════════════════════════════════════════
+
+function KpiCard({
   icon: Icon,
   label,
   help,
   value,
+  title,
   delta,
   hint,
-  color,
-  data,
-  delay,
+  link,
+  tone = "neutral",
 }: {
   icon: LucideIcon;
   label: string;
   help: string;
   value: React.ReactNode;
+  /** To'liq qiymat (son uzun bo'lsa kesiladi — sichqoncha bilan ko'rinadi) */
+  title?: string;
   delta?: string | null;
   hint?: React.ReactNode;
-  color: string;
-  data?: number[];
-  delay?: number;
+  link?: { href: string; label: string };
+  tone?: "neutral" | "danger" | "success";
 }) {
-  const id = React.useId().replace(/:/g, "");
-  const series = (data ?? []).map((v, i) => ({ i, v }));
+  const tones = {
+    neutral: "bg-primary/10 text-primary",
+    danger: "bg-destructive/10 text-destructive",
+    success: "bg-success/12 text-success",
+  };
   return (
-    <Tile className="group" delay={delay}>
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -right-10 -top-10 size-32 rounded-full opacity-20 blur-2xl transition-opacity group-hover:opacity-35"
-        style={{ background: color }}
-      />
-      <div className="relative flex flex-1 flex-col gap-4 p-5">
-        <div className="flex items-center justify-between">
+    <section className="flex min-w-0 flex-col gap-3 rounded-2xl border bg-card p-4 shadow-card sm:p-5">
+      <div className="flex items-center justify-between gap-2">
+        <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground sm:gap-2 sm:text-sm">
           <span
-            className="grid size-10 place-items-center rounded-xl text-white shadow-md group-hover:animate-[pop_0.5s_ease]"
-            style={{
-              background: `linear-gradient(135deg, ${color}, color-mix(in oklch, ${color} 65%, black))`,
-            }}
+            className={cn(
+              "hidden size-8 shrink-0 place-items-center rounded-lg sm:grid",
+              tones[tone],
+            )}
           >
-            <Icon className="size-5" aria-hidden />
+            <Icon className="size-4" aria-hidden />
           </span>
-          {delta !== undefined ? <DeltaPill value={delta} /> : null}
-        </div>
-        <div>
-          <p className="flex items-center gap-1 text-sm text-muted-foreground">
-            {label}
-            <InfoTip text={help} />
-          </p>
-          <p className="mt-1 whitespace-nowrap font-display text-2xl font-bold tracking-tight tabular-nums">
-            {value}
-          </p>
-          {hint ? <p className="mt-1 text-xs text-muted-foreground">{hint}</p> : null}
-        </div>
-        {series.length > 1 ? (
-          <div className="-mx-5 -mb-5 mt-auto h-14">
-            <ChartContainer config={{ v: { label, color } }} className="h-full">
-              <AreaChart data={series} margin={{ top: 4, right: 0, bottom: 0, left: 0 }}>
-                <defs>
-                  <linearGradient id={`mt-${id}`} x1="0" x2="0" y1="0" y2="1">
-                    <stop offset="0%" stopColor={color} stopOpacity={0.4} />
-                    <stop offset="100%" stopColor={color} stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <Area
-                  dataKey="v"
-                  type="monotone"
-                  stroke={color}
-                  strokeWidth={2}
-                  fill={`url(#mt-${id})`}
-                  animationDuration={1100}
-                />
-              </AreaChart>
-            </ChartContainer>
-          </div>
+          <span className="leading-tight">{label}</span>
+          <InfoTip text={help} />
+        </span>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+        <p
+          title={title}
+          className={cn(
+            "min-w-0 truncate font-display text-xl font-bold leading-tight tracking-tight tabular-nums sm:text-2xl 2xl:text-[1.75rem]",
+            tone === "danger" && "text-destructive",
+          )}
+        >
+          {value}
+        </p>
+        {delta !== undefined ? <DeltaPill value={delta} /> : null}
+      </div>
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs text-muted-foreground">
+        <span className="min-w-0 truncate">{hint}</span>
+        {link ? (
+          <Link
+            href={link.href}
+            className="inline-flex shrink-0 items-center gap-1 font-medium text-primary hover:underline"
+          >
+            {link.label}
+            <ArrowRight className="size-3" aria-hidden />
+          </Link>
         ) : null}
+      </div>
+    </section>
+  );
+}
+
+// ═══ 2. E'tibor bering: qaror kutayotgan ishlar va tavsiyalar ═══════════════════════════════
+
+const REC_LINKS: Record<string, string> = {
+  conversion_drop: "/sales/funnel",
+  ads_no_sales: "/marketing/campaigns",
+  ads_low_roas: "/marketing/campaigns",
+  ads_scale_up: "/marketing/campaigns",
+  no_sales: "/deals",
+  overdue_debts: "/money/debts",
+  slow_response: "/inbox",
+  top_objection: "/sales/objections",
+};
+const RANK = { high: 0, medium: 1, low: 2 } as const;
+const MAX_ACTIONS = 6;
+
+interface Action {
+  key: string;
+  severity: keyof typeof RANK;
+  icon: LucideIcon;
+  title: string;
+  text?: string;
+  href?: string;
+}
+
+function useActions(d: DirectorData): Action[] {
+  const { t, tx, te, lang } = useI18n();
+  const { can, hasModule } = useAuth();
+  const approvals = usePendingApprovals();
+  const radarOn = hasModule("radar") && can("radar.read");
+  const tenders = useResourceList(
+    "tenders",
+    { status: "new", deadline_at__gte: todayIso() },
+    { enabled: radarOn, limit: 1, withTotal: true },
+  );
+  const items: Action[] = [];
+  const pending = approvals.data?.items.length ?? 0;
+  if (pending > 0)
+    items.push({
+      key: "approvals",
+      severity: "high",
+      icon: Stamp,
+      title: t("dashboard.focus.approvals", {
+        n: approvals.data?.next_cursor ? "50+" : String(pending),
+      }),
+      text: t("dashboard.focus.approvalsText"),
+      href: "/approvals",
+    });
+  const overdue = overdueTotal(d);
+  if (overdue > 0 && !d.recommendations.some((r) => r.code === "overdue_debts"))
+    items.push({
+      key: "overdue",
+      severity: "high",
+      icon: Receipt,
+      title: t("dashboard.overdueTitle", {
+        amount: formatMoney(String(overdue), d.currency, lang),
+      }),
+      text: t("dashboard.overdueHint"),
+      href: "/money/debts",
+    });
+  d.recommendations.forEach((rec, i) => {
+    const params = formatRecParams(rec, lang, d.currency, (v) => te("lostCategory", v));
+    items.push({
+      key: `rec-${rec.code}-${i}`,
+      severity: rec.severity,
+      icon: rec.code === "overdue_debts" ? Receipt : Lightbulb,
+      title: tx(`rec.${rec.code}.what`, params, rec.code),
+      text: tx(`rec.${rec.code}.action`, params, "") || undefined,
+      href: REC_LINKS[rec.code],
+    });
+  });
+  const tenderCount = tenders.total ?? tenders.items.length;
+  if (radarOn && tenderCount > 0)
+    items.push({
+      key: "tenders",
+      severity: "medium",
+      icon: Gavel,
+      title: t("dashboard.focus.tenders", { n: tenderCount }),
+      text: t("dashboard.focus.tendersText"),
+      href: "/tenders",
+    });
+  // Barqaror saralash: avval muhimlari, bir xil darajada — qo'shilgan tartibda
+  return items
+    .map((it, i) => ({ it, i }))
+    .sort((a, b) => RANK[a.it.severity] - RANK[b.it.severity] || a.i - b.i)
+    .map((x) => x.it);
+}
+
+function FocusTile({ d }: { d: DirectorData }) {
+  const { t } = useI18n();
+  const actions = useActions(d);
+  const [all, setAll] = React.useState(false);
+  const shown = all ? actions : actions.slice(0, MAX_ACTIONS);
+  const tone = {
+    high: "bg-destructive/10 text-destructive",
+    medium: "bg-warning/15 text-[oklch(0.55_0.13_75)] dark:text-warning",
+    low: "bg-primary/10 text-primary",
+  };
+  return (
+    <Tile className="h-full">
+      <TileHeader
+        title={t("dashboard.focus.title")}
+        hint={t("dashboard.focus.hint")}
+        help={<InfoTip text={t("dashboard.help.recs")} />}
+      />
+      {actions.length === 0 ? (
+        <div className="m-5 mt-2 flex items-center gap-3 rounded-xl bg-success/10 px-4 py-4">
+          <CircleCheck className="size-5 shrink-0 text-success" aria-hidden />
+          <p className="text-sm font-medium">{t("dashboard.allClear")}</p>
+        </div>
+      ) : (
+        <ul className="flex flex-col gap-1 px-3 pb-3">
+          {shown.map((a) => {
+            const body = (
+              <>
+                <span
+                  className={cn(
+                    "mt-0.5 grid size-9 shrink-0 place-items-center rounded-lg",
+                    tone[a.severity],
+                  )}
+                >
+                  <a.icon className="size-4" aria-hidden />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-medium leading-snug">{a.title}</span>
+                  {a.text ? (
+                    <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">
+                      {a.text}
+                    </span>
+                  ) : null}
+                </span>
+                {a.href ? (
+                  <ArrowRight
+                    className="mt-2.5 size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
+                    aria-hidden
+                  />
+                ) : null}
+              </>
+            );
+            const cls = "group flex items-start gap-3 rounded-xl px-2 py-2.5";
+            return (
+              <li key={a.key}>
+                {a.href ? (
+                  <Link href={a.href} className={cn(cls, "transition-colors hover:bg-muted/60")}>
+                    {body}
+                  </Link>
+                ) : (
+                  <div className={cls}>{body}</div>
+                )}
+              </li>
+            );
+          })}
+          {actions.length > MAX_ACTIONS ? (
+            <li>
+              <button
+                type="button"
+                onClick={() => setAll(!all)}
+                className="w-full rounded-xl px-2 py-2 text-left text-xs font-medium text-primary hover:bg-muted/60"
+              >
+                {all
+                  ? t("dashboard.focus.less")
+                  : t("dashboard.focus.more", { n: actions.length - MAX_ACTIONS })}
+              </button>
+            </li>
+          ) : null}
+        </ul>
+      )}
+    </Tile>
+  );
+}
+
+// ═══ 3. Savdo voronkasi: so'rov → bitim ═══════════════════════════════════════════════════════
+
+function SalesTile({ d }: { d: DirectorData }) {
+  const { t, lang } = useI18n();
+  const speed =
+    d.avg_speed_to_lead_minutes ??
+    (d.avg_first_response_seconds !== null ? Math.round(d.avg_first_response_seconds / 60) : null);
+  const stats: { label: string; help: string; value: string; warn?: boolean }[] = [
+    {
+      label: t("dashboard.avgDeal"),
+      help: t("dashboard.help.won"),
+      value: d.totals.avg_deal ? compact(Number(d.totals.avg_deal), lang) : "—",
+    },
+    {
+      label: t("dashboard.openPipeline"),
+      help: t("dashboard.help.openPipeline"),
+      value: compact(Number(d.open_pipeline.amount), lang),
+    },
+    {
+      label: t("dashboard.speedToLead"),
+      help: t("dashboard.help.response"),
+      value: speed === null ? "—" : t("dashboard.minutes", { n: speed }),
+      warn: speed !== null && speed > 15,
+    },
+  ];
+  return (
+    <Tile className="h-full">
+      <TileHeader
+        title={t("dashboard.focus.salesTitle")}
+        hint={t("dashboard.focus.salesHint")}
+        action={
+          <Link
+            href="/deals"
+            className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+          >
+            {t("common.viewAll")}
+            <ArrowRight className="size-3" aria-hidden />
+          </Link>
+        }
+      />
+      <div className="flex flex-1 flex-col gap-4 px-5 pb-5">
+        <div className="flex items-center gap-2">
+          <div className="flex-1 rounded-xl bg-muted/60 px-4 py-3">
+            <p className="truncate text-xs text-muted-foreground">{t("dashboard.leads")}</p>
+            <p className="mt-0.5 font-display text-2xl font-bold tabular-nums">
+              {formatNumber(d.totals.leads, lang, 0)}
+            </p>
+          </div>
+          <div className="flex shrink-0 flex-col items-center gap-0.5 px-1">
+            <ArrowRight className="size-4 text-muted-foreground" aria-hidden />
+            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary tabular-nums">
+              {formatRatio(d.totals.conversion, lang, 0)}
+            </span>
+          </div>
+          <div className="flex-1 rounded-xl bg-success/10 px-4 py-3">
+            <p className="truncate text-xs text-muted-foreground">{t("dashboard.won")}</p>
+            <p className="mt-0.5 font-display text-2xl font-bold tabular-nums">
+              {formatNumber(d.totals.won, lang, 0)}
+            </p>
+          </div>
+        </div>
+        {d.totals.conversion !== null && d.totals.conversion !== undefined ? (
+          <p className="text-xs text-muted-foreground">
+            {t("dashboard.focus.conversionLine", { v: formatRatio(d.totals.conversion, lang, 0) })}
+          </p>
+        ) : null}
+        <dl className="mt-auto grid grid-cols-3 gap-2">
+          {stats.map((s) => (
+            <div key={s.label} className="min-w-0 rounded-xl border px-3 py-2.5">
+              <dt className="flex items-center gap-1 text-[11px] text-muted-foreground">
+                <span className="truncate">{s.label}</span>
+                <InfoTip text={s.help} />
+              </dt>
+              <dd
+                className={cn(
+                  "mt-0.5 truncate font-semibold tabular-nums",
+                  s.warn && "text-[oklch(0.55_0.13_75)] dark:text-warning",
+                )}
+              >
+                {s.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </Tile>
   );
 }
 
-// ═══ 4. Trend: sotuv va kassa bir grafikda ═══════════════════════════════════════════════════
+// ═══ Grafik: sotuv va kassa (yoki so'rovlar va bitimlar) ═══════════════════════════════════════════════════
 
 function TrendTile({
   days,
@@ -569,7 +576,7 @@ function TrendTile({
   } satisfies ChartConfig;
   const keys = mode === "money" ? (["revenue", "cash"] as const) : (["leads", "won"] as const);
   return (
-    <Tile className="h-full" delay={320}>
+    <Tile className="h-full">
       <TileHeader
         title={t("dashboard.trend")}
         hint={t("dashboard.trendHint2", { n: days })}
@@ -608,11 +615,11 @@ function TrendTile({
       </div>
       <div className="flex-1 px-2 pb-4 pt-2 sm:px-4">
         {loading ? (
-          <Skeleton className="h-[280px] w-full" />
+          <Skeleton className="h-[240px] w-full" />
         ) : data.length === 0 ? (
           <EmptyState title={t("dashboard.noTrend")} />
         ) : (
-          <ChartContainer config={config} className="h-[280px]" label={t("dashboard.trend")}>
+          <ChartContainer config={config} className="h-[240px]" label={t("dashboard.trend")}>
             <AreaChart data={data} margin={{ top: 10, right: 10, bottom: 0, left: 0 }}>
               <defs>
                 {keys.map((k) => (
@@ -670,131 +677,7 @@ function TrendTile({
   );
 }
 
-// ═══ 5. AI tavsiyalar ═══════════════════════════════════════════════════════════════════════
-
-const REC_LINKS: Record<string, string> = {
-  conversion_drop: "/sales/funnel",
-  ads_no_sales: "/marketing/campaigns",
-  ads_low_roas: "/marketing/campaigns",
-  ads_scale_up: "/marketing/campaigns",
-  no_sales: "/deals",
-  overdue_debts: "/money/debts",
-  slow_response: "/inbox",
-  top_objection: "/sales/objections",
-};
-
-function InsightsTile({ recs, currency }: { recs: Recommendation[]; currency: string }) {
-  const { t } = useI18n();
-  const [active, setActive] = React.useState(0);
-  return (
-    <Tile id="insights" className="h-full scroll-mt-24" delay={400}>
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full bg-primary/10 blur-3xl"
-      />
-      <TileHeader
-        title={
-          <>
-            <Sparkles className="size-4 text-primary" aria-hidden />
-            {t("dashboard.insights")}
-          </>
-        }
-        hint={t("dashboard.insightsHint")}
-        help={<InfoTip text={t("dashboard.help.recs")} />}
-      />
-      {recs.length === 0 ? (
-        <EmptyState title={t("dashboard.noRecommendations")} />
-      ) : (
-        <ul className="relative flex flex-col gap-2 px-3 pb-4">
-          {recs.map((rec, i) => (
-            <InsightItem
-              key={`${rec.code}-${i}`}
-              rec={rec}
-              currency={currency}
-              open={active === i}
-              onToggle={() => setActive(active === i ? -1 : i)}
-            />
-          ))}
-        </ul>
-      )}
-    </Tile>
-  );
-}
-
-function InsightItem({
-  rec,
-  currency,
-  open,
-  onToggle,
-}: {
-  rec: Recommendation;
-  currency: string;
-  open: boolean;
-  onToggle: () => void;
-}) {
-  const { tx, te, lang, t } = useI18n();
-  const params = formatRecParams(rec, lang, currency, (v) => te("lostCategory", v));
-  const href = REC_LINKS[rec.code];
-  const tone =
-    rec.severity === "high"
-      ? {
-          dot: "bg-destructive",
-          badge: "bg-destructive/10 text-destructive",
-          ring: "ring-destructive/20",
-        }
-      : rec.severity === "medium"
-        ? {
-            dot: "bg-warning",
-            badge: "bg-warning/15 text-[oklch(0.5_0.12_70)] dark:text-warning",
-            ring: "ring-warning/30",
-          }
-        : { dot: "bg-success", badge: "bg-success/12 text-success", ring: "ring-success/25" };
-  return (
-    <li
-      className={cn(
-        "rounded-xl transition-all",
-        open ? `bg-muted/60 ring-1 ${tone.ring}` : "hover:bg-muted/40",
-      )}
-    >
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={onToggle}
-        className="flex w-full items-start gap-3 px-3 py-3 text-left"
-      >
-        <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", tone.dot)} aria-hidden />
-        <span className="flex-1 text-sm font-medium leading-snug">
-          {tx(`rec.${rec.code}.what`, params, rec.code)}
-        </span>
-        <span
-          className={cn("shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold", tone.badge)}
-        >
-          {te("severity", rec.severity)}
-        </span>
-      </button>
-      {open ? (
-        <div className="flex animate-fade-up flex-col gap-2 px-3 pb-3 pl-8 text-sm">
-          <p className="text-muted-foreground">{tx(`rec.${rec.code}.why`, params, "")}</p>
-          <p className="rounded-lg bg-card px-3 py-2 ring-1 ring-border">
-            <span className="font-medium text-primary">{t("dashboard.todo")}: </span>
-            {tx(`rec.${rec.code}.action`, params, "")}
-          </p>
-          {href ? (
-            <Link
-              href={href}
-              className="inline-flex w-fit items-center gap-1 text-xs font-semibold text-primary hover:underline"
-            >
-              {t("dashboard.goFix")}
-              <ArrowRight className="size-3" aria-hidden />
-            </Link>
-          ) : null}
-        </div>
-      ) : null}
-    </li>
-  );
-}
-
-// ═══ 6. Kanallar reytingi ═══════════════════════════════════════════════════════════════════
+// ═══ Kanallar: pul qayerdan keladi ═══════════════════════════════════════════════════════════════════
 
 function ChannelsTile({
   rows,
@@ -809,10 +692,10 @@ function ChannelsTile({
   const sorted = [...rows]
     .filter((s) => Number(s.revenue) > 0 || Number(s.spend) > 0 || s.leads > 0)
     .sort((a, b) => Number(b.revenue) - Number(a.revenue) || b.leads - a.leads)
-    .slice(0, 6);
+    .slice(0, 5);
   const max = Math.max(1, ...sorted.map((s) => Math.max(Number(s.revenue), Number(s.spend))));
   return (
-    <Tile className="h-full" delay={320}>
+    <Tile className="h-full">
       <TileHeader
         title={t("dashboard.sourcesTitle")}
         hint={t("dashboard.channelsHint")}
@@ -828,7 +711,9 @@ function ChannelsTile({
         }
       />
       {sorted.length === 0 ? (
-        <EmptyState />
+        <p className="mx-5 mb-5 mt-2 rounded-xl bg-muted/50 px-4 py-6 text-center text-sm text-muted-foreground">
+          {t("dashboard.focus.noData")}
+        </p>
       ) : (
         <ul className="flex flex-col gap-4 px-5 pb-5 pt-2">
           {sorted.map((s, i) => {
@@ -894,120 +779,24 @@ function ChannelsTile({
   );
 }
 
-// ═══ 7. Jamoa: podium ══════════════════════════════════════════════════════════════════════
+// ═══ Menejerlar: kim qancha sotdi ═════════════════════════════════════════════════════════════
 
 function TeamTile({ rows, currency }: { rows: DirectorData["by_owner"]; currency: string }) {
   const { t, lang } = useI18n();
-  const sorted = [...rows].sort((a, b) => Number(b.revenue) - Number(a.revenue));
-  // Podium tartibi: 2-o'rin, 1-o'rin, 3-o'rin
-  const podium = [1, 0, 2].filter((i) => i < sorted.length);
-  const heights = ["h-28", "h-20", "h-14"];
-  const bars = [
-    "bg-gradient-to-b from-primary to-[var(--color-brand-deep)]",
-    "bg-gradient-to-b from-[var(--color-brand)] to-[var(--color-brand)]",
-    "bg-gradient-to-b from-[var(--color-brand-soft)] to-[var(--color-brand)]",
-  ];
+  const sorted = [...rows]
+    .filter((o) => Number(o.revenue) > 0 || o.won > 0)
+    .sort((a, b) => Number(b.revenue) - Number(a.revenue))
+    .slice(0, 5);
+  const max = Math.max(1, ...sorted.map((o) => Number(o.revenue)));
   return (
-    <Tile className="h-full" delay={320}>
+    <Tile className="h-full">
       <TileHeader
         title={t("dashboard.team")}
         hint={t("dashboard.teamHint")}
         help={<InfoTip text={t("dashboard.help.managers")} />}
-      />
-      {sorted.length === 0 ? (
-        <EmptyState />
-      ) : (
-        <div className="flex flex-1 flex-col justify-end gap-4 px-5 pb-5">
-          <div className="flex items-end justify-center gap-3 pt-6">
-            {podium.map((place) => {
-              const o = sorted[place]!;
-              const name = o.name ?? "—";
-              return (
-                <div
-                  key={o.owner_id ?? name}
-                  className="flex w-1/3 max-w-40 flex-col items-center gap-2"
-                >
-                  <div className="relative">
-                    {place === 0 ? (
-                      <Crown
-                        className="absolute -top-5 left-1/2 size-5 -translate-x-1/2 text-primary"
-                        aria-hidden
-                      />
-                    ) : null}
-                    <Avatar
-                      name={name}
-                      index={place}
-                      className={place === 0 ? "size-14 text-base" : "size-11 text-sm"}
-                    />
-                  </div>
-                  <p className="w-full truncate text-center text-xs font-medium">{name}</p>
-                  <p className="text-xs font-semibold tabular-nums">
-                    {compact(Number(o.revenue), lang)}
-                  </p>
-                  <div
-                    className={cn(
-                      "flex w-full animate-grow-y items-start justify-center rounded-t-xl pt-2 text-lg font-bold text-white/90",
-                      heights[place],
-                      bars[place],
-                    )}
-                  >
-                    {place + 1}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-          <ul className="divide-y rounded-xl border">
-            {sorted.map((o, i) => (
-              <li
-                key={o.owner_id ?? `o-${i}`}
-                className="flex items-center justify-between gap-3 px-3 py-2 text-sm"
-              >
-                <span className="flex min-w-0 items-center gap-2">
-                  <span className="w-4 text-xs text-muted-foreground tabular-nums">{i + 1}</span>
-                  <span className="truncate">{o.name ?? "—"}</span>
-                </span>
-                <span className="flex shrink-0 items-center gap-3 text-xs text-muted-foreground">
-                  <span>{t("dashboard.convShort", { v: formatRatio(o.conversion, lang, 0) })}</span>
-                  <Money
-                    value={o.revenue}
-                    currency={currency}
-                    className="font-semibold text-foreground"
-                  />
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-    </Tile>
-  );
-}
-
-// ═══ 8. Qarzdorlik ═════════════════════════════════════════════════════════════════════════
-
-function DebtsTile({ debts, currency }: { debts: DirectorData["debts"]; currency: string }) {
-  const { t, te, lang } = useI18n();
-  const config = {
-    current: { label: te("aging", "current"), color: "var(--color-chart-1)" },
-    "0_30": { label: te("aging", "0_30"), color: "oklch(0.8 0.16 75)" },
-    "31_60": { label: te("aging", "31_60"), color: "oklch(0.7 0.19 45)" },
-    "60_plus": { label: te("aging", "60_plus"), color: "oklch(0.6 0.22 25)" },
-  } satisfies ChartConfig;
-  const data = AGING.map((k) => ({ key: k, value: Number(debts.aging[k] ?? 0) })).filter(
-    (x) => x.value > 0,
-  );
-  const total = data.reduce((s, x) => s + x.value, 0);
-  const overdue = data.filter((x) => x.key !== "current").reduce((s, x) => s + x.value, 0);
-  return (
-    <Tile className="h-full" delay={320}>
-      <TileHeader
-        title={t("dashboard.debts")}
-        hint={t("dashboard.debtsHint")}
-        help={<InfoTip text={t("dashboard.help.debts")} />}
         action={
           <Link
-            href="/money/debts"
+            href="/kpi"
             className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
           >
             {t("common.viewAll")}
@@ -1015,198 +804,129 @@ function DebtsTile({ debts, currency }: { debts: DirectorData["debts"]; currency
           </Link>
         }
       />
-      {total === 0 ? (
-        <EmptyState title={t("dashboard.noDebts")} />
+      {sorted.length === 0 ? (
+        <p className="mx-5 mb-5 mt-2 rounded-xl bg-muted/50 px-4 py-6 text-center text-sm text-muted-foreground">
+          {t("dashboard.focus.noData")}
+        </p>
       ) : (
-        <div className="flex flex-col gap-4 px-5 pb-5">
-          <div className="flex flex-col items-center gap-4">
-            <div className="relative size-40 shrink-0">
-              <ChartContainer config={config} className="size-full" label={t("dashboard.debts")}>
-                <PieChart>
-                  <Pie
-                    data={data}
-                    dataKey="value"
-                    nameKey="key"
-                    innerRadius={54}
-                    outerRadius={76}
-                    strokeWidth={4}
-                    stroke="var(--color-card)"
-                    cornerRadius={6}
-                    paddingAngle={3}
-                    animationDuration={1000}
-                  >
-                    {data.map((x) => (
-                      <Cell key={x.key} fill={`var(--color-${x.key})`} />
-                    ))}
-                  </Pie>
-                </PieChart>
-              </ChartContainer>
-              <div className="pointer-events-none absolute inset-0 grid place-items-center text-center">
-                <div>
-                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                    {t("dashboard.debtTotal")}
-                  </p>
-                  <p className="text-base font-semibold tabular-nums">{compact(total, lang)}</p>
+        <ol className="flex flex-col gap-4 px-5 pb-5 pt-2">
+          {sorted.map((o, i) => (
+            <li key={o.owner_id ?? `o-${i}`} className="flex items-center gap-3">
+              <span
+                className={cn(
+                  "grid size-7 shrink-0 place-items-center rounded-full text-xs font-semibold tabular-nums",
+                  i === 0 ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
+                )}
+              >
+                {i + 1}
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="truncate text-sm font-medium">{o.name ?? "—"}</span>
+                  <Money
+                    value={o.revenue}
+                    currency={currency}
+                    className="shrink-0 text-sm font-semibold"
+                  />
                 </div>
-              </div>
-            </div>
-            <ul className="grid w-full grid-cols-2 gap-2 text-sm">
-              {AGING.map((k) => (
-                <li
-                  key={k}
-                  className="flex min-w-0 flex-col gap-0.5 rounded-xl border px-3 py-2"
-                  style={{
-                    background: `color-mix(in oklch, ${config[k].color} 10%, transparent)`,
-                    borderColor: `color-mix(in oklch, ${config[k].color} 30%, transparent)`,
-                  }}
-                >
-                  <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <span
-                      aria-hidden
-                      className="size-2 shrink-0 rounded-full"
-                      style={{ background: config[k].color }}
-                    />
-                    <span className="truncate">{config[k].label}</span>
-                  </span>
+                <div className="mt-1.5 h-1.5 rounded-full bg-muted">
                   <span
-                    className="truncate font-semibold tabular-nums"
-                    title={formatMoney(String(debts.aging[k] ?? 0), currency, lang)}
-                  >
-                    {compact(Number(debts.aging[k] ?? 0), lang)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          {overdue > 0 ? (
-            <div className="rounded-xl bg-gradient-to-r from-destructive/10 to-transparent px-4 py-3">
-              <p className="text-sm font-semibold text-destructive">
-                {t("dashboard.overdueTitle", {
-                  amount: formatMoney(String(overdue), currency, lang),
-                })}
-              </p>
-              <p className="text-xs text-muted-foreground">{t("dashboard.overdueHint")}</p>
-            </div>
-          ) : null}
-          <ul className="flex flex-col gap-1">
-            {debts.top.slice(0, 3).map((row, i) => (
-              <li key={row.contact_id}>
-                <Link
-                  href={`/contacts/${row.contact_id}`}
-                  className="flex items-center gap-3 rounded-lg px-2 py-1.5 transition-colors hover:bg-muted/60"
-                >
-                  <Avatar name={row.name} index={i + 1} className="size-9 text-xs" />
-                  <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate text-sm font-medium" title={row.name}>
-                      {row.name}
-                    </span>
-                    <span className="flex flex-wrap items-baseline gap-x-2">
-                      <Money
-                        value={row.days > 0 ? row.overdue : row.outstanding}
-                        currency={currency}
-                        className={cn("text-sm font-semibold", row.days > 0 && "text-destructive")}
-                      />
-                      <span
-                        className={cn(
-                          "text-[11px]",
-                          row.days > 0 ? "text-destructive/80" : "text-muted-foreground",
-                        )}
-                      >
-                        {row.days > 0
-                          ? t("dashboard.daysOverdue", { n: row.days })
-                          : t("dashboard.notDueYet")}
-                      </span>
-                    </span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
+                    className="block h-full rounded-full bg-primary"
+                    style={{ width: `${(Number(o.revenue) / max) * 100}%` }}
+                  />
+                </div>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {t("dashboard.wonDeals", { n: o.won })} ·{" "}
+                  {t("dashboard.convShort", { v: formatRatio(o.conversion, lang, 0) })}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
       )}
     </Tile>
   );
 }
 
-// ═══ 9. Tezkor ko'rsatkichlar ═══════════════════════════════════════════════════════════════
+// ═══ Boshqa ko'rsatkichlar (yig'ilgan) ══════════════════════════════════════════════════════
 
-function Pulse({ d }: { d: DirectorData }) {
+function MoreMetrics({ d }: { d: DirectorData }) {
   const { t, lang } = useI18n();
+  const [open, setOpen] = React.useState(false);
+  const id = React.useId();
   const cur = d.currency;
-  const speed =
-    d.avg_speed_to_lead_minutes ??
-    (d.avg_first_response_seconds !== null ? Math.round(d.avg_first_response_seconds / 60) : null);
-  const items: {
-    icon: LucideIcon;
-    label: string;
-    help: string;
-    value: React.ReactNode;
-    warn?: boolean;
-  }[] = [
+  const items: { label: string; help: string; value: React.ReactNode }[] = [
+    ...(d.net_profit !== undefined && d.net_profit !== null
+      ? [
+          {
+            label: t("dashboard.netProfit"),
+            help: t("dashboard.help.netProfit"),
+            value: <Money value={d.net_profit} currency={cur} />,
+          },
+        ]
+      : []),
     {
-      icon: BriefcaseBusiness,
-      label: t("dashboard.openPipeline"),
-      help: t("dashboard.help.openPipeline"),
-      value: compact(Number(d.open_pipeline.amount), lang),
-    },
-    {
-      icon: Megaphone,
-      label: t("dashboard.adSpend"),
-      help: t("dashboard.help.adSpend"),
-      value: <Money value={d.ad_spend} currency={cur} />,
-    },
-    {
-      icon: Coins,
-      label: t("dashboard.cac"),
-      help: t("dashboard.help.adSpend"),
-      value: formatMoney(d.cac, cur, lang),
-    },
-    {
-      icon: Receipt,
       label: t("dashboard.expenses"),
       help: t("dashboard.help.expenses"),
       value: <Money value={d.expenses} currency={cur} />,
     },
     {
-      icon: UserPlus,
+      label: t("dashboard.adSpend"),
+      help: t("dashboard.help.adSpend"),
+      value: <Money value={d.ad_spend} currency={cur} />,
+    },
+    {
+      label: t("dashboard.cac"),
+      help: t("dashboard.help.adSpend"),
+      value: formatMoney(d.cac, cur, lang),
+    },
+    {
       label: t("dashboard.newCustomers"),
       help: t("reports.help.newCustomers"),
       value: formatNumber(d.new_customers, lang, 0),
     },
-    {
-      icon: Clock,
-      label: t("dashboard.speedToLead"),
-      help: t("dashboard.help.response"),
-      value: speed === null ? "—" : t("dashboard.minutes", { n: speed }),
-      warn: speed !== null && speed > 15,
-    },
   ];
   return (
-    <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-      {items.map((it, i) => (
-        <div
-          key={it.label}
-          className="flex animate-fade-up flex-col gap-2 rounded-2xl border bg-card p-4 shadow-card"
-          style={{ animationDelay: `${i * 50}ms` }}
-        >
-          <span
-            className={cn(
-              "grid size-8 place-items-center rounded-lg",
-              it.warn
-                ? "bg-warning/15 text-[oklch(0.55_0.13_75)] dark:text-warning"
-                : "bg-muted text-muted-foreground",
-            )}
-          >
-            <it.icon className="size-4" aria-hidden />
+    <section className="rounded-2xl border bg-card shadow-card">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen(!open)}
+        className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left"
+      >
+        <span>
+          <span className="block text-[15px] font-semibold tracking-tight">
+            {t("dashboard.otherMetrics")}
           </span>
-          <p className="flex items-center gap-1 text-xs text-muted-foreground">
-            <span className="truncate">{it.label}</span>
-            <InfoTip text={it.help} />
-          </p>
-          <p className="truncate font-display text-lg font-bold tabular-nums">{it.value}</p>
-        </div>
-      ))}
-    </div>
+          <span className="block text-xs text-muted-foreground">
+            {t("dashboard.focus.moreHint")}
+          </span>
+        </span>
+        <ChevronDown
+          className={cn("size-5 text-muted-foreground transition-transform", open && "rotate-180")}
+          aria-hidden
+        />
+      </button>
+      {open ? (
+        <dl
+          id={id}
+          className="grid grid-cols-2 gap-3 border-t px-5 py-4 md:grid-cols-3 xl:grid-cols-5"
+        >
+          {items.map((it) => (
+            <div key={it.label} className="min-w-0">
+              <dt className="flex items-center gap-1 text-xs text-muted-foreground">
+                <span className="truncate">{it.label}</span>
+                <InfoTip text={it.help} />
+              </dt>
+              <dd className="mt-1 truncate font-display text-lg font-bold tabular-nums">
+                {it.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
+    </section>
   );
 }
 
@@ -1250,31 +970,26 @@ export default function DashboardPage() {
   const rateNote = target === base ? null : formatRateNote(base, target, rates, lang);
 
   const points = convertTrend(trend.data ?? [], factor);
-  const cumulative = (key: "revenue" | "cash" | "won" | "leads") =>
-    runningTotal(points.map((p) => Number(p[key])));
   const cur = d.currency;
   const margin = canViewMargin && d.totals.profit !== undefined && d.totals.profit !== null;
   const money = (v: string, c: string) => formatMoney(v, c, lang);
+  const overdue = overdueTotal(d);
 
   return (
     <div
       className={cn(
-        "flex flex-col gap-6 pb-6 transition-opacity",
+        "flex flex-col gap-5 pb-6 transition-opacity",
         query.isFetching && "opacity-70",
       )}
     >
-      <div className="flex flex-col">
-        <Hero
-          d={d}
-          period={period}
-          onPeriod={setPeriod}
-          trend={points}
-          currencies={currencies}
-          onCurrency={setCurrency}
-          rateNote={rateNote}
-        />
-        <Attention d={d} />
-      </div>
+      <Header
+        d={d}
+        period={period}
+        onPeriod={setPeriod}
+        currencies={currencies}
+        onCurrency={setCurrency}
+        rateNote={rateNote}
+      />
 
       <DirectorGuide />
 
@@ -1284,90 +999,84 @@ export default function DashboardPage() {
         </Alert>
       ) : null}
 
-      {/* Pul: kassa, foyda, sof foyda, bitimlar */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <MoneyTile
+      {/* 1. Asosiy raqamlar */}
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+        <KpiCard
+          icon={TrendingUp}
+          label={t("dashboard.revenue")}
+          help={t("dashboard.help.revenue")}
+          value={<CountMoney value={d.totals.revenue} currency={cur} format={money} />}
+          title={money(d.totals.revenue, cur)}
+          delta={d.compare.revenue}
+          hint={t("dashboard.wonDeals", { n: d.totals.won })}
+        />
+        <KpiCard
           icon={Banknote}
-          color="var(--color-tone-teal)"
           label={t("dashboard.cashIn")}
           help={t("dashboard.help.cash")}
           value={<CountMoney value={d.cash_in} currency={cur} format={money} />}
+          title={money(d.cash_in, cur)}
           delta={d.compare.cash_in}
-          data={cumulative("cash")}
-          delay={0}
+          hint={t("dashboard.focus.collected", {
+            v: formatRatio(String(share(d.cash_in, d.totals.revenue)), lang, 0),
+          })}
         />
         {margin ? (
-          <MoneyTile
-            icon={PiggyBank}
-            color="var(--color-tone-violet)"
+          <KpiCard
+            icon={HandCoins}
             label={t("dashboard.profit")}
             help={t("dashboard.help.profit")}
             value={<CountMoney value={d.totals.profit} currency={cur} format={money} />}
+            title={money(d.totals.profit ?? "0", cur)}
             delta={d.compare.profit}
-            delay={80}
-            hint={
-              <>
-                {t("dashboard.margin")}: {formatRatio(d.totals.margin, lang)}
-              </>
-            }
+            hint={`${t("dashboard.margin")}: ${formatRatio(d.totals.margin, lang)}`}
+            tone="success"
           />
-        ) : null}
-        {d.net_profit !== undefined ? (
-          <MoneyTile
-            icon={HandCoins}
-            color="var(--color-tone-amber)"
-            label={t("dashboard.netProfit")}
-            help={t("dashboard.help.netProfit")}
-            value={<CountMoney value={d.net_profit} currency={cur} format={money} />}
-            hint={t("dashboard.netHint")}
-            delay={160}
+        ) : (
+          <KpiCard
+            icon={BriefcaseBusiness}
+            label={t("dashboard.openPipeline")}
+            help={t("dashboard.help.openPipeline")}
+            value={<CountMoney value={d.open_pipeline.amount} currency={cur} format={money} />}
+            title={money(d.open_pipeline.amount, cur)}
+            hint={t("dashboard.focus.openDeals", { n: d.open_pipeline.count })}
           />
-        ) : null}
-        <MoneyTile
-          icon={BriefcaseBusiness}
-          color="var(--color-primary)"
-          label={t("dashboard.won")}
-          help={t("dashboard.help.won")}
-          value={d.totals.won}
-          delta={d.compare.won}
-          data={cumulative("won")}
-          hint={t("dashboard.fromLeads", { n: d.totals.leads })}
-          delay={240}
+        )}
+        <KpiCard
+          icon={Receipt}
+          label={t("dashboard.overdueDebt")}
+          help={t("dashboard.help.debts")}
+          value={<CountMoney value={String(overdue)} currency={cur} format={money} />}
+          title={money(String(overdue), cur)}
+          hint={t("dashboard.focus.debtTotal", {
+            amount: compact(debtTotal(d), lang),
+          })}
+          link={{ href: "/money/debts", label: t("common.viewAll") }}
+          tone={overdue > 0 ? "danger" : "neutral"}
         />
       </div>
 
-      {/* Trend + AI tavsiyalar */}
-      <div className="grid items-stretch gap-4 xl:grid-cols-12">
-        <div className="xl:col-span-8">
-          <TrendTile days={TREND_DAYS[period]} trend={points} loading={trend.isPending} />
+      {/* 2. Nima qilish kerak + savdo voronkasi */}
+      <div className="grid items-stretch gap-4 lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          <FocusTile d={d} />
         </div>
-        <div className="xl:col-span-4">
-          <InsightsTile recs={d.recommendations} currency={cur} />
-        </div>
-      </div>
-
-      {/* Tenderlar va ko'rgazmalar (radar moduli yoqilgan bo'lsa) */}
-      <RadarTile />
-
-      {/* Kanallar + jamoa + qarz */}
-      <div className="grid items-stretch gap-4 lg:grid-cols-2 2xl:grid-cols-12">
-        <div className="lg:col-span-2 2xl:col-span-5">
-          <ChannelsTile rows={d.by_source} currency={cur} margin={Boolean(margin)} />
-        </div>
-        <div className="2xl:col-span-4">
-          <TeamTile rows={d.by_owner} currency={cur} />
-        </div>
-        <div className="2xl:col-span-3">
-          <DebtsTile debts={d.debts} currency={cur} />
+        <div className="lg:col-span-5">
+          <SalesTile d={d} />
         </div>
       </div>
 
-      <section aria-label={t("dashboard.otherMetrics")} className="flex flex-col gap-3">
-        <h2 className="text-sm font-semibold tracking-tight text-muted-foreground">
-          {t("dashboard.pulse")}
-        </h2>
-        <Pulse d={d} />
-      </section>
+      {/* 3. Grafik */}
+      <TrendTile days={TREND_DAYS[period]} trend={points} loading={trend.isPending} />
+
+      {/* 4. Menejerlar va kanallar */}
+      <div className="grid items-stretch gap-4 lg:grid-cols-2">
+        <TeamTile rows={d.by_owner} currency={cur} />
+        <ChannelsTile rows={d.by_source} currency={cur} margin={Boolean(margin)} />
+      </div>
+
+      {/* 5. Qolgani — bosilsa ochiladi */}
+      <MoreMetrics d={d} />
     </div>
   );
 }
@@ -1388,16 +1097,16 @@ function formatRateNote(
 
 function DashboardSkeleton() {
   return (
-    <div className="flex flex-col gap-6">
-      <Skeleton className="h-[380px] rounded-3xl" />
+    <div className="flex flex-col gap-5">
+      <Skeleton className="h-16 rounded-2xl" />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {Array.from({ length: 4 }, (_, i) => (
-          <Skeleton key={i} className="h-44 rounded-2xl" />
+          <Skeleton key={i} className="h-36 rounded-2xl" />
         ))}
       </div>
-      <div className="grid gap-4 xl:grid-cols-12">
-        <Skeleton className="h-[380px] rounded-2xl xl:col-span-8" />
-        <Skeleton className="h-[380px] rounded-2xl xl:col-span-4" />
+      <div className="grid gap-4 lg:grid-cols-12">
+        <Skeleton className="h-80 rounded-2xl lg:col-span-7" />
+        <Skeleton className="h-80 rounded-2xl lg:col-span-5" />
       </div>
     </div>
   );
