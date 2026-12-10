@@ -474,6 +474,31 @@ export const ru: Messages = {
   "settings.hint.partner_levels": "Уровни: когда баллы достигают порога, растёт процент кэшбэка.",
   "settings.hint.bonus_scheme": "Первые месяцы только оклад, затем процент с продаж.",
   // audit-A: shu guruhning yangi kalitlari shu qatordan keyin
+  "settings.key.tender_min_score": "Уведомления о тендерах: оценка не ниже",
+  "settings.hint.tender_min_score":
+    "Уведомление о новом лоте и счётчик «тендеры, ждущие решения» на экране директора — начиная с этой оценки (1–10). Лоты с более низкой оценкой остаются в списке тендеров.",
+  "field.lot_number": "Номер лота",
+  "page.tenders.sourceManual": "Добавлен вручную",
+  "page.tenderSources.disabled": "Отключён",
+  "page.tenderSources.disabledHint": "Источник отключён: сборщик не обращается к этому порталу",
+  "page.tenderSources.neverRun": "Ещё не запускался",
+  "page.tenderSources.neverRunHint": "Источник включён, но сборщик ещё ни разу не запускался",
+  "page.competitors.emptyStatsTitle": "Почему показатели пустые",
+  "page.competitors.noBidsHint":
+    "Вы ещё не подали заявку ни на один лот. В карточке тендера через «Внести результат» отметьте заявку и свою цену — после объявления победителей здесь появятся доля побед и разница в цене.",
+  "page.competitors.noInnHint":
+    "ИНН компании не указан — свои победы в архиве нельзя отличить от побед конкурентов.",
+  "page.competitors.noInnLink": "Настройки → Тендеры",
+  "page.competitors.winsNoInn": "Не считается, пока не указан ИНН",
+  "page.competitors.priceGapNoBids": "Появится после вашей первой заявки",
+  "page.events.missingInfo": "Не заполнено: {items}",
+  "page.events.missing.registration": "срок регистрации",
+  "page.events.missing.compensation": "срок компенсации",
+  "page.events.missing.budget": "бюджет",
+  "page.events.missing.checklist": "список подготовки",
+  "page.events.incompleteTitle": "У {count} выставок не хватает данных",
+  "page.events.incompleteText":
+    "Напоминания о начале выставки приходят за 90/60/30 дней, но пока не указаны сроки регистрации и госкомпенсации, напоминаний по ним (за 14 и 3 дня) не будет. Заполните также бюджет и список подготовки — отредактируйте выставку.",
   "settings.hint.lead_roles":
     "Новая заявка уходит наименее загруженному сотруднику этих ролей (код роли, напр. manager).",
   "settings.hint.tender_reminder_days": "За сколько дней до срока тендера напоминать.",
@@ -1500,9 +1525,10 @@ export const ru: Messages = {
   "enum.tenderStatus.lost": "Проиграли",
   "enum.tenderStatus.skipped": "Пропущен",
   "enum.tenderStatus.expired": "Срок истёк",
-  "page.tenderAwards.description": "Итоги лотов: кто и по какой цене выиграл.",
+  "page.tenderAwards.description":
+    "Итоги лотов, подходящих под ваши тендерные фильтры: кто и по какой цене выиграл.",
   "page.competitors.description":
-    "Из архива победителей: доля побед конкурентов и разница с нашей ценой.",
+    "Из архива победителей (только лоты под ваши тендерные фильтры): доля побед конкурентов и разница с нашей ценой.",
   "page.competitors.participations": "Лоты с нашим участием",
   "page.competitors.wins": "Наши победы",
   "page.competitors.priceGap": "Средняя разница в цене",

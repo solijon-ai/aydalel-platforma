@@ -1,9 +1,12 @@
 "use client";
 
 import { CrudPage } from "@/components/data/CrudPage";
+import { useI18n } from "@/i18n/I18nProvider";
 import { ENUMS } from "@/lib/enums";
+import { uzDisplay } from "@/lib/uzTranslit";
 
 export default function OpportunitiesPage() {
+  const { lang } = useI18n();
   return (
     <CrudPage
       resource="opportunities"
@@ -31,9 +34,9 @@ export default function OpportunitiesPage() {
         { key: "title", className: "min-w-56" },
         { key: "kind", kind: "enum", enumGroup: "opportunityKind" },
         { key: "status", kind: "enum", enumGroup: "opportunityStatus" },
-        { key: "company_name" },
+        { key: "company_name", render: (row) => uzDisplay(row.company_name, lang) ?? "—" },
         { key: "inn", kind: "mono" },
-        { key: "region" },
+        { key: "region", render: (row) => uzDisplay(row.region, lang) ?? "—" },
         { key: "contact_id", kind: "ref", ref: "contacts" },
         { key: "deal_id", kind: "ref", ref: "deals" },
       ]}

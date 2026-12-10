@@ -1,12 +1,49 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { ExternalLink, KeyRound } from "lucide-react";
+import { request } from "@/api/client";
+import { useAuth } from "@/auth/AuthProvider";
 import type { FormField } from "@/components/data/fields";
+import { CodeRefName } from "@/components/data/refs";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/misc";
 import { safeHref } from "@/features/reports";
 import { useI18n } from "@/i18n/I18nProvider";
+
+/** `tender_min_score` sozlamasi yo'q/o'qib bo'lmasa — server standarti bilan bir xil. */
+export const DEFAULT_TENDER_MIN_SCORE = 6;
+
+/** Sozlamadagi qiymatni 1–10 oralig'idagi butun songa keltiradi. */
+export function normalizeMinScore(value: unknown): number {
+  const n = typeof value === "number" ? value : Number(value);
+  if (!Number.isFinite(n)) return DEFAULT_TENDER_MIN_SCORE;
+  return Math.min(10, Math.max(1, Math.round(n)));
+}
+
+/**
+ * Yangi lot "qaror kutayotgan" hisoblanadigan eng past baho (tenant sozlamasi
+ * `tender_min_score`). Direktor ekrani va radar plitkasi: `score__gte` filtri shu qiymat bilan.
+ * Pastroq baholi lotlar to'liq Tenderlar ro'yxatida qoladi.
+ */
+export function useTenderMinScore(): number {
+  const { can } = useAuth();
+  const settings = useQuery({
+    queryKey: ["tenant", "settings"],
+    queryFn: () => request<Record<string, unknown>>("GET", "/tenant/settings"),
+    enabled: can("tenant.read"),
+    staleTime: 5 * 60_000,
+  });
+  return normalizeMinScore(settings.data?.tender_min_score);
+}
+
+/** Manba: texnik kod ("etender_uzex") emas, nomi ("etender.uzex.uz"). */
+export function TenderSourceName({ code }: { code: string | null | undefined }) {
+  const { t } = useI18n();
+  if (code === "manual") return <>{t("page.tenders.sourceManual")}</>;
+  return <CodeRefName resource="tender-sources" code={code ?? null} />;
+}
 
 /** Qo'lda tender qo'shish / tahrirlash (yig'uvchilar o'zi to'ldiradi). */
 export const TENDER_FIELDS: readonly FormField[] = [
@@ -80,4 +117,20 @@ export function EimzoNote() {
       {t("page.tender.eimzoText")}
     </Alert>
   );
+}
+
+/**
+ * Holat: o'chiq manba yoki hali bir marta ham ishlamagani "Ishlayapti" deb ko'rinmaydi.
+ * Xato bo'lsa — xatolar soni va oxirgi xato matni.
+ */
+export function sourceHealth(row: {
+  active?: boolean | null;
+  last_run_at?: string | null;
+  last_success_at?: string | null;
+  error_count?: number | null;
+}): "disabled" | "never" | "failing" | "ok" {
+  if (!row.active) return "disabled";
+  if (row.error_count) return "failing";
+  if (!row.last_run_at && !row.last_success_at) return "never";
+  return "ok";
 }

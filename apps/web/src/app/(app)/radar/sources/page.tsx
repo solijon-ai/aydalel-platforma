@@ -2,17 +2,31 @@
 
 import { CrudPage } from "@/components/data/CrudPage";
 import { Badge } from "@/components/ui/misc";
+import { sourceHealth } from "@/features/tenders";
 import { useI18n } from "@/i18n/I18nProvider";
 
 function HealthCell({
-  errors,
-  lastError,
+  row,
 }: {
-  errors: number | null | undefined;
-  lastError: string | null | undefined;
+  row: Parameters<typeof sourceHealth>[0] & { last_error?: string | null };
 }) {
   const { t } = useI18n();
-  if (!errors) return <Badge tone="success">{t("page.tenderSources.ok")}</Badge>;
+  const health = sourceHealth(row);
+  const errors = row.error_count ?? 0;
+  const lastError = row.last_error;
+  if (health === "disabled")
+    return (
+      <Badge tone="default" title={t("page.tenderSources.disabledHint")}>
+        {t("page.tenderSources.disabled")}
+      </Badge>
+    );
+  if (health === "never")
+    return (
+      <Badge tone="warning" title={t("page.tenderSources.neverRunHint")}>
+        {t("page.tenderSources.neverRun")}
+      </Badge>
+    );
+  if (health === "ok") return <Badge tone="success">{t("page.tenderSources.ok")}</Badge>;
   return (
     <span className="flex flex-col gap-0.5">
       <Badge tone="danger">{t("page.tenderSources.errors", { count: errors })}</Badge>
@@ -40,7 +54,7 @@ export default function TenderSourcesPage() {
         { key: "last_success_at", kind: "datetime" },
         {
           key: "error_count",
-          render: (row) => <HealthCell errors={row.error_count} lastError={row.last_error} />,
+          render: (row) => <HealthCell row={row} />,
         },
         { key: "active", kind: "bool" },
         { key: "code", kind: "mono" },

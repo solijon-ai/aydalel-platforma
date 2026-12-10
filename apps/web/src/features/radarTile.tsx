@@ -9,10 +9,11 @@ import { Money } from "@/components/data/display";
 import { InfoTip } from "@/components/ui/info-tip";
 import { Skeleton } from "@/components/ui/states";
 import { Tile, TileHeader } from "@/features/directorVisuals";
-import { ScoreBadge } from "@/features/tenders";
+import { ScoreBadge, useTenderMinScore } from "@/features/tenders";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatDate, todayIso } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { uzDisplay } from "@/lib/uzTranslit";
 
 type Tender = OutOf<"tenders">;
 type Event = OutOf<"events">;
@@ -71,9 +72,11 @@ export function RadarTile() {
   const { can, hasModule } = useAuth();
   const enabled = hasModule("radar") && can("radar.read");
   const today = todayIso();
+  // Qaror kutayotgan — faqat bahosi chegaradan (`tender_min_score`) past bo'lmaganlari
+  const minScore = useTenderMinScore();
   const tenders = useResourceList(
     "tenders",
-    { status: "new", deadline_at__gte: today },
+    { status: "new", deadline_at__gte: today, score__gte: minScore },
     { enabled, limit: 50, withTotal: true },
   );
   const events = useResourceList("events", { starts_on__gte: today }, { enabled, limit: 50 });
@@ -128,9 +131,14 @@ export function RadarTile() {
                   >
                     <ScoreBadge score={tender.score} />
                     <span className="min-w-0 flex-1">
-                      <span className="line-clamp-2 text-sm leading-snug">{tender.title}</span>
+                      <span
+                        className="line-clamp-2 text-sm leading-snug"
+                        title={tender.title ?? undefined}
+                      >
+                        {uzDisplay(tender.title, lang)}
+                      </span>
                       <span className="mt-0.5 block truncate text-xs text-muted-foreground">
-                        {tender.region ?? "—"} ·{" "}
+                        {uzDisplay(tender.region, lang) ?? "—"} ·{" "}
                         <Money value={tender.amount} currency={tender.currency} />
                       </span>
                     </span>

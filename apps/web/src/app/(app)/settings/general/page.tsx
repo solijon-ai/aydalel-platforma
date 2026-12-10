@@ -112,7 +112,13 @@ const SECTIONS: Section[] = [
     id: "tenders",
     icon: Gavel,
     module: "radar",
-    keys: ["own_inn", "tender_reminder_days", "tender_checklist", "event_reminder_days"],
+    keys: [
+      "own_inn",
+      "tender_min_score",
+      "tender_reminder_days",
+      "tender_checklist",
+      "event_reminder_days",
+    ],
   },
   { id: "export", icon: Ship, module: "export", keys: ["export"] },
   { id: "calculators", icon: Calculator, keys: ["stone", "furniture"] },
@@ -132,6 +138,7 @@ const CHOICES: Record<string, string[]> = {
   weekly_report_weekday: ["1", "2", "3", "4", "5", "6", "7"],
   daily_report_hour: Array.from({ length: 24 }, (_, h) => String(h)),
   monthly_report_hour: Array.from({ length: 24 }, (_, h) => String(h)),
+  tender_min_score: Array.from({ length: 10 }, (_, i) => String(i + 1)),
 };
 /** Hali kiritilmagan tarjimali matn (null) — tillar bo'yicha bo'sh maydonlar bilan ko'rsatiladi. */
 const EMPTY_TEXT: Record<string, Record<string, string>> = {

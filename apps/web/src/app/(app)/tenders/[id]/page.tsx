@@ -24,9 +24,16 @@ import {
 } from "@/components/ui/misc";
 import { ErrorState, InlineError, Spinner } from "@/components/ui/states";
 import { useToast } from "@/components/ui/toast";
-import { EimzoNote, PortalLink, ScoreBadge, TENDER_FIELDS } from "@/features/tenders";
+import {
+  EimzoNote,
+  PortalLink,
+  ScoreBadge,
+  TENDER_FIELDS,
+  TenderSourceName,
+} from "@/features/tenders";
 import { useI18n } from "@/i18n/I18nProvider";
 import { ENUMS } from "@/lib/enums";
+import { uzDisplay } from "@/lib/uzTranslit";
 
 type Dialog = "participate" | "skip" | "result" | "edit" | null;
 
@@ -57,13 +64,16 @@ const text = (v: unknown) =>
 
 /** AI/qoida xulosasi: nima kerak, hajm, muddat, foyda bahosi (foyda — faqat marja ruxsati bilan). */
 function SummaryCard({ tender }: { tender: Tender }) {
-  const { t, tf } = useI18n();
+  const { t, tf, lang } = useI18n();
   const { canViewMargin } = useAuth();
   const s = (tender.summary ?? {}) as Bag;
   const e = (tender.estimate ?? {}) as Bag;
   const currency = typeof e.currency === "string" ? e.currency : (tender.currency ?? undefined);
   const items = [
-    { label: t("page.tender.need"), value: text(s.need) },
+    {
+      label: t("page.tender.need"),
+      value: text(typeof s.need === "string" ? uzDisplay(s.need, lang) : s.need),
+    },
     { label: t("page.tender.volume"), value: text(s.volume) },
     {
       label: t("page.tender.deadlineDays"),
@@ -172,7 +182,7 @@ function ChecklistCard({ tender, editable }: { tender: Tender; editable: boolean
 
 export default function TenderDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const { t, tf } = useI18n();
+  const { t, tf, lang } = useI18n();
   const { can } = useAuth();
   const toast = useToast();
   const qc = useQueryClient();
@@ -196,11 +206,11 @@ export default function TenderDetailPage() {
     <div className="flex flex-col gap-4">
       <PageHeader
         back={{ href: "/tenders", label: t("nav.tenders") }}
-        title={d.title ?? "—"}
+        title={uzDisplay(d.title, lang) ?? "—"}
         description={
           <span className="inline-flex flex-wrap items-center gap-2">
             <EnumBadge group="tenderStatus" value={status} />
-            {d.customer_name ? <span>{d.customer_name}</span> : null}
+            {d.customer_name ? <span>{uzDisplay(d.customer_name, lang)}</span> : null}
             {d.lot_number ? <span className="font-mono text-xs">#{d.lot_number}</span> : null}
           </span>
         }
@@ -251,10 +261,10 @@ export default function TenderDetailPage() {
                 { label: tf("deadline_at"), value: <DateText value={d.deadline_at} time /> },
                 { label: tf("published_at"), value: <DateText value={d.published_at} time /> },
                 { label: tf("customer_inn"), value: text(d.customer_inn) },
-                { label: tf("region"), value: text(d.region) },
+                { label: tf("region"), value: text(uzDisplay(d.region, lang)) },
                 { label: tf("quantity_text"), value: text(d.quantity_text) },
                 { label: tf("ikpu_codes"), value: d.ikpu_codes?.join(", ") || "—" },
-                { label: tf("source_code"), value: text(d.source_code) },
+                { label: tf("source_code"), value: <TenderSourceName code={d.source_code} /> },
                 { label: tf("owner_id"), value: <MemberName id={d.owner_id} /> },
                 { label: tf("deal_id"), value: <RefName resource="deals" id={d.deal_id} /> },
                 {

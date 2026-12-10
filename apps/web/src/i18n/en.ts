@@ -475,6 +475,31 @@ export const en: Messages = {
   "settings.hint.partner_levels":
     "Levels: reaching the points threshold raises the cashback percent.",
   // audit-A: shu guruhning yangi kalitlari shu qatordan keyin
+  "settings.key.tender_min_score": "Tender alerts: minimum score",
+  "settings.hint.tender_min_score":
+    'New-lot alerts and the director screen\'s "tenders awaiting a decision" count start at this score (1–10). Lower-scored lots stay in the Tenders list.',
+  "field.lot_number": "Lot number",
+  "page.tenders.sourceManual": "Added manually",
+  "page.tenderSources.disabled": "Disabled",
+  "page.tenderSources.disabledHint": "Source is off: the collector does not query this portal",
+  "page.tenderSources.neverRun": "Never run",
+  "page.tenderSources.neverRunHint": "Source is on, but the collector has not run yet",
+  "page.competitors.emptyStatsTitle": "Why these numbers are empty",
+  "page.competitors.noBidsHint":
+    'You haven\'t bid on any lot yet. On the tender card use "Enter result" to record your bid and price — once winners are announced, your win rate and price gap appear here.',
+  "page.competitors.noInnHint":
+    "Company tax ID (INN) is not set — your own wins in the archive can't be told apart from competitors'.",
+  "page.competitors.noInnLink": "Settings → Tenders",
+  "page.competitors.winsNoInn": "Not counted until the INN is set",
+  "page.competitors.priceGapNoBids": "Appears after your first bid",
+  "page.events.missingInfo": "Missing: {items}",
+  "page.events.missing.registration": "registration deadline",
+  "page.events.missing.compensation": "compensation deadline",
+  "page.events.missing.budget": "budget",
+  "page.events.missing.checklist": "preparation checklist",
+  "page.events.incompleteTitle": "{count} exhibitions have missing details",
+  "page.events.incompleteText":
+    "Reminders about the exhibition start come 90/60/30 days ahead, but until the registration and state-compensation deadlines are filled in there are no reminders for them (14 and 3 days ahead). Also fill in the budget and preparation checklist — edit the exhibition.",
   "settings.hint.bonus_scheme": "Fixed salary for the first months, then a percent of sales.",
   "settings.hint.lead_roles":
     "A new lead goes to the least busy member of these roles (role code, e.g. manager).",
@@ -1501,9 +1526,10 @@ export const en: Messages = {
   "enum.tenderStatus.lost": "Lost",
   "enum.tenderStatus.skipped": "Skipped",
   "enum.tenderStatus.expired": "Expired",
-  "page.tenderAwards.description": "Completed lots: who won and at what price.",
+  "page.tenderAwards.description":
+    "Completed lots matching your tender filters: who won and at what price.",
   "page.competitors.description":
-    "From the award archive: competitors' win share and the gap to our price.",
+    "From the award archive (only lots matching your tender filters): competitors' win share and the gap to our price.",
   "page.competitors.participations": "Lots we bid on",
   "page.competitors.wins": "Our wins",
   "page.competitors.priceGap": "Average price gap",

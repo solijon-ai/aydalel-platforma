@@ -483,6 +483,32 @@ export const uz = {
   "settings.hint.default_credit_term_days":
     "Qarzga berilgan yuk uchun to'lov muddati (mijozga alohida belgilanmagan bo'lsa).",
   // audit-A: shu guruhning yangi kalitlari shu qatordan keyin
+  "settings.key.tender_min_score": "Tender xabari: baho kamida",
+  "settings.hint.tender_min_score":
+    'Yangi lot haqida xabar va direktor ekranidagi "qaror kutayotgan tenderlar" soni shu bahodan (1–10) boshlab. Pastroq baholi lotlar ham Tenderlar ro\'yxatida qoladi.',
+  "field.lot_number": "Lot raqami",
+  "page.tenders.sourceManual": "Qo'lda kiritilgan",
+  "page.tenderSources.disabled": "O'chirilgan",
+  "page.tenderSources.disabledHint": "Manba o'chiq: yig'uvchi bu portalga so'rov yubormaydi",
+  "page.tenderSources.neverRun": "Hali ishlamagan",
+  "page.tenderSources.neverRunHint":
+    "Manba yoqilgan, lekin yig'uvchi hali bir marta ham ishlamagan",
+  "page.competitors.emptyStatsTitle": "Nega ko'rsatkichlar bo'sh",
+  "page.competitors.noBidsHint":
+    "Siz hali birorta lotga ariza topshirmagansiz. Tender kartasida \"Natijani kiritish\" orqali ariza va narxingizni belgilang — g'oliblar e'lon qilingach, yutish ulushi va narxdagi farq shu yerda paydo bo'ladi.",
+  "page.competitors.noInnHint":
+    "Kompaniya INN'i kiritilmagan — arxivdagi o'z g'alabalaringizni raqobatchilardan ajratib bo'lmaydi.",
+  "page.competitors.noInnLink": "Sozlamalar → Tenderlar",
+  "page.competitors.winsNoInn": "INN kiritilmaguncha hisoblanmaydi",
+  "page.competitors.priceGapNoBids": "Birinchi arizangizdan keyin paydo bo'ladi",
+  "page.events.missingInfo": "Kiritilmagan: {items}",
+  "page.events.missing.registration": "ro'yxatdan o'tish muddati",
+  "page.events.missing.compensation": "kompensatsiya muddati",
+  "page.events.missing.budget": "byudjet",
+  "page.events.missing.checklist": "tayyorgarlik ro'yxati",
+  "page.events.incompleteTitle": "{count} ta ko'rgazmada ma'lumot to'liq emas",
+  "page.events.incompleteText":
+    "Ko'rgazma boshlanishi haqida 90/60/30 kun oldin eslatma keladi, lekin ro'yxatdan o'tish va davlat kompensatsiyasi muddatlari kiritilmaguncha ular bo'yicha eslatma (14 va 3 kun oldin) kelmaydi. Byudjet va tayyorgarlik ro'yxatini ham to'ldiring — ko'rgazmani tahrirlang.",
   "settings.hint.block_on_overdue": "Qarzi muddati o'tgan mijozga yangi yuk tasdiqsiz berilmaydi.",
   "settings.hint.points_unit": "Hamkorga ball nimaga qarab beriladi.",
   "settings.hint.points_per_unit": "Har bir birlik (m², dona yoki summa) uchun ball.",
@@ -1530,9 +1556,10 @@ export const uz = {
   "enum.tenderStatus.lost": "Yutqazdik",
   "enum.tenderStatus.skipped": "O'tkazib yuborildi",
   "enum.tenderStatus.expired": "Muddati o'tdi",
-  "page.tenderAwards.description": "Yakunlangan lotlar: kim, qaysi narxda yutgan.",
+  "page.tenderAwards.description":
+    "Tender filtrlaringizga mos yakunlangan lotlar: kim, qaysi narxda yutgan.",
   "page.competitors.description":
-    "G'oliblar arxividan: raqobatchilarning yutish ulushi va bizning narx bilan farq.",
+    "G'oliblar arxividan (faqat tender filtrlaringizga mos lotlar): raqobatchilarning yutish ulushi va bizning narx bilan farq.",
   "page.competitors.participations": "Biz qatnashgan lotlar",
   "page.competitors.wins": "Bizning g'alabalar",
   "page.competitors.priceGap": "Narxdagi o'rtacha farq",

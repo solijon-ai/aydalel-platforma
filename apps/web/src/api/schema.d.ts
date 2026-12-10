@@ -5707,7 +5707,7 @@ export interface paths {
         };
         /**
          * tender-awards: ro'yxat
-         * @description Filtrlar: source_code, winner_inn, region, we_participated
+         * @description Filtrlar: source_code, winner_inn, region, we_participated, matched
          *
          *     Oraliq (`__gte`/`__lte`): awarded_at
          */
@@ -6800,6 +6800,8 @@ export interface components {
             tender_external_id?: string | null;
             /** Title */
             title?: string | null;
+            /** Lot Number */
+            lot_number?: string | null;
             /** Winner Name */
             winner_name?: string | null;
             /** Winner Inn */
@@ -6816,6 +6818,10 @@ export interface components {
             region?: string | null;
             /** Ikpu Codes */
             ikpu_codes?: string[] | null;
+            /** Source Code */
+            source_code?: string | null;
+            /** Matched */
+            matched?: boolean | null;
         };
         /** AwardFieldsOutPage */
         AwardFieldsOutPage: {
@@ -7504,6 +7510,11 @@ export interface components {
             our_wins: number;
             /** Avg Price Gap */
             avg_price_gap: string | null;
+            /**
+             * Own Inn Set
+             * @default false
+             */
+            own_inn_set?: boolean;
         };
         /** ConnectOut */
         ConnectOut: {
@@ -32663,6 +32674,7 @@ export interface operations {
                 winner_inn?: string;
                 region?: string;
                 we_participated?: boolean;
+                matched?: boolean;
                 awarded_at__gte?: string;
                 awarded_at__lte?: string;
             };

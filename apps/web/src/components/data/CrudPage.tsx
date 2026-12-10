@@ -430,6 +430,8 @@ export interface CrudPageProps<K extends ResourceKey> {
   children?: React.ReactNode;
   /** Yuklangan qatorlar o'zgarganda (masalan, qatorlararo hisob uchun) */
   onRowsChange?: (rows: readonly (OutOf<K> & Row)[]) => void;
+  /** Standart tartib (yuklangan qatorlar ichida); ustun bosib saralash undan ustun turadi */
+  orderRows?: (rows: readonly (OutOf<K> & Row)[]) => (OutOf<K> & Row)[];
   /** Bo'sh ro'yxat (filtrsiz) uchun o'z sarlavhasi va izohi */
   emptyTitle?: React.ReactNode;
   emptyHint?: React.ReactNode;
@@ -458,6 +460,7 @@ export function CrudPage<K extends ResourceKey>({
   createDefaults,
   wideForm,
   onRowsChange,
+  orderRows,
   emptyTitle,
   emptyHint,
   toFormSource,
@@ -518,7 +521,8 @@ export function CrudPage<K extends ResourceKey>({
   const create = useCreateResource(resource);
   const update = useUpdateResource(resource);
   const remove = useDeleteResource(resource);
-  const rows = list.items as (OutOf<K> & Row)[];
+  const loaded = list.items as (OutOf<K> & Row)[];
+  const rows = orderRows ? orderRows(loaded) : loaded;
   React.useEffect(() => {
     onRowsChange?.(rows);
   }, [rows, onRowsChange]);

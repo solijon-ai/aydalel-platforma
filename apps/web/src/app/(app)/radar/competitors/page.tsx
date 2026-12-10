@@ -1,9 +1,12 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { Info } from "lucide-react";
+import Link from "next/link";
 import { api, unwrap } from "@/api/client";
 import { DataTable } from "@/components/data/CrudPage";
 import { Num, Ratio } from "@/components/data/display";
+import { Alert } from "@/components/ui/alert";
 import { Card, CardHeader, CardTitle, PageHeader } from "@/components/ui/misc";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
 import { StatCard } from "@/features/reports";
@@ -11,6 +14,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { divideStrings } from "@/lib/decimal";
 import { formatInt } from "@/lib/format";
 import { formatDelta, signOf } from "@/lib/money";
+import { uzDisplay } from "@/lib/uzTranslit";
 
 export default function CompetitorsPage() {
   const { t, lang } = useI18n();
@@ -21,6 +25,7 @@ export default function CompetitorsPage() {
   const data = report.data;
   const gap = data?.avg_price_gap ?? null;
   const gapSign = signOf(gap);
+  const noBids = data ? data.our_participations === 0 : false;
 
   return (
     <div className="flex flex-col gap-4">
@@ -31,6 +36,22 @@ export default function CompetitorsPage() {
         <ErrorState error={report.error} onRetry={() => void report.refetch()} />
       ) : !data ? null : (
         <>
+          {/* Nolar izohsiz qolmasin: nega 0 va "—", nima qilinsa raqam paydo bo'ladi */}
+          {noBids || !data.own_inn_set ? (
+            <Alert variant="info" icon={Info} title={t("page.competitors.emptyStatsTitle")}>
+              <ul className="list-disc space-y-1 pl-4">
+                {noBids ? <li>{t("page.competitors.noBidsHint")}</li> : null}
+                {!data.own_inn_set ? (
+                  <li>
+                    {t("page.competitors.noInnHint")}{" "}
+                    <Link href="/settings/general" className="font-medium underline">
+                      {t("page.competitors.noInnLink")}
+                    </Link>
+                  </li>
+                ) : null}
+              </ul>
+            </Alert>
+          ) : null}
           <div className="grid gap-3 sm:grid-cols-3">
             <StatCard
               label={t("page.competitors.participations")}
@@ -44,6 +65,8 @@ export default function CompetitorsPage() {
                   <Ratio
                     value={divideStrings(String(data.our_wins), String(data.our_participations))}
                   />
+                ) : !data.own_inn_set ? (
+                  t("page.competitors.winsNoInn")
                 ) : undefined
               }
             />
@@ -52,7 +75,9 @@ export default function CompetitorsPage() {
               value={formatDelta(gap, lang) ?? "—"}
               hint={
                 gapSign === null
-                  ? t("page.competitors.priceGapNone")
+                  ? noBids
+                    ? t("page.competitors.priceGapNoBids")
+                    : t("page.competitors.priceGapNone")
                   : gapSign > 0
                     ? t("page.competitors.priceGapHigher")
                     : t("page.competitors.priceGapLower")
@@ -71,7 +96,11 @@ export default function CompetitorsPage() {
                 rowKey={(r) => `${r.name}-${r.inn ?? ""}`}
                 rows={data.competitors}
                 columns={[
-                  { key: "name", label: "page.competitors.name" },
+                  {
+                    key: "name",
+                    label: "page.competitors.name",
+                    render: (r) => uzDisplay(r.name, lang),
+                  },
                   { key: "inn", kind: "mono" },
                   { key: "wins", label: "page.competitors.winsCol", kind: "int" },
                   {
