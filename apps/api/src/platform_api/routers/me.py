@@ -8,7 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from platform_api.deps import AUTHENTICATED, AnyPrincipalDep, PrincipalDep, SessionDep
 from platform_api.routers.tenant import tenant_out
 from platform_api.schemas import MeOut, PasswordChangeIn, TelegramLinkOut
-from platform_core.services import accounts, platform_settings, tenants
+from platform_core.services import accounts, billing, platform_settings, tenants
 from platform_core.services import auth as auth_service
 
 router = APIRouter(prefix="/me", tags=["me"])
@@ -32,6 +32,7 @@ async def me(session: SessionDep, principal: AnyPrincipalDep) -> MeOut:
         permissions={} if principal.mfa_pending else principal.effective_permissions(),
         mfa_setup_required=principal.mfa_pending,
         tenant=tenant_out(tenant),
+        has_subscription=await billing.current(session, principal.tenant_id) is not None,
     )
 
 
@@ -79,6 +80,7 @@ async def update_me(body: MePatchIn, session: SessionDep, principal: PrincipalDe
         permissions=principal.effective_permissions(),
         mfa_setup_required=False,
         tenant=tenant_out(tenant),
+        has_subscription=await billing.current(session, principal.tenant_id) is not None,
     )
 
 

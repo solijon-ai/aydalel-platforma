@@ -101,7 +101,7 @@ seed:
     - { code: pcs, name: { uz: dona, ru: шт., en: pcs }, kind: count }
 
   price_lists:
-    - { code: standard, name: { uz: Asosiy, ru: Основной, en: Standard }, currency: UZS, is_public: true, is_default: true }
+    - { code: standard, name: { uz: Asosiy, ru: Основной, en: Standard }, currency: UZS, is_public: true, is_default: true, position: 1 }
 
   custom_fields:
     - entity: contact

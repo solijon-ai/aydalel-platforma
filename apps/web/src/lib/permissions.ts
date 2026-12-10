@@ -11,6 +11,8 @@ export interface AccessInfo {
   enabledModules: readonly string[];
   /** Platforma admini (super admin) — tenant rollariga bog'liq emas, serverda tayinlanadi. */
   platformAdmin?: boolean;
+  /** Kompaniya tarif (obuna) asosida ishlaydi; yo'q bo'lsa — shartnoma/qo'lda kelishilgan rejim. */
+  hasSubscription?: boolean;
 }
 
 export function scopeOf(access: AccessInfo, permission: string): Scope | null {

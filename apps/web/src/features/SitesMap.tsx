@@ -8,7 +8,13 @@
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import * as React from "react";
-import { boundsOf, statusColor, type MapPoint } from "./fieldMap";
+import {
+  boundsOf,
+  DEFAULT_MAP_CENTER,
+  statusColor,
+  type MapCenter,
+  type MapPoint,
+} from "./fieldMap";
 
 export interface RoutePoint {
   lat: number;
@@ -23,12 +29,15 @@ export default function SitesMap({
   onSelect,
   route,
   attribution,
+  center = DEFAULT_MAP_CENTER,
 }: {
   points: MapPoint[];
   selectedId: string | null;
   onSelect: (id: string) => void;
   route: RoutePoint[] | null;
   attribution: string;
+  /** Obyekt bo'lmaganda xarita shu joydan ochiladi (tenant sozlamasi, standart — O'zbekiston) */
+  center?: MapCenter;
 }) {
   const container = React.useRef<HTMLDivElement>(null);
   const map = React.useRef<L.Map | null>(null);
@@ -37,9 +46,20 @@ export default function SitesMap({
   const select = React.useRef(onSelect);
   const fittedFor = React.useRef("");
 
+  const initialCenter = React.useRef(center);
+
   React.useEffect(() => {
     select.current = onSelect;
   }, [onSelect]);
+
+  // Sozlama keyinroq yuklansa: nuqtalarga moslanmagan bo'lsa (obyekt yo'q) — markazga o'tadi
+  const { lat, lng, zoom } = center;
+  React.useEffect(() => {
+    initialCenter.current = { lat, lng, zoom };
+    const instance = map.current;
+    if (!instance || fittedFor.current) return;
+    instance.setView([lat, lng], zoom);
+  }, [lat, lng, zoom]);
 
   React.useEffect(() => {
     if (!container.current || map.current) return;
@@ -50,7 +70,10 @@ export default function SitesMap({
     link.rel = "noreferrer";
     link.textContent = `© ${attribution}`;
     L.tileLayer(OSM_TILES, { maxZoom: 19, attribution: link.outerHTML }).addTo(instance);
-    instance.setView([20, 0], 2);
+    instance.setView(
+      [initialCenter.current.lat, initialCenter.current.lng],
+      initialCenter.current.zoom,
+    );
     markers.current = L.layerGroup().addTo(instance);
     routeLayer.current = L.layerGroup().addTo(instance);
     map.current = instance;

@@ -69,6 +69,7 @@ OBJECTIONS = resources.register(
         tag="sales",
         filters=("category", "active"),
         immutable=("code",),
+        ordering="position",
     )
 )
 OFFERS = resources.register(
@@ -445,7 +446,7 @@ async def _seed_objections(
         session,
         Objection,
         tenant_id,
-        [{**r.model_dump(), "position": i} for i, r in enumerate(rows)],
+        [{**r.model_dump(), "position": i} for i, r in enumerate(rows, start=1)],
     )
 
 

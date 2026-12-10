@@ -117,8 +117,15 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
             </span>
           )}
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-white">{me?.tenant.name}</p>
-            <p className="truncate text-[11px] text-sidebar-foreground/60">{t("shell.product")}</p>
+            <p className="truncate text-sm font-semibold text-white" title={me?.tenant.name}>
+              {me?.tenant.name}
+            </p>
+            <p
+              className="line-clamp-2 text-[11px] leading-tight text-sidebar-foreground/60"
+              title={t("shell.product")}
+            >
+              {t("shell.product")}
+            </p>
           </div>
         </div>
       </div>
@@ -176,7 +183,9 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
                   hasActive ? "text-white" : "text-sidebar-foreground/70 hover:text-white",
                 )}
               >
-                <span className="truncate">{t(group.label)}</span>
+                <span className="truncate" title={t(group.label)}>
+                  {t(group.label)}
+                </span>
                 {!open ? (
                   <span className="ml-auto rounded-full bg-white/10 px-1.5 text-[10px] font-medium tabular-nums text-sidebar-foreground/60">
                     {group.items.length}
@@ -219,7 +228,10 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
                         >
                           <NavIcon name={item.icon} className="size-[15px]" />
                         </span>
-                        <span className="truncate">{t(item.label)}</span>
+                        {/* Uzun nomlar (masalan, rus tilida) kesilmaydi: 2 qatorgacha, to'liq — title'da */}
+                        <span className="line-clamp-2 leading-tight" title={t(item.label)}>
+                          {t(item.label)}
+                        </span>
                       </Link>
                     </li>
                   );

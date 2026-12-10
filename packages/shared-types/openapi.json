@@ -15873,7 +15873,7 @@
      "finance"
     ],
     "summary": "fx-rates: ro'yxat",
-    "description": "Filtrlar: currency, source\n\nOraliq (`__gte`/`__lte`): day",
+    "description": "Valyuta kurslari. CBU kurslari avtomatik keladi va o'zgartirilmaydi.\n\nFiltrlar: currency, source\n\nOraliq (`__gte`/`__lte`): day",
     "operationId": "list_fx_rates_api_v1_fx_rates_get",
     "security": [
      {
@@ -56336,6 +56336,11 @@
      },
      "tenant": {
       "$ref": "#/components/schemas/TenantOut"
+     },
+     "has_subscription": {
+      "type": "boolean",
+      "title": "Has Subscription",
+      "default": false
      }
     },
     "type": "object",
@@ -67984,6 +67989,13 @@
       },
       "type": "object",
       "title": "Price"
+     },
+     "unit_price": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Unit Price"
      }
     },
     "type": "object",
@@ -72818,6 +72830,52 @@
        }
       ],
       "title": "Approval Id"
+     },
+     "product_sku": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Product Sku"
+     },
+     "product_name": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Product Name"
+     },
+     "product_deleted": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Product Deleted"
+     },
+     "price_list_name": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Price List Name"
      }
     },
     "type": "object",

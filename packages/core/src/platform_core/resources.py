@@ -25,7 +25,7 @@ from typing import Annotated, Any, cast
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, create_model
-from sqlalchemy import ColumnElement, String, func, or_, select, text
+from sqlalchemy import ColumnElement, String, and_, func, or_, select, text
 from sqlalchemy import cast as sa_cast
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -46,6 +46,8 @@ BeforeSave = Callable[[AsyncSession, Principal, dict[str, Any], Any], Awaitable[
 AfterSave = Callable[[AsyncSession, Principal, Any, dict[str, Any], bool], Awaitable[None]]
 # Ro'yxat/yozuvga hisoblangan maydonlar qo'shish (masalan, mijoz nomi) — bitta so'rov bilan.
 Decorate = Callable[[AsyncSession, Principal, list[dict[str, Any]]], Awaitable[None]]
+# O'chirishdan oldin tekshiruv (masalan, rasmiy manbadan kelgan yozuvni o'chirib bo'lmaydi).
+BeforeDelete = Callable[[AsyncSession, Principal, Any], Awaitable[None]]
 
 
 class _Out(BaseModel):
@@ -273,6 +275,10 @@ class ResourceSpec:
     writeonly: tuple[str, ...] = ()
     before_save: BeforeSave | None = None
     after_save: AfterSave | None = None
+    before_delete: BeforeDelete | None = None
+    # Ro'yxat tartibi: shu butun sonli ustun bo'yicha o'sib boruvchi (masalan, `position`),
+    # teng bo'lsa — yaratilgan tartibda. Bo'lmasa — eng yangisi birinchi.
+    ordering: str | None = None
     description: str = ""
 
     @cached_property
@@ -399,14 +405,21 @@ async def list_items(
     extra: Sequence[ColumnElement[bool]] = (),
 ) -> tuple[list[dict[str, Any]], UUID | None]:
     conditions = await _list_conditions(session, principal, spec, q=q, filters=filters, extra=extra)
-    if cursor is not None:
-        conditions.append(spec.column("id") < cursor)
+    id_column = spec.column("id")
+    if spec.ordering:
+        # Keyset sahifalash (tartib ustuni, id) juftligi bo'yicha: kursor yozuvidan keyingilari.
+        position = spec.column(spec.ordering)
+        if cursor is not None:
+            after = select(position).where(id_column == cursor).scalar_subquery()
+            conditions.append(or_(position > after, and_(position == after, id_column > cursor)))
+        order_by: tuple[Any, ...] = (position.asc(), id_column.asc())
+    else:
+        if cursor is not None:
+            conditions.append(id_column < cursor)
+        order_by = (id_column.desc(),)
     rows = (
         await session.scalars(
-            select(spec.model)
-            .where(*conditions)
-            .order_by(spec.column("id").desc())
-            .limit(limit + 1)
+            select(spec.model).where(*conditions).order_by(*order_by).limit(limit + 1)
         )
     ).all()
     items = [serialize(spec, principal, row) for row in rows[:limit]]
@@ -633,6 +646,8 @@ async def delete_item(
     if not spec.deletable:
         raise Conflict("error.not_deletable")
     obj = await load(session, principal, spec, item_id, permission=spec.manage, for_update=True)
+    if spec.before_delete is not None:
+        await spec.before_delete(session, principal, obj)
     if spec.has_soft_delete:
         obj.deleted_at = dt.datetime.now(dt.UTC)
     else:

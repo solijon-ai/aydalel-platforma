@@ -226,10 +226,10 @@ seed:
     - { code: house, name: { uz: uy, ru: дом, en: house }, kind: count }
 
   price_lists:
-    - { code: cash_usd, name: { uz: Naqd (USD), ru: Наличные (USD), en: Cash (USD) }, currency: USD, is_public: true, is_default: true, position: 0 }
-    - { code: transfer_uzs, name: { uz: O'tkazma (UZS), ru: Перечисление (UZS), en: Bank transfer (UZS) }, currency: UZS, is_public: true, position: 1 }
-    - { code: wholesale, name: { uz: Ulgurji, ru: Оптовая, en: Wholesale }, currency: USD, position: 2 }
-    - { code: export, name: { uz: Eksport, ru: Экспорт, en: Export }, currency: USD, position: 3 }
+    - { code: cash_usd, name: { uz: Naqd (USD), ru: Наличные (USD), en: Cash (USD) }, currency: USD, is_public: true, is_default: true, position: 1 }
+    - { code: transfer_uzs, name: { uz: O'tkazma (UZS), ru: Перечисление (UZS), en: Bank transfer (UZS) }, currency: UZS, is_public: true, position: 2 }
+    - { code: wholesale, name: { uz: Ulgurji, ru: Оптовая, en: Wholesale }, currency: USD, position: 3 }
+    - { code: export, name: { uz: Eksport, ru: Экспорт, en: Export }, currency: USD, position: 4 }
 
   custom_fields:
     - entity: product

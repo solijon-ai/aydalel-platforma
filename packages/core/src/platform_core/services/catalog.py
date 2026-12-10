@@ -288,6 +288,7 @@ PRICE_LISTS = resources.register(
         filters=("currency", "is_public", "active"),
         immutable=("code", "currency"),
         before_save=_one_default_list,
+        ordering="position",
     )
 )
 
@@ -327,6 +328,50 @@ class _HistoryFields(BaseModel):
     approval_id: UUID | None = None
 
 
+async def _history_names(
+    session: AsyncSession, principal: Principal, items: list[dict[str, Any]]
+) -> None:
+    """Narx tarixi qatoriga mahsulot va narx turi nomi. Arxivlangan/o'chirilgan mahsulot ham
+    nomi bilan ko'rinadi: tarix o'chirilgan yozuvga ishora qilsa ham o'qiladigan bo'lishi kerak."""
+    product_ids = {i["product_id"] for i in items if i.get("product_id")}
+    list_ids = {i["price_list_id"] for i in items if i.get("price_list_id")}
+    products = (
+        {
+            row.id: row
+            for row in (
+                await session.execute(
+                    select(Product.id, Product.sku, Product.name, Product.deleted_at).where(
+                        Product.tenant_id == principal.tenant_id, Product.id.in_(product_ids)
+                    )
+                )
+            ).all()
+        }
+        if product_ids
+        else {}
+    )
+    lists = (
+        {
+            row.id: row
+            for row in (
+                await session.execute(
+                    select(PriceList.id, PriceList.name, PriceList.deleted_at).where(
+                        PriceList.tenant_id == principal.tenant_id, PriceList.id.in_(list_ids)
+                    )
+                )
+            ).all()
+        }
+        if list_ids
+        else {}
+    )
+    for item in items:
+        product = products.get(item.get("product_id"))
+        item["product_sku"] = product.sku if product else None
+        item["product_name"] = product.name if product else None
+        item["product_deleted"] = bool(product and product.deleted_at is not None)
+        price_list = lists.get(item.get("price_list_id"))
+        item["price_list_name"] = price_list.name if price_list else None
+
+
 PRICE_HISTORY = resources.register(
     resources.ResourceSpec(
         key="price-history",
@@ -342,6 +387,13 @@ PRICE_HISTORY = resources.register(
         creatable=False,
         updatable=False,
         deletable=False,
+        readonly={
+            "product_sku": str,
+            "product_name": dict[str, Any],
+            "product_deleted": bool,
+            "price_list_name": dict[str, Any],
+        },
+        decorate=_history_names,
     )
 )
 

@@ -5,12 +5,14 @@ import { Container, Layers, Package, Scale, Truck, type LucideIcon } from "lucid
 import * as React from "react";
 import { api, unwrap } from "@/api/client";
 import { Money, Num } from "@/components/data/display";
+import { EntityPicker } from "@/components/data/refs";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, Field, PageHeader } from "@/components/ui/misc";
 import { EmptyState, InlineError } from "@/components/ui/states";
 import { useI18n } from "@/i18n/I18nProvider";
 import { isDecimal, normalizeDecimalInput } from "@/lib/decimal";
+import { formatNumber } from "@/lib/money";
 import { getUiLang } from "@/lib/uiContext";
 
 const norm = (v: string) => normalizeDecimalInput(v, getUiLang()) ?? v.trim();
@@ -55,11 +57,14 @@ function ResultTile({
 }
 
 export default function StoneCalculatorPage() {
-  const { t, te } = useI18n();
+  const { t, te, lang } = useI18n();
   const [area, setArea] = React.useState("");
   const [thickness, setThickness] = React.useState("3");
   const [density, setDensity] = React.useState("");
+  const [productId, setProductId] = React.useState<string | null>(null);
   const [sku, setSku] = React.useState("");
+  // Narx so'ralgan (mahsulot tanlangan) hisob — natijada narx bo'lmasa, sababi ko'rsatiladi
+  const [priced, setPriced] = React.useState(false);
   const [isExport, setIsExport] = React.useState(false);
   const [invalid, setInvalid] = React.useState(false);
 
@@ -83,7 +88,10 @@ export default function StoneCalculatorPage() {
     const ok =
       isDecimal(norm(area)) && isDecimal(norm(thickness)) && (!density || isDecimal(norm(density)));
     setInvalid(!ok);
-    if (ok) calc.mutate();
+    if (ok) {
+      setPriced(Boolean(sku));
+      calc.mutate();
+    }
   }
 
   const r = calc.data;
@@ -122,8 +130,22 @@ export default function StoneCalculatorPage() {
                   onChange={(e) => setDensity(e.target.value)}
                 />
               </Field>
-              <Field label={t("field.sku")} htmlFor="sku" hint={t("page.calculator.skuHint")}>
-                <Input id="sku" value={sku} onChange={(e) => setSku(e.target.value)} />
+              <Field
+                label={t("page.calculator.product")}
+                htmlFor="calc-product"
+                hint={t("page.calculator.productHint")}
+              >
+                {/* Ro'yxatdan qidirib tanlanadi (SKU qo'lda yozilmaydi); hisob SKU bo'yicha */}
+                <EntityPicker
+                  id="calc-product"
+                  resource="products"
+                  params={{ active: true }}
+                  value={productId}
+                  onChange={(v, row) => {
+                    setProductId(v);
+                    setSku(typeof row?.sku === "string" ? row.sku : "");
+                  }}
+                />
               </Field>
               <Checkbox
                 className="sm:col-span-2"
@@ -200,16 +222,36 @@ export default function StoneCalculatorPage() {
                   </ResultTile>
                 ) : null}
                 {Object.entries(r.price ?? {}).length > 0 ? (
-                  <div className="flex flex-col gap-2 rounded-2xl border bg-muted/40 p-4 sm:col-span-2">
-                    {Object.entries(r.price ?? {}).map(([k, v]) => (
-                      <span key={k} className="flex items-center justify-between gap-3 text-sm">
-                        <span className="text-muted-foreground">
-                          {t("page.calculator.priceFrom", { currency: k })}
+                  <div className="flex flex-col gap-3 rounded-2xl border bg-muted/40 p-4 sm:col-span-2">
+                    {Object.entries(r.price ?? {}).map(([currency, total]) => (
+                      <div key={currency} className="grid gap-2 sm:grid-cols-2">
+                        <span className="flex flex-col text-sm">
+                          <span className="text-muted-foreground">
+                            {t("page.calculator.unitPrice")}
+                          </span>
+                          <Money
+                            value={r.unit_price?.[currency]}
+                            currency={currency}
+                            className="font-display text-lg font-semibold tabular-nums"
+                          />
                         </span>
-                        <Money value={v} currency={k} className="font-display text-lg font-bold" />
-                      </span>
+                        <span className="flex flex-col text-sm sm:items-end">
+                          <span className="text-muted-foreground">
+                            {t("page.calculator.totalPrice")} ({formatNumber(r.area_m2, lang)} m²)
+                          </span>
+                          <Money
+                            value={total}
+                            currency={currency}
+                            className="font-display text-2xl font-bold tabular-nums"
+                          />
+                        </span>
+                      </div>
                     ))}
                   </div>
+                ) : priced ? (
+                  <p className="text-sm text-muted-foreground sm:col-span-2">
+                    {t("page.calculator.noPrice")}
+                  </p>
                 ) : null}
               </div>
             )}

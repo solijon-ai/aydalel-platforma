@@ -1,5 +1,27 @@
 import { describe, expect, it } from "vitest";
-import { boundsOf, fieldHints, statusColor, statusCounts, toMapPoints } from "./fieldMap";
+import {
+  boundsOf,
+  DEFAULT_MAP_CENTER,
+  fieldHints,
+  mapCenterOf,
+  statusColor,
+  statusCounts,
+  toMapPoints,
+} from "./fieldMap";
+
+describe("xarita markazi", () => {
+  it("sozlamadagi joy, noto'g'ri qiymatda — standart", () => {
+    expect(mapCenterOf({ map_center: { lat: 40.1, lng: 65.4, zoom: 11 } })).toEqual({
+      lat: 40.1,
+      lng: 65.4,
+      zoom: 11,
+    });
+    expect(mapCenterOf({ map_center: { lat: "x", lng: 65 } })).toEqual(DEFAULT_MAP_CENTER);
+    expect(mapCenterOf({ map_center: { lat: 95, lng: 65 } })).toEqual(DEFAULT_MAP_CENTER);
+    expect(mapCenterOf(undefined)).toEqual(DEFAULT_MAP_CENTER);
+    expect(mapCenterOf({ map_center: { lat: 40, lng: 65, zoom: 40 } }).zoom).toBe(18);
+  });
+});
 
 describe("dala xaritasi yordamchilari", () => {
   it("koordinatasi noto'g'ri obyektlar tashlanadi", () => {

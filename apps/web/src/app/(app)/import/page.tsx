@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/misc";
 import { InlineError } from "@/components/ui/states";
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
+import { FileDrop } from "@/features/fileDrop";
 import { StatCard } from "@/features/reports";
 import { useI18n } from "@/i18n/I18nProvider";
 import { ENUMS } from "@/lib/enums";
@@ -367,13 +368,7 @@ export default function ImportPage() {
                 </Select>
               </Field>
               <Field label={t("import.file")} htmlFor="imp-file" hint={t("import.fileHint")}>
-                <Input
-                  id="imp-file"
-                  type="file"
-                  accept={ACCEPT}
-                  className="h-auto py-1.5"
-                  onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-                />
+                <FileDrop id="imp-file" accept={ACCEPT} file={file} onChange={setFile} />
               </Field>
               <Field
                 label={t("import.profile")}

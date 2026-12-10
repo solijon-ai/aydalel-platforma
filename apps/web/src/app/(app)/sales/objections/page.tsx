@@ -67,7 +67,7 @@ export default function ObjectionsPage() {
           jsonEmpty: "object",
           hint: "page.objections.responsesHint",
         },
-        { name: "position", kind: "int", label: "field.sortOrder", default: "0" },
+        { name: "position", kind: "int", label: "field.sortOrder", default: "1" },
         { name: "active", kind: "bool", default: true },
       ]}
     />

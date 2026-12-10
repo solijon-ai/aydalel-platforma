@@ -76,6 +76,30 @@ export function boundsOf(
   ];
 }
 
+export interface MapCenter {
+  lat: number;
+  lng: number;
+  zoom: number;
+}
+
+/** Sozlama hali yuklanmagan yoki ko'rish huquqi yo'q bo'lsa — platforma standarti (O'zbekiston),
+ *  serverdagi `settings.DEFAULTS.map_center` bilan bir xil. */
+export const DEFAULT_MAP_CENTER: MapCenter = { lat: 41.3, lng: 64.5, zoom: 6 };
+
+/** Tenant sozlamasidagi `map_center` → tekshirilgan markaz (noto'g'ri qiymat — standart). */
+export function mapCenterOf(settings: Record<string, unknown> | null | undefined): MapCenter {
+  const raw = settings?.map_center;
+  if (!raw || typeof raw !== "object") return DEFAULT_MAP_CENTER;
+  const obj = raw as Record<string, unknown>;
+  const lat = Number(obj.lat);
+  const lng = Number(obj.lng);
+  const zoom = obj.zoom === undefined ? DEFAULT_MAP_CENTER.zoom : Number(obj.zoom);
+  if (!Number.isFinite(lat) || lat < -90 || lat > 90) return DEFAULT_MAP_CENTER;
+  if (!Number.isFinite(lng) || lng < -180 || lng > 180) return DEFAULT_MAP_CENTER;
+  const safeZoom = Number.isFinite(zoom) ? Math.min(18, Math.max(2, Math.round(zoom))) : 6;
+  return { lat, lng, zoom: safeZoom };
+}
+
 export type FieldHint =
   | { key: "page.fieldMap.hintNew"; count: number }
   | { key: "page.fieldMap.hintOffer"; count: number }

@@ -10,6 +10,7 @@ import { LanguageSwitcher } from "@/components/shell/LanguageSwitcher";
 import { ThemeSwitcher } from "@/components/shell/ThemeSwitcher";
 import { NotificationsBell } from "@/components/shell/NotificationsBell";
 import { SidebarNav } from "@/components/shell/Sidebar";
+import { TelegramLinkBanner } from "@/components/shell/TelegramLinkBanner";
 import { UserMenu } from "@/components/shell/UserMenu";
 import { Button } from "@/components/ui/button";
 import { useDocumentTitle } from "@/components/ui/misc";
@@ -150,6 +151,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <UserMenu />
         </header>
         <main id="main" className="mx-auto w-full min-w-0 max-w-[1600px] flex-1 p-3 sm:p-6">
+          <TelegramLinkBanner />
           <RouteGuard>
             <React.Suspense fallback={<Spinner />}>{children}</React.Suspense>
           </RouteGuard>

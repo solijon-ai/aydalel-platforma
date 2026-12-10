@@ -9,6 +9,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 from datetime import date
 from decimal import Decimal
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy import select
@@ -16,12 +17,36 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from platform_core import resources
-from platform_core.errors import ValidationFailed
+from platform_core.errors import Conflict, ValidationFailed
 from platform_core.models.finance import FxRate
 from platform_core.money import q2
+from platform_core.rbac import Principal
 from platform_core.schemas.finance import FxRateIn
 
 LOCAL = "UZS"
+# Qo'lda kiritilmagan (rasmiy, avtomatik) kurs manbalari: panel/API orqali o'zgartirilmaydi.
+OFFICIAL_SOURCES = frozenset({"cbu"})
+
+
+async def _manual_only(
+    session: AsyncSession, principal: Principal, data: dict[str, Any], obj: FxRate | None
+) -> dict[str, Any]:
+    """Foydalanuvchi faqat qo'lda kurs kiritadi/tahrirlaydi. CBU kursi sinxronlashdan keladi:
+    uni tahrirlash rad etiladi, yangi yozuv esa doim "qo'lda" deb belgilanadi."""
+    if obj is not None and obj.source in OFFICIAL_SOURCES:
+        raise Conflict("finance.fx_rate_official", details={"source": obj.source})
+    data = dict(data)
+    if obj is None:
+        data["source"] = "manual"
+    else:
+        data.pop("source", None)
+    return data
+
+
+async def _no_official_delete(session: AsyncSession, principal: Principal, obj: FxRate) -> None:
+    if obj.source in OFFICIAL_SOURCES:
+        raise Conflict("finance.fx_rate_official", details={"source": obj.source})
+
 
 FX_RATES = resources.register(
     resources.ResourceSpec(
@@ -36,6 +61,9 @@ FX_RATES = resources.register(
         filters=("currency", "source"),
         ranges=("day",),
         immutable=("currency", "day"),
+        before_save=_manual_only,
+        before_delete=_no_official_delete,
+        description="Valyuta kurslari. CBU kurslari avtomatik keladi va o'zgartirilmaydi.",
     )
 )
 

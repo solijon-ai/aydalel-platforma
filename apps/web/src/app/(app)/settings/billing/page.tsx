@@ -5,6 +5,7 @@ import * as React from "react";
 import { api, unwrap } from "@/api/client";
 import { ApiError } from "@/api/http";
 import type { Plan } from "@/api/types";
+import { useAuth } from "@/auth/AuthProvider";
 import { Money } from "@/components/data/display";
 import {
   Badge,
@@ -160,7 +161,31 @@ function PlanCard({
   );
 }
 
+/** Shartnoma asosida ishlaydigan (obunasi yo'q) kompaniya: tariflar va "so'rash" tugmalari yo'q. */
+function ContractNotice() {
+  const { t } = useI18n();
+  return (
+    <div className="flex flex-col gap-4">
+      <PageHeader title={t("nav.billing")} />
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("billing.contractTitle")}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-sm text-muted-foreground">{t("billing.contractHint")}</p>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
 export default function BillingPage() {
+  const { me } = useAuth();
+  if (!me?.has_subscription) return <ContractNotice />;
+  return <SubscriptionPage />;
+}
+
+function SubscriptionPage() {
   const { t, te, lang } = useI18n();
   const billing = useQuery({
     queryKey: ["billing"],

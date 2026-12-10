@@ -17,6 +17,11 @@ const TRIGGERS = [
   "quote.created",
   "quote.sent",
   "delivery.completed",
+  // Vaqt va holatga bog'liq (worker kuzatadi)
+  "schedule.deal_no_contact",
+  "schedule.conversation_unanswered",
+  "retention.at_risk",
+  "manual.deal_rethink",
 ] as const;
 
 export default function AutomationRulesPage() {
@@ -46,7 +51,8 @@ export default function AutomationRulesPage() {
       fields={[
         { name: "code", kind: "text", required: true, createOnly: true },
         { name: "name", kind: "text", required: true },
-        { name: "trigger", kind: "text", required: true, hint: "page.automation.triggerHint" },
+        // Hodisa ro'yxatdan nomi bilan tanlanadi (kod yozilmaydi)
+        { name: "trigger", kind: "select", options: TRIGGERS, enumGroup: "event", required: true },
         {
           name: "conditions",
           kind: "json",

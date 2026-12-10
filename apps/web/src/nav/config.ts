@@ -809,6 +809,7 @@ export const NAV: readonly NavGroup[] = [
         label: "nav.billing",
         icon: "card",
         anyOf: ["billing.manage"],
+        subscription: true,
       },
       {
         key: "import",

@@ -18,14 +18,22 @@ import { ENUMS } from "@/lib/enums";
 import { formatInt } from "@/lib/format";
 
 const AUDIENCES = ["buyers", "at_risk", "churned", "leads"] as const;
+type Audience = (typeof AUDIENCES)[number];
 
-function AudienceExport() {
+/**
+ * Auditoriya eksporti. Xaridorlar bo'lmasa, ularga tayanadigan auditoriyalar (xaridorlar, xavf
+ * ostida, ketganlar) bo'sh fayl beradi — tugma o'chiq, sababi yozilgan.
+ */
+function AudienceExport({ counts }: { counts: Partial<Record<Audience, number>> }) {
   const { t, te } = useI18n();
   const toast = useToast();
   const errorMessage = useErrorMessage();
   const [busy, setBusy] = React.useState<string | null>(null);
+  const isEmpty = (kind: Audience) => counts[kind] === 0;
+  const noBuyers = counts.buyers === 0;
+  const emptyHint = noBuyers ? t("page.retention.noBuyersHint") : t("page.retention.audienceEmpty");
 
-  async function download(kind: (typeof AUDIENCES)[number]) {
+  async function download(kind: Audience) {
     setBusy(kind);
     try {
       const data = await unwrap(
@@ -54,7 +62,8 @@ function AudienceExport() {
               variant="outline"
               size="sm"
               loading={busy === kind}
-              disabled={busy !== null}
+              disabled={busy !== null || isEmpty(kind)}
+              title={isEmpty(kind) ? emptyHint : undefined}
               onClick={() => void download(kind)}
             >
               <Download />
@@ -62,6 +71,9 @@ function AudienceExport() {
             </Button>
           ))}
         </div>
+        {noBuyers ? (
+          <p className="text-xs text-muted-foreground">{t("page.retention.noBuyersHint")}</p>
+        ) : null}
       </CardContent>
     </Card>
   );
@@ -172,7 +184,19 @@ export default function RetentionPage() {
           </div>
         </>
       )}
-      {can("retention.manage") || can("ads.manage") ? <AudienceExport /> : null}
+      {can("retention.manage") || can("ads.manage") ? (
+        <AudienceExport
+          counts={
+            data
+              ? {
+                  buyers: data.buyers,
+                  at_risk: data.at_risk.count,
+                  churned: byStatus.churned ?? (data.buyers === 0 ? 0 : undefined),
+                }
+              : {}
+          }
+        />
+      ) : null}
     </div>
   );
 }

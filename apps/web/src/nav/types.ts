@@ -14,6 +14,8 @@ export interface NavItem {
   allOf?: readonly string[];
   /** Faqat platforma adminiga (super admin) ko'rinadi */
   platformAdmin?: boolean;
+  /** Faqat tarif (obuna) asosida ishlaydigan kompaniyaga menyuda ko'rinadi */
+  subscription?: boolean;
 }
 
 export interface NavGroup {

@@ -10,7 +10,7 @@ import { List } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import * as React from "react";
-import { api, unwrap } from "@/api/client";
+import { api, request, unwrap } from "@/api/client";
 import { useResourceAll, useResourceList } from "@/api/hooks";
 import { useAuth } from "@/auth/AuthProvider";
 import { DateText, EnumBadge } from "@/components/data/display";
@@ -24,6 +24,7 @@ import {
   SITE_STATUS_COLORS,
   SITE_STATUSES,
   fieldHints,
+  mapCenterOf,
   statusCounts,
   toMapPoints,
 } from "@/features/fieldMap";
@@ -42,7 +43,7 @@ const MAX_OBJECTS = 2000;
 
 export default function FieldMapPage() {
   const { t, te, lang } = useI18n();
-  const { me } = useAuth();
+  const { me, can } = useAuth();
   const [status, setStatus] = React.useState<string | null>(null);
   const [owner, setOwner] = React.useState<string | null>(null);
   const [selected, setSelected] = React.useState<string | null>(null);
@@ -72,6 +73,14 @@ export default function FieldMapPage() {
     [route.data, showRoute],
   );
   const picked = (objects.data ?? []).find((o) => o.id === selected) ?? null;
+  // Obyekt hali yo'q bo'lsa xarita kompaniya sozlamasidagi joydan ochiladi (butun dunyo emas)
+  const tenantSettings = useQuery({
+    queryKey: ["tenant", "settings"],
+    queryFn: () => request<Record<string, unknown>>("GET", "/tenant/settings"),
+    enabled: can("tenant.read"),
+    staleTime: 10 * 60_000,
+  });
+  const center = React.useMemo(() => mapCenterOf(tenantSettings.data), [tenantSettings.data]);
 
   return (
     <div className="flex flex-col gap-4">
@@ -150,6 +159,7 @@ export default function FieldMapPage() {
                 onSelect={setSelected}
                 route={routePoints}
                 attribution={t("page.fieldMap.attribution")}
+                center={center}
               />
             )}
             <p className="text-xs text-muted-foreground">
