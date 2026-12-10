@@ -473,6 +473,7 @@ export const ru: Messages = {
   "settings.hint.points_per_unit": "Баллов за каждую единицу (м², шт. или сумму).",
   "settings.hint.partner_levels": "Уровни: когда баллы достигают порога, растёт процент кэшбэка.",
   "settings.hint.bonus_scheme": "Первые месяцы только оклад, затем процент с продаж.",
+  // audit-A: shu guruhning yangi kalitlari shu qatordan keyin
   "settings.hint.lead_roles":
     "Новая заявка уходит наименее загруженному сотруднику этих ролей (код роли, напр. manager).",
   "settings.hint.tender_reminder_days": "За сколько дней до срока тендера напоминать.",
@@ -949,6 +950,7 @@ export const ru: Messages = {
   "enum.integrationKind.facebook": "Facebook",
   "enum.integrationKind.whatsapp": "WhatsApp",
   "enum.integrationKind.meta_ads": "Meta Ads",
+  // audit-B: shu guruhning yangi kalitlari shu qatordan keyin
   "enum.integrationKind.google_ads": "Google Ads",
   "enum.integrationKind.telephony": "Телефония",
   "enum.integrationKind.payme": "Payme",
@@ -1425,6 +1427,7 @@ export const ru: Messages = {
   "page.partners.pointsHint": "Положительное — начислить, отрицательное — списать",
   "page.leaderboard.description": "Годовая игра: рейтинг по баллам за этот год.",
   "page.leaderboard.rank": "Место",
+  // audit-C: shu guruhning yangi kalitlari shu qatordan keyin
   "page.partnerReferrals.description": "Учёт взаимных рекомендаций с партнёрами смежных отраслей.",
   "page.cashbackLedger.description": "Начисления и выплаты кэшбэка (неизменяемый журнал).",
   "page.loyaltyPoints.description": "Движение баллов: за продажи и ручные корректировки.",
@@ -1900,6 +1903,7 @@ export const ru: Messages = {
   "enum.sourceChannel.email": "Email",
   "enum.sourceChannel.walk_in": "Пришёл в шоурум",
   "enum.sourceChannel.referral": "Рекомендация",
+  // audit-D: shu guruhning yangi kalitlari shu qatordan keyin
   "enum.sourceChannel.exhibition": "Выставка",
   "enum.sourceChannel.tender": "Тендер",
   "enum.sourceChannel.field": "Полевые продажи",
@@ -2376,6 +2380,7 @@ export const ru: Messages = {
   "common.whatIsThis": "Что это?",
   "dashboard.greeting": "Здравствуйте, {name}",
   "dashboard.subtitle": "{range} · коротко о том, что происходит в компании",
+  // audit-E: shu guruhning yangi kalitlari shu qatordan keyin
   "dashboard.subtitleLoading": "Загружаем данные…",
   "dashboard.attention": "Требует вашего внимания",
   "dashboard.pendingApprovals": "Запросы на согласование",

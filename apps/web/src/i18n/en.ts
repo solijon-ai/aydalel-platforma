@@ -474,6 +474,7 @@ export const en: Messages = {
   "settings.hint.points_per_unit": "Points per unit (m², piece or amount).",
   "settings.hint.partner_levels":
     "Levels: reaching the points threshold raises the cashback percent.",
+  // audit-A: shu guruhning yangi kalitlari shu qatordan keyin
   "settings.hint.bonus_scheme": "Fixed salary for the first months, then a percent of sales.",
   "settings.hint.lead_roles":
     "A new lead goes to the least busy member of these roles (role code, e.g. manager).",
@@ -948,6 +949,7 @@ export const en: Messages = {
   "enum.importEntity.social": "LinkedIn stats",
   "enum.integrationKind.telegram_bot": "Telegram bot",
   "enum.integrationKind.instagram": "Instagram",
+  // audit-B: shu guruhning yangi kalitlari shu qatordan keyin
   "enum.integrationKind.facebook": "Facebook",
   "enum.integrationKind.whatsapp": "WhatsApp",
   "enum.integrationKind.meta_ads": "Meta Ads",
@@ -1423,6 +1425,7 @@ export const en: Messages = {
   "page.partners.payout": "Pay out cashback",
   "page.partners.adjustPoints": "Adjust points",
   "page.partners.pointsHint": "Positive to add, negative to deduct",
+  // audit-C: shu guruhning yangi kalitlari shu qatordan keyin
   "page.leaderboard.description": "Annual game: ranking by points earned this year.",
   "page.leaderboard.rank": "Rank",
   "page.partnerReferrals.description": "Two-way referrals with partners in adjacent trades.",
@@ -1898,6 +1901,7 @@ export const en: Messages = {
   "enum.sourceChannel.walk_in": "Walk-in",
   "enum.sourceChannel.referral": "Referral",
   "enum.sourceChannel.exhibition": "Exhibition",
+  // audit-D: shu guruhning yangi kalitlari shu qatordan keyin
   "enum.sourceChannel.tender": "Tender",
   "enum.sourceChannel.field": "Field sales",
   "enum.sourceChannel.partner": "Partner",
@@ -2373,6 +2377,7 @@ export const en: Messages = {
   "common.whatIsThis": "What is this?",
   "dashboard.greeting": "Hello, {name}",
   "dashboard.subtitle": "{range} · a quick look at how the company is doing",
+  // audit-E: shu guruhning yangi kalitlari shu qatordan keyin
   "dashboard.subtitleLoading": "Loading data…",
   "dashboard.attention": "Needs your attention",
   "dashboard.pendingApprovals": "Approvals waiting for you",

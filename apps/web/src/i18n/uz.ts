@@ -482,6 +482,7 @@ export const uz = {
   "settings.hint.churn_interval_multiplier": 'Shuncha baravar oshsa — mijoz "ketgan" hisoblanadi.',
   "settings.hint.default_credit_term_days":
     "Qarzga berilgan yuk uchun to'lov muddati (mijozga alohida belgilanmagan bo'lsa).",
+  // audit-A: shu guruhning yangi kalitlari shu qatordan keyin
   "settings.hint.block_on_overdue": "Qarzi muddati o'tgan mijozga yangi yuk tasdiqsiz berilmaydi.",
   "settings.hint.points_unit": "Hamkorga ball nimaga qarab beriladi.",
   "settings.hint.points_per_unit": "Har bir birlik (m², dona yoki summa) uchun ball.",
@@ -965,6 +966,7 @@ export const uz = {
   "enum.importEntity.costs": "Tannarx",
   "enum.importEntity.bank": "Bank ko'chirmasi",
   "enum.importEntity.social": "LinkedIn statistikasi",
+  // audit-B: shu guruhning yangi kalitlari shu qatordan keyin
   "enum.integrationKind.telegram_bot": "Telegram bot",
   "enum.integrationKind.instagram": "Instagram",
   "enum.integrationKind.facebook": "Facebook",
@@ -1449,6 +1451,7 @@ export const uz = {
   "page.partners.cashbackHint": "Bo'sh — sozlamadagi standart",
   "page.partners.codeHint": "Bo'sh — avtomatik (katta harf va raqam, masalan USTA-001)",
   "page.partners.currencyHint": "Keshbek valyutasi (bo'sh — asosiy)",
+  // audit-C: shu guruhning yangi kalitlari shu qatordan keyin
   "page.partners.payout": "Keshbek to'lash",
   "page.partners.adjustPoints": "Ballarni tuzatish",
   "page.partners.pointsHint": "Qo'shish uchun musbat, ayirish uchun manfiy son",
@@ -1933,6 +1936,7 @@ export const uz = {
   "enum.sourceChannel.tender": "Tender",
   "enum.sourceChannel.field": "Dala savdosi",
   "enum.sourceChannel.partner": "Hamkor",
+  // audit-D: shu guruhning yangi kalitlari shu qatordan keyin
   "enum.sourceChannel.other": "Boshqa",
   "enum.sourceChannel.unknown": "Manba aniqlanmagan",
   "audit.member.work_transferred": "Xodim ishi boshqasiga o'tkazildi",
@@ -2417,6 +2421,7 @@ export const uz = {
   "dashboard.attention": "E'tiboringizni kutmoqda",
   "dashboard.pendingApprovals": "Tasdiq kutayotgan so'rovlar",
   "dashboard.overdueDebt": "Muddati o'tgan qarz",
+  // audit-E: shu guruhning yangi kalitlari shu qatordan keyin
   "dashboard.urgentRecs": "Muhim tavsiyalar",
   "dashboard.allClear":
     "Hammasi joyida: tasdiq kutayotgan so'rov, muddati o'tgan qarz va shoshilinch muammo yo'q.",

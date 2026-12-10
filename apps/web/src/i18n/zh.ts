@@ -449,6 +449,7 @@ export const zh: Messages = {
   "settings.pipelinesDescription": "销售、招标和出口流程。指标依据阶段类型计算。",
   "settings.probabilityHint": "成交概率，%",
   "settings.slug": "简称（URL）",
+  // audit-A: shu guruhning yangi kalitlari shu qatordan keyin
   "settings.stageKindHint": "进行中 / 赢单 / 输单 — 报表以此为准",
   "settings.stages": "阶段",
   "settings.stagesDescription": "所选销售流程的阶段",
@@ -901,6 +902,7 @@ export const zh: Messages = {
   "enum.integrationKind.payme": "Payme",
   "enum.integrationKind.click": "Click",
   "enum.integrationKind.bank": "银行",
+  // audit-B: shu guruhning yangi kalitlari shu qatordan keyin
   "enum.integrationKind.onec": "1C",
   "enum.integrationKind.llm": "AI（LLM）",
   "enum.integrationKind.smtp": "邮件（SMTP）",
@@ -1353,6 +1355,7 @@ export const zh: Messages = {
   "page.partners.pointsHint": "正数为增加，负数为扣减",
   "page.leaderboard.description": "年度竞赛：按本年度获得的积分排名。",
   "page.leaderboard.rank": "排名",
+  // audit-C: shu guruhning yangi kalitlari shu qatordan keyin
   "page.partnerReferrals.description": "与相关行业合作伙伴的双向推荐。",
   "page.cashbackLedger.description": "返现计提与发放（只增不改的流水账）。",
   "page.loyaltyPoints.description": "积分变动：来自销售和手动调整。",
@@ -1805,6 +1808,7 @@ export const zh: Messages = {
   "enum.event.schedule.hourly": "每小时（定时）",
   "enum.sourceChannel.instagram": "Instagram",
   "enum.sourceChannel.facebook": "Facebook",
+  // audit-D: shu guruhning yangi kalitlari shu qatordan keyin
   "enum.sourceChannel.telegram": "Telegram",
   "enum.sourceChannel.whatsapp": "WhatsApp",
   "enum.sourceChannel.google": "Google",
@@ -2257,6 +2261,7 @@ export const zh: Messages = {
   "login.feature1Text": "按日、周、月查看销售额、收款和利润",
   "login.feature2": "每条广告带来多少收益",
   "login.feature2Text": "每条线索的来源及 ROAS",
+  // audit-E: shu guruhning yangi kalitlari shu qatordan keyin
   "login.feature3": "员工在 Telegram 中办公",
   "login.feature3Text": "每个操作不超过 3 次点击",
   "login.previewLabel": "近 30 天销售额",
