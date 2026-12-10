@@ -6,6 +6,7 @@ import { isApiError } from "@/api/http";
 import type { FormField } from "@/components/data/fields";
 import { useI18n } from "@/i18n/I18nProvider";
 import { ENUMS } from "@/lib/enums";
+import { normalizeCity, UZ_PLACES } from "@/lib/places";
 import { useContactKinds } from "./contactKinds";
 import { customFormFields, useCustomFieldDefs } from "./customFields";
 
@@ -36,7 +37,7 @@ export function useContactFields(): FormField[] {
         advanced: true,
       },
       { name: "country", kind: "text", advanced: true },
-      { name: "city", kind: "text" },
+      { name: "city", kind: "text", suggestions: UZ_PLACES },
       { name: "address", kind: "text", wide: true, advanced: true },
       { name: "owner_id", kind: "member" },
       { name: "source_id", kind: "ref", ref: { resource: "lead-sources", advanced: true } },
@@ -68,7 +69,7 @@ export function useCompanyFields(): FormField[] {
       { name: "email", kind: "email" },
       { name: "website", kind: "url" },
       { name: "country", kind: "text", advanced: true },
-      { name: "city", kind: "text" },
+      { name: "city", kind: "text", suggestions: UZ_PLACES },
       { name: "address", kind: "text", wide: true, advanced: true },
       { name: "owner_id", kind: "member" },
       { name: "source_id", kind: "ref", ref: { resource: "lead-sources", advanced: true } },
@@ -78,6 +79,16 @@ export function useCompanyFields(): FormField[] {
     ],
     [defs.data, lang, kinds],
   );
+}
+
+/**
+ * Saqlashdan oldin: shahar ro'yxatdagi to'g'ri yozuvga keltiriladi ("Navoi" → "Navoiy").
+ * Ism bosh harfini server o'zi to'g'rilaydi (bot va importdan kelganida ham).
+ */
+export function normalizePlaceFields<T extends Record<string, unknown>>(body: T): T {
+  return typeof body.city === "string" && body.city
+    ? { ...body, city: normalizeCity(body.city) }
+    : body;
 }
 
 /** `409 crm.duplicate_phone` — mavjud yozuvga havola. */

@@ -64,6 +64,8 @@ export interface FormField {
   jsonEmpty?: "array" | "object";
   /** json (ro'yxat): "Qo'shish" bosilganda yangi element shakli (bo'sh ro'yxat uchun) */
   jsonTemplate?: Json;
+  /** text: yozishda taklif qilinadigan qiymatlar (`<datalist>`; erkin matn ham qabul qilinadi) */
+  suggestions?: readonly string[];
 }
 
 export type FormValues = Record<string, unknown>;

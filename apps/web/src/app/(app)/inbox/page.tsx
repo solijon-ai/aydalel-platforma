@@ -10,6 +10,7 @@ import {
   MessageCircle,
   MessagesSquare,
   Phone,
+  PlugZap,
   Send,
   type LucideIcon,
 } from "lucide-react";
@@ -64,6 +65,7 @@ function ConversationList({
   onSelect: (id: string) => void;
 }) {
   const { t, te } = useI18n();
+  const { can } = useAuth();
   const [filter, setFilter] = React.useState<Filter>("open");
   const params =
     filter === "open"
@@ -100,11 +102,30 @@ function ConversationList({
         ) : list.isError ? (
           <ErrorState error={list.error} onRetry={() => void list.refetch()} />
         ) : list.items.length === 0 ? (
-          <EmptyState
-            icon={MessagesSquare}
-            title={t("inbox.noConversations")}
-            description={t("inbox.noConversationsHint")}
-          />
+          channels.isSuccess && !channels.data.some((c) => c.status === "active") ? (
+            // Hech bir kanal ulanmagan: "suhbat yo'q" emas, sababi va yechimi ko'rsatiladi
+            <EmptyState
+              icon={PlugZap}
+              title={t("inbox.noChannels")}
+              description={t("inbox.noChannelsHint")}
+              action={
+                can("inbox.manage") ? (
+                  <Button size="sm" asChild>
+                    <Link href="/settings/channels">
+                      <PlugZap />
+                      {t("inbox.connectChannel")}
+                    </Link>
+                  </Button>
+                ) : null
+              }
+            />
+          ) : (
+            <EmptyState
+              icon={MessagesSquare}
+              title={t("inbox.noConversations")}
+              description={t("inbox.noConversationsHint")}
+            />
+          )
         ) : (
           <ul>
             {list.items.map((c) => {

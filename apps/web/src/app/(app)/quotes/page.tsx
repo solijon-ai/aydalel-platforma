@@ -1,6 +1,7 @@
 "use client";
 
 import { CheckCircle2, ExternalLink, FileDown, FilePen, FileText, Send } from "lucide-react";
+import Link from "next/link";
 import * as React from "react";
 import { CrudPage } from "@/components/data/CrudPage";
 import { Button } from "@/components/ui/button";
@@ -34,6 +35,16 @@ export default function QuotesPage() {
       managePermission="deals.manage"
       search
       canCreate={false}
+      emptyTitle={tab === "all" ? t("quotes.emptyTitle") : undefined}
+      emptyHint={
+        // Narx taklifi faqat bitim kartasidan tuziladi — qayerga borishni ko'rsatamiz
+        <>
+          {t("quotes.emptyHint")}{" "}
+          <Link href="/deals" className="font-medium text-primary hover:underline">
+            {t("quotes.goToDeals")}
+          </Link>
+        </>
+      }
       filters={[
         { name: "status", kind: "select", options: ENUMS.quoteStatus, enumGroup: "quoteStatus" },
         { name: "contact_id", kind: "ref", ref: { resource: "contacts" } },
