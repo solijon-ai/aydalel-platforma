@@ -281,9 +281,13 @@ async def analytics_report(
     "/analytics/trend", response_model=list[TrendPointOut], response_model_exclude_unset=True
 )
 async def analytics_trend(
-    session: SessionDep, principal: Analyst, days: Annotated[int, Query(ge=1, le=366)] = 30
+    session: SessionDep,
+    principal: Analyst,
+    days: Annotated[int, Query(ge=1, le=366)] = 30,
+    group: Annotated[str, Query(pattern=r"^(day|week|month)$")] = "day",
 ) -> list[dict[str, Any]]:
-    return await dashboard.trend(session, principal, days)
+    """Grafik: kun, hafta yoki oy bo'yicha; oraliqdagi bo'sh kunlar nol bilan."""
+    return await dashboard.trend(session, principal, days, group)
 
 
 # --- Payme / Click (kirishsiz, imzo bilan) ---

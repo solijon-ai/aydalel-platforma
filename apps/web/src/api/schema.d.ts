@@ -1377,7 +1377,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Analytics Trend */
+        /**
+         * Analytics Trend
+         * @description Grafik: kun, hafta yoki oy bo'yicha; oraliqdagi bo'sh kunlar nol bilan.
+         */
         get: operations["analytics_trend_api_v1_analytics_trend_get"];
         put?: never;
         post?: never;
@@ -8940,6 +8943,7 @@ export interface components {
             cash_in: string | null;
             /** Profit */
             profit?: string | null;
+            previous?: components["schemas"]["DirectorPreviousOut"] | null;
         };
         /** DirectorDebtOut */
         DirectorDebtOut: {
@@ -9014,6 +9018,9 @@ export interface components {
             /** Recommendations */
             recommendations: components["schemas"]["RecommendationOut"][];
             open_pipeline: components["schemas"]["OpenPipelineOut"];
+            speed_norm?: components["schemas"]["SpeedNormOut"] | null;
+            /** Sales Team */
+            sales_team?: number | null;
         };
         /** DirectorOwnerOut */
         DirectorOwnerOut: {
@@ -9045,6 +9052,26 @@ export interface components {
             roas?: string | null;
             /** Name */
             name: string | null;
+        };
+        /**
+         * DirectorPreviousOut
+         * @description Oldingi (taqqoslanadigan) davr qiymatlari — o'zgarish foizi yonida ko'rsatish uchun.
+         */
+        DirectorPreviousOut: {
+            /** Start */
+            start: string;
+            /** End */
+            end: string;
+            /** Leads */
+            leads: number;
+            /** Won */
+            won: number;
+            /** Revenue */
+            revenue: string;
+            /** Cash In */
+            cash_in: string;
+            /** Profit */
+            profit?: string | null;
         };
         /** EmailSequenceIn */
         EmailSequenceIn: {
@@ -9567,6 +9594,11 @@ export interface components {
             cash_collected: string | null;
             /** Bottleneck */
             bottleneck: ("scheduled" | "held" | "offered" | "won") | null;
+            /**
+             * Min Leads
+             * @default 20
+             */
+            min_leads?: number;
         };
         /** FunnelStageOut */
         FunnelStageOut: {
@@ -14740,6 +14772,16 @@ export interface components {
             /** Roas */
             roas?: string | null;
         };
+        /**
+         * SpeedNormOut
+         * @description So'rovga javob me'yori (daqiqa): `warn` dan oshsa — ogohlantirish, `escalate` dan — jiddiy.
+         */
+        SpeedNormOut: {
+            /** Warn */
+            warn: number;
+            /** Escalate */
+            escalate: number;
+        };
         /** StageIn */
         StageIn: {
             /**
@@ -19060,6 +19102,7 @@ export interface operations {
         parameters: {
             query?: {
                 days?: number;
+                group?: string;
             };
             header?: never;
             path?: never;

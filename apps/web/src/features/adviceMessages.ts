@@ -124,7 +124,7 @@ const uz: Dict = {
     action: "Shartnomada oldindan to'lov ulushini belgilang, to'lov eslatmalarini yoqing.",
   },
   funnel_slow_lead: {
-    what: "So'rovga javob sekin: o'rtacha {minutes} daqiqa (me'yor {limit})",
+    what: "So'rovga javob sekin: o'rtacha {minutes} (me'yor {limit})",
     why: "Javob kechiksa mijoz raqobatchiga ketadi.",
     action: "Ish vaqtida navbatchi menejer belgilang, avtomatik javob va ogohlantirishni yoqing.",
   },
@@ -137,6 +137,11 @@ const uz: Dict = {
     what: "Marja past: {rate}",
     why: "Chegirma, tannarx yoki yetkazish foydani yeb qo'ymoqda.",
     action: "Chegirma tasdiqlarini qattiqlashtiring, tannarx va yetkazish narxini qayta ko'ring.",
+  },
+  deals_no_owner: {
+    what: "{count} ta ochiq bitimga mas'ul biriktirilmagan",
+    why: "Mas'ulsiz bitim bilan hech kim shug'ullanmaydi — mijoz javobsiz qoladi.",
+    action: "Bitimlarni menejerlarga taqsimlang yoki avtomatik taqsimlash qoidasini yoqing.",
   },
   // --- Reklama kampaniyalari ---
   campaign_no_spend: {
@@ -282,7 +287,7 @@ const ru: Dict = {
     action: "Зафиксируйте долю предоплаты в договоре, включите напоминания об оплате.",
   },
   funnel_slow_lead: {
-    what: "Медленный ответ на заявку: в среднем {minutes} мин (норма {limit})",
+    what: "Медленный ответ на заявку: в среднем {minutes} (норма {limit})",
     why: "При задержке клиент уходит к конкуренту.",
     action: "Назначьте дежурного менеджера, включите автоответ и оповещения.",
   },
@@ -295,6 +300,11 @@ const ru: Dict = {
     what: "Низкая маржа: {rate}",
     why: "Скидки, себестоимость или доставка съедают прибыль.",
     action: "Ужесточите согласование скидок, пересмотрите себестоимость и стоимость доставки.",
+  },
+  deals_no_owner: {
+    what: "У {count} открытых сделок нет ответственного",
+    why: "Сделкой без ответственного никто не занимается — клиент остаётся без ответа.",
+    action: "Распределите сделки между менеджерами или включите правило автораспределения.",
   },
   campaign_no_spend: {
     what: "За период нет расходов на рекламу",
@@ -436,7 +446,7 @@ const en: Dict = {
     action: "Set a prepayment share in contracts and turn on payment reminders.",
   },
   funnel_slow_lead: {
-    what: "Slow lead response: {minutes} min on average (target {limit})",
+    what: "Slow lead response: {minutes} on average (target {limit})",
     why: "When replies are late, customers go to competitors.",
     action: "Assign an on-duty manager and enable auto-replies and alerts.",
   },
@@ -449,6 +459,11 @@ const en: Dict = {
     what: "Low margin: {rate}",
     why: "Discounts, cost of goods or delivery are eating the profit.",
     action: "Tighten discount approvals and review costs and delivery pricing.",
+  },
+  deals_no_owner: {
+    what: "{count} open deals have no owner",
+    why: "Nobody works a deal without an owner — the customer is left waiting.",
+    action: "Assign the deals to managers or turn on an automatic assignment rule.",
   },
   campaign_no_spend: {
     what: "No ad spend in this period",
@@ -586,7 +601,7 @@ const zh: Dict = {
     action: "在合同中规定预付款比例，并开启付款提醒。",
   },
   funnel_slow_lead: {
-    what: "询盘响应慢：平均 {minutes} 分钟（目标 {limit}）",
+    what: "询盘响应慢：平均 {minutes}（目标 {limit}）",
     why: "回复不及时，客户就会转向竞争对手。",
     action: "安排值班销售经理，并开启自动回复和提醒。",
   },
@@ -599,6 +614,11 @@ const zh: Dict = {
     what: "毛利率低：{rate}",
     why: "折扣、商品成本或运费正在侵蚀利润。",
     action: "收紧折扣审批，复核成本和运费定价。",
+  },
+  deals_no_owner: {
+    what: "{count} 个进行中的商机没有负责人",
+    why: "没有负责人的商机无人跟进——客户得不到回复。",
+    action: "将商机分配给销售经理，或开启自动分配规则。",
   },
   campaign_no_spend: {
     what: "本期无广告支出",

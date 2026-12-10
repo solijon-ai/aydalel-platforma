@@ -11,14 +11,16 @@ import {
   HandCoins,
   Lightbulb,
   Receipt,
+  Rocket,
   Stamp,
   TrendingUp,
+  UserPlus,
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
-import { request } from "@/api/client";
+import { api, request, unwrap } from "@/api/client";
 import { useResourceAll, useResourceList } from "@/api/hooks";
 import type { DirectorData, Page, SourceRow, TrendPoint } from "@/api/types";
 import { useAuth } from "@/auth/AuthProvider";
@@ -49,12 +51,16 @@ import {
   DISPLAY_CURRENCIES,
   latestRates,
 } from "@/features/currencyView";
-import { formatRecParams } from "@/features/recommendations";
+import { ONBOARDING_STEP_HREF } from "@/features/onboarding";
+import { useRecText } from "@/features/recommendations";
 import { useI18n } from "@/i18n/I18nProvider";
 import type { MessageKey } from "@/i18n/messages";
+import { formatDuration } from "@/lib/duration";
 import { formatDate, todayIso } from "@/lib/format";
 import { formatMoney, formatNumber, formatRatio, type UiLang } from "@/lib/money";
 import { cn } from "@/lib/utils";
+import { NAV } from "@/nav/config";
+import { findNavItem, isItemVisible } from "@/nav/filter";
 
 /*
  * Direktor ekrani — faqat eng muhimi, yuqoridan pastga:
@@ -73,12 +79,21 @@ const TREND_DAYS: Record<Period, number> = {
   quarter: 90,
   year: 365,
 };
+/** Grafik guruhlanishi: chorakda — haftalar, yilda — oylar (365 nuqta o'qib bo'lmaydi). */
+type TrendGroup = "day" | "week" | "month";
+const TREND_GROUP: Record<Period, TrendGroup> = {
+  today: "day",
+  week: "day",
+  month: "day",
+  quarter: "week",
+  year: "month",
+};
 const OVERDUE_BUCKETS = ["0_30", "31_60", "60_plus"] as const;
 
-function useTrend(days: number) {
+function useTrend(days: number, group: TrendGroup) {
   return useQuery({
-    queryKey: ["analytics", "trend", days],
-    queryFn: () => request<TrendPoint[]>("GET", "/analytics/trend", { query: { days } }),
+    queryKey: ["analytics", "trend", days, group],
+    queryFn: () => request<TrendPoint[]>("GET", "/analytics/trend", { query: { days, group } }),
   });
 }
 
@@ -216,6 +231,70 @@ function Header({
   );
 }
 
+// ═══ Ishga tushirish: bajarilmagan bosqichlar (faqat ega va admin) ═══════════════════════════
+
+function OnboardingStrip() {
+  const { t } = useI18n();
+  const { me, can, access } = useAuth();
+  const allowed =
+    can("tenant.read") && (me?.roles ?? []).some((r) => r === "owner" || r === "admin");
+  // `/settings/onboarding` sahifasi bilan bir xil manba va kesh kaliti.
+  const status = useQuery({
+    queryKey: ["onboarding"],
+    queryFn: () => unwrap(api.GET("/api/v1/onboarding")),
+    enabled: allowed,
+    staleTime: 60_000,
+  });
+  const data = status.data;
+  if (!allowed || !data || data.done >= data.total) return null;
+  const pending = data.steps.filter((s) => !s.done);
+  return (
+    <section
+      aria-label={t("nav.onboarding")}
+      className="flex flex-col gap-3 rounded-2xl border border-primary/25 bg-primary/[0.04] px-4 py-3 sm:flex-row sm:items-center"
+    >
+      <div className="flex min-w-0 items-center gap-3 sm:w-72 sm:shrink-0">
+        <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+          <Rocket className="size-4" aria-hidden />
+        </span>
+        <div className="min-w-0">
+          <Link
+            href="/settings/onboarding"
+            className="block truncate text-sm font-semibold hover:underline"
+          >
+            {t("dashboard.onboarding.title", { done: data.done, total: data.total })}
+          </Link>
+          <p className="text-xs leading-snug text-muted-foreground">
+            {t("dashboard.onboarding.hint")}
+          </p>
+        </div>
+      </div>
+      <ul className="flex min-w-0 flex-wrap gap-2">
+        {pending.map((step) => {
+          const href = ONBOARDING_STEP_HREF[step.code];
+          const item = findNavItem(NAV, href);
+          const reachable = item ? isItemVisible(item, access) : false;
+          const label = t(`onboarding.${step.code}` as const);
+          const cls =
+            "inline-flex items-center gap-1.5 rounded-full border bg-card px-3 py-1 text-xs font-medium";
+          return (
+            <li key={step.code}>
+              {reachable ? (
+                <Link href={href} className={cn(cls, "hover:border-primary/50 hover:text-primary")}>
+                  {label}
+                  <ArrowRight className="size-3" aria-hidden />
+                </Link>
+              ) : (
+                <span className={cn(cls, "text-muted-foreground")}>{label}</span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
 // ═══ 1. Asosiy raqamlar ═════════════════════════════════════════════════════════════════════
 
 function KpiCard({
@@ -225,6 +304,7 @@ function KpiCard({
   value,
   title,
   delta,
+  compare,
   hint,
   link,
   tone = "neutral",
@@ -236,6 +316,8 @@ function KpiCard({
   /** To'liq qiymat (son uzun bo'lsa kesiladi — sichqoncha bilan ko'rinadi) */
   title?: string;
   delta?: string | null;
+  /** Foiz yonida: oldingi davr qiymati yoki "taqqoslash uchun ma'lumot yo'q" */
+  compare?: string | null;
   hint?: React.ReactNode;
   link?: { href: string; label: string };
   tone?: "neutral" | "danger" | "success";
@@ -271,8 +353,13 @@ function KpiCard({
         >
           {value}
         </p>
-        {delta !== undefined ? <DeltaPill value={delta} /> : null}
+        {delta !== undefined && delta !== null ? <DeltaPill value={delta} /> : null}
       </div>
+      {compare ? (
+        <p title={compare} className="-mt-2 truncate text-xs tabular-nums text-muted-foreground">
+          {compare}
+        </p>
+      ) : null}
       <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs text-muted-foreground">
         <span className="min-w-0 truncate">{hint}</span>
         {link ? (
@@ -291,16 +378,6 @@ function KpiCard({
 
 // ═══ 2. E'tibor bering: qaror kutayotgan ishlar va tavsiyalar ═══════════════════════════════
 
-const REC_LINKS: Record<string, string> = {
-  conversion_drop: "/sales/funnel",
-  ads_no_sales: "/marketing/campaigns",
-  ads_low_roas: "/marketing/campaigns",
-  ads_scale_up: "/marketing/campaigns",
-  no_sales: "/deals",
-  overdue_debts: "/money/debts",
-  slow_response: "/inbox",
-  top_objection: "/sales/objections",
-};
 const RANK = { high: 0, medium: 1, low: 2 } as const;
 const MAX_ACTIONS = 6;
 
@@ -314,7 +391,8 @@ interface Action {
 }
 
 function useActions(d: DirectorData): Action[] {
-  const { t, tx, te, lang } = useI18n();
+  const { t, lang } = useI18n();
+  const recText = useRecText();
   const { can, hasModule } = useAuth();
   const approvals = usePendingApprovals();
   const radarOn = hasModule("radar") && can("radar.read");
@@ -348,15 +426,17 @@ function useActions(d: DirectorData): Action[] {
       text: t("dashboard.overdueHint"),
       href: "/money/debts",
     });
+  // Tavsiyalar hisobotlar ekrani bilan bitta qoidadan (server) — matn ham bitta joydan.
   d.recommendations.forEach((rec, i) => {
-    const params = formatRecParams(rec, lang, d.currency, (v) => te("lostCategory", v));
+    const text = recText(rec, d.currency);
+    if (!text) return;
     items.push({
       key: `rec-${rec.code}-${i}`,
       severity: rec.severity,
       icon: rec.code === "overdue_debts" ? Receipt : Lightbulb,
-      title: tx(`rec.${rec.code}.what`, params, rec.code),
-      text: tx(`rec.${rec.code}.action`, params, "") || undefined,
-      href: REC_LINKS[rec.code],
+      title: text.what,
+      text: text.action,
+      href: text.href,
     });
   });
   const tenderCount = tenders.total ?? tenders.items.length;
@@ -466,7 +546,24 @@ function SalesTile({ d }: { d: DirectorData }) {
   const speed =
     d.avg_speed_to_lead_minutes ??
     (d.avg_first_response_seconds !== null ? Math.round(d.avg_first_response_seconds / 60) : null);
-  const stats: { label: string; help: string; value: string; warn?: boolean }[] = [
+  // Me'yor sozlamadan (hisobotlar ekrani bilan bir xil qoida): warn dan oshsa — sariq,
+  // escalate dan oshsa — qizil.
+  const norm = d.speed_norm ?? { warn: 5, escalate: 15 };
+  const speedTone: "warn" | "danger" | undefined =
+    speed === null
+      ? undefined
+      : speed > norm.escalate
+        ? "danger"
+        : speed > norm.warn
+          ? "warn"
+          : undefined;
+  const stats: {
+    label: string;
+    help: string;
+    value: string;
+    tone?: "warn" | "danger";
+    title?: string;
+  }[] = [
     {
       label: t("dashboard.avgDeal"),
       help: t("dashboard.help.won"),
@@ -480,8 +577,12 @@ function SalesTile({ d }: { d: DirectorData }) {
     {
       label: t("dashboard.speedToLead"),
       help: t("dashboard.help.response"),
-      value: speed === null ? "—" : t("dashboard.minutes", { n: speed }),
-      warn: speed !== null && speed > 15,
+      value: speed === null ? "—" : formatDuration(speed, lang),
+      tone: speedTone,
+      title: t("dashboard.speedNorm", {
+        warn: formatDuration(norm.warn, lang),
+        escalate: formatDuration(norm.escalate, lang),
+      }),
     },
   ];
   return (
@@ -533,9 +634,11 @@ function SalesTile({ d }: { d: DirectorData }) {
                 <InfoTip text={s.help} />
               </dt>
               <dd
+                title={s.title ? `${s.value} · ${s.title}` : s.value}
                 className={cn(
                   "mt-0.5 truncate font-semibold tabular-nums",
-                  s.warn && "text-[oklch(0.55_0.13_75)] dark:text-warning",
+                  s.tone === "warn" && "text-[oklch(0.55_0.13_75)] dark:text-warning",
+                  s.tone === "danger" && "text-destructive",
                 )}
               >
                 {s.value}
@@ -550,12 +653,43 @@ function SalesTile({ d }: { d: DirectorData }) {
 
 // ═══ Grafik: sotuv va kassa (yoki so'rovlar va bitimlar) ═══════════════════════════════════════════════════
 
+const UI_LOCALE: Record<UiLang, string> = {
+  uz: "uz-Latn-UZ",
+  ru: "ru-RU",
+  en: "en-GB",
+  zh: "zh-CN",
+};
+
+/** Oy nomi: "dek 2026" (o'q) yoki "dekabr 2026" (izoh). Sana — "YYYY-MM-DD" (oy boshi). */
+function monthLabel(day: string, lang: UiLang, long: boolean): string {
+  const [y, m] = day.split("-").map(Number);
+  const date = new Date(Date.UTC(y ?? 1970, (m ?? 1) - 1, 1));
+  try {
+    return new Intl.DateTimeFormat(UI_LOCALE[lang], {
+      month: long ? "long" : "short",
+      year: long ? "numeric" : "2-digit",
+      timeZone: "UTC",
+    }).format(date);
+  } catch {
+    return `${String(m).padStart(2, "0")}.${y}`;
+  }
+}
+
+/** "YYYY-MM-DD" + n kun (UTC, vaqt zonasisiz). */
+function addDaysIso(day: string, n: number): string {
+  const date = new Date(`${day}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + n);
+  return date.toISOString().slice(0, 10);
+}
+
 function TrendTile({
   days,
+  group,
   trend,
   loading,
 }: {
   days: number;
+  group: TrendGroup;
   trend: TrendPoint[];
   loading: boolean;
 }) {
@@ -568,6 +702,27 @@ function TrendTile({
     leads: p.leads,
     won: p.won,
   }));
+  const title = t(
+    group === "week"
+      ? "dashboard.trendWeekly"
+      : group === "month"
+        ? "dashboard.trendMonthly"
+        : "dashboard.trend",
+  );
+  const hint =
+    group === "week"
+      ? t("dashboard.trendHintWeek", { n: days })
+      : group === "month"
+        ? t("dashboard.trendHintMonth", { n: Math.round(days / 30.4) })
+        : t("dashboard.trendHint2", { n: days });
+  const tick = (v: string) =>
+    group === "month" ? monthLabel(v, lang, false) : formatDate(v, lang).slice(0, 5);
+  const tooltipLabel = (v: string) =>
+    group === "month"
+      ? monthLabel(v, lang, true)
+      : group === "week"
+        ? `${formatDate(v, lang).slice(0, 5)} — ${formatDate(addDaysIso(v, 6), lang).slice(0, 5)}`
+        : formatDate(v, lang);
   const config = {
     revenue: { label: t("dashboard.revenue"), color: "var(--color-chart-1)" },
     cash: { label: t("dashboard.cashIn"), color: "var(--color-chart-2)" },
@@ -575,11 +730,13 @@ function TrendTile({
     won: { label: t("dashboard.won"), color: "var(--color-chart-4)" },
   } satisfies ChartConfig;
   const keys = mode === "money" ? (["revenue", "cash"] as const) : (["leads", "won"] as const);
+  // Hamma nuqta nol bo'lsa — tekis chiziq o'rniga "ma'lumot yo'q".
+  const empty = data.every((p) => keys.every((k) => !p[k]));
   return (
     <Tile className="h-full">
       <TileHeader
-        title={t("dashboard.trend")}
-        hint={t("dashboard.trendHint2", { n: days })}
+        title={title}
+        hint={hint}
         help={<InfoTip text={t("dashboard.help.trend")} />}
         action={
           <div role="tablist" className="inline-flex rounded-full bg-muted p-1">
@@ -618,6 +775,8 @@ function TrendTile({
           <Skeleton className="h-[240px] w-full" />
         ) : data.length === 0 ? (
           <EmptyState title={t("dashboard.noTrend")} />
+        ) : empty ? (
+          <EmptyState title={t("dashboard.focus.noData")} />
         ) : (
           <ChartContainer config={config} className="h-[240px]" label={t("dashboard.trend")}>
             <AreaChart data={data} margin={{ top: 10, right: 10, bottom: 0, left: 0 }}>
@@ -635,21 +794,24 @@ function TrendTile({
                 tickLine={false}
                 axisLine={false}
                 tickMargin={10}
-                minTickGap={32}
-                tickFormatter={(v: string) => formatDate(v, lang).slice(0, 5)}
+                minTickGap={group === "day" ? 32 : 16}
+                tickFormatter={tick}
               />
               <YAxis
                 tickLine={false}
                 axisLine={false}
-                width={mode === "money" ? 50 : 28}
-                allowDecimals={mode === "money"}
+                width={mode === "money" ? 50 : 32}
+                allowDecimals={false}
+                // Pastki chegara doim 0; kichik sonlarda ham kamida 0–4 shkala (butun sonlar).
+                domain={[0, (max: number) => Math.max(mode === "money" ? 1 : 4, Math.ceil(max))]}
+                tickCount={5}
                 tickFormatter={(v: number) => (mode === "money" ? compact(v, lang) : String(v))}
               />
               <ChartTooltip
                 cursor={{ stroke: "var(--color-border)", strokeWidth: 1.5 }}
                 content={
                   <ChartTooltipContent
-                    labelFormatter={(v) => formatDate(v, lang)}
+                    labelFormatter={(v) => tooltipLabel(String(v))}
                     valueFormatter={(v) =>
                       mode === "money" ? formatNumber(v, lang, 2) : String(v)
                     }
@@ -781,8 +943,18 @@ function ChannelsTile({
 
 // ═══ Menejerlar: kim qancha sotdi ═════════════════════════════════════════════════════════════
 
-function TeamTile({ rows, currency }: { rows: DirectorData["by_owner"]; currency: string }) {
+function TeamTile({
+  rows,
+  currency,
+  salesTeam,
+}: {
+  rows: DirectorData["by_owner"];
+  currency: string;
+  /** Bitim yuritadigan xodimlar soni (server); 0 — menejer yo'q */
+  salesTeam: number | null | undefined;
+}) {
   const { t, lang } = useI18n();
+  const { can } = useAuth();
   const sorted = [...rows]
     .filter((o) => Number(o.revenue) > 0 || o.won > 0)
     .sort((a, b) => Number(b.revenue) - Number(a.revenue))
@@ -804,7 +976,23 @@ function TeamTile({ rows, currency }: { rows: DirectorData["by_owner"]; currency
           </Link>
         }
       />
-      {sorted.length === 0 ? (
+      {sorted.length === 0 && salesTeam === 0 ? (
+        // Menejer yo'q — umumiy "ma'lumot yo'q" emas, nima qilish kerakligi.
+        <div className="mx-5 mb-5 mt-2 flex flex-col items-center gap-2 rounded-xl bg-muted/50 px-4 py-6 text-center">
+          <UserPlus className="size-6 text-muted-foreground" aria-hidden />
+          <p className="text-sm font-medium">{t("dashboard.team.noManagers")}</p>
+          <p className="text-xs text-muted-foreground">{t("dashboard.team.noManagersHint")}</p>
+          {can("members.manage") ? (
+            <Link
+              href="/settings/members"
+              className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+            >
+              {t("dashboard.team.addMember")}
+              <ArrowRight className="size-3" aria-hidden />
+            </Link>
+          ) : null}
+        </div>
+      ) : sorted.length === 0 ? (
         <p className="mx-5 mb-5 mt-2 rounded-xl bg-muted/50 px-4 py-6 text-center text-sm text-muted-foreground">
           {t("dashboard.focus.noData")}
         </p>
@@ -949,7 +1137,7 @@ export default function DashboardPage() {
     queryFn: () => request<DirectorData>("GET", "/analytics/director", { query: { period } }),
     placeholderData: (prev) => prev,
   });
-  const trend = useTrend(TREND_DAYS[period]);
+  const trend = useTrend(TREND_DAYS[period], TREND_GROUP[period]);
   usePendingApprovals();
   useDocumentTitle(t("nav.dashboard"));
 
@@ -974,6 +1162,17 @@ export default function DashboardPage() {
   const margin = canViewMargin && d.totals.profit !== undefined && d.totals.profit !== null;
   const money = (v: string, c: string) => formatMoney(v, c, lang);
   const overdue = overdueTotal(d);
+  // "+12%" yonida: oldingi davr qiymati; oldingi davr nol bo'lsa — taqqoslab bo'lmaydi.
+  const prev = d.compare.previous;
+  const prevRange = prev
+    ? `${formatDate(prev.start, lang).slice(0, 5)}–${formatDate(lastDay(prev.end), lang).slice(0, 5)}`
+    : "";
+  const compareText = (delta: string | null | undefined, value: string | null | undefined) =>
+    !prev
+      ? null
+      : delta === null || delta === undefined || value === null || value === undefined
+        ? t("dashboard.compare.none")
+        : t("dashboard.compare.prev", { range: prevRange, value: money(value, cur) });
 
   return (
     <div
@@ -990,6 +1189,8 @@ export default function DashboardPage() {
         onCurrency={setCurrency}
         rateNote={rateNote}
       />
+
+      <OnboardingStrip />
 
       <DirectorGuide />
 
@@ -1008,6 +1209,7 @@ export default function DashboardPage() {
           value={<CountMoney value={d.totals.revenue} currency={cur} format={money} />}
           title={money(d.totals.revenue, cur)}
           delta={d.compare.revenue}
+          compare={compareText(d.compare.revenue, prev?.revenue)}
           hint={t("dashboard.wonDeals", { n: d.totals.won })}
         />
         <KpiCard
@@ -1017,6 +1219,7 @@ export default function DashboardPage() {
           value={<CountMoney value={d.cash_in} currency={cur} format={money} />}
           title={money(d.cash_in, cur)}
           delta={d.compare.cash_in}
+          compare={compareText(d.compare.cash_in, prev?.cash_in)}
           hint={t("dashboard.focus.collected", {
             v: formatRatio(String(share(d.cash_in, d.totals.revenue)), lang, 0),
           })}
@@ -1029,6 +1232,7 @@ export default function DashboardPage() {
             value={<CountMoney value={d.totals.profit} currency={cur} format={money} />}
             title={money(d.totals.profit ?? "0", cur)}
             delta={d.compare.profit}
+            compare={compareText(d.compare.profit, prev?.profit)}
             hint={`${t("dashboard.margin")}: ${formatRatio(d.totals.margin, lang)}`}
             tone="success"
           />
@@ -1067,11 +1271,16 @@ export default function DashboardPage() {
       </div>
 
       {/* 3. Grafik */}
-      <TrendTile days={TREND_DAYS[period]} trend={points} loading={trend.isPending} />
+      <TrendTile
+        days={TREND_DAYS[period]}
+        group={TREND_GROUP[period]}
+        trend={points}
+        loading={trend.isPending}
+      />
 
       {/* 4. Menejerlar va kanallar */}
       <div className="grid items-stretch gap-4 lg:grid-cols-2">
-        <TeamTile rows={d.by_owner} currency={cur} />
+        <TeamTile rows={d.by_owner} currency={cur} salesTeam={d.sales_team} />
         <ChannelsTile rows={d.by_source} currency={cur} margin={Boolean(margin)} />
       </div>
 

@@ -27,7 +27,7 @@ from platform_core.i18n import translate
 from platform_core.models import Account, Membership, Tenant
 from platform_core.models.crm import Approval, Notification, Task
 from platform_core.rbac import Principal, load_principal
-from platform_core.services import approvals
+from platform_core.services import approvals, notifications
 from platform_core.services.accounts import (
     TELEGRAM_LINK_PREFIX,
     link_telegram,
@@ -284,7 +284,7 @@ async def notification_reply(
     if row is None or row.telegram_id is None:
         return None
     lang = row.locale or "uz"
-    text = translate(notification.title_key, lang, notification.params)
+    text = notifications.render(notification, lang)
     buttons: list[list[BotButton]] = []
     if notification.kind in BUTTONS and notification.link:
         prefix, yes_key, no_key = BUTTONS[notification.kind]

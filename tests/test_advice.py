@@ -11,8 +11,8 @@ from sqlalchemy import update
 
 from platform_core.analytics.metrics import Bucket, Period, Report
 from platform_core.db.session import db_context
-from platform_core.models.crm import Deal
-from platform_core.services import advice
+from platform_core.models.crm import Deal, Notification
+from platform_core.services import advice, dashboard, notifications
 from platform_core.services.finance import DebtRow
 from platform_core.timeutil import DEFAULT_TIMEZONE, tenant_today
 from tests.helpers import API, add_staff, login_owner, login_staff, make_company
@@ -101,6 +101,75 @@ def test_funnel_advice_too_few_leads() -> None:
     funnel = {"stages": [{"code": "leads", "count": 2, "rate": None}], "bottleneck": None}
     items = advice.funnel_advice(funnel, _report(), show_margin=False, speed_limit_minutes=5)
     assert _codes(items) == ["funnel_too_few"]
+
+
+def test_funnel_conclusion_needs_enough_leads() -> None:
+    # 3 ta so'rovda "tor joy" chiqarilmaydi — faqat "ma'lumot kam" eslatmasi.
+    funnel = {
+        "stages": [
+            {"code": "leads", "count": 3, "rate": None},
+            {"code": "scheduled", "count": 1, "rate": "0.3333"},
+        ],
+        "bottleneck": "scheduled",
+    }
+    items = advice.funnel_advice(funnel, _report(), show_margin=False, speed_limit_minutes=5)
+    assert _codes(items) == ["funnel_too_few"]
+    assert items[0]["params"]["min"] == advice.FUNNEL_MIN_LEADS == 20
+
+
+def test_speed_to_lead_rule_is_shared() -> None:
+    assert advice.speed_to_lead_severity(None, 5, 15) is None
+    assert advice.speed_to_lead_severity(5, 5, 15) is None
+    assert advice.speed_to_lead_severity(10, 5, 15) == "medium"
+    assert advice.speed_to_lead_severity(12254, 5, 15) == "high"
+    # Rahbar me'yori berilmasa — 3 barobari.
+    assert advice.speed_to_lead_severity(16, 5) == "high"
+
+
+def test_director_recommendations_include_report_screen_rules() -> None:
+    """Hisobotlar ekrani "Muhim" desa, direktor ekrani "hammasi joyida" demasligi kerak."""
+    report = _report()
+    report.avg_speed_to_lead_minutes = 12254
+    funnel = {"stages": [{"code": "leads", "count": 3, "rate": None}], "bottleneck": None}
+    funnel_items = advice.funnel_advice(
+        funnel, report, show_margin=False, speed_limit_minutes=5, speed_escalate_minutes=15
+    )
+    assert next(i for i in funnel_items if i["code"] == "funnel_slow_lead")["severity"] == "high"
+    tips = dashboard.recommendations(
+        report,
+        _report(),
+        sla_minutes=15,
+        overdue_base=Decimal(0),
+        sources={},
+        funnel_items=funnel_items,
+        unassigned_open=4,
+    )
+    codes = _codes(tips)
+    assert codes[0] == "funnel_slow_lead" and "deals_no_owner" in codes
+    assert "funnel_too_few" not in codes
+    slow = tips[0]
+    assert dashboard.tip_text(slow, "uz", "what") == (
+        "So'rovga javob sekin: o'rtacha 8 kun 12 soat (me'yor 5 daq)"
+    )
+    assert "4" in dashboard.tip_text(tips[1], "ru", "what")
+
+
+def test_notification_amounts_are_formatted_per_reader() -> None:
+    note = Notification(
+        kind="tender.new",
+        title_key="notify.tender_new",
+        params={
+            "title": "Plitka",
+            "amount": "660000.0",
+            "currency": "UZS",
+            "score": "7",
+            "region": "Navoiy",
+            "deadline": "2026-12-15",
+        },
+    )
+    text = notifications.render(note, "uz")
+    assert "660 000 UZS" in text and "15.12.2026" in text and "660000.0" not in text
+    assert "660,000 UZS" in notifications.render(note, "en")
 
 
 def test_campaign_advice_cpl_and_roas() -> None:

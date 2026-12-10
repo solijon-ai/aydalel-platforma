@@ -92,6 +92,17 @@ export function convertDirector(d: DirectorData, target: string, factor: string)
       top: d.debts.top.map((r) => ({ ...r, overdue: m(r.overdue), outstanding: m(r.outstanding) })),
     },
     open_pipeline: { ...d.open_pipeline, amount: m(d.open_pipeline.amount) },
+    compare: {
+      ...d.compare,
+      previous: d.compare.previous
+        ? {
+            ...d.compare.previous,
+            revenue: m(d.compare.previous.revenue),
+            cash_in: m(d.compare.previous.cash_in),
+            ...(d.compare.previous.profit != null ? { profit: m(d.compare.previous.profit) } : {}),
+          }
+        : d.compare.previous,
+    },
     recommendations: d.recommendations.map((r) => ({
       ...r,
       params: Object.fromEntries(

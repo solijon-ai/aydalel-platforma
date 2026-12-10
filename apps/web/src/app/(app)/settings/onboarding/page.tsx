@@ -7,21 +7,10 @@ import { api, unwrap } from "@/api/client";
 import { useAuth } from "@/auth/AuthProvider";
 import { Card, CardContent, CardHeader, CardTitle, PageHeader } from "@/components/ui/misc";
 import { ErrorState, Spinner } from "@/components/ui/states";
+import { ONBOARDING_STEP_HREF as STEP_HREF } from "@/features/onboarding";
 import { useI18n } from "@/i18n/I18nProvider";
 import { NAV } from "@/nav/config";
 import { findNavItem, isItemVisible } from "@/nav/filter";
-
-type StepCode = "template" | "products" | "contacts_import" | "channels" | "team" | "site_contacts";
-
-/** Har bir qadam uchun bo'lim (ruxsat bo'lsa — havola). */
-const STEP_HREF: Record<StepCode, string> = {
-  template: "/settings/company",
-  products: "/catalog/products",
-  contacts_import: "/import",
-  channels: "/settings/channels",
-  team: "/settings/members",
-  site_contacts: "/settings/company#site-contacts",
-};
 
 export default function OnboardingPage() {
   const { t } = useI18n();

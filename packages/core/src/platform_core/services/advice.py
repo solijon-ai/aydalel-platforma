@@ -51,7 +51,8 @@ ROAS_SCALE = Decimal("3")
 # Voronka: bosqich o'tish ulushi.
 FUNNEL_HIGH = Decimal("0.3")
 FUNNEL_MEDIUM = Decimal("0.6")
-FUNNEL_MIN_LEADS = 5
+# "Tor joy" xulosasi uchun eng kam so'rov — voronka bilan bir xil qoida.
+FUNNEL_MIN_LEADS = sales_method.FUNNEL_MIN_LEADS
 CASH_LOW = Decimal("0.5")
 MARGIN_LOW = Decimal("0.1")
 # Qarz: bitta mijoz muddati o'tgan qarzning shu ulushidan ko'pini tashkil qilsa — xavf.
@@ -173,12 +174,27 @@ def kpi_advice(rows: Sequence[dict[str, Any]]) -> list[Advice]:
 # --- Hisobotlar: voronka ------------------------------------------------------------------------
 
 
+def speed_to_lead_severity(
+    minutes: int | None, warn: int, escalate: int | None = None
+) -> str | None:
+    """So'rovga javob tezligi qoidasi — direktor ekrani va hisobotlar uchun bitta.
+
+    `warn` (menejerga ogohlantirish) dan oshsa — `medium`, `escalate` (rahbarga) dan oshsa —
+    `high`. `escalate` berilmasa — `warn` ning 3 barobari. Me'yorda yoki ma'lumot yo'q — None.
+    """
+    if minutes is None or minutes <= warn:
+        return None
+    limit = escalate if escalate is not None else warn * 3
+    return "high" if minutes > limit else "medium"
+
+
 def funnel_advice(
     funnel: dict[str, Any],
     report: metrics.Report,
     *,
     show_margin: bool,
     speed_limit_minutes: int,
+    speed_escalate_minutes: int | None = None,
 ) -> list[Advice]:
     """Voronkaning tor joyi (show/offer/close), yig'ilgan pul, javob tezligi, to'siqlar, marja."""
     items: list[Advice] = []
@@ -206,14 +222,10 @@ def funnel_advice(
     if cash is not None and cash < CASH_LOW:
         items.append(_item("funnel_low_cash", "medium", rate=cash))
     speed = report.avg_speed_to_lead_minutes
-    if speed is not None and speed > speed_limit_minutes:
+    speed_level = speed_to_lead_severity(speed, speed_limit_minutes, speed_escalate_minutes)
+    if speed_level is not None:
         items.append(
-            _item(
-                "funnel_slow_lead",
-                "high" if speed > speed_limit_minutes * 3 else "medium",
-                minutes=speed,
-                limit=speed_limit_minutes,
-            )
+            _item("funnel_slow_lead", speed_level, minutes=speed, limit=speed_limit_minutes)
         )
     if report.lost_by_category:
         category, count = max(report.lost_by_category.items(), key=lambda kv: kv[1])
@@ -378,12 +390,13 @@ async def for_reports(
     period = metrics.custom_period(start, end, tenant.timezone)
     report = await metrics.build(session, tenant.id, period)
     funnel = await sales_method.funnel(session, tenant.id, period.start, period.end)
-    limit = await settings.get_value(session, tenant.id, "speed_to_lead_warn_minutes")
+    config = await settings.get_settings_for(session, tenant.id)
     items = funnel_advice(
         funnel,
         report,
         show_margin=resources.can_view_margin(principal),
-        speed_limit_minutes=int(limit),
+        speed_limit_minutes=int(config["speed_to_lead_warn_minutes"]),
+        speed_escalate_minutes=int(config["speed_to_lead_escalate_minutes"]),
     )
     return _out(tenant, "reports", items)
 

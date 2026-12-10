@@ -27,7 +27,8 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from platform_core.analytics import metrics
-from platform_core.i18n import localized
+from platform_core.formatting import fmt_number
+from platform_core.i18n import localized, translate
 from platform_core.models import Tenant
 from platform_core.models.ai import AiInsight, AiRequest
 from platform_core.models.crm import Contact, Deal
@@ -43,7 +44,7 @@ from platform_core.schemas.ai import (
     WEEKLY_SCHEMA,
     LlmResult,
 )
-from platform_core.services import dashboard, inbox, notifications, public_site, settings
+from platform_core.services import dashboard, finance, inbox, notifications, public_site, settings
 
 LlmCall = Callable[..., Awaitable[LlmResult]]
 
@@ -315,16 +316,21 @@ async def weekly_context(session: AsyncSession, tenant_id: UUID) -> tuple[str, s
     report = await metrics.build(session, tenant_id, period)
     previous = await metrics.build(session, tenant_id, period.previous())
     sources = await metrics.source_names(session, tenant_id)
+    debt_rows = await finance.debtors(session, tenant_id)
     data = {
         "this_week": metrics.report_out(report, show_margin=True, sources=sources),
         "previous_week_totals": metrics.report_out(previous, show_margin=True, sources=sources)[
             "totals"
         ],
-        "rule_based_tips": dashboard.recommendations(
+        # Direktor ekrani va oylik hisobot bilan bir xil qoidalar (javob tezligi, voronka,
+        # mas'ulsiz bitimlar, reklama, qarz). AI ishlamasa xulosa shulardan tuziladi.
+        "rule_based_tips": await dashboard.collect_recommendations(
+            session,
+            tenant_id,
             report,
             previous,
-            sla_minutes=int(await settings.get_value(session, tenant_id, "sla_minutes")),
-            overdue_base=q2(Decimal(0)),
+            show_margin=True,
+            overdue_base=q2(sum((r.overdue_base for r in debt_rows), Decimal(0))),
             sources=sources,
         ),
     }
@@ -337,6 +343,61 @@ async def weekly_context(session: AsyncSession, tenant_id: UUID) -> tuple[str, s
     return system, json.dumps(data, ensure_ascii=False, default=str), data
 
 
+# Reklama tavsiyasi → haftalik xulosadagi qaror (`adAction`: scale / keep / fix / stop).
+_AD_ACTIONS = {"ads_no_sales": "stop", "ads_low_roas": "fix", "ads_scale_up": "scale"}
+
+
+def rules_summary(data: dict[str, Any], lang: str) -> dict[str, Any]:
+    """AI ishlamasa (yoki ishlatilmasa) haftalik xulosa: natija + 3 gacha muammo + 3 gacha
+    tavsiya + reklama qarorlari — direktor ekranidagi qoidalardan, tenant tilida.
+
+    `tips` — xom tavsiyalar (kod + parametrlar): panel ularni o'quvchining tilida ko'rsatadi.
+    """
+    tips: list[dict[str, Any]] = list(data.get("rule_based_tips") or [])
+    week = data["this_week"]
+    totals = week["totals"]
+    prev = data.get("previous_week_totals") or {}
+    currency = str(week.get("currency") or "")
+
+    def money(value: Any) -> str:
+        return f"{fmt_number(value or 0, lang)} {currency}".strip()
+
+    result = translate(
+        "weekly.result",
+        lang,
+        {
+            "leads": totals.get("leads", 0),
+            "won": totals.get("won", 0),
+            "revenue": money(totals.get("revenue")),
+            "cash": money(week.get("cash_in")),
+            "prev_leads": prev.get("leads", 0),
+            "prev_won": prev.get("won", 0),
+            "prev_revenue": money(prev.get("revenue")),
+        },
+    )
+    problems = [t for t in tips if t["severity"] in ("high", "medium")][:3]
+    advised = (problems + [t for t in tips if t not in problems])[:3]
+    recommendations = [dashboard.tip_text(t, lang, "action") for t in advised]
+    if not recommendations:
+        recommendations = [translate("monthly.no_issues", lang)]
+    ads = [
+        {
+            "source": str(t["params"].get("source", "—")),
+            "action": _AD_ACTIONS[t["code"]],
+            "why": dashboard.tip_text(t, lang, "what"),
+        }
+        for t in tips
+        if t["code"] in _AD_ACTIONS
+    ]
+    return {
+        "result": result,
+        "problems": [dashboard.tip_text(t, lang, "what") for t in problems],
+        "recommendations": recommendations,
+        "ads": ads,
+        "tips": {"problems": problems, "recommendations": advised, "currency": currency},
+    }
+
+
 async def store_weekly(
     session: AsyncSession, tenant_id: UUID, result: LlmResult | None, data: dict[str, Any]
 ) -> AiInsight:
@@ -347,14 +408,9 @@ async def store_weekly(
     if result is not None and result.data and not result.refused:
         content, source = result.data, "ai"
     else:
-        tips = data.get("rule_based_tips") or []
-        content = {
-            "result": f"So'rovlar: {data['this_week']['totals']['leads']}, sotuvlar: {data['this_week']['totals']['won']}",
-            "problems": [t["code"] for t in tips[:3]],
-            "recommendations": [t["code"] for t in tips[:3]],
-            "ads": [],
-        }
-        source = "rules"
+        tenant = await session.get(Tenant, tenant_id)
+        lang = tenant.default_language if tenant is not None else "uz"
+        content, source = rules_summary(data, lang), "rules"
     insight = AiInsight(
         tenant_id=tenant_id,
         kind="weekly_summary",

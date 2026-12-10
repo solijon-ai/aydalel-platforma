@@ -15,6 +15,7 @@ import { Card } from "@/components/ui/misc";
 import { Skeleton } from "@/components/ui/states";
 import { useI18n } from "@/i18n/I18nProvider";
 import { interpolate } from "@/i18n/messages";
+import { formatDuration } from "@/lib/duration";
 import { formatMoney, formatNumber, formatRatio, type UiLang } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { ADVICE_MESSAGES, ADVICE_UI } from "./adviceMessages";
@@ -37,6 +38,8 @@ export interface AdviceResponse {
 const RATIO_KEYS = new Set(["progress", "rate", "share"]);
 const MONEY_KEYS = new Set(["amount", "spend", "cpl", "avg_cpl", "gap"]);
 const MULTIPLIER_KEYS = new Set(["roas", "avg_roas"]);
+/** Daqiqalar: "8 kun 12 soat" ko'rinishida (matnda birlik yozilmaydi). */
+const DURATION_KEYS = new Set(["minutes", "limit", "sla"]);
 const KPI_VALUE_KEYS = new Set(["fact", "plan", "forecast"]);
 const MONEY_METRICS = new Set(["revenue", "profit"]);
 
@@ -58,6 +61,7 @@ export function formatAdviceParams(
     if (RATIO_KEYS.has(key)) out[key] = formatRatio(value, lang, 0);
     else if (MONEY_KEYS.has(key)) out[key] = formatMoney(value, currency, lang);
     else if (MULTIPLIER_KEYS.has(key)) out[key] = formatNumber(value, lang, 2);
+    else if (DURATION_KEYS.has(key)) out[key] = formatDuration(value, lang);
     else if (KPI_VALUE_KEYS.has(key)) {
       // KPI: summa ko'rsatkichi (yoki jamoa summasi — metric yo'q) pulda, qolgani sonda.
       if (!metric || MONEY_METRICS.has(metric)) out[key] = formatMoney(value, currency, lang);
@@ -96,6 +100,7 @@ export const ADVICE_LINKS: Record<string, string> = {
   funnel_top_objection: "/sales/objections",
   funnel_slow_lead: "/inbox",
   funnel_low_cash: "/money/invoices",
+  deals_no_owner: "/deals/list",
   campaign_no_spend: "/marketing/ad-accounts",
   debts_60_plus: "/money/debt-limits",
   debts_concentration: "/money/debt-limits",

@@ -3,7 +3,7 @@
 Tarkibi: direktor ko'rsatkichlari (so'rovlar, konversiya, tushum; foyda/marja/sof foyda — faqat
 `finance.view_margin` egasi uchun versiyada), kanallar va reklama (ROAS — faqat marjali
 versiyada), menejerlar, qarzdorlik (muddat guruhlari), ombor qoldig'i, tender va eksport
-(modul yoqilgan bo'lsa), tavsiyalar (`dashboard.recommendations` — o'zgartirilmasdan).
+(modul yoqilgan bo'lsa), tavsiyalar (`dashboard.collect_recommendations` — direktor ekrani bilan bir xil).
 
 Fayl `tenants/{id}/reports/...` kalitida saqlanadi, yuklab olish — vaqtli imzolangan havola.
 Rejali versiya (oyning 1-kuni, tenant vaqtida) egaga — marjali; Telegram orqali yuborish
@@ -81,18 +81,6 @@ def _pct(value: Decimal | str | None, lang: str) -> str:
     if value is None or value == "":
         return "—"
     return fmt_number(Decimal(str(value)) * 100, lang, 1) + "%"
-
-
-def _tip_params(params: dict[str, Any], lang: str) -> dict[str, str]:
-    out: dict[str, str] = {}
-    for key, value in params.items():
-        if key in {"now", "prev"}:
-            out[key] = _pct(value, lang)
-        elif key in {"amount", "spend"}:
-            out[key] = fmt_number(value, lang)
-        else:
-            out[key] = str(value)
-    return out
 
 
 async def build_data(
@@ -262,22 +250,24 @@ async def build_data(
         data.sections.append((t("export"), [t("metric"), t("value")], rows))
 
     # --- tavsiyalar: nima bo'ldi → nega → nima qilish ---
-    config = await settings.get_settings_for(session, tenant.id)
-    tips = dashboard.recommendations(
+    # Direktor ekrani va haftalik xulosa bilan bir xil qoidalar (`dashboard.collect_recommendations`).
+    tips = await dashboard.collect_recommendations(
+        session,
+        tenant.id,
         report,
         previous,
-        sla_minutes=int(config["sla_minutes"]),
+        show_margin=show_margin,
         overdue_base=overdue,
         sources=sources,
     )
     for tip in tips:
         if not show_margin and tip["code"] in _MARGIN_TIPS:
             continue
-        params = _tip_params(tip["params"], lang)
         data.tips.append(
-            tuple(  # type: ignore[arg-type]
-                translate(f"monthly.rec.{tip['code']}.{part}", lang, params)
-                for part in ("what", "why", "action")
+            (
+                dashboard.tip_text(tip, lang, "what"),
+                dashboard.tip_text(tip, lang, "why"),
+                dashboard.tip_text(tip, lang, "action"),
             )
         )
     if not data.tips:

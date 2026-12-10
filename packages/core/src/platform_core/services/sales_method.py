@@ -43,6 +43,10 @@ from platform_core.services import (
     template_data,
 )
 
+# Voronka xulosasi ("tor joy") shuncha so'rovdan kam bo'lsa chiqarilmaydi: 3–5 so'rovda bitta
+# bitim ulushni keskin o'zgartiradi, "tor joy" tasodif bo'lib qoladi.
+FUNNEL_MIN_LEADS = 20
+
 PLAYBOOKS = resources.register(
     resources.ResourceSpec(
         key="playbooks",
@@ -283,8 +287,13 @@ async def funnel(
         {"code": "won", "count": len(won), "rate": _s(ratio(len(won), len(offered)))},
     ]
     rated = [s for s in stages[1:] if s["rate"] is not None]
-    bottleneck = min(rated, key=lambda s: Decimal(str(s["rate"])))["code"] if rated else None
+    bottleneck = (
+        min(rated, key=lambda s: Decimal(str(s["rate"])))["code"]
+        if rated and leads >= FUNNEL_MIN_LEADS
+        else None
+    )
     return {
+        "min_leads": FUNNEL_MIN_LEADS,
         "stages": stages,
         "show_rate": stages[2]["rate"],
         "offer_rate": stages[3]["rate"],

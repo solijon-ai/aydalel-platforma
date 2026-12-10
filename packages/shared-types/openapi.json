@@ -4357,6 +4357,7 @@
      "finance"
     ],
     "summary": "Analytics Trend",
+    "description": "Grafik: kun, hafta yoki oy bo'yicha; oraliqdagi bo'sh kunlar nol bilan.",
     "operationId": "analytics_trend_api_v1_analytics_trend_get",
     "security": [
      {
@@ -4374,6 +4375,17 @@
        "minimum": 1,
        "default": 30,
        "title": "Days"
+      }
+     },
+     {
+      "name": "group",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^(day|week|month)$",
+       "default": "day",
+       "title": "Group"
       }
      }
     ],
@@ -45812,6 +45824,16 @@
        }
       ],
       "title": "Profit"
+     },
+     "previous": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/DirectorPreviousOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
      }
     },
     "type": "object",
@@ -46018,6 +46040,27 @@
      },
      "open_pipeline": {
       "$ref": "#/components/schemas/OpenPipelineOut"
+     },
+     "speed_norm": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/SpeedNormOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "sales_team": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sales Team"
      }
     },
     "type": "object",
@@ -46176,6 +46219,56 @@
      "name"
     ],
     "title": "DirectorOwnerOut"
+   },
+   "DirectorPreviousOut": {
+    "properties": {
+     "start": {
+      "type": "string",
+      "title": "Start"
+     },
+     "end": {
+      "type": "string",
+      "title": "End"
+     },
+     "leads": {
+      "type": "integer",
+      "title": "Leads"
+     },
+     "won": {
+      "type": "integer",
+      "title": "Won"
+     },
+     "revenue": {
+      "type": "string",
+      "title": "Revenue"
+     },
+     "cash_in": {
+      "type": "string",
+      "title": "Cash In"
+     },
+     "profit": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Profit"
+     }
+    },
+    "type": "object",
+    "required": [
+     "start",
+     "end",
+     "leads",
+     "won",
+     "revenue",
+     "cash_in"
+    ],
+    "title": "DirectorPreviousOut",
+    "description": "Oldingi (taqqoslanadigan) davr qiymatlari — o'zgarish foizi yonida ko'rsatish uchun."
    },
    "EmailSequenceIn": {
     "properties": {
@@ -48215,6 +48308,11 @@
        }
       ],
       "title": "Bottleneck"
+     },
+     "min_leads": {
+      "type": "integer",
+      "title": "Min Leads",
+      "default": 20
      }
     },
     "type": "object",
@@ -67229,6 +67327,25 @@
      "quantity"
     ],
     "title": "SourceBucketOut"
+   },
+   "SpeedNormOut": {
+    "properties": {
+     "warn": {
+      "type": "integer",
+      "title": "Warn"
+     },
+     "escalate": {
+      "type": "integer",
+      "title": "Escalate"
+     }
+    },
+    "type": "object",
+    "required": [
+     "warn",
+     "escalate"
+    ],
+    "title": "SpeedNormOut",
+    "description": "So'rovga javob me'yori (daqiqa): `warn` dan oshsa — ogohlantirish, `escalate` dan — jiddiy."
    },
    "StageIn": {
     "properties": {

@@ -2,7 +2,7 @@
 
 import * as Popover from "@radix-ui/react-popover";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bell } from "lucide-react";
+import { Bell, ChevronRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 import { api, unwrap } from "@/api/client";
@@ -10,6 +10,7 @@ import type { Notification } from "@/api/types";
 import { useAuth } from "@/auth/AuthProvider";
 import { Button } from "@/components/ui/button";
 import { ErrorState, Spinner } from "@/components/ui/states";
+import { notificationHref, splitNotification } from "@/features/notificationLinks";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -48,9 +49,10 @@ export function NotificationsBell() {
 
   function openItem(item: Notification) {
     if (!item.read_at) markRead.mutate([item.id]);
-    if (item.link && item.link.startsWith("/") && !item.link.startsWith("//")) {
+    const href = notificationHref(item.link, item.kind);
+    if (href) {
       setOpen(false);
-      router.push(item.link);
+      router.push(href);
     }
   }
 
@@ -102,25 +104,48 @@ export function NotificationsBell() {
               </p>
             ) : (
               <ul>
-                {recent.data.items.map((item) => (
-                  <li key={item.id}>
-                    <button
-                      type="button"
-                      onClick={() => openItem(item)}
-                      className={cn(
-                        "flex w-full flex-col gap-0.5 border-b px-3 py-2 text-left text-sm hover:bg-muted",
-                        !item.read_at && "bg-accent/40",
-                      )}
-                    >
-                      <span className={cn("whitespace-pre-line", !item.read_at && "font-medium")}>
-                        {item.title}
-                      </span>
-                      <span className="text-xs text-muted-foreground">
-                        {formatDateTime(item.created_at, lang, me?.tenant.timezone)}
-                      </span>
-                    </button>
-                  </li>
-                ))}
+                {recent.data.items.map((item) => {
+                  const { title, body } = splitNotification(item.title);
+                  const href = notificationHref(item.link, item.kind);
+                  return (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        onClick={() => openItem(item)}
+                        title={item.title}
+                        className={cn(
+                          "group flex w-full items-start gap-2 border-b px-3 py-2 text-left text-sm hover:bg-muted",
+                          !item.read_at && "bg-accent/40",
+                        )}
+                      >
+                        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                          <span
+                            className={cn(
+                              "line-clamp-2 break-words",
+                              !item.read_at && "font-medium",
+                            )}
+                          >
+                            {title}
+                          </span>
+                          {body ? (
+                            <span className="line-clamp-2 break-words text-xs text-muted-foreground">
+                              {body}
+                            </span>
+                          ) : null}
+                          <span className="text-[11px] text-muted-foreground">
+                            {formatDateTime(item.created_at, lang, me?.tenant.timezone)}
+                          </span>
+                        </span>
+                        {href ? (
+                          <ChevronRight
+                            className="mt-0.5 size-4 shrink-0 text-muted-foreground group-hover:text-primary"
+                            aria-hidden
+                          />
+                        ) : null}
+                      </button>
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </div>

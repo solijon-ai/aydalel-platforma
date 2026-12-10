@@ -697,6 +697,13 @@ async def test_director_dashboard_and_daily_report(client_factory: Any) -> None:
         assert data["totals"]["leads"] == 2 and data["totals"]["won"] == 1
         assert data["totals"]["revenue"] == "1000.00"
         assert data["cash_in"] == "400.00" and data["ad_spend"] == "100.00"
+        # Foiz yonida oldingi davrning o'zi: qiymatlar va sanalar (bu kompaniyada — nol).
+        previous = data["compare"]["previous"]
+        assert previous["leads"] == 0 and previous["revenue"] == "0.00"
+        assert "profit" in previous and previous["end"] == data["period"]["start"]
+        assert data["compare"]["revenue"] is None
+        assert data["speed_norm"] == {"warn": 5, "escalate": 15}
+        assert data["sales_team"] == 1  # menejer (egasining `*` ruxsati hisoblanmaydi)
         # Ixtiyoriy davr hisobotida sof pul oqimi: kirim − qaytarilgan − xarajat − reklama
         today = _today()
         report = (
@@ -733,7 +740,27 @@ async def test_director_dashboard_and_daily_report(client_factory: Any) -> None:
     async with client_factory() as client:
         trend = await client.get(f"{API}/analytics/trend", headers=owner)
         assert trend.status_code == 200
-        assert sum(day["leads"] for day in trend.json()) == 2
+        points = trend.json()
+        assert sum(day["leads"] for day in points) == 2
+        # Oraliqdagi har bir kun — ma'lumotsizlari nol bilan.
+        assert len(points) == 30 and points[-1]["day"] == _today().isoformat()
+        assert sum(1 for p in points if p["leads"] == 0 and p["revenue"] == "0.00") >= 28
+        months = (
+            await client.get(
+                f"{API}/analytics/trend", headers=owner, params={"days": 365, "group": "month"}
+            )
+        ).json()
+        assert len(months) in (12, 13) and all(m["day"].endswith("-01") for m in months)
+        assert sum(m["leads"] for m in months) == 2
+        weeks = (
+            await client.get(
+                f"{API}/analytics/trend", headers=owner, params={"days": 90, "group": "week"}
+            )
+        ).json()
+        assert all(date.fromisoformat(w["day"]).weekday() == 0 for w in weeks)
+        assert sum(w["leads"] for w in weeks) == 2
+        bad = await client.get(f"{API}/analytics/trend", headers=owner, params={"group": "hour"})
+        assert bad.status_code == 422
 
 
 async def test_payment_reminders_create_tasks(client: httpx.AsyncClient) -> None:
