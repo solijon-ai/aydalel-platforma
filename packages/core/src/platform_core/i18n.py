@@ -1,4 +1,4 @@
-"""Backend matnlari (xato xabarlari, xabarnomalar). Kalitlar locales/{uz,ru,en}.json da."""
+"""Backend matnlari (xato xabarlari, xabarnomalar). Kalitlar locales/{uz,ru,en,zh}.json da."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from collections.abc import Mapping
 from functools import lru_cache
 from pathlib import Path
 
-SUPPORTED = ("uz", "ru", "en")
+SUPPORTED = ("uz", "ru", "en", "zh")
 DEFAULT = "uz"
 _LOCALES_DIR = Path(__file__).parent / "locales"
 

@@ -2409,7 +2409,6 @@ export const uz = {
   "login.feature3": "Xodimlar Telegram'da ishlaydi",
   "login.feature3Text": "Har bir amal 3 bosishgacha",
   "login.previewLabel": "Sotuv, oxirgi 30 kun",
-  "login.brandFooter": "Ma'lumotlar O'zbekistondagi serverlarda saqlanadi.",
   "login.securityNote": "Himoyalangan ulanish · rahbarlar uchun 2FA majburiy",
   "common.whatIsThis": "Bu nima?",
   "dashboard.greeting": "Assalomu alaykum, {name}",

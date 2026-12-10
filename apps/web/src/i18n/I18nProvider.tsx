@@ -9,13 +9,14 @@ import { en } from "./en";
 import { humanize, interpolate, type MessageKey, type Messages, type Params } from "./messages";
 import { ru } from "./ru";
 import { uz } from "./uz";
+import { zh } from "./zh";
 
-export const LANGS: readonly UiLang[] = ["uz", "ru", "en"];
-const DICTS: Record<UiLang, Messages> = { uz, ru, en };
+export const LANGS: readonly UiLang[] = ["uz", "ru", "en", "zh"];
+const DICTS: Record<UiLang, Messages> = { uz, ru, en, zh };
 const STORAGE_KEY = "panel.lang";
 
 export function isUiLang(value: unknown): value is UiLang {
-  return value === "uz" || value === "ru" || value === "en";
+  return value === "uz" || value === "ru" || value === "en" || value === "zh";
 }
 
 interface I18nValue {

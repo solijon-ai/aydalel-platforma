@@ -302,9 +302,9 @@ def _catalog(lang: str) -> dict[str, str]:
 
 
 def test_locales_have_identical_keys() -> None:
-    uz, ru, en = (_catalog(lang) for lang in i18n.SUPPORTED)
-    assert set(uz) == set(ru) == set(en)
-    assert all(value.strip() for catalog in (uz, ru, en) for value in catalog.values())
+    catalogs = [_catalog(lang) for lang in i18n.SUPPORTED]
+    assert all(set(catalog) == set(catalogs[0]) for catalog in catalogs)
+    assert all(value.strip() for catalog in catalogs for value in catalog.values())
 
 
 def test_every_error_code_in_source_is_translated() -> None:
@@ -327,6 +327,7 @@ def test_language_negotiation() -> None:
     assert i18n.pick_language("ru-RU,ru;q=0.9,en;q=0.8") == "ru"
     assert i18n.pick_language("fr-FR,en;q=0.5") == "en"
     assert i18n.pick_language(None) == "uz"
+    assert i18n.pick_language("zh-CN,zh;q=0.9") == "zh"
     assert i18n.translate("auth.forbidden", "en") == "You do not have permission for this action."
     assert i18n.translate("no.such.key", "ru") == "no.such.key"
 

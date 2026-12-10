@@ -1,16 +1,18 @@
+import type { UiLang } from "./money";
+
 /**
  * Joriy interfeys tili va tenant vaqt zonasi — sof yordamchilar (son va sana kiritish) uchun.
  * `I18nProvider` tilni, `AuthProvider` vaqt zonasini shu yerga yozadi; komponentlar har chaqiruvga
  * parametr uzatishi shart emas.
  */
-let uiLang: "uz" | "ru" | "en" = "uz";
+let uiLang: UiLang = "uz";
 let tenantTimeZone: string | undefined;
 
-export function setUiLang(lang: "uz" | "ru" | "en"): void {
+export function setUiLang(lang: UiLang): void {
   uiLang = lang;
 }
 
-export function getUiLang(): "uz" | "ru" | "en" {
+export function getUiLang(): UiLang {
   return uiLang;
 }
 

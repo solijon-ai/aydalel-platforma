@@ -2372,7 +2372,6 @@ export const ru: Messages = {
   "login.feature3": "Сотрудники работают в Telegram",
   "login.feature3Text": "Любое действие — до 3 нажатий",
   "login.previewLabel": "Продажи, последние 30 дней",
-  "login.brandFooter": "Данные хранятся на серверах в Узбекистане.",
   "login.securityNote": "Защищённое соединение · 2FA обязательна для руководителей",
   "common.whatIsThis": "Что это?",
   "dashboard.greeting": "Здравствуйте, {name}",

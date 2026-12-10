@@ -7,10 +7,10 @@ describe("detectUiLang", () => {
     expect(detectUiLang(["uz-UZ", "ru"])).toBe("uz");
     expect(detectUiLang(["de-DE", "ru-RU"])).toBe("ru");
     expect(detectUiLang(["en-GB"])).toBe("en");
+    expect(detectUiLang(["zh-CN", "en"])).toBe("zh");
   });
   it("mos til yo'q → mintaqa: MDH → ru, qolgani → en", () => {
     expect(detectUiLang(["kk-KZ"])).toBe("ru");
-    expect(detectUiLang(["zh-CN"])).toBe("en");
     expect(detectUiLang(["fr-FR", "it"])).toBe("en");
     expect(detectUiLang(["tr-TR"])).toBe("en");
   });

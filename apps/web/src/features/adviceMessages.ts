@@ -1,6 +1,6 @@
 /**
  * Ekran tavsiyalari matnlari (`/advice/*`): har bir kod uchun nima bo'lyapti → nega → nima qilish.
- * Umumiy lug'atdan alohida — tavsiya qoidalari bilan birga o'zgaradi. Uchala tilda kalitlar bir
+ * Umumiy lug'atdan alohida — tavsiya qoidalari bilan birga o'zgaradi. Barcha tillarda kalitlar bir
  * xil bo'lishi shart (`adviceMessages.test.ts` tekshiradi).
  */
 import type { UiLang } from "@/lib/money";
@@ -32,6 +32,13 @@ export const ADVICE_UI: Record<
     action: "What to do",
     empty: "No issues found — metrics look healthy.",
     go: "Open",
+  },
+  zh: {
+    title: "现状 → 原因 → 建议",
+    why: "原因",
+    action: "建议",
+    empty: "暂无问题 — 各项指标正常。",
+    go: "前往",
   },
 };
 
@@ -507,4 +514,152 @@ const en: Dict = {
   },
 };
 
-export const ADVICE_MESSAGES: Record<UiLang, Dict> = { uz, ru, en };
+const zh: Dict = {
+  kpi_no_plan: {
+    what: "未设置月度计划（{members} 名员工）",
+    why: "没有计划，就无法评估进度和月末预测。",
+    action: "为每位销售经理设定月度询盘、合同和销售额计划。",
+  },
+  kpi_behind_sales: {
+    what: "{name}：{metric}落后于计划——预测 {forecast} / 计划 {plan}（{progress}）",
+    why: "按当前进度，月底无法完成计划；询盘也不足。",
+    action: "梳理在跟进的商机：未报价的今天就发报价；主管安排一次 1:1 沟通。",
+  },
+  kpi_low_conversion: {
+    what: "{name}：询盘充足，但{metric}落后——预测 {forecast} / 计划 {plan}（{progress}）",
+    why: "问题在成交，而不在询盘量：询盘没有转化为合同。",
+    action: "按 CLOSER 复盘其沟通记录；对“我再考虑一下”的商机明确下一步及日期。",
+  },
+  kpi_behind_leads: {
+    what: "{name}：询盘少于计划——预测 {forecast} / 计划 {plan}（{progress}）",
+    why: "现在新询盘少，下个月销售就会减少。",
+    action: "给其分配更多询盘；安排实地拜访和老客户回访电话。",
+  },
+  kpi_behind_activity: {
+    what: "{name}：{metric}落后于计划——预测 {forecast} / 计划 {plan}（{progress}）",
+    why: "活动量（拜访、电话）低，会导致询盘和销售减少。",
+    action: "制定每日拜访路线和通话清单，每天检查结果。",
+  },
+  kpi_team_behind: {
+    what: "团队销售额计划：预测 {forecast} / 计划 {plan}（{progress}），缺口 {gap}",
+    why: "按当前进度，本月将差 {gap} 完成计划。",
+    action: "集中力量拿下金额最大的在跟进商机，并支持落后的销售经理。",
+  },
+  kpi_team_on_track: {
+    what: "团队有望完成销售额计划：预测 {progress}",
+    why: "保持当前进度即可完成计划。",
+    action: "保持节奏；可考虑提高下月计划。",
+  },
+  kpi_leader: {
+    what: "领先者：{name}——已完成销售额计划的 {progress}",
+    why: "其做法可能也适用于其他人。",
+    action: "在周会上拿其 1–2 次沟通作为范例复盘。",
+  },
+  funnel_too_few: {
+    what: "本期询盘很少：{leads}",
+    why: "询盘少于 {min} 条时，漏斗结论不可靠。",
+    action: "扩大统计周期，或通过广告和地推增加询盘。",
+  },
+  funnel_scheduled: {
+    what: "瓶颈——预约见面：{entered} 条询盘中 {passed} 条（{rate}）",
+    why: "联系询盘或邀约见面的环节薄弱。",
+    action: "5 分钟内回复新询盘，每次沟通都以约定具体时间的见面/看样收尾。",
+  },
+  funnel_held: {
+    what: "瓶颈——到场率：{entered} 中 {passed}（{rate}）",
+    why: "已预约的见面没有实际发生。",
+    action: "提前一天和提前 2 小时发送提醒；确认地址和时间。",
+  },
+  funnel_offered: {
+    what: "瓶颈——报价率：{entered} 中 {passed}（{rate}）",
+    why: "客户见面后没有收到报价。",
+    action: "每次见面后 24 小时内发送报价；使用报价方案生成器。",
+  },
+  funnel_won: {
+    what: "瓶颈——成交率：{entered} 份报价中 {passed} 份（{rate}）",
+    why: "已报价的客户不购买——异议没有处理好。",
+    action: "复盘丢单原因，使用异议库中的应答话术，提供保障承诺或组合套餐。",
+  },
+  funnel_low_cash: {
+    what: "预收款比例低：占合同金额的 {rate}",
+    why: "合同在无预付款的情况下签订——欠款风险上升。",
+    action: "在合同中规定预付款比例，并开启付款提醒。",
+  },
+  funnel_slow_lead: {
+    what: "询盘响应慢：平均 {minutes} 分钟（目标 {limit}）",
+    why: "回复不及时，客户就会转向竞争对手。",
+    action: "安排值班销售经理，并开启自动回复和提醒。",
+  },
+  funnel_top_objection: {
+    what: "首要丢单原因：{category}（{count} 个商机）",
+    why: "这一项异议造成的损失最大。",
+    action: "更新针对该异议的标准应答，并与销售经理一起演练。",
+  },
+  funnel_low_margin: {
+    what: "毛利率低：{rate}",
+    why: "折扣、商品成本或运费正在侵蚀利润。",
+    action: "收紧折扣审批，复核成本和运费定价。",
+  },
+  campaign_no_spend: {
+    what: "本期无广告支出",
+    why: "没有支出数据，就无法计算单条询盘成本和 ROAS。",
+    action: "接入广告账户，或手动录入支出。",
+  },
+  campaign_no_leads: {
+    what: "“{name}”：已花费 {spend}，无询盘",
+    why: "钱花出去却没有效果——受众、素材或追踪有问题。",
+    action: "暂停该广告活动，或检查 UTM/表单追踪。",
+  },
+  campaign_low_roas: {
+    what: "“{name}”：ROAS {roas}（平均 {avg_roas}）",
+    why: "每投入 $1 广告费，带来的利润不足 $1。",
+    action: "削减或暂停预算，转投更有效的广告活动。",
+  },
+  campaign_scale: {
+    what: "“{name}”：ROAS {roas}（平均 {avg_roas}）",
+    why: "该广告活动的收益远高于平均水平。",
+    action: "逐步提高预算（20–30%），并关注单条询盘成本。",
+  },
+  campaign_high_cpl: {
+    what: "“{name}”：单条询盘成本 {cpl}（平均 {avg_cpl}）",
+    why: "询盘成本超过平均值的 1.5 倍。",
+    action: "更新素材和受众；若无改善，将预算转到更便宜的渠道。",
+  },
+  campaign_cheap_leads: {
+    what: "“{name}”：单条询盘成本 {cpl}（平均 {avg_cpl}），且有成交",
+    why: "询盘便宜且能转化——该渠道有效。",
+    action: "可考虑增加预算。",
+  },
+  debts_60_plus: {
+    what: "逾期超过 60 天：{amount}（{count} 位客户）",
+    why: "欠款越久，收回的可能性越低。",
+    action: "暂停向这些客户发货；由主管致电并发出正式催款函。",
+  },
+  debts_31_60: {
+    what: "逾期 31–60 天：{amount}（{count} 位客户）",
+    why: "这些欠款很快会进入 60 天以上组。",
+    action: "与每位客户约定还款计划，并在系统中记录日期。",
+  },
+  debts_0_30: {
+    what: "逾期 30 天以内：{amount}（{count} 位客户）",
+    why: "尽早提醒能加快回款。",
+    action: "确认自动提醒已开启，并让销售经理致电。",
+  },
+  debts_concentration: {
+    what: "单一客户——{name}：{amount}，占全部逾期欠款的 {share}（{days} 天）",
+    why: "欠款集中在一个客户身上——一旦不付款，将严重冲击现金流。",
+    action: "今天就与其沟通；降低信用额度或暂停发货。",
+  },
+  debts_call_list: {
+    what: "今日待打电话：{names}——合计 {amount}",
+    why: "金额最大的逾期欠款集中在这 {count} 位客户。",
+    action: "逐一致电，并记录还款日期。",
+  },
+  debts_all_current: {
+    what: "无逾期：当前欠款 {amount}（{count} 位客户）",
+    why: "回款按时到账。",
+    action: "继续在到期前 3 天发送提醒。",
+  },
+};
+
+export const ADVICE_MESSAGES: Record<UiLang, Dict> = { uz, ru, en, zh };

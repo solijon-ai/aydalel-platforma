@@ -24,6 +24,11 @@ const LANG_INFO: Record<UiLang, { name: string; native: string; code: string }> 
     native: "English",
     code: "EN",
   },
+  zh: {
+    name: "中文",
+    native: "简体中文",
+    code: "ZH",
+  },
 };
 
 export function LanguageSwitcher({ className }: { className?: string }) {

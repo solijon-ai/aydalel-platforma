@@ -37,7 +37,7 @@ async def me(session: SessionDep, principal: AnyPrincipalDep) -> MeOut:
 
 class MePatchIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    locale: Literal["uz", "ru", "en"] | None = None
+    locale: Literal["uz", "ru", "en", "zh"] | None = None
     display_name: str | None = Field(default=None, min_length=1, max_length=200)
 
 

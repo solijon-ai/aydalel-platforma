@@ -1,7 +1,7 @@
 import { formatNumber, type UiLang } from "./money";
 import { getTenantTimeZone } from "./uiContext";
 
-const LOCALE: Record<UiLang, string> = { uz: "uz-Latn-UZ", ru: "ru-RU", en: "en-GB" };
+const LOCALE: Record<UiLang, string> = { uz: "uz-Latn-UZ", ru: "ru-RU", en: "en-GB", zh: "zh-CN" };
 
 export function intlLocale(lang: UiLang): string {
   return LOCALE[lang];

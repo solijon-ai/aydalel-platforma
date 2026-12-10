@@ -11767,7 +11767,7 @@ export interface components {
         /** MePatchIn */
         MePatchIn: {
             /** Locale */
-            locale?: ("uz" | "ru" | "en") | null;
+            locale?: ("uz" | "ru" | "en" | "zh") | null;
             /** Display Name */
             display_name?: string | null;
         };

@@ -5,8 +5,9 @@ import { detectUiLang } from "@/i18n/detect";
 import { en } from "@/i18n/en";
 import { ru } from "@/i18n/ru";
 import { uz } from "@/i18n/uz";
+import { zh } from "@/i18n/zh";
 
-const MESSAGES = { uz, ru, en };
+const MESSAGES = { uz, ru, en, zh };
 
 /** Ildiz layout'ning o'zi yiqilsa (provayderlar ham yo'q): eng sodda, bog'liqliksiz sahifa. */
 export default function GlobalError({

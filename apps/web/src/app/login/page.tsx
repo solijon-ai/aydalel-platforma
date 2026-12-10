@@ -123,7 +123,6 @@ function BrandPanel() {
           {t("login.brandTitle")}
         </h2>
         <p className="mt-3 text-sm leading-relaxed text-white/75">{t("login.brandText")}</p>
-        <p className="mt-8 text-xs text-white/50">{t("login.brandFooter")}</p>
       </div>
     </aside>
   );

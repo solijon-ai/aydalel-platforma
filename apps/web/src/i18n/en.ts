@@ -2369,7 +2369,6 @@ export const en: Messages = {
   "login.feature3": "Staff work in Telegram",
   "login.feature3Text": "Every action in 3 taps or fewer",
   "login.previewLabel": "Sales, last 30 days",
-  "login.brandFooter": "Data is stored on servers in Uzbekistan.",
   "login.securityNote": "Secure connection · 2FA required for managers",
   "common.whatIsThis": "What is this?",
   "dashboard.greeting": "Hello, {name}",

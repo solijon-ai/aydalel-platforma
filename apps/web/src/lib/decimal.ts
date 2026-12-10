@@ -22,7 +22,7 @@ const GROUPED = /^\d{1,3}(?:[.,]\d{3})+$/;
  */
 export function normalizeDecimalInput(
   value: string,
-  lang: "uz" | "ru" | "en" = "uz",
+  lang: "uz" | "ru" | "en" | "zh" = "uz",
 ): string | null {
   let text = value.trim().replace(/[\s\u00a0\u202f']/g, "");
   if (text === "") return null;
@@ -46,7 +46,10 @@ export function normalizeDecimalInput(
     if (!GROUPED.test(text)) return null;
     text = text.replace(/[.,]/g, "");
   } else if (commas === 1) {
-    text = lang === "en" && GROUPED.test(text) ? text.replace(",", "") : text.replace(",", ".");
+    text =
+      (lang === "en" || lang === "zh") && GROUPED.test(text)
+        ? text.replace(",", "")
+        : text.replace(",", ".");
   }
   const normalized = sign + text;
   return isDecimal(normalized) ? normalized : null;

@@ -3,12 +3,13 @@
  */
 import { mul, parseDec, rescale, toFixed, type Dec } from "./decimal";
 
-export type UiLang = "uz" | "ru" | "en";
+export type UiLang = "uz" | "ru" | "en" | "zh";
 
 const SEPARATORS: Record<UiLang, { group: string; decimal: string }> = {
   uz: { group: " ", decimal: "," },
   ru: { group: " ", decimal: "," },
   en: { group: ",", decimal: "." },
+  zh: { group: ",", decimal: "." },
 };
 
 function groupDigits(intPart: string, sep: string): string {
