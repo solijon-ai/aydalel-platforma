@@ -27,7 +27,7 @@ export function LanguageSwitcher({
       className="relative"
       summary={current}
       summaryLabel={`${label}: ${locales.find((l) => l.code === current)?.name ?? current}`}
-      summaryClassName="flex h-10 cursor-pointer list-none items-center rounded-md border border-white/20 px-3 text-sm uppercase [&::-webkit-details-marker]:hidden"
+      summaryClassName="inline-flex h-10 min-w-10 cursor-pointer list-none items-center justify-center rounded-md border border-white/20 px-2.5 text-sm font-medium uppercase text-white/85 transition hover:bg-white/10 hover:text-white [&::-webkit-details-marker]:hidden"
       onOpen={() => setSuffix({ search: window.location.search, hash: window.location.hash })}
     >
       <ul className="absolute right-0 z-50 mt-2 w-40 rounded-lg bg-surface p-1 text-sm text-stone-ink shadow-xl">
