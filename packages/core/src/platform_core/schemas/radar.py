@@ -74,6 +74,7 @@ class TenderItem(BaseModel):
 class AwardItem(BaseModel):
     tender_external_id: str
     title: str
+    lot_number: str | None = None
     winner_name: str
     winner_inn: str | None = None
     amount: Decimal | None = None
@@ -232,6 +233,7 @@ class CompetitorsOut(BaseModel):
     our_participations: int
     our_wins: int
     avg_price_gap: Decimal | None
+    own_inn_set: bool = False
 
 
 class EventLeadOut(BaseModel):

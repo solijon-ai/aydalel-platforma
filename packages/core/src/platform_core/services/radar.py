@@ -23,7 +23,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from platform_core import resources
 from platform_core.errors import Conflict, NotFound, PermissionDenied, ValidationFailed
 from platform_core.i18n import localized
-from platform_core.models import Tenant
+from platform_core.models import OutboxEvent, Tenant
 from platform_core.models.crm import Contact, Product
 from platform_core.models.finance import StockBatch
 from platform_core.models.radar import (
@@ -136,9 +136,10 @@ AWARDS = resources.register(
         manage="radar.manage",
         tag="radar",
         reference=True,
-        search=("title", "winner_name", "winner_inn"),
-        filters=("source_code", "winner_inn", "region", "we_participated"),
+        search=("title", "winner_name", "winner_inn", "lot_number"),
+        filters=("source_code", "winner_inn", "region", "we_participated", "matched"),
         ranges=("awarded_at",),
+        readonly={"source_code": str, "matched": bool},
         creatable=False,
         updatable=False,
         deletable=False,
@@ -217,13 +218,19 @@ _WORD = re.compile(r"\w+", re.UNICODE)
 _QTY = re.compile(r"(\d[\d\s.,]*)\s*(m2|м2|m²|м²|kv\.?\s*m|кв\.?\s*м)", re.IGNORECASE)
 
 
-def _text(item: TenderItem | Tender) -> str:
-    return " ".join(
-        p for p in (item.title, item.description or "", item.quantity_text or "") if p
-    ).lower()
+Lot = TenderItem | Tender | AwardItem | TenderAward
 
 
-def match_filter(item: TenderItem | Tender, rule: TenderFilter) -> tuple[bool, int]:
+def _text(item: Lot) -> str:
+    parts = (
+        item.title,
+        getattr(item, "description", None) or "",
+        getattr(item, "quantity_text", None) or "",
+    )
+    return " ".join(p for p in parts if p).lower()
+
+
+def match_filter(item: Lot, rule: TenderFilter) -> tuple[bool, int]:
     """Filtrga moslik va ball hissasi (kalit so'z, IKPU, hudud, summa)."""
     text = _text(item)
     if any(word.lower() in text for word in rule.exclude_keywords or []):
@@ -386,32 +393,63 @@ async def ingest(
         session.add(tender)
         await session.flush()
         matched += 1
+        # Xabar shu yerda emas: avval AI bahosi (worker, `tender.matched`), keyin `announce`
+        # yakuniy baho chegaradan past bo'lmasa xabar beradi.
         await outbox.emit(
             session,
             tenant_id=tenant_id,
             event_type="tender.matched",
             payload={"id": str(tender.id), "score": score},
         )
-        recipients = await notifications.members_with_permission(session, tenant_id, "radar.manage")
-        await notifications.notify(
-            session,
-            tenant_id=tenant_id,
-            membership_ids=recipients,
-            kind="tender.new",
-            title_key="notify.tender_new",
-            params={
-                "title": tender.title[:200],
-                "amount": str(tender.amount or "—"),
-                "currency": tender.currency,
-                "score": score,
-                "deadline": local_date(tender.deadline_at, tenant.timezone).isoformat()
-                if tender.deadline_at
-                else "—",
-                "region": tender.region or "—",
-            },
-            link=f"/tenders/{tender.id}",
-        )
     return matched
+
+
+async def min_score(session: AsyncSession, tenant_id: UUID) -> int:
+    """Xabar beriladigan eng past baho (`tender_min_score`, 1–10)."""
+    raw = await settings.get_value(session, tenant_id, "tender_min_score")
+    try:
+        return max(1, min(int(raw), 10))
+    except (TypeError, ValueError):
+        return int(settings.DEFAULTS["tender_min_score"])
+
+
+async def announce(session: AsyncSession, tender: Tender) -> bool:
+    """Yangi lot haqida xabar (panel + Telegram kartochkasi) — yakuniy baho ma'lum bo'lgach.
+
+    Baho `tender_min_score` dan past bo'lsa xabar yo'q (lot ro'yxatda qoladi). Bir marta:
+    hodisa qayta ishlansa ham takror xabar ketmaydi (`summary.announced`).
+    """
+    if tender.status != "new" or (tender.summary or {}).get("announced") is not None:
+        return False
+    threshold = await min_score(session, tender.tenant_id)
+    notify = tender.score >= threshold
+    tender.summary = {**(tender.summary or {}), "announced": notify}
+    await session.flush()
+    if not notify:
+        return False
+    tz_name = await tenant_timezone(session, tender.tenant_id)
+    recipients = await notifications.members_with_permission(
+        session, tender.tenant_id, "radar.manage"
+    )
+    await notifications.notify(
+        session,
+        tenant_id=tender.tenant_id,
+        membership_ids=recipients,
+        kind="tender.new",
+        title_key="notify.tender_new",
+        params={
+            "title": tender.title[:200],
+            "amount": str(tender.amount or "—"),
+            "currency": tender.currency,
+            "score": tender.score,
+            "deadline": local_date(tender.deadline_at, tz_name).isoformat()
+            if tender.deadline_at
+            else "—",
+            "region": tender.region or "—",
+        },
+        link=f"/tenders/{tender.id}",
+    )
+    return True
 
 
 async def load_tender(
@@ -670,19 +708,15 @@ async def reminders(session: AsyncSession, tenant_id: UUID) -> int:
 async def ingest_awards(
     session: AsyncSession, tenant_id: UUID, source_code: str, items: list[AwardItem]
 ) -> int:
-    """G'oliblar arxivi → raqobatchilar tahlili; g'olib pudratchilar → imkoniyat (potentsial mijoz)."""
-    own_inn = str(await settings.get_value(session, tenant_id, "own_inn") or "")
+    """G'oliblar arxivi → raqobatchilar tahlili; g'olib pudratchilar → imkoniyat (potentsial mijoz).
+
+    Arxivga hamma natija yoziladi, lekin raqobatchilar va imkoniyatlarga faqat tenant tender
+    filtrlariga mos lotlar (yoki bizning ro'yxatdagi lot) kiradi (`matched`). Aks holda nasos,
+    IT, geodeziya lotlari g'oliblari "raqobatchi" bo'lib qoladi.
+    """
+    rules = await _active_rules(session, tenant_id)
     added = 0
     for item in items:
-        statement = (
-            insert(TenderAward)
-            .values(tenant_id=tenant_id, source_code=source_code, **item.model_dump())
-            .on_conflict_do_nothing()
-            .returning(TenderAward.id)
-        )
-        if (await session.execute(statement)).scalar_one_or_none() is None:
-            continue
-        added += 1
         ours = await session.scalar(
             select(Tender).where(
                 Tender.tenant_id == tenant_id,
@@ -690,6 +724,21 @@ async def ingest_awards(
                 Tender.external_id == item.tender_external_id,
             )
         )
+        relevant = ours is not None or award_matches(item, rules)
+        statement = (
+            insert(TenderAward)
+            .values(
+                tenant_id=tenant_id,
+                source_code=source_code,
+                matched=relevant,
+                **item.model_dump(),
+            )
+            .on_conflict_do_nothing()
+            .returning(TenderAward.id)
+        )
+        if (await session.execute(statement)).scalar_one_or_none() is None:
+            continue
+        added += 1
         if ours is not None:
             await session.execute(
                 update(TenderAward)
@@ -703,24 +752,138 @@ async def ingest_awards(
                     our_price=ours.our_price,
                 )
             )
-        if own_inn and item.winner_inn == own_inn:
-            continue
-        await session.execute(
-            insert(Opportunity)
-            .values(
-                tenant_id=tenant_id,
-                kind="tender_winner",
-                title=f"G'olib: {item.winner_name}"[:300],
-                company_name=item.winner_name,
-                inn=item.winner_inn,
-                region=item.region,
-                source_ref=f"{source_code}:{item.winner_inn or item.winner_name}",
-                payload={"last_award": item.title[:300], "amount": str(item.amount or "")},
-            )
-            .on_conflict_do_nothing()
-        )
+        if relevant:
+            await _winner_opportunity(session, tenant_id, source_code, item)
     await session.flush()
     return added
+
+
+async def _active_rules(session: AsyncSession, tenant_id: UUID) -> list[TenderFilter]:
+    return list(
+        (
+            await session.scalars(
+                select(TenderFilter).where(
+                    TenderFilter.tenant_id == tenant_id,
+                    TenderFilter.active.is_(True),
+                    TenderFilter.deleted_at.is_(None),
+                )
+            )
+        ).all()
+    )
+
+
+def award_matches(item: AwardItem | TenderAward, rules: list[TenderFilter]) -> bool:
+    """G'olib lot tenant filtrlaridan biriga mosmi (lotlar bilan bir xil qoida)."""
+    return any(match_filter(item, rule)[0] for rule in rules)
+
+
+def _opportunity_ref(source_code: str, item: AwardItem | TenderAward) -> str:
+    return f"{source_code}:{item.winner_inn or item.winner_name}"
+
+
+async def _winner_opportunity(
+    session: AsyncSession, tenant_id: UUID, source_code: str, item: AwardItem | TenderAward
+) -> None:
+    """G'olib pudratchi → "imkoniyat" (o'zimiz bo'lsak — yo'q)."""
+    own_inn = str(await settings.get_value(session, tenant_id, "own_inn") or "")
+    if own_inn and item.winner_inn == own_inn:
+        return
+    await session.execute(
+        insert(Opportunity)
+        .values(
+            tenant_id=tenant_id,
+            kind="tender_winner",
+            title=f"G'olib: {item.winner_name}"[:300],
+            company_name=item.winner_name,
+            inn=item.winner_inn,
+            region=item.region,
+            source_ref=_opportunity_ref(source_code, item),
+            payload={"last_award": item.title[:300], "amount": str(item.amount or "")},
+        )
+        .on_conflict_do_nothing()
+    )
+
+
+REMATCH_BATCH = 2000
+
+
+async def rematch_awards(session: AsyncSession, tenant_id: UUID, *, reset: bool = False) -> int:
+    """Hali tekshirilmagan (`matched IS NULL`) g'oliblarni filtrlarga qayta solishtiradi.
+
+    Filtr o'zgarganda `reset=True`: hammasi qayta tekshiriladi. Bir chaqiruvda ko'pi bilan
+    `REMATCH_BATCH` ta, qolgani keyingi yig'ish aylanishida. Mos kelmay qolgan g'olibning
+    tegilmagan (`new`, mijoz/bitimsiz) imkoniyati o'chiriladi (soft delete), yangi moslari qo'shiladi.
+    """
+    if reset:
+        await session.execute(
+            update(TenderAward).where(TenderAward.tenant_id == tenant_id).values(matched=None)
+        )
+    awards = (
+        await session.scalars(
+            select(TenderAward)
+            .where(TenderAward.tenant_id == tenant_id, TenderAward.matched.is_(None))
+            .limit(REMATCH_BATCH)
+        )
+    ).all()
+    if not awards:
+        return 0
+    rules = await _active_rules(session, tenant_id)
+    linked = set(
+        (
+            await session.execute(
+                select(Tender.source_code, Tender.external_id).where(
+                    Tender.tenant_id == tenant_id,
+                    Tender.external_id.in_({a.tender_external_id for a in awards}),
+                )
+            )
+        ).all()
+    )
+    dropped: set[str] = set()
+    for award in awards:
+        award.matched = (
+            award.source_code,
+            award.tender_external_id,
+        ) in linked or award_matches(award, rules)
+        if award.matched:
+            await _winner_opportunity(session, tenant_id, award.source_code, award)
+        else:
+            dropped.add(_opportunity_ref(award.source_code, award))
+    await session.flush()
+    if dropped:
+        kept = {
+            _opportunity_ref(a.source_code, a)
+            for a in (
+                await session.scalars(
+                    select(TenderAward).where(
+                        TenderAward.tenant_id == tenant_id, TenderAward.matched.is_(True)
+                    )
+                )
+            ).all()
+        }
+        stale = dropped - kept
+        if stale:
+            await session.execute(
+                update(Opportunity)
+                .where(
+                    Opportunity.tenant_id == tenant_id,
+                    Opportunity.kind == "tender_winner",
+                    Opportunity.status == "new",
+                    Opportunity.contact_id.is_(None),
+                    Opportunity.deal_id.is_(None),
+                    Opportunity.deleted_at.is_(None),
+                    Opportunity.source_ref.in_(stale),
+                )
+                .values(deleted_at=datetime.now(UTC))
+            )
+    return len(awards)
+
+
+@outbox.on("tender_filter.created")
+@outbox.on("tender_filter.updated")
+@outbox.on("tender_filter.deleted")
+async def _filters_changed(session: AsyncSession, event: OutboxEvent) -> None:
+    """Filtr o'zgardi — g'oliblar arxivi (raqobatchilar, imkoniyatlar) qayta solishtiriladi."""
+    await rematch_awards(session, event.tenant_id, reset=True)
 
 
 async def competitors(
@@ -738,7 +901,7 @@ async def competitors(
                 func.coalesce(func.sum(TenderAward.amount), 0),
                 func.avg(TenderAward.amount),
             )
-            .where(TenderAward.tenant_id == principal.tenant_id)
+            .where(TenderAward.tenant_id == principal.tenant_id, TenderAward.matched.is_(True))
             .group_by(TenderAward.winner_name, TenderAward.winner_inn)
             .order_by(func.count().desc())
             .limit(limit)
@@ -785,17 +948,24 @@ async def competitors(
         ],
         "our_participations": len(participated),
         "our_wins": own_wins,
+        # Kompaniya INN kiritilmagan bo'lsa o'z g'alabalarimizni ajratib bo'lmaydi (panelda izoh).
+        "own_inn_set": bool(own_inn),
         "avg_price_gap": str((sum(gaps, ZERO) / len(gaps)).quantize(Decimal("0.0001")))
         if gaps
         else None,
     }
 
 
+SOURCE_ALERT_AFTER = 3
+
+
 async def source_failed(session: AsyncSession, source: TenderSource, error: str) -> None:
     source.last_run_at = datetime.now(UTC)
     source.last_error = error[:300]
     source.error_count += 1
-    if source.error_count in {3, 10, 50}:
+    # Bir ketma-ket xatolar seriyasiga bitta ogohlantirish (spam yo'q); muvaffaqiyatli
+    # yig'ishdan keyin hisob 0 dan boshlanadi va keyingi seriyada yana bir marta xabar keladi.
+    if source.error_count == SOURCE_ALERT_AFTER:
         owners = await notifications.members_with_permission(
             session, source.tenant_id, "radar.manage"
         )

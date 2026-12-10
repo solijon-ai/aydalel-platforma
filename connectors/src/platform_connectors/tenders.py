@@ -12,11 +12,16 @@ Standart sozlamalar shablonda; portal javob formati tasdiqlangach yoqiladi (`act
 So'rov turi ham sozlamada: `method` (GET/POST), POST uchun `body` (JSON), sahifalash
 `page_mode` = `page` (`page_param`=1,2,3...) yoki `from_to` (`From`/`To`, 1 dan, `page_size`).
 Vaqt zonasisiz sanalar `timezone` bo'yicha o'qiladi (portallar Toshkent vaqtida beradi).
+
+Matn maydonlaridagi turkcha harflar ("Yöl bordyurı" — buyurtmachi turk klaviaturasida yozgan)
+o'zbek lotin harflariga almashtiriladi (`fix_uz_latin`); o'chirish: `fix_latin: false`.
+Bir sahifa olinmasa, oldingi sahifalardagi lotlar yo'qolmaydi (`PartialCollect`).
 """
 
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Callable
 from datetime import UTC, datetime, tzinfo
 from decimal import Decimal, InvalidOperation
 from typing import Any
@@ -24,8 +29,21 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from platform_connectors import http
 from platform_core.schemas.radar import AwardItem, TenderItem
+from platform_core.textlang import fix_uz_latin
 
 PROVIDER = "tenders"
+DEFAULT_TIMEOUT = 30.0
+
+
+class PartialCollect(http.ConnectorError):
+    """Yig'ish yarmida to'xtadi: shu paytgacha olingan lotlar saqlanadi, xato ham yoziladi."""
+
+    def __init__(
+        self, error: http.ConnectorError, items: list[TenderItem], awards: list[AwardItem]
+    ) -> None:
+        super().__init__(error.provider, error.code, error.status, error.detail)
+        self.items = items
+        self.awards = awards
 
 
 def _dig(data: Any, path: str) -> Any:
@@ -82,8 +100,23 @@ def _date(value: Any, fmt: str | None, zone: tzinfo = UTC) -> datetime | None:
     return parsed if parsed.tzinfo else parsed.replace(tzinfo=zone)
 
 
+def _text_fixer(config: dict[str, Any]) -> Callable[[str], str]:
+    if config.get("fix_latin", True) is False:
+        return lambda value: value
+    return fix_uz_latin
+
+
+def _str(row: Any, path: str | None, fix: Callable[[str], str]) -> str | None:
+    """Ixtiyoriy matn maydoni: bo'sh bo'lsa None."""
+    if not path:
+        return None
+    value = _dig(row, path)
+    return fix(str(value)) if value not in (None, "") else None
+
+
 def parse_items(payload: Any, config: dict[str, Any]) -> list[TenderItem]:
     fields: dict[str, str] = config.get("fields") or {}
+    fix = _text_fixer(config)
     date_format = config.get("date_format")
     zone = _zone(config)
     rows = _dig(payload, config.get("items_path", "")) if config.get("items_path") else payload
@@ -95,25 +128,20 @@ def parse_items(payload: Any, config: dict[str, Any]) -> list[TenderItem]:
             continue
         ikpu = _dig(row, fields["ikpu"]) if fields.get("ikpu") else []
         url_template = config.get("url_template")
+        description = _str(row, fields.get("description"), fix)
         items.append(
             TenderItem(
                 external_id=str(external_id),
-                title=str(title)[:500],
+                title=fix(str(title))[:500],
                 lot_number=str(_dig(row, fields["lot_number"]))
                 if fields.get("lot_number")
                 else None,
-                description=str(_dig(row, fields["description"]) or "")[:5000]
-                if fields.get("description")
-                else None,
-                customer_name=str(_dig(row, fields["customer_name"]) or "") or None
-                if fields.get("customer_name")
-                else None,
+                description=(description or "")[:5000] if fields.get("description") else None,
+                customer_name=_str(row, fields.get("customer_name"), fix),
                 customer_inn=str(_dig(row, fields["customer_inn"]) or "") or None
                 if fields.get("customer_inn")
                 else None,
-                region=str(_dig(row, fields["region"]) or "") or None
-                if fields.get("region")
-                else None,
+                region=_str(row, fields.get("region"), fix),
                 ikpu_codes=[str(c) for c in ikpu]
                 if isinstance(ikpu, list)
                 else ([str(ikpu)] if ikpu else []),
@@ -134,6 +162,7 @@ def parse_items(payload: Any, config: dict[str, Any]) -> list[TenderItem]:
 
 def parse_awards(payload: Any, config: dict[str, Any]) -> list[AwardItem]:
     fields: dict[str, str] = config.get("award_fields") or {}
+    fix = _text_fixer(config)
     rows = (
         _dig(payload, config.get("awards_items_path", ""))
         if config.get("awards_items_path")
@@ -145,11 +174,17 @@ def parse_awards(payload: Any, config: dict[str, Any]) -> list[AwardItem]:
         winner = _dig(row, fields.get("winner_name", "winner"))
         if not tender_id or not winner:
             continue
+        lot_number = (
+            str(_dig(row, fields["lot_number"]) or "") or None if fields.get("lot_number") else None
+        )
+        title = _str(row, fields.get("title", "title"), fix)
         awards.append(
             AwardItem(
                 tender_external_id=str(tender_id),
-                title=str(_dig(row, fields.get("title", "title")) or "")[:500] or str(tender_id),
-                winner_name=str(winner)[:300],
+                # Lot nomi bo'lmasa — lot raqami (u ham bo'lmasa — portal ID)
+                title=(title or lot_number or str(tender_id))[:500],
+                lot_number=lot_number,
+                winner_name=fix(str(winner))[:300],
                 winner_inn=str(_dig(row, fields["winner_inn"]) or "") or None
                 if fields.get("winner_inn")
                 else None,
@@ -162,9 +197,7 @@ def parse_awards(payload: Any, config: dict[str, Any]) -> list[AwardItem]:
                 participants=int(_dig(row, fields["participants"]) or 0) or None
                 if fields.get("participants")
                 else None,
-                region=str(_dig(row, fields["region"]) or "") or None
-                if fields.get("region")
-                else None,
+                region=_str(row, fields.get("region"), fix),
             )
         )
     return awards
@@ -175,6 +208,7 @@ async def _fetch(
     method: str,
     params: dict[str, Any],
     body: dict[str, Any] | None,
+    timeout: float = DEFAULT_TIMEOUT,  # noqa: ASYNC109 - httpx vaqt chegarasi
 ) -> Any:
     response = await http.request(
         PROVIDER,
@@ -183,6 +217,7 @@ async def _fetch(
         params=params or None,
         json=body if method == "POST" else None,
         headers={"Accept": "application/json"},
+        timeout=timeout,
     )
     return http.ensure_ok(PROVIDER, response)
 
@@ -206,17 +241,27 @@ def _page_request(
 async def collect(
     base_url: str, config: dict[str, Any]
 ) -> tuple[list[TenderItem], list[AwardItem]]:
-    """Ro'yxat sahifalarini yumshoq tezlikda oladi. Sozlanmagan manba — xato `not_configured`."""
+    """Ro'yxat sahifalarini yumshoq tezlikda oladi. Sozlanmagan manba — xato `not_configured`.
+
+    Birinchi sahifa olinmasa — `ConnectorError`. Keyingi sahifa yoki g'oliblar ro'yxati
+    olinmasa — `PartialCollect` (olingan lotlar ichida): ular yo'qolmaydi, xato ham yoziladi.
+    """
     list_url = config.get("list_url")
     if not list_url:
         raise http.ConnectorError(PROVIDER, "not_configured")
     delay = max(float(config.get("delay_seconds", 3)), 1.0)
     pages = max(1, min(int(config.get("max_pages", 3)), 20))
+    timeout = max(5.0, min(float(config.get("timeout_seconds", DEFAULT_TIMEOUT)), 120.0))
     method = str(config.get("method", "GET")).upper()
     items: list[TenderItem] = []
     for page in range(1, pages + 1):
         params, body = _page_request(config, page, method)
-        payload = await _fetch(base_url.rstrip("/") + list_url, method, params, body)
+        try:
+            payload = await _fetch(base_url.rstrip("/") + list_url, method, params, body, timeout)
+        except http.ConnectorError as exc:
+            if not items:
+                raise
+            raise PartialCollect(exc, items, []) from exc
         batch = parse_items(payload, config)
         items.extend(batch)
         if not batch:
@@ -225,11 +270,15 @@ async def collect(
     awards: list[AwardItem] = []
     if config.get("awards_url"):
         awards_method = str(config.get("awards_method", "GET")).upper()
-        payload = await _fetch(
-            base_url.rstrip("/") + config["awards_url"],
-            awards_method,
-            dict(config.get("awards_params") or {}),
-            dict(config.get("awards_body") or {}),
-        )
+        try:
+            payload = await _fetch(
+                base_url.rstrip("/") + config["awards_url"],
+                awards_method,
+                dict(config.get("awards_params") or {}),
+                dict(config.get("awards_body") or {}),
+                timeout,
+            )
+        except http.ConnectorError as exc:
+            raise PartialCollect(exc, items, []) from exc
         awards = parse_awards(payload, config)
     return items, awards

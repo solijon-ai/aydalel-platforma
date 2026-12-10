@@ -19,11 +19,19 @@ RETRY_STATUSES = {408, 425, 429, 500, 502, 503, 504}
 class ConnectorError(Exception):
     """Ulagich xatosi. Matnda token, parol yoki URL so'rov parametrlari bo'lmaydi."""
 
-    def __init__(self, provider: str, code: str, status: int | None = None) -> None:
+    def __init__(
+        self, provider: str, code: str, status: int | None = None, detail: str | None = None
+    ) -> None:
         self.provider = provider
         self.code = code
         self.status = status
-        super().__init__(f"{provider}: {code}" + (f" (HTTP {status})" if status else ""))
+        # Tashxis uchun: tarmoq xatosining turi (`ConnectTimeout`, `ConnectError`...) — sirsiz.
+        self.detail = detail
+        super().__init__(
+            f"{provider}: {code}"
+            + (f" (HTTP {status})" if status else "")
+            + (f" [{detail}]" if detail else "")
+        )
 
 
 def set_transport(transport: httpx.AsyncBaseTransport | None) -> None:
@@ -56,6 +64,7 @@ async def request(
     timeout: float = 20.0,  # noqa: ASYNC109 - httpx vaqt chegarasi
 ) -> httpx.Response:
     last_status: int | None = None
+    last_error: str | None = None
     for attempt in range(1, attempts + 1):
         try:
             async with client(timeout) as http:
@@ -70,6 +79,7 @@ async def request(
                 )
         except httpx.TransportError as exc:
             last_status = None
+            last_error = type(exc).__name__
             logger.warning(
                 "ulagich tarmoq xatosi", extra={"provider": provider, "error": type(exc).__name__}
             )
@@ -77,10 +87,11 @@ async def request(
             if response.status_code not in RETRY_STATUSES:
                 return response
             last_status = response.status_code
+            last_error = None
         if attempt < attempts:
             delay = base_delay * (2 ** (attempt - 1)) * (1 + random.random() / 2)  # noqa: S311
             await asyncio.sleep(delay)
-    raise ConnectorError(provider, "unavailable", last_status)
+    raise ConnectorError(provider, "unavailable", last_status, last_error)
 
 
 def ensure_ok(provider: str, response: httpx.Response) -> Any:

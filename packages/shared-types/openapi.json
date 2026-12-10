@@ -31618,7 +31618,7 @@
      "radar"
     ],
     "summary": "tender-awards: ro'yxat",
-    "description": "Filtrlar: source_code, winner_inn, region, we_participated\n\nOraliq (`__gte`/`__lte`): awarded_at",
+    "description": "Filtrlar: source_code, winner_inn, region, we_participated, matched\n\nOraliq (`__gte`/`__lte`): awarded_at",
     "operationId": "list_tender_awards_api_v1_tender_awards_get",
     "security": [
      {
@@ -31729,6 +31729,14 @@
      },
      {
       "name": "we_participated",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "matched",
       "in": "query",
       "required": false,
       "schema": {
@@ -36900,6 +36908,17 @@
       ],
       "title": "Title"
      },
+     "lot_number": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lot Number"
+     },
      "winner_name": {
       "anyOf": [
        {
@@ -36991,6 +37010,28 @@
        }
       ],
       "title": "Ikpu Codes"
+     },
+     "source_code": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source Code"
+     },
+     "matched": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Matched"
      }
     },
     "type": "object",
@@ -39745,6 +39786,11 @@
        }
       ],
       "title": "Avg Price Gap"
+     },
+     "own_inn_set": {
+      "type": "boolean",
+      "title": "Own Inn Set",
+      "default": false
      }
     },
     "type": "object",

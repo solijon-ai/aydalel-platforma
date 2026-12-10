@@ -590,7 +590,8 @@ seed:
         awards_body: { From: 1, To: 100, System_Id: 0 }
         award_fields:
           tender_external_id: trade_id
-          title: display_no
+          title: category_name
+          lot_number: display_no
           winner_name: provider_name
           winner_inn: provider_inn
           amount: deal_cost

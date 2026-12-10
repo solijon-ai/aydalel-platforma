@@ -31,3 +31,43 @@ def detect_language(text: str) -> str | None:
     if _EN_WORDS.search(sample):
         return "en"
     return None
+
+
+# Turk/ozarbayjon klaviaturasida yozilgan o'zbekcha lotin matn ("Yöl bordyurı"): buyurtmachilar
+# portalga shunday kiritadi. O'zbek lotin alifbosida bu harflar yo'q — mos o'zbek harflariga.
+_TURKIC_TO_UZ = {
+    "ö": "o'",
+    "Ö": "O'",
+    "ğ": "g'",
+    "Ğ": "G'",
+    "ı": "i",
+    "İ": "I",
+    "ü": "u",
+    "Ü": "U",
+    "ş": "sh",
+    "Ş": "Sh",
+    "ç": "ch",
+    "Ç": "Ch",
+    "ə": "a",
+    "Ə": "A",
+}
+_TURKIC = re.compile("[" + "".join(_TURKIC_TO_UZ) + "]")
+
+
+def fix_uz_latin(text: str) -> str:
+    """O'zbekcha lotin matndagi turkcha harflarni o'zbek lotin harflariga almashtiradi.
+
+    "Yöl bordyurı" → "Yo'l bordyuri". Kirill va boshqa yozuvga tegmaydi. Butun so'z katta
+    harfda bo'lsa ikki harfli almashtirish ham katta: "ŞAHAR" → "SHAHAR".
+    """
+    if not _TURKIC.search(text):
+        return text
+
+    def replace(match: re.Match[str]) -> str:
+        char = match.group(0)
+        out = _TURKIC_TO_UZ[char]
+        if len(out) > 1 and out[1].isalpha() and text[match.end() : match.end() + 1].isupper():
+            out = out.upper()
+        return out
+
+    return _TURKIC.sub(replace, text)

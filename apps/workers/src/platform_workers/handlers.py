@@ -430,12 +430,19 @@ async def collect_tenders(session: AsyncSession, tenant_id: UUID) -> int:
             )
         )
     ).all()
+    # Filtr o'zgargach hali solishtirilmagan g'oliblar (raqobatchilar, imkoniyatlar)
+    await radar.rematch_awards(session, tenant_id)
     total = 0
     for source in sources:
         if not radar.due(source):
             continue
         try:
             items, awards = await tender_connector.collect(source.base_url, source.settings or {})
+        except tender_connector.PartialCollect as exc:
+            # Olingan sahifalar yo'qolmaydi, lekin manba xato bilan belgilanadi
+            total += await radar.ingest(session, tenant_id, source.code, exc.items)
+            await radar.source_failed(session, source, str(exc))
+            continue
         except ConnectorError as exc:
             await radar.source_failed(session, source, str(exc))
             continue
@@ -639,11 +646,13 @@ async def ai_score_call(session: AsyncSession, event: OutboxEvent) -> None:
 @outbox.on("tender.matched")
 async def ai_score_tender(session: AsyncSession, event: OutboxEvent) -> None:
     from platform_core.models.radar import Tender
-    from platform_core.services import ai
+    from platform_core.services import ai, radar
 
     tender = await session.get(Tender, UUID(event.payload["id"]))
     if tender is None:
         return
+    if (tender.summary or {}).get("announced") is not None:
+        return  # hodisa qayta kelgan: baho va xabar allaqachon bo'lgan
     system, user = ai.tender_prompt(tender)
     result = await _complete(
         session,
@@ -664,6 +673,8 @@ async def ai_score_tender(session: AsyncSession, event: OutboxEvent) -> None:
             object_id=tender.id,
         )
         await ai.apply_tender_score(session, tender, result)
+    # Yakuniy baho (AI yoki qoida bo'yicha) ma'lum — chegaradan past bo'lmasa xabar
+    await radar.announce(session, tender)
 
 
 async def weekly_summary(session: AsyncSession, tenant_id: UUID, *, force: bool = False) -> int:

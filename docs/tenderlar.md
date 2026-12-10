@@ -49,4 +49,17 @@ Vaqtinchalik (CLAUDE.md 7.14): UzTender Pro sinovi — xarid.uzex.uz lotlarini q
 `page_size`, `max_pages`, `delay_seconds`, `items_path`, `fields` (external_id, title, lot_number,
 customer_name, customer_inn, region, amount, currency, published_at, deadline_at, ikpu, quantity),
 `date_format`, `timezone` (standart UTC; portallar uchun `Asia/Tashkent`), `url_template`,
-`awards_url`, `awards_method`, `awards_params`, `awards_body`, `awards_items_path`, `award_fields`.
+`awards_url`, `awards_method`, `awards_params`, `awards_body`, `awards_items_path`, `award_fields`
+(tender_external_id, title, lot_number, winner_name, winner_inn, amount, awarded_at, participants,
+region), `timeout_seconds` (standart 30), `fix_latin` (standart `true`: "Yöl bordyurı" kabi turkcha
+harflar o'zbek lotinga — "Yo'l bordyuri").
+
+## Xatolar va saralash
+
+- Yig'uvchi xatosi `last_error` da tarmoq xatosi turi bilan (`tenders: unavailable [ConnectTimeout]`).
+  Keyingi sahifa olinmasa, oldingi sahifalardagi lotlar saqlanadi. Ketma-ket xatolar seriyasiga
+  egaga bitta ogohlantirish (3-xatoda); muvaffaqiyatli yig'ishdan keyin hisob qaytadan boshlanadi.
+- Yangi lot haqida xabar yakuniy baho (AI, bo'lmasa qoida) `tender_min_score` (standart 6) dan
+  past bo'lmasa keladi. Direktor ekrani: `GET /tenders?status=new&deadline_at__gte=…&score__gte=<min>`.
+- G'oliblar arxivida `matched` — lot tender filtrlariga mosmi. Raqobatchilar tahlili va
+  "Potentsial mijozlar" faqat moslaridan. Filtr o'zgarsa arxiv qayta solishtiriladi.

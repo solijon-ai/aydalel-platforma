@@ -104,7 +104,18 @@ def _lot(external_id: str, title: str, **extra: Any) -> TenderItem:
     )
 
 
-async def test_tender_filter_score_estimate_and_notification(client: httpx.AsyncClient) -> None:
+async def _set_settings(tenant_id: UUID, **values: Any) -> None:
+    from platform_core.models import Tenant
+
+    async with db_context(tenant_id=tenant_id) as session:
+        tenant = await session.get(Tenant, tenant_id)
+        assert tenant is not None
+        tenant.settings = {**(tenant.settings or {}), **values}
+
+
+async def test_tender_filter_score_estimate_and_notification(
+    client: httpx.AsyncClient, worker_engine: AsyncEngine
+) -> None:
     company = await make_company()
     owner, _ = await login_owner(client, company)
     await _catalog(client, owner)
@@ -137,11 +148,53 @@ async def test_tender_filter_score_estimate_and_notification(client: httpx.Async
     assert tender["estimate"]["our_total"] == "30000.00"
     assert tender["estimate"]["profit_estimate"] == "12000.00"
     assert tender["estimate"]["stock_enough"] is True
+    # Xabar yakuniy baho (AI, bo'lmasa qoida) ma'lum bo'lgach — outbox orqali, bir marta
+    assert tender["score"] >= 6
+    await outbox.relay_all(worker_engine)
+    await outbox.relay_all(worker_engine)
     async with db_context(tenant_id=company.tenant_id) as session:
         notes = (
             await session.scalars(select(Notification).where(Notification.kind == "tender.new"))
         ).all()
-    assert notes and notes[0].membership_id == company.owner_membership_id
+    assert [n.membership_id for n in notes] == [company.owner_membership_id]
+
+
+async def test_low_score_tender_listed_but_not_announced(
+    client: httpx.AsyncClient, worker_engine: AsyncEngine
+) -> None:
+    """Past baholi lot ro'yxatda bor, lekin xabar va "qaror kutayotgan" sonida yo'q."""
+    company = await make_company()
+    owner, _ = await login_owner(client, company)
+    settings = (await client.get(f"{API}/tenant/settings", headers=owner)).json()
+    assert settings["tender_min_score"] == 6
+    async with db_context(tenant_id=company.tenant_id) as session:
+        # Katalog yo'q, bitta kalit so'z: qoida bahosi past
+        await radar.ingest(session, company.tenant_id, "etender_uzex", [_lot("W-1", "Bordyur")])
+    await outbox.relay_all(worker_engine)
+    async with db_context(tenant_id=company.tenant_id) as session:
+        tender = (await session.scalars(select(Tender))).one()
+        notes = (
+            await session.scalars(select(Notification).where(Notification.kind == "tender.new"))
+        ).all()
+    assert tender.score < 6 and notes == []
+    assert tender.summary["announced"] is False
+    listed = await client.get(f"{API}/tenders?status=new", headers=owner)
+    assert [t["external_id"] for t in listed.json()["items"]] == ["W-1"]
+    decision = await client.get(f"{API}/tenders?status=new&score__gte=6", headers=owner)
+    assert decision.json()["items"] == []
+    # Chegara tenant sozlamasi: pasaytirilsa keyingi lotlar xabar bilan keladi
+    changed = await client.patch(
+        f"{API}/tenant/settings", headers=owner, json={"tender_min_score": 1}
+    )
+    assert changed.status_code == 200, changed.text
+    async with db_context(tenant_id=company.tenant_id) as session:
+        await radar.ingest(session, company.tenant_id, "etender_uzex", [_lot("W-2", "Bordyur")])
+    await outbox.relay_all(worker_engine)
+    async with db_context(tenant_id=company.tenant_id) as session:
+        notes = (
+            await session.scalars(select(Notification).where(Notification.kind == "tender.new"))
+        ).all()
+    assert len(notes) == 1 and "Bordyur" in notes[0].params["title"]
 
 
 async def test_tender_to_contract_chain(client: httpx.AsyncClient) -> None:
@@ -202,11 +255,13 @@ async def test_staff_bot_tender_buttons(
 ) -> None:
     company = await make_company()
     await add_staff(company, ["owner"], telegram_id=810001, name="Direktor")
+    await _set_settings(company.tenant_id, tender_min_score=1)
     async with db_context(tenant_id=company.tenant_id) as session:
         await radar.ingest(
             session, company.tenant_id, "xt_xarid", [_lot("X-1", "Granit plitka trotuar uchun")]
         )
-    await outbox.relay_all(worker_engine)
+    await outbox.relay_all(worker_engine)  # baho → xabar
+    await outbox.relay_all(worker_engine)  # xabar → Telegram kartochkasi
     cards = [json.loads(r.content) for r in fake_http.sent("/sendMessage")]
     card = next(c for c in cards if c["chat_id"] == 810001)
     buttons = card["reply_markup"]["inline_keyboard"][0]
@@ -266,6 +321,15 @@ async def test_awards_become_opportunities_and_competitor_analysis(
                     winner_inn="300000003",
                     amount=Decimal("50"),
                 ),
+                # Filtrlarga aloqasi yo'q lot: arxivda bor, raqobatchi/imkoniyat emas
+                AwardItem(
+                    tender_external_id="A4",
+                    title="Nasos uskunalarini yetkazib berish",
+                    lot_number="26120000000004",
+                    winner_name="Nasos Servis MChJ",
+                    winner_inn="400",
+                    amount=Decimal("900"),
+                ),
             ],
         )
         again = await radar.ingest_awards(
@@ -282,12 +346,54 @@ async def test_awards_become_opportunities_and_competitor_analysis(
             ],
         )
         opportunities = (await session.scalars(select(Opportunity))).all()
-    assert (added, again) == (3, 0)
+    assert (added, again) == (4, 0)
     assert len(opportunities) == 1 and opportunities[0].inn == "100"
     analysis = (await client.get(f"{API}/analytics/competitors", headers=owner)).json()
     top = analysis["competitors"][0]
     assert top["name"] == "Tosh Qurilish MChJ" and top["wins"] == 2 and top["total"] == "400.00"
-    assert analysis["our_wins"] == 1
+    assert "Nasos Servis MChJ" not in {c["name"] for c in analysis["competitors"]}
+    assert analysis["our_wins"] == 1 and analysis["own_inn_set"] is True
+    archive = await _items(client, "tender-awards?matched=true", owner)
+    assert "A4" not in {a["tender_external_id"] for a in archive}
+    unrelated = await _items(client, "tender-awards?matched=false", owner)
+    assert [(a["title"], a["lot_number"]) for a in unrelated] == [
+        ("Nasos uskunalarini yetkazib berish", "26120000000004")
+    ]
+
+
+async def test_filter_change_rematches_awards_and_opportunities(
+    client: httpx.AsyncClient, worker_engine: AsyncEngine
+) -> None:
+    """Filtr o'zgarsa g'oliblar qayta solishtiriladi: imkoniyatlar ham shunga moslashadi."""
+    company = await make_company()
+    owner, _ = await login_owner(client, company)
+    async with db_context(tenant_id=company.tenant_id) as session:
+        await radar.ingest_awards(
+            session,
+            company.tenant_id,
+            "etender_uzex",
+            [
+                AwardItem(tender_external_id="P1", title="Nasos stansiyasi", winner_name="Suv"),
+                AwardItem(tender_external_id="P2", title="Granit bordyur", winner_name="Tosh"),
+            ],
+        )
+    names = {o["company_name"] for o in await _items(client, "opportunities", owner)}
+    assert names == {"Tosh"}
+    filters = await _items(client, "tender-filters", owner)
+    # Granit filtri o'chiriladi, nasos filtri qo'shiladi
+    off = await client.patch(
+        f"{API}/tender-filters/{filters[0]['id']}", headers=owner, json={"active": False}
+    )
+    assert off.status_code == 200, off.text
+    created = await client.post(
+        f"{API}/tender-filters", headers=owner, json={"name": "Nasos", "keywords": ["nasos"]}
+    )
+    assert created.status_code == 201, created.text
+    await outbox.relay_all(worker_engine)
+    names = {o["company_name"] for o in await _items(client, "opportunities", owner)}
+    assert names == {"Suv"}
+    matched = await _items(client, "tender-awards?matched=true", owner)
+    assert [a["winner_name"] for a in matched] == ["Suv"]
 
 
 async def test_tender_collector_uses_source_mapping(fake_http: FakeHttp) -> None:
@@ -321,7 +427,8 @@ async def test_tender_collector_uses_source_mapping(fake_http: FakeHttp) -> None
                 "items": [
                     {
                         "id": 77,
-                        "name": "Granit bordyur",
+                        # Buyurtmachi turk klaviaturasida yozgan: "Yo'l granit bordyuri"
+                        "name": "Yöl granit bordyurı",
                         "price": "1000",
                         "region": {"name": "Navoiy"},
                         "deadline": (datetime.now(UTC) + timedelta(days=5)).isoformat(),
@@ -337,6 +444,71 @@ async def test_tender_collector_uses_source_mapping(fake_http: FakeHttp) -> None
     async with db_context(tenant_id=company.tenant_id) as session:
         tender = (await session.scalars(select(Tender))).one()
     assert tender.url == "https://tender.mc.uz/lot/77" and tender.region == "Navoiy"
+    assert tender.title == "Yo'l granit bordyuri"
+
+
+def test_fix_uz_latin() -> None:
+    from platform_core.textlang import fix_uz_latin
+
+    assert fix_uz_latin("Yöl bordyurı") == "Yo'l bordyuri"
+    assert fix_uz_latin("Ğallaorol Şahar üy") == "G'allaorol Shahar uy"
+    assert fix_uz_latin("ŞAHAR ÇIROQLARI") == "SHAHAR CHIROQLARI"
+    # O'zbek lotin va kirill matnga tegilmaydi
+    assert fix_uz_latin("Yo‘l bordyuri") == "Yo‘l bordyuri"
+    assert fix_uz_latin("Тошкент вилояти") == "Тошкент вилояти"
+
+
+async def test_failing_source_alerts_once_per_streak_and_keeps_partial_pages(
+    fake_http: FakeHttp,
+) -> None:
+    """Ishlamay qolgan yig'uvchi: egaga bitta ogohlantirish (har xatoda emas); olingan sahifalar
+    saqlanadi; xato matnida tarmoq xatosi turi (tashxis uchun)."""
+    from platform_core.models.radar import TenderSource
+
+    company = await make_company()
+    async with db_context(tenant_id=company.tenant_id) as session:
+        sources = {s.code: s for s in (await session.scalars(select(TenderSource))).all()}
+        sources["etender_uzex"].active = False
+        mc = sources["tender_mc"]
+        mc.settings = {**mc.settings, "delay_seconds": 1, "max_pages": 2}
+
+    def lots(request: httpx.Request) -> httpx.Response:
+        if request.url.params.get("page") == "2":
+            raise httpx.ConnectTimeout("timeout", request=request)
+        row = {
+            "id": 501,
+            "name": "Granit bordyur",
+            "unique_name": "26-501",
+            "start_price": "1000",
+            "placement_term": (datetime.now(UTC) + timedelta(days=9)).strftime("%Y-%m-%d %H:%M:%S"),
+        }
+        return httpx.Response(200, json={"result": {"data": [row]}})
+
+    fake_http.on("apisitender.mc.uz/api/tenders", lots)
+    async with db_context(tenant_id=company.tenant_id) as session:
+        assert await handlers.collect_tenders(session, company.tenant_id) == 1
+        source = (
+            await session.scalars(select(TenderSource).where(TenderSource.code == "tender_mc"))
+        ).one()
+        assert source.error_count == 1 and "[ConnectTimeout]" in (source.last_error or "")
+        assert source.last_success_at is None
+        for _ in range(6):
+            await radar.source_failed(session, source, "tenders: unavailable")
+        alerts = (
+            await session.scalars(
+                select(Notification).where(Notification.kind == "radar.source_failed")
+            )
+        ).all()
+        assert len(alerts) == 1  # 7 ta xato — bitta ogohlantirish
+        await radar.source_succeeded(session, source)
+        for _ in range(3):
+            await radar.source_failed(session, source, "tenders: unavailable")
+        alerts = (
+            await session.scalars(
+                select(Notification).where(Notification.kind == "radar.source_failed")
+            )
+        ).all()
+    assert len(alerts) == 2  # yangi xatolar seriyasi — yana bir marta
 
 
 async def test_tender_collector_post_from_to_and_tashkent_time(fake_http: FakeHttp) -> None:
@@ -380,6 +552,7 @@ async def test_tender_collector_post_from_to_and_tashkent_time(fake_http: FakeHt
             {
                 "trade_id": 8001,
                 "display_no": "26-099",
+                "category_name": "Granit bordyur yetkazib berish",
                 "provider_name": "Tosh Qurilish MChJ",
                 "provider_inn": "300000002",
                 "deal_cost": 90000000,
@@ -405,6 +578,12 @@ async def test_tender_collector_post_from_to_and_tashkent_time(fake_http: FakeHt
     # 18:00 Toshkent = 13:00 UTC
     assert tender.deadline_at == datetime(2026, 12, 20, 13, 0, tzinfo=UTC)
     assert award.winner_name == "Tosh Qurilish MChJ"
+    # Nomi — lot nomi, raqami alohida
+    assert (award.title, award.lot_number, award.matched) == (
+        "Granit bordyur yetkazib berish",
+        "26-099",
+        True,
+    )
 
 
 async def test_reapply_template_fills_unconfigured_sources_only() -> None:

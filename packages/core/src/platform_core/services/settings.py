@@ -62,6 +62,9 @@ DEFAULTS: dict[str, Any] = {
     "site": {},
     # Tenderlar va ko'rgazmalar (7.14)
     "tender_reminder_days": [3, 1],
+    # Yangi lot haqida xabar (va direktor ekranidagi "qaror kutayotgan" soni) shu bahodan
+    # (1–10) boshlab. Pastroq baholi lotlar ham to'liq ro'yxatda qoladi.
+    "tender_min_score": 6,
     "tender_checklist": [
         "Texnik topshiriqni o'qish",
         "Smeta va narx",

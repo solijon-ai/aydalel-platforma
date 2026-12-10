@@ -85,6 +85,7 @@ class TenderAward(BusinessMixin, Base):
     source_code: Mapped[str]
     tender_external_id: Mapped[str]
     title: Mapped[str]
+    lot_number: Mapped[str | None]
     winner_name: Mapped[str]
     winner_inn: Mapped[str | None]
     amount: Mapped[Decimal | None]
@@ -95,6 +96,9 @@ class TenderAward(BusinessMixin, Base):
     ikpu_codes: Mapped[list[str]] = mapped_column(default=list)
     we_participated: Mapped[bool] = mapped_column(default=False)
     our_price: Mapped[Decimal | None]
+    # Lot tenant tender filtrlariga mosmi (raqobatchilar va imkoniyatlar faqat moslaridan).
+    # NULL — hali tekshirilmagan (filtr o'zgargach qayta hisoblanadi).
+    matched: Mapped[bool | None]
 
 
 class Opportunity(BusinessMixin, Base):
