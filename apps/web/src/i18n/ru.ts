@@ -385,6 +385,99 @@ export const ru: Messages = {
   "settings.coreModules": "Всегда включены",
   "settings.defaultLanguage": "Основной язык",
   "settings.dependsOn": "Зависит от",
+  "settings.section.sales": "Продажи и цены",
+  "settings.section.speed": "Рабочее время и скорость ответа",
+  "settings.section.team": "Сотрудники: заявки, KPI, бонусы",
+  "settings.section.reports": "Отчёты",
+  "settings.section.retention": "Удержание клиентов",
+  "settings.section.credit": "Долги",
+  "settings.section.partners": "Партнёры и баллы",
+  "settings.section.catalog": "Категории каталога",
+  "settings.section.ai": "AI-помощник (бот для клиентов)",
+  "settings.section.tenders": "Тендеры и выставки",
+  "settings.section.export": "Экспорт",
+  "settings.section.calculators": "Калькуляторы",
+  "settings.section.other": "Прочее",
+  "settings.sectionDesc.sales":
+    "Контроль скидок и цен, напоминания клиентам. При превышении порога нужно одобрение руководителя.",
+  "settings.sectionDesc.speed":
+    "Рабочее время и за сколько нужно ответить на новую заявку. При задержке приходит уведомление.",
+  "settings.sectionDesc.team":
+    "Кому распределяются новые заявки, когда предупреждать об отставании от плана и как считается бонус.",
+  "settings.sectionDesc.reports": "Время отчётов в Telegram (по часовому поясу компании).",
+  "settings.sectionDesc.retention":
+    "Если клиент долго не покупает, система отмечает его «под риском» и ставит задачу менеджеру.",
+  "settings.sectionDesc.credit": "Стандартный срок отгрузки в долг и что происходит при просрочке.",
+  "settings.sectionDesc.partners": "Правила баллов и кэшбэка для мастеров и дизайнеров.",
+  "settings.sectionDesc.catalog": "Названия разделов каталога и сайта — отдельно на каждом языке.",
+  "settings.sectionDesc.ai":
+    "Бот говорит о доставке, скидках и долгах только то, что написано здесь. Если пусто — передаёт менеджеру.",
+  "settings.sectionDesc.tenders":
+    "Напоминания о тендерах и выставках и список документов при нажатии «Участвуем».",
+  "settings.sectionDesc.export":
+    "Экспортный калькулятор: упаковка, фрахт, страховка, сертификаты и срок поступления валюты.",
+  "settings.sectionDesc.calculators": "Технические значения для расчёта веса, машин и мебели.",
+  "settings.sectionDesc.other": "Дополнительные настройки вне разделов.",
+  "settings.sections": "Разделы настроек",
+  "settings.changed": "Изменено",
+  "settings.enabled": "Включено",
+  "settings.empty": "Настроек нет.",
+  "settings.unsaved": "Несохранённых изменений: {n}",
+  "settings.siteMoved": "Логотип и телефоны, адрес на сайте — не здесь:",
+  "settings.key.monthly_report_hour": "Время месячного отчёта",
+  "settings.key.furniture": "Калькулятор мебели",
+  "settings.choice.attribution.last_non_direct": "Последний рекламный источник (рекомендуется)",
+  "settings.choice.attribution.last_touch": "Последнее касание",
+  "settings.choice.attribution.first_touch": "Первое касание",
+  "settings.choice.points_unit.quantity": "По количеству (м², шт.)",
+  "settings.choice.points_unit.amount": "По сумме",
+  "settings.nested.bonus_scheme.base": "База для процента",
+  "settings.choice.weekly_report_weekday.1": "Понедельник",
+  "settings.choice.weekly_report_weekday.2": "Вторник",
+  "settings.choice.weekly_report_weekday.3": "Среда",
+  "settings.choice.weekly_report_weekday.4": "Четверг",
+  "settings.choice.weekly_report_weekday.5": "Пятница",
+  "settings.choice.weekly_report_weekday.6": "Суббота",
+  "settings.choice.weekly_report_weekday.7": "Воскресенье",
+  "settings.hint.phone_country_code":
+    "Добавляется, если номер клиента введён без кода. Узбекистан — 998.",
+  "settings.hint.attribution":
+    "К какому источнику относить сделку, если клиент пришёл из нескольких реклам.",
+  "settings.hint.rethink_reminder_days":
+    "Через сколько дней напомнить менеджеру, если клиент сказал «подумаю».",
+  "settings.hint.repeat_purchase_days":
+    "Если клиент столько дней не покупает — задача менеджеру связаться снова.",
+  "settings.hint.max_discount_pct":
+    "До этого процента менеджер даёт скидку сам; больше — с одобрения руководителя.",
+  "settings.hint.price_change_threshold_pct":
+    "Если цена изменилась больше чем на этот процент — запрашивается подтверждение.",
+  "settings.hint.work_hours": "Скорость ответа считается только в рабочее время.",
+  "settings.hint.sla_minutes": "Норма ответа на сообщение клиента (в рабочее время).",
+  "settings.hint.speed_to_lead_warn_minutes":
+    "Нет ответа на новую заявку столько минут — уведомление менеджеру.",
+  "settings.hint.speed_to_lead_escalate_minutes":
+    "Если ответа нет и через столько минут — сообщение руководителю.",
+  "settings.hint.daily_report_hour": "Ежедневные итоги приходят владельцу в Telegram в это время.",
+  "settings.hint.weekly_report_weekday":
+    "Еженедельный AI-обзор (итоги, 3 проблемы, 3 совета) приходит в этот день.",
+  "settings.hint.monthly_report_hour": "Месячный PDF-отчёт приходит 1-го числа в это время.",
+  "settings.hint.risk_interval_multiplier":
+    "Если обычный интервал покупок клиента превышен во столько раз — «под риском». Например, 1,5.",
+  "settings.hint.churn_interval_multiplier":
+    "Если превышен во столько раз — клиент считается «ушедшим».",
+  "settings.hint.default_credit_term_days":
+    "Срок оплаты за отгрузку в долг (если у клиента не задан свой).",
+  "settings.hint.block_on_overdue":
+    "Клиенту с просроченным долгом новая отгрузка без одобрения не выдаётся.",
+  "settings.hint.points_unit": "За что начисляются баллы партнёру.",
+  "settings.hint.points_per_unit": "Баллов за каждую единицу (м², шт. или сумму).",
+  "settings.hint.partner_levels": "Уровни: когда баллы достигают порога, растёт процент кэшбэка.",
+  "settings.hint.bonus_scheme": "Первые месяцы только оклад, затем процент с продаж.",
+  "settings.hint.lead_roles":
+    "Новая заявка уходит наименее загруженному сотруднику этих ролей (код роли, напр. manager).",
+  "settings.hint.tender_reminder_days": "За сколько дней до срока тендера напоминать.",
+  "settings.hint.event_reminder_days": "За сколько дней до выставки напоминать.",
+  "settings.hint.furniture": "Расчёт мебели: пропил, отходы, цена кромки, способы оплаты.",
   "settings.generalDescription": "Сроки, проценты и лимиты. Правила задаются здесь, а не в коде.",
   "settings.jsonHint": "В формате JSON",
   "settings.languages": "Языки",

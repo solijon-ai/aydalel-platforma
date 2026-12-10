@@ -400,6 +400,99 @@ export const uz = {
   "settings.coreModules": "Doim yoqilgan",
   "settings.defaultLanguage": "Asosiy til",
   "settings.dependsOn": "Bog'liq",
+  "settings.section.sales": "Savdo va narx",
+  "settings.section.speed": "Ish vaqti va javob tezligi",
+  "settings.section.team": "Xodimlar: so'rovlar, KPI, mukofot",
+  "settings.section.reports": "Hisobotlar",
+  "settings.section.retention": "Mijozni ushlab qolish",
+  "settings.section.credit": "Qarz",
+  "settings.section.partners": "Hamkorlar va ballar",
+  "settings.section.catalog": "Katalog toifalari",
+  "settings.section.ai": "AI yordamchi (mijozlar boti)",
+  "settings.section.tenders": "Tenderlar va ko'rgazmalar",
+  "settings.section.export": "Eksport",
+  "settings.section.calculators": "Kalkulyatorlar",
+  "settings.section.other": "Boshqa",
+  "settings.sectionDesc.sales":
+    "Chegirma va narx nazorati, mijozga eslatmalar. Chegaradan oshsa — rahbar tasdig'i so'raladi.",
+  "settings.sectionDesc.speed":
+    "Ish vaqti va yangi so'rovga qancha vaqtda javob berish kerakligi. Kechiksa — ogohlantirish keladi.",
+  "settings.sectionDesc.team":
+    "Yangi so'rovlar kimga beriladi, reja ogohlantirishi va menejer mukofoti qanday hisoblanadi.",
+  "settings.sectionDesc.reports":
+    "Telegram'ga keladigan hisobotlar vaqti (kompaniya vaqt zonasi bo'yicha).",
+  "settings.sectionDesc.retention":
+    'Mijoz odatdagidan uzoq xarid qilmasa, tizim uni "xavf ostida" deb belgilaydi va menejerga vazifa beradi.',
+  "settings.sectionDesc.credit":
+    "Qarzga yuk berishning standart muddati va muddati o'tganda nima bo'lishi.",
+  "settings.sectionDesc.partners": "Ustalar va dizaynerlar uchun ball va keshbek qoidalari.",
+  "settings.sectionDesc.catalog": "Katalog va saytdagi bo'limlar nomi — har tilda alohida.",
+  "settings.sectionDesc.ai":
+    "Bot yetkazish, chegirma va qarz haqida faqat shu yerda yozilganini aytadi. Bo'sh qoldirilsa — menejerga o'tkazadi.",
+  "settings.sectionDesc.tenders":
+    "Tender va ko'rgazma eslatmalari hamda \"Qatnashamiz\" bosilganda beriladigan hujjatlar ro'yxati.",
+  "settings.sectionDesc.export":
+    "Eksport narx kalkulyatori: qadoqlash, yuk, sug'urta, sertifikatlar va valyuta tushumi muddati.",
+  "settings.sectionDesc.calculators": "Og'irlik, mashina va mebel hisobi uchun texnik qiymatlar.",
+  "settings.sectionDesc.other": "Bo'limga kiritilmagan qo'shimcha sozlamalar.",
+  "settings.sections": "Sozlamalar bo'limlari",
+  "settings.changed": "O'zgartirildi",
+  "settings.enabled": "Yoqilgan",
+  "settings.empty": "Sozlamalar yo'q.",
+  "settings.unsaved": "{n} ta o'zgarish saqlanmagan",
+  "settings.siteMoved": "Logotip va saytdagi telefon, manzil — bu yerda emas:",
+  "settings.key.monthly_report_hour": "Oylik hisobot soati",
+  "settings.key.furniture": "Mebel kalkulyatori",
+  "settings.choice.attribution.last_non_direct": "Oxirgi reklama manbasi (tavsiya etiladi)",
+  "settings.choice.attribution.last_touch": "Oxirgi tashrif",
+  "settings.choice.attribution.first_touch": "Birinchi tashrif",
+  "settings.choice.points_unit.quantity": "Miqdor bo'yicha (m², dona)",
+  "settings.choice.points_unit.amount": "Summa bo'yicha",
+  "settings.nested.bonus_scheme.base": "Foiz nimadan olinadi",
+  "settings.choice.weekly_report_weekday.1": "Dushanba",
+  "settings.choice.weekly_report_weekday.2": "Seshanba",
+  "settings.choice.weekly_report_weekday.3": "Chorshanba",
+  "settings.choice.weekly_report_weekday.4": "Payshanba",
+  "settings.choice.weekly_report_weekday.5": "Juma",
+  "settings.choice.weekly_report_weekday.6": "Shanba",
+  "settings.choice.weekly_report_weekday.7": "Yakshanba",
+  "settings.hint.phone_country_code": "Mijoz raqami kodsiz yozilsa qo'shiladi. O'zbekiston — 998.",
+  "settings.hint.attribution":
+    "Mijoz bir necha reklamadan kelgan bo'lsa, bitim qaysi manbaga yoziladi.",
+  "settings.hint.rethink_reminder_days":
+    "Mijoz \"o'ylab ko'raman\" desa, necha kundan keyin menejerga eslatma.",
+  "settings.hint.repeat_purchase_days":
+    "Mijoz shuncha kun xarid qilmasa, menejerga qayta murojaat vazifasi.",
+  "settings.hint.max_discount_pct":
+    "Menejer shu foizgacha chegirmani o'zi beradi; ko'prog'i — rahbar tasdig'i bilan.",
+  "settings.hint.price_change_threshold_pct":
+    "Narx oldingisidan shuncha foizdan ko'p o'zgarsa, xato emasligini tasdiqlash so'raladi.",
+  "settings.hint.work_hours": "Javob tezligi faqat ish vaqtida hisoblanadi.",
+  "settings.hint.sla_minutes": "Mijoz xabariga javob berish me'yori (ish vaqtida).",
+  "settings.hint.speed_to_lead_warn_minutes":
+    "Yangi so'rovga shuncha daqiqada javob bo'lmasa — menejerga ogohlantirish.",
+  "settings.hint.speed_to_lead_escalate_minutes":
+    "Shuncha daqiqada ham javob bo'lmasa — rahbarga xabar.",
+  "settings.hint.daily_report_hour": "Kunlik natijalar egaga Telegram'da shu soatda keladi.",
+  "settings.hint.weekly_report_weekday":
+    "Haftalik AI xulosa (natija, 3 muammo, 3 tavsiya) shu kuni keladi.",
+  "settings.hint.monthly_report_hour": "Oylik PDF hisobot har oyning 1-kuni shu soatda keladi.",
+  "settings.hint.risk_interval_multiplier":
+    'Mijozning odatdagi xarid oralig\'i shuncha baravar oshsa — "xavf ostida". Masalan, 1,5.',
+  "settings.hint.churn_interval_multiplier": 'Shuncha baravar oshsa — mijoz "ketgan" hisoblanadi.',
+  "settings.hint.default_credit_term_days":
+    "Qarzga berilgan yuk uchun to'lov muddati (mijozga alohida belgilanmagan bo'lsa).",
+  "settings.hint.block_on_overdue": "Qarzi muddati o'tgan mijozga yangi yuk tasdiqsiz berilmaydi.",
+  "settings.hint.points_unit": "Hamkorga ball nimaga qarab beriladi.",
+  "settings.hint.points_per_unit": "Har bir birlik (m², dona yoki summa) uchun ball.",
+  "settings.hint.partner_levels": "Darajalar: ball shu chegaraga yetganda keshbek foizi oshadi.",
+  "settings.hint.bonus_scheme": "Birinchi oylar faqat oklad, keyin sotuvdan foiz.",
+  "settings.hint.lead_roles":
+    "Yangi so'rov shu rollardagi eng kam band xodimga beriladi (rol kodi, masalan manager).",
+  "settings.hint.tender_reminder_days": "Tender muddatidan necha kun oldin eslatiladi.",
+  "settings.hint.event_reminder_days": "Ko'rgazmadan necha kun oldin eslatiladi.",
+  "settings.hint.furniture":
+    "Mebel list hisobi: arra qalinligi, chiqindi, kromka narxi, to'lov usullari.",
   "settings.generalDescription":
     "Muddatlar, foizlar va chegaralar. Qoidalar kodga emas, shu yerga yoziladi.",
   "settings.jsonHint": "JSON ko'rinishida",

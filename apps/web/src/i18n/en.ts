@@ -384,6 +384,103 @@ export const en: Messages = {
   "settings.coreModules": "Always enabled",
   "settings.defaultLanguage": "Default language",
   "settings.dependsOn": "Depends on",
+  "settings.section.sales": "Sales and prices",
+  "settings.section.speed": "Working hours and response time",
+  "settings.section.team": "Team: leads, KPI, bonuses",
+  "settings.section.reports": "Reports",
+  "settings.section.retention": "Customer retention",
+  "settings.section.credit": "Credit",
+  "settings.section.partners": "Partners and points",
+  "settings.section.catalog": "Catalog categories",
+  "settings.section.ai": "AI assistant (customer bot)",
+  "settings.section.tenders": "Tenders and trade shows",
+  "settings.section.export": "Export",
+  "settings.section.calculators": "Calculators",
+  "settings.section.other": "Other",
+  "settings.sectionDesc.sales":
+    "Discount and price control, customer reminders. Above the limit, a manager's approval is required.",
+  "settings.sectionDesc.speed":
+    "Working hours and how fast a new lead must be answered. Delays trigger alerts.",
+  "settings.sectionDesc.team":
+    "Who gets new leads, when to warn about falling behind plan, and how bonuses are calculated.",
+  "settings.sectionDesc.reports": "When reports arrive in Telegram (company time zone).",
+  "settings.sectionDesc.retention":
+    'If a customer stops buying for too long, they are flagged "at risk" and a task goes to the manager.',
+  "settings.sectionDesc.credit": "Default credit term and what happens when a debt is overdue.",
+  "settings.sectionDesc.partners": "Points and cashback rules for craftsmen and designers.",
+  "settings.sectionDesc.catalog":
+    "Catalog and website section names — separately in each language.",
+  "settings.sectionDesc.ai":
+    "The bot only says what is written here about delivery, discounts and credit. If empty, it hands over to a manager.",
+  "settings.sectionDesc.tenders":
+    'Tender and trade show reminders and the document checklist used when you choose "We\'ll participate".',
+  "settings.sectionDesc.export":
+    "Export price calculator: packaging, freight, insurance, certificates and FX receipt term.",
+  "settings.sectionDesc.calculators":
+    "Technical values for weight, truck and furniture calculations.",
+  "settings.sectionDesc.other": "Additional settings not in a section.",
+  "settings.sections": "Settings sections",
+  "settings.changed": "Changed",
+  "settings.enabled": "Enabled",
+  "settings.empty": "No settings.",
+  "settings.unsaved": "{n} unsaved change(s)",
+  "settings.siteMoved": "The logo and the website's phones and address are edited on:",
+  "settings.key.monthly_report_hour": "Monthly report time",
+  "settings.key.furniture": "Furniture calculator",
+  "settings.choice.attribution.last_non_direct": "Last non-direct source (recommended)",
+  "settings.choice.attribution.last_touch": "Last touch",
+  "settings.choice.attribution.first_touch": "First touch",
+  "settings.choice.points_unit.quantity": "By quantity (m², pcs)",
+  "settings.choice.points_unit.amount": "By amount",
+  "settings.nested.bonus_scheme.base": "Percent is taken from",
+  "settings.choice.weekly_report_weekday.1": "Monday",
+  "settings.choice.weekly_report_weekday.2": "Tuesday",
+  "settings.choice.weekly_report_weekday.3": "Wednesday",
+  "settings.choice.weekly_report_weekday.4": "Thursday",
+  "settings.choice.weekly_report_weekday.5": "Friday",
+  "settings.choice.weekly_report_weekday.6": "Saturday",
+  "settings.choice.weekly_report_weekday.7": "Sunday",
+  "settings.hint.phone_country_code":
+    "Added when a customer's number is entered without a code. Uzbekistan — 998.",
+  "settings.hint.attribution":
+    "Which source gets the deal when the customer came through several ads.",
+  "settings.hint.rethink_reminder_days":
+    'Days until the manager is reminded after a customer says "I\'ll think about it".',
+  "settings.hint.repeat_purchase_days":
+    "If a customer hasn't bought for this many days, the manager gets a follow-up task.",
+  "settings.hint.max_discount_pct":
+    "Managers can give discounts up to this percent; more needs approval.",
+  "settings.hint.price_change_threshold_pct":
+    "A price change bigger than this percent must be confirmed (typo protection).",
+  "settings.hint.work_hours": "Response time is counted only during working hours.",
+  "settings.hint.sla_minutes": "Target time to answer a customer message (working hours).",
+  "settings.hint.speed_to_lead_warn_minutes":
+    "No reply to a new lead within this many minutes — the manager is alerted.",
+  "settings.hint.speed_to_lead_escalate_minutes":
+    "Still no reply after this many minutes — the head is notified.",
+  "settings.hint.daily_report_hour": "The owner gets the daily summary in Telegram at this time.",
+  "settings.hint.weekly_report_weekday":
+    "The weekly AI summary (results, 3 problems, 3 tips) arrives on this day.",
+  "settings.hint.monthly_report_hour": "The monthly PDF report arrives on the 1st at this time.",
+  "settings.hint.risk_interval_multiplier":
+    'If the usual purchase interval is exceeded this many times — "at risk". E.g. 1.5.',
+  "settings.hint.churn_interval_multiplier":
+    'Exceeded this many times — the customer counts as "churned".',
+  "settings.hint.default_credit_term_days":
+    "Payment term for goods given on credit (unless set per customer).",
+  "settings.hint.block_on_overdue":
+    "Customers with overdue debt can't get new goods without approval.",
+  "settings.hint.points_unit": "What partner points are based on.",
+  "settings.hint.points_per_unit": "Points per unit (m², piece or amount).",
+  "settings.hint.partner_levels":
+    "Levels: reaching the points threshold raises the cashback percent.",
+  "settings.hint.bonus_scheme": "Fixed salary for the first months, then a percent of sales.",
+  "settings.hint.lead_roles":
+    "A new lead goes to the least busy member of these roles (role code, e.g. manager).",
+  "settings.hint.tender_reminder_days": "How many days before the tender deadline to remind.",
+  "settings.hint.event_reminder_days": "How many days before a trade show to remind.",
+  "settings.hint.furniture":
+    "Furniture sheet calculation: kerf, waste, edge price, payment methods.",
   "settings.generalDescription": "Deadlines, percentages and limits. Rules live here, not in code.",
   "settings.jsonHint": "As JSON",
   "settings.languages": "Languages",

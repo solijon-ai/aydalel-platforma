@@ -31,6 +31,9 @@ export function JsonEditor({
   invalid,
   disabled,
   itemTemplate,
+  lockKeys,
+  hideRawToggle,
+  keyLabel,
 }: {
   id: string;
   value: string;
@@ -40,6 +43,12 @@ export function JsonEditor({
   disabled?: boolean;
   /** Ro'yxat bo'sh bo'lganda yangi element shakli (bo'lmasa — birinchi element shakli). */
   itemTemplate?: Json;
+  /** Maydonlar to'plami o'zgarmaydi: "Maydon qo'shish"/o'chirish tugmalari ko'rinmaydi. */
+  lockKeys?: boolean;
+  /** "JSON" (xom ko'rinish) tugmasi yashiriladi — oddiy foydalanuvchi uchun. */
+  hideRawToggle?: boolean;
+  /** Yuqori darajadagi maydon nomi (masalan, toifa kodi o'rniga uning nomi); yo'q — `field.*`. */
+  keyLabel?: (key: string, value: Json) => string | undefined;
 }) {
   const { t } = useI18n();
   const fallback: Json = React.useMemo(() => (emptyKind === "array" ? [] : {}), [emptyKind]);
@@ -51,7 +60,12 @@ export function JsonEditor({
 
   return (
     <div className={cn("rounded-md border", invalid && "border-destructive")}>
-      <div className="flex items-center justify-between gap-2 border-b bg-muted/40 px-2 py-1">
+      <div
+        className={cn(
+          "flex items-center justify-between gap-2 border-b bg-muted/40 px-2 py-1",
+          hideRawToggle && !showRaw && "hidden",
+        )}
+      >
         <span className="text-xs text-muted-foreground">
           {parsed === undefined ? t("json.invalid") : showRaw ? t("json.rawMode") : null}
         </span>
@@ -87,6 +101,8 @@ export function JsonEditor({
             commit={commit}
             disabled={disabled}
             itemTemplate={itemTemplate}
+            lockKeys={lockKeys}
+            keyLabel={keyLabel}
           />
         </div>
       )}
@@ -104,9 +120,22 @@ interface NodeProps {
   itemTemplate?: Json;
   /** Ko'rinadigan yorlig'i yo'q maydon uchun (ro'yxat elementi) — ekran o'quvchiga nom */
   ariaLabel?: string;
+  lockKeys?: boolean;
+  keyLabel?: (key: string, value: Json) => string | undefined;
 }
 
-function Node({ id, value, path, root, commit, disabled, itemTemplate, ariaLabel }: NodeProps) {
+function Node({
+  id,
+  value,
+  path,
+  root,
+  commit,
+  disabled,
+  itemTemplate,
+  ariaLabel,
+  lockKeys,
+  keyLabel,
+}: NodeProps) {
   const { t, tf } = useI18n();
   const set = (next: Json) => commit(setAt(root, path, next));
 
@@ -191,6 +220,7 @@ function Node({ id, value, path, root, commit, disabled, itemTemplate, ariaLabel
                 commit={commit}
                 ariaLabel={simple ? t("json.itemLabel", { n: index + 1 }) : undefined}
                 disabled={disabled}
+                lockKeys={lockKeys}
               />
             </div>
             {!disabled ? (
@@ -225,7 +255,7 @@ function Node({ id, value, path, root, commit, disabled, itemTemplate, ariaLabel
     const entries = Object.entries(value);
     // Ro'yxat elementi ichida maydonlar to'plami andazaga bo'ysunadi: maydon qo'shish/o'chirish
     // tugmalari chalkashtirmasin (kerak bo'lsa — JSON ko'rinishi). Yuqori darajada ular bor.
-    const fixedShape = path.some((segment) => typeof segment === "number");
+    const fixedShape = lockKeys || path.some((segment) => typeof segment === "number");
     return (
       <div className="flex flex-col gap-2">
         {entries.length === 0 ? (
@@ -234,6 +264,7 @@ function Node({ id, value, path, root, commit, disabled, itemTemplate, ariaLabel
         {entries.map(([key, item]) => {
           const nested = typeof item === "object" && item !== null && !isLocalizedText(item);
           const fieldId = `${id ?? "json"}-${[...path, key].join("-")}`;
+          const name = (path.length === 0 ? keyLabel?.(key, item) : undefined) ?? tf(key);
           return (
             <div
               key={key}
@@ -251,12 +282,9 @@ function Node({ id, value, path, root, commit, disabled, itemTemplate, ariaLabel
                 className="flex items-center justify-between gap-2 text-xs font-medium text-muted-foreground"
                 title={key}
               >
-                <span className="truncate">{tf(key)}</span>
+                <span className="truncate">{name}</span>
                 {nested && !disabled && !fixedShape ? (
-                  <RemoveKey
-                    name={tf(key)}
-                    onClick={() => commit(removeAt(root, [...path, key]))}
-                  />
+                  <RemoveKey name={name} onClick={() => commit(removeAt(root, [...path, key]))} />
                 ) : null}
               </label>
               <div className="min-w-0">
@@ -267,10 +295,11 @@ function Node({ id, value, path, root, commit, disabled, itemTemplate, ariaLabel
                   root={root}
                   commit={commit}
                   disabled={disabled}
+                  lockKeys={lockKeys}
                 />
               </div>
               {!nested && !disabled && !fixedShape ? (
-                <RemoveKey name={tf(key)} onClick={() => commit(removeAt(root, [...path, key]))} />
+                <RemoveKey name={name} onClick={() => commit(removeAt(root, [...path, key]))} />
               ) : null}
             </div>
           );
