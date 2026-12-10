@@ -19,6 +19,7 @@ import {
   landingProducts,
 } from "@/lib/landings";
 import { productFallbackImage } from "@/lib/media";
+import { realPhotosFor } from "@/lib/realPhotos";
 import { alternatesByLocale, breadcrumbJsonLd, faqJsonLd, itemListJsonLd, social } from "@/lib/seo";
 import { siteName } from "@/lib/site";
 
@@ -43,13 +44,23 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const found = resolve(lang, slug);
   if (!found?.exact) return {};
   const page = getLandings(found.lang)[found.code];
-  const name = siteName(await getProfile(found.lang));
+  const profile = await getProfile(found.lang);
+  const name = siteName(profile);
   const paths = landingPaths(found.code);
+  // Ulashish rasmi — kategoriyaning birinchi haqiqiy surati (bo'lmasa standart rasm)
+  const cover = realPhotosFor(found.code, profile)[0];
   return {
     title: page.title,
     description: page.description,
     alternates: alternatesByLocale(found.lang, paths),
-    ...social(found.lang, paths[found.lang], `${page.title} — ${name}`, page.description, name),
+    ...social(
+      found.lang,
+      paths[found.lang],
+      `${page.title} — ${name}`,
+      page.description,
+      name,
+      cover ? [cover.src] : undefined,
+    ),
   };
 }
 
@@ -69,6 +80,7 @@ export default async function LandingPage({ params }: Params) {
   const products = landingProducts(code, catalog);
   const wa = whatsappLink(settings.whatsapp, page.h1);
   const path = landingPath(code, lang);
+  const photos = realPhotosFor(code, profile);
 
   const breadcrumbs = breadcrumbJsonLd(lang, [
     { name: dict.common.home, path: "" },
@@ -117,6 +129,40 @@ export default async function LandingPage({ params }: Params) {
           ) : null}
         </div>
       </header>
+
+      {photos.length ? (
+        <section aria-labelledby="landing-photos" className="mt-12">
+          <h2 id="landing-photos" className="mb-6 text-2xl font-semibold tracking-tight">
+            {format(dict.landing.photosTitle, { name: page.nav })}
+          </h2>
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            {photos.map((photo, i) => (
+              <li key={photo.src}>
+                <a
+                  href={photo.src}
+                  target="_blank"
+                  rel="noopener"
+                  title={dict.landing.openPhoto}
+                  className="group block aspect-[4/3] overflow-hidden rounded-xl bg-surface"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element -- tayyor WebP srcSet */}
+                  <img
+                    src={photo.src}
+                    srcSet={photo.srcSet}
+                    sizes="(max-width: 639px) 50vw, (max-width: 1023px) 33vw, 25vw"
+                    width={photo.width}
+                    height={photo.height}
+                    alt={format(dict.landing.photoAlt, { name: page.h1, n: String(i + 1) })}
+                    loading={i < 4 ? "eager" : "lazy"}
+                    decoding="async"
+                    className="size-full object-cover transition duration-300 group-hover:scale-105"
+                  />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <section aria-labelledby="landing-products" className="mt-14">
         <h2 id="landing-products" className="mb-6 text-2xl font-semibold tracking-tight">

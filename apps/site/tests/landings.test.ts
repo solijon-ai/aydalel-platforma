@@ -128,7 +128,7 @@ describe("kategoriya sahifalari: manzillar", () => {
     const entries = sitemapEntries(
       siteUrl,
       new Map(),
-      LANDING_CODES.map((c) => landingPaths(c)),
+      LANDING_CODES.map((c) => ({ paths: landingPaths(c) })),
     );
     const urls = entries.map((e) => e.url);
     for (const code of LANDING_CODES) {

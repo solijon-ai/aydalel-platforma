@@ -1,8 +1,9 @@
 import type { MetadataRoute } from "next";
 
-import { catalogLocalesWithOwnName } from "@/lib/api";
+import { catalogLocalesWithOwnName, getProfile } from "@/lib/api";
 import { siteUrl } from "@/lib/config";
 import { LANDING_CODES, landingPaths } from "@/lib/landings";
+import { realPhotosFor } from "@/lib/realPhotos";
 import { sitemapEntries } from "@/lib/sitemapEntries";
 
 export const revalidate = 3600;
@@ -16,9 +17,13 @@ export const revalidate = 3600;
  * Faqat build paytida API xatosi bo'sh katalogga aylanadi (keyingi yangilanishda tuzaladi).
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const [products, profile] = await Promise.all([catalogLocalesWithOwnName(), getProfile("uz")]);
   return sitemapEntries(
     siteUrl,
-    await catalogLocalesWithOwnName(),
-    LANDING_CODES.map((code) => landingPaths(code)),
+    products,
+    LANDING_CODES.map((code) => ({
+      paths: landingPaths(code),
+      images: realPhotosFor(code, profile).map((photo) => `${siteUrl}${photo.src}`),
+    })),
   );
 }

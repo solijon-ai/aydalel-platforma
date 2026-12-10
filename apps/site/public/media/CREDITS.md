@@ -23,6 +23,18 @@ Olib tashlangan (2026-11-26, saytda ishlatilmagan; git tarixida qoladi): hero-gr
 cutting, courtyard (Canva AI), finishes, house (Gemini) — o'rnini bosh sahifa va "Blokdan
 uygacha" filmlari egalladi.
 
+## real/ — mahsulotning haqiqiy fotosuratlari (kompaniya)
+
+Kompaniyaning o'z namunalari (sun'iy maysa ustida suratga olingan): kompaniya Telegram guruhidan
+2026-12-10 da olingan (Telegram siqqan nusxa, uzun tomoni 1280 px), WebP 640 px va asl o'lchamda.
+Egasi saytga qo'yishni tasdiqlagan. Kategoriya sahifalaridagi galereya, ulashish rasmi va sitemap
+rasm yozuvlarida ishlatiladi (`src/lib/realPhotos.ts`).
+
+- granite-01…16 — granit plitka: Black Diamond (qora yaltiroq), Ko'k saroy (kulrang), termo ishlov;
+  kvadrat va to'rtburchak, ba'zilarida o'lchash ruletkasi
+- paving-01…03 — chopilgan granit bruschatka (qalinligi yozilgan namunalar)
+- curb-01…05 — granit bordyur (fasali bilan)
+
 ## tex/ — PBR teksturalar (CC0, Poly Haven, https://polyhaven.com)
 
 CC0: mualliflik talab qilinmaydi, tijoriy foydalanish erkin.

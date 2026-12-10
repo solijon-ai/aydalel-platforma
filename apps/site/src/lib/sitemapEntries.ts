@@ -5,6 +5,12 @@ import type { MetadataRoute } from "next";
 import { LOCALES, type Locale } from "./i18n/locales";
 import { hreflangPaths, hreflangs } from "./seo";
 
+/** Har tilda o'z yo'li bor sahifa (kategoriya sahifasi) va uning suratlari (to'liq URL) */
+export type LocalizedPage = {
+  paths: Readonly<Record<Locale, string>>;
+  images?: readonly string[];
+};
+
 /**
  * Barcha tillar × (bosh sahifa, katalog, maxfiylik) va har bir mahsulot faqat o'z nomi bor
  * tillarda (`products`: SKU → tillar). Har bir yozuvda `x-default`.
@@ -15,7 +21,7 @@ export function sitemapEntries(
   base: string,
   products: ReadonlyMap<string, readonly Locale[]>,
   /** Har tilda o'z yo'li bor sahifalar (kategoriya sahifalari) */
-  localized: readonly Readonly<Record<Locale, string>>[] = [],
+  localized: readonly LocalizedPage[] = [],
 ): MetadataRoute.Sitemap {
   const pages: {
     path: string;
@@ -42,13 +48,15 @@ export function sitemapEntries(
       alternates: { languages },
     }));
   });
-  const landings = localized.flatMap((paths) => {
+  const landings = localized.flatMap(({ paths, images }) => {
     const languages = hreflangPaths(paths, base);
     return LOCALES.map((lang) => ({
       url: `${base}/${lang}${paths[lang]}`,
       changeFrequency: "weekly" as const,
       priority: 0.9,
       alternates: { languages },
+      // Rasmlar qidiruvi uchun (`<image:image>`): sahifadagi haqiqiy suratlar
+      ...(images?.length ? { images: [...images] } : {}),
     }));
   });
   // Kategoriya sahifalari katalogdan keyin (bosh sahifa → katalog → kategoriyalar → mahsulotlar)
