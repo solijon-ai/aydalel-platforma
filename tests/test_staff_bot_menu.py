@@ -41,7 +41,7 @@ async def test_configure_sets_webhook_menu_button_and_commands(fake_http: FakeHt
 
     commands = [_body(r) for r in fake_http.sent("/setMyCommands")]
     # standart ro'yxat + uz, ru, en
-    assert [c.get("language_code") for c in commands] == [None, "uz", "ru", "en"]
+    assert [c.get("language_code") for c in commands] == [None, "uz", "ru", "en", "zh"]
     for payload in commands:
         names = [item["command"] for item in payload["commands"]]  # type: ignore[union-attr]
         assert names == ["start", "app", "tasks"]
@@ -130,7 +130,7 @@ async def test_cli_bot_setup_reinstalls_everything(
     assert token not in report
     assert _body(fake_http.sent("/setWebhook")[-1])["url"] == HOOK
     assert fake_http.sent("/setChatMenuButton")
-    assert len(fake_http.sent("/setMyCommands")) == 4
+    assert len(fake_http.sent("/setMyCommands")) == 5
 
     # Telegram webhookni rad etsa — xato kodi bilan tugaydi (CI/deploy skripti sezadi)
     fake_http.on("/setWebhook", lambda _req: httpx.Response(400, json={"ok": False}))
