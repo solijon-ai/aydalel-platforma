@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from uuid import UUID
 
 from sqlalchemy import ColumnElement, delete, func, or_, select, update
@@ -37,6 +37,36 @@ class MemberView:
     created_at: datetime
     # Faqat taklif javobida: vaqtinchalik parol qo'yildimi (mavjud shaxsniki o'zgarmaydi).
     password_set: bool = False
+    # Xodim kartasi (shu kompaniyada): familiya, otasining ismi, tug'ilgan sana, lavozim
+    last_name: str | None = None
+    middle_name: str | None = None
+    birth_date: date | None = None
+    position: str | None = None
+    hired_on: date | None = None
+
+
+# Xodim kartasining tahrirlanadigan maydonlari (`memberships` ustunlari bilan bir xil nom)
+PROFILE_FIELDS = ("last_name", "middle_name", "birth_date", "position", "hired_on")
+
+
+def _audit_value(value: object) -> object:
+    return value.isoformat() if isinstance(value, date) else value
+
+
+def _apply_profile(
+    membership: Membership, profile: Mapping[str, object] | None
+) -> tuple[dict[str, object], dict[str, object]]:
+    """Berilgan maydonlarni yozadi; (eski, yangi) — faqat o'zgarganlari (audit uchun)."""
+    old: dict[str, object] = {}
+    new: dict[str, object] = {}
+    for key, value in (profile or {}).items():
+        if key not in PROFILE_FIELDS:
+            raise ValueError(f"noma'lum maydon: {key}")
+        current = getattr(membership, key)
+        if current != value:
+            old[key], new[key] = _audit_value(current), _audit_value(value)
+            setattr(membership, key, value)
+    return old, new
 
 
 async def _roles_of(
@@ -75,6 +105,11 @@ def _view(membership: Membership, account: Account, roles: list[str]) -> MemberV
         email=account.email,
         phone=account.phone,
         created_at=membership.created_at,
+        last_name=membership.last_name,
+        middle_name=membership.middle_name,
+        birth_date=membership.birth_date,
+        position=membership.position,
+        hired_on=membership.hired_on,
     )
 
 
@@ -230,6 +265,7 @@ async def add_member(
     role_codes: list[str],
     reports_to_id: UUID | None = None,
     password: str | None = None,
+    profile: Mapping[str, object] | None = None,
 ) -> MemberView:
     """Xodim qo'shadi. Shaxs boshqa kompaniyada allaqachon bo'lsa — o'sha shaxsga bog'lanadi.
 
@@ -273,6 +309,7 @@ async def add_member(
         membership.status = "active"
         membership.deactivated_at = None
         membership.deleted_at = None
+    _, profile_new = _apply_profile(membership, profile)
     await session.flush()
     await _set_roles(session, membership, roles, principal.account_id)
 
@@ -287,6 +324,7 @@ async def add_member(
             "display_name": display_name,
             "roles": role_codes,
             "lookup": "+".join(item.kind for item in lookups),
+            **profile_new,
         },
     )
     await outbox.emit(
@@ -308,11 +346,12 @@ async def update_member(
     role_codes: list[str] | None = None,
     reports_to_id: UUID | None = None,
     clear_reports_to: bool = False,
+    profile: Mapping[str, object] | None = None,
 ) -> MemberView:
+    """`profile` — faqat berilgan kalitlar o'zgaradi (`None` qiymat maydonni tozalaydi)."""
     membership = await _get(session, principal.tenant_id, membership_id)
     await _assert_can_manage(session, principal, membership)
-    old: dict[str, object] = {}
-    new: dict[str, object] = {}
+    old, new = _apply_profile(membership, profile)
 
     if display_name is not None and display_name != membership.display_name:
         old["display_name"], new["display_name"] = membership.display_name, display_name

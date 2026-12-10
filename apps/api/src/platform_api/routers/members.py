@@ -63,6 +63,11 @@ async def add_member(body: MemberCreateIn, session: SessionDep, principal: Manag
         role_codes=list(body.roles),
         reports_to_id=body.reports_to_id,
         password=body.password,
+        profile={
+            key: getattr(body, key)
+            for key in members.PROFILE_FIELDS
+            if getattr(body, key) is not None
+        },
     )
     return MemberOut(**asdict(member))
 
@@ -79,6 +84,12 @@ async def update_member(
         role_codes=list(body.roles) if body.roles is not None else None,
         reports_to_id=body.reports_to_id,
         clear_reports_to="reports_to_id" in body.model_fields_set and body.reports_to_id is None,
+        # Faqat yuborilgan maydonlar; `null` — tozalash
+        profile={
+            key: getattr(body, key)
+            for key in members.PROFILE_FIELDS
+            if key in body.model_fields_set
+        },
     )
     return MemberOut(**asdict(member))
 

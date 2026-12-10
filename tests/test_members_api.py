@@ -625,3 +625,75 @@ async def test_member_identifiers_must_belong_to_one_person(client: httpx.AsyncC
             json={"display_name": "Aralash", "roles": ["manager"], **body},
         )
         assert (response.status_code, error_code(response)) == (409, code), body
+
+
+async def test_member_profile_saved_per_company_and_masked_in_audit(
+    client: httpx.AsyncClient,
+) -> None:
+    """Familiya, otasining ismi, tug'ilgan sana, lavozim va ishga qabul sanasi — shu kompaniyada."""
+    company = await make_company()
+    headers, _ = await login_owner(client, company)
+    email = unique_email("karta")
+    profile = {
+        "last_name": " Zaripov ",
+        "middle_name": "Namazovich",
+        "birth_date": "1995-03-14",
+        "position": "Marketolog",
+        "hired_on": "2026-09-04",
+    }
+    created = await client.post(
+        f"{API}/members",
+        headers=headers,
+        json={
+            "display_name": "Alisher",
+            "email": email,
+            "roles": ["marketer"],
+            "password": "Vaqtinchalik-parol-1",
+            **profile,
+        },
+    )
+    assert created.status_code == 201, created.text
+    member = created.json()
+    assert {key: member[key] for key in profile} == {**profile, "last_name": "Zaripov"}
+
+    added = (await audit_actions(company.tenant_id, "member.added"))[-1]
+    assert added.new_values["birth_date"] == "***"  # shaxsiy ma'lumot auditda ko'rinmaydi
+    assert added.new_values["position"] == "Marketolog"
+
+    # Tahrir: faqat yuborilgan maydon o'zgaradi, `null` — tozalaydi, bo'sh satr ham
+    patched = await client.patch(
+        f"{API}/members/{member['id']}",
+        headers=headers,
+        json={"position": "Bosh marketolog", "middle_name": None, "last_name": "  "},
+    )
+    assert patched.status_code == 200, patched.text
+    body = patched.json()
+    assert (body["position"], body["middle_name"], body["last_name"]) == (
+        "Bosh marketolog",
+        None,
+        None,
+    )
+    assert body["birth_date"] == "1995-03-14"
+    updated = (await audit_actions(company.tenant_id, "member.updated"))[-1]
+    assert updated.old_values["position"] == "Marketolog"
+    assert updated.new_values["position"] == "Bosh marketolog"
+
+    # Xuddi shu shaxs boshqa kompaniyada — karta bo'sh (ma'lumot kompaniyalar orasida ulashilmaydi)
+    other = await make_company()
+    other_headers, _ = await login_owner(client, other)
+    linked = await client.post(
+        f"{API}/members",
+        headers=other_headers,
+        json={"display_name": "Alisher", "email": email, "roles": ["manager"]},
+    )
+    assert linked.status_code == 201, linked.text
+    assert all(linked.json()[key] is None for key in profile)
+
+    for bad in (
+        {"birth_date": "1850-01-01"},
+        {"birth_date": "2999-01-01"},
+        {"hired_on": "1900-01-01"},
+        {"last_name": "x" * 101},
+    ):
+        response = await client.patch(f"{API}/members/{member['id']}", headers=headers, json=bad)
+        assert response.status_code == 422, bad

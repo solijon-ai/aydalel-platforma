@@ -10,6 +10,7 @@ import { DateText, EnumBadge } from "@/components/data/display";
 import { ConfirmDialog, useUnsavedGuard } from "@/components/data/Form";
 import { MemberName, MemberPicker } from "@/components/data/refs";
 import { Button } from "@/components/ui/button";
+import { DateInput } from "@/components/ui/date-input";
 import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import { Checkbox, Input, Select } from "@/components/ui/input";
 import { Card, Field, PageHeader } from "@/components/ui/misc";
@@ -18,6 +19,7 @@ import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 import { useToast } from "@/components/ui/toast";
 import { useI18n } from "@/i18n/I18nProvider";
 import { generatePassword, inviteProblem, MIN_PASSWORD_LENGTH, sortRoles } from "@/lib/members";
+import { todayIso } from "@/lib/format";
 import { localized } from "@/lib/utils";
 
 function useRoles() {
@@ -28,6 +30,31 @@ function useRoles() {
     queryFn: () => unwrap(api.GET("/api/v1/roles")),
     enabled: can("roles.read"),
   });
+}
+
+interface Profile {
+  last_name: string;
+  middle_name: string;
+  birth_date: string;
+  position: string;
+  hired_on: string;
+}
+
+/** Bo'sh maydon — `null` (serverda tozalanadi). */
+function profileBody(profile: Profile) {
+  const value = (text: string) => text.trim() || null;
+  return {
+    last_name: value(profile.last_name),
+    middle_name: value(profile.middle_name),
+    birth_date: value(profile.birth_date),
+    position: value(profile.position),
+    hired_on: value(profile.hired_on),
+  };
+}
+
+/** Ro'yxatda: Familiya Ism Otasining ismi (karta to'ldirilmagan bo'lsa — faqat ism). */
+function fullName(m: Pick<Member, "last_name" | "display_name" | "middle_name">): string {
+  return [m.last_name, m.display_name, m.middle_name].filter(Boolean).join(" ");
 }
 
 function MemberDialog({
@@ -43,6 +70,16 @@ function MemberDialog({
   const qc = useQueryClient();
   const toast = useToast();
   const [name, setName] = React.useState(member?.display_name ?? "");
+  // Xodim kartasi (ishga qabul buyrug'idagi ma'lumot) — hammasi ixtiyoriy
+  const [profile, setProfile] = React.useState<Profile>({
+    last_name: member?.last_name ?? "",
+    middle_name: member?.middle_name ?? "",
+    birth_date: member?.birth_date ?? "",
+    position: member?.position ?? "",
+    hired_on: member?.hired_on ?? "",
+  });
+  const setField = (key: keyof Profile) => (value: string) =>
+    setProfile((prev) => ({ ...prev, [key]: value }));
   const [email, setEmail] = React.useState(member?.email ?? "");
   const [phone, setPhone] = React.useState(member?.phone ?? "");
   const [telegram, setTelegram] = React.useState(
@@ -55,7 +92,16 @@ function MemberDialog({
   // Qo'shilgandan keyin kirish ma'lumotlari bir marta ko'rsatiladi (egasi xodimga yetkazadi)
   const [issued, setIssued] = React.useState<{ login: string; password: string } | null>(null);
   // Saqlanmagan o'zgarish bilan yopishda so'raladi (Esc, ×, tashqariga bosish, "Bekor qilish")
-  const snapshot = JSON.stringify({ name, email, phone, telegram, selected, reportsTo, password });
+  const snapshot = JSON.stringify({
+    name,
+    profile,
+    email,
+    phone,
+    telegram,
+    selected,
+    reportsTo,
+    password,
+  });
   const [initialSnapshot] = React.useState(snapshot);
   const { requestClose, bar } = useUnsavedGuard(snapshot !== initialSnapshot, onClose);
 
@@ -80,7 +126,12 @@ function MemberDialog({
         await unwrap(
           api.PATCH("/api/v1/members/{membership_id}", {
             params: { path: { membership_id: member.id } },
-            body: { display_name: name.trim(), roles: selected, reports_to_id: reportsTo },
+            body: {
+              display_name: name.trim(),
+              roles: selected,
+              reports_to_id: reportsTo,
+              ...profileBody(profile),
+            },
           }),
         );
       } else {
@@ -94,6 +145,7 @@ function MemberDialog({
               roles: selected,
               reports_to_id: reportsTo,
               password: password || null,
+              ...profileBody(profile),
             },
           }),
         );
@@ -138,8 +190,41 @@ function MemberDialog({
       >
         {bar}
         <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2" noValidate>
+          <Field label={t("field.last_name")} htmlFor="m-last">
+            <Input
+              id="m-last"
+              value={profile.last_name}
+              onChange={(e) => setField("last_name")(e.target.value)}
+            />
+          </Field>
           <Field label={t("field.display_name")} htmlFor="m-name" required>
             <Input id="m-name" value={name} onChange={(e) => setName(e.target.value)} />
+          </Field>
+          <Field label={t("field.middle_name")} htmlFor="m-middle">
+            <Input
+              id="m-middle"
+              value={profile.middle_name}
+              onChange={(e) => setField("middle_name")(e.target.value)}
+            />
+          </Field>
+          <Field label={t("field.birth_date")} htmlFor="m-birth">
+            <DateInput
+              id="m-birth"
+              value={profile.birth_date}
+              onChange={setField("birth_date")}
+              min="1900-01-01"
+              max={todayIso()}
+            />
+          </Field>
+          <Field label={t("field.position")} htmlFor="m-position">
+            <Input
+              id="m-position"
+              value={profile.position}
+              onChange={(e) => setField("position")(e.target.value)}
+            />
+          </Field>
+          <Field label={t("field.hired_on")} htmlFor="m-hired">
+            <DateInput id="m-hired" value={profile.hired_on} onChange={setField("hired_on")} />
           </Field>
           <Field label={t("field.reports_to_id")} htmlFor="m-reports">
             <MemberPicker id="m-reports" value={reportsTo} onChange={setReportsTo} />
@@ -471,10 +556,15 @@ export default function MembersPage() {
                 {rows.map((m) => (
                   <TR key={m.id}>
                     <TD className="font-medium">
-                      {m.display_name}
+                      {fullName(m)}
                       {m.id === me?.membership_id ? (
                         <span className="ml-1 text-xs text-muted-foreground">
                           ({t("common.me")})
+                        </span>
+                      ) : null}
+                      {m.position ? (
+                        <span className="block text-xs font-normal text-muted-foreground">
+                          {m.position}
                         </span>
                       ) : null}
                     </TD>

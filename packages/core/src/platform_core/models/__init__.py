@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 from uuid import UUID
 
@@ -69,6 +69,12 @@ class Membership(IdMixin, TenantMixin, TimestampMixin, Base):
 
     account_id: Mapped[UUID] = mapped_column(ForeignKey("accounts.id"), index=True)
     display_name: Mapped[str]
+    # Xodim kartasi (ishga qabul buyrug'idagi ma'lumot) — faqat shu kompaniyada, ixtiyoriy
+    last_name: Mapped[str | None]
+    middle_name: Mapped[str | None]
+    birth_date: Mapped[date | None]
+    position: Mapped[str | None]
+    hired_on: Mapped[date | None]
     reports_to_id: Mapped[UUID | None]
     status: Mapped[str] = mapped_column(default="active")
     deactivated_at: Mapped[datetime | None]

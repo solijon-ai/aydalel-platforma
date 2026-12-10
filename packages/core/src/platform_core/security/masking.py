@@ -30,6 +30,8 @@ SENSITIVE_FINANCE_FIELDS = frozenset(
 _SENSITIVE_KEYS = SENSITIVE_FINANCE_FIELDS
 _PHONE_KEYS = frozenset({"phone", "phone_number", "tel"})
 _EMAIL_KEYS = frozenset({"email"})
+# Shaxsiy ma'lumot — auditda qiymati ko'rinmaydi (faqat o'zgargani)
+_PERSONAL_KEYS = frozenset({"birth_date"})
 
 
 def mask_phone(value: str) -> str:
@@ -50,7 +52,11 @@ def _mask_value(key: str, value: Any) -> Any:
     lowered = key.lower()
     if value is None:
         return None
-    if lowered in _SENSITIVE_KEYS or any(part in lowered for part in _SECRET_PARTS):
+    if (
+        lowered in _SENSITIVE_KEYS
+        or lowered in _PERSONAL_KEYS
+        or any(part in lowered for part in _SECRET_PARTS)
+    ):
         return MASK
     if isinstance(value, Mapping):
         return mask_mapping(value)

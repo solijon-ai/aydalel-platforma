@@ -11753,9 +11753,19 @@ export interface components {
         };
         /**
          * MemberCreateIn
-         * @description Shaxs aynan bitta kalit bilan ko'rsatiladi: Telegram ID, email yoki telefon.
+         * @description Shaxs kalitlari: Telegram ID, email, telefon — kamida bittasi (bir nechtasi ham mumkin).
          */
         MemberCreateIn: {
+            /** Last Name */
+            last_name?: string | null;
+            /** Middle Name */
+            middle_name?: string | null;
+            /** Birth Date */
+            birth_date?: string | null;
+            /** Position */
+            position?: string | null;
+            /** Hired On */
+            hired_on?: string | null;
             /** Display Name */
             display_name: string;
             /** Telegram Id */
@@ -11802,6 +11812,16 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /** Last Name */
+            last_name?: string | null;
+            /** Middle Name */
+            middle_name?: string | null;
+            /** Birth Date */
+            birth_date?: string | null;
+            /** Position */
+            position?: string | null;
+            /** Hired On */
+            hired_on?: string | null;
             /**
              * Password Set
              * @default false
@@ -11825,6 +11845,16 @@ export interface components {
         };
         /** MemberPatchIn */
         MemberPatchIn: {
+            /** Last Name */
+            last_name?: string | null;
+            /** Middle Name */
+            middle_name?: string | null;
+            /** Birth Date */
+            birth_date?: string | null;
+            /** Position */
+            position?: string | null;
+            /** Hired On */
+            hired_on?: string | null;
             /** Display Name */
             display_name?: string | null;
             /** Roles */
