@@ -5,7 +5,7 @@ import * as React from "react";
 import { api, unwrap } from "@/api/client";
 import { BoolText, DateText } from "@/components/data/display";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { MonthInput, useMonthLabel } from "@/components/ui/calendar";
 import { Card, CardContent, Field, PageHeader } from "@/components/ui/misc";
 import { EmptyState, ErrorState, InlineError, Skeleton } from "@/components/ui/states";
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
@@ -13,6 +13,11 @@ import { useAuth } from "@/auth/AuthProvider";
 import { useI18n } from "@/i18n/I18nProvider";
 
 const MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+function currentMonth(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+}
 
 function previousMonth(): string {
   const now = new Date();
@@ -27,6 +32,7 @@ function previousMonth(): string {
  */
 export default function MonthlyReportsPage() {
   const { t } = useI18n();
+  const monthLabel = useMonthLabel();
   const { can } = useAuth();
   const qc = useQueryClient();
   const [month, setMonth] = React.useState(previousMonth);
@@ -78,12 +84,7 @@ export default function MonthlyReportsPage() {
               }}
             >
               <Field label={t("page.monthly.month")} htmlFor="mr-month" required>
-                <Input
-                  id="mr-month"
-                  type="month"
-                  value={month}
-                  onChange={(e) => setMonth(e.target.value)}
-                />
+                <MonthInput id="mr-month" value={month} max={currentMonth()} onChange={setMonth} />
               </Field>
               <Button type="submit" loading={create.isPending} disabled={!valid}>
                 {t("page.monthly.generate")}
@@ -118,7 +119,7 @@ export default function MonthlyReportsPage() {
             <TBody>
               {list.data.map((r) => (
                 <TR key={r.id}>
-                  <TD className="font-mono">{r.month}</TD>
+                  <TD className="whitespace-nowrap">{monthLabel(r.month) || r.month}</TD>
                   <TD>
                     <BoolText value={r.includes_margin} />
                   </TD>

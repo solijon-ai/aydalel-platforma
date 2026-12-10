@@ -1272,14 +1272,14 @@ export const uz = {
   "page.kpiTeam.legend":
     "Har katakda: fakt / reja (bajarilish %). Yashil — reja bajarildi, qizil — 70% dan past.",
   "page.kpiPlans.description": "Kompaniya, menejer yoki kanal bo'yicha oylik reja.",
-  "page.kpiPlans.periodHint": "Oyning istalgan kuni — oy boshiga keltiriladi",
+  "page.kpiPlans.periodHint": "Reja qaysi oy uchun",
   "page.kpiPlans.memberHint": "Bo'sh — butun kompaniya rejasi",
   "page.kpiPlans.channelHint": "Ixtiyoriy kanal kodi (masalan: instagram)",
   "page.kpiPlans.company": "Butun kompaniya",
   "page.bonuses.description": "Oy yakunidagi mukofotlar: hisoblash → tasdiqlash → to'lash.",
   "page.bonuses.calculate": "Oy uchun hisoblash",
   "page.bonuses.calculated": "{count} ta mukofot hisoblandi",
-  "page.bonuses.periodHint": "Oyning istalgan kuni; tasdiqlangan va to'langanlar o'zgarmaydi",
+  "page.bonuses.periodHint": "Tasdiqlangan va to'langan mukofotlar qayta hisoblanmaydi",
   "page.bonuses.fixedPeriod": "Faqat oklad davri",
   "page.bonuses.formula": "{base} dan {percent}%",
   "page.compensations.description":
@@ -1973,7 +1973,7 @@ export const uz = {
   "nav.reports": "Ko'rsatkichlar",
   "page.reports.description": "Tanlangan davr bo'yicha: kanallar va reklama, menejerlar, bozorlar.",
   "page.reports.markets": "Bozorlar",
-  "shell.navSearch": "Menyudan qidirish",
+  "shell.navSearch": "Qidirish: bo'lim, mijoz, bitim…",
   "shell.navNoResults": "Hech narsa topilmadi",
   "login.forgotHint":
     "Parolni unutdingizmi? Kompaniyangiz administratoriga murojaat qiling — u yangi parol o'rnatadi.",
@@ -2422,6 +2422,59 @@ export const uz = {
   "dashboard.pendingApprovals": "Tasdiq kutayotgan so'rovlar",
   "dashboard.overdueDebt": "Muddati o'tgan qarz",
   // audit-E: shu guruhning yangi kalitlari shu qatordan keyin
+  "list.moreActions": "Boshqa amallar",
+  "list.openCard": "Kartani ochish",
+  "list.emptyGoTo": "«{section}» bo'limiga o'tish",
+  "list.deleteNamedText": "«{name}» o'chiriladi. Davom etasizmi?",
+  "search.searching": "Qidirilmoqda…",
+  "search.sections": "Bo'limlar",
+  "calendar.monthsLong":
+    "Yanvar,Fevral,Mart,Aprel,May,Iyun,Iyul,Avgust,Sentabr,Oktabr,Noyabr,Dekabr",
+  "calendar.monthsShort": "Yan,Fev,Mar,Apr,May,Iyun,Iyul,Avg,Sen,Okt,Noy,Dek",
+  "calendar.weekdaysShort": "Du,Se,Ch,Pa,Ju,Sh,Ya",
+  "calendar.monthYear": "{month} {year}",
+  "calendar.prevMonth": "Oldingi oy",
+  "calendar.nextMonth": "Keyingi oy",
+  "calendar.prevYear": "Oldingi yil",
+  "calendar.nextYear": "Keyingi yil",
+  "calendar.today": "Bugun",
+  "calendar.pickMonth": "Oyni tanlang",
+  "empty.quotes.title": "Narx takliflari hali yo'q",
+  "empty.quotes.hint":
+    "Narx taklifi bitim kartasida tuziladi: bitimga mahsulotlarni qo'shing va «Narx taklifi» tugmasini bosing. Tuzilgan takliflar shu yerda jamlanadi.",
+  "empty.reservations.title": "Bronlar yo'q",
+  "empty.reservations.hint":
+    "Mahsulot bitim kartasidan bron qilinadi. Bron qilingan qoldiqni boshqa menejer sota olmaydi; faol bronlar shu yerda ko'rinadi.",
+  "empty.calls.title": "Qo'ng'iroqlar hali yo'q",
+  "empty.calls.hint":
+    "Qo'ng'iroqlar telefoniya ulanganda avtomatik yoziladi va mijoz kartasiga bog'lanadi. Telefoniyani integratsiyalar bo'limida ulang.",
+  "empty.visits.title": "Tashriflar hali yo'q",
+  "empty.visits.hint":
+    "Menejer obyektga borganda tashrifni Telegram ilovasida belgilaydi (joylashuv, rasm, natija) — u shu yerda paydo bo'ladi.",
+  "empty.exportDocuments.title": "Eksport hujjatlari yo'q",
+  "empty.exportDocuments.hint":
+    "Proforma, invoys va packing list eksport jo'natmasi kartasida yaratiladi. Avval jo'natma oching.",
+  "empty.loyaltyPoints.title": "Ballar hali yozilmagan",
+  "empty.loyaltyPoints.hint":
+    "Usta yoki hamkor o'z kodi bilan olib kelgan mijoz xarid qilganda ball avtomatik yoziladi. Avval hamkorlarni qo'shing va ularga kod bering.",
+  "empty.bonuses.title": "Mukofotlar hali hisoblanmagan",
+  "empty.bonuses.hint":
+    "Mukofot xodimning ish haqi sxemasi va oy natijasi bo'yicha hisoblanadi. Sxemani belgilang, so'ng «Oy uchun hisoblash» tugmasini bosing.",
+  "empty.cashback.title": "Keshbek yozuvlari yo'q",
+  "empty.cashback.hint":
+    "Keshbek hamkor olib kelgan mijozning bitimi yutilganda avtomatik yoziladi; hamkorga to'lovlar ham shu jurnalga tushadi.",
+  "empty.deals.title": "Bitimlar hali yo'q",
+  "empty.deals.hint":
+    "Bitim so'rov kelganda (sayt, bot, Instagram) avtomatik ochiladi yoki menejer uni voronkada yaratadi.",
+  "empty.priceHistory.title": "Narx o'zgarishlari yo'q",
+  "empty.priceHistory.hint":
+    "Mahsulot narxi o'zgartirilganda kim, qachon va qanchaga o'zgartirgani shu yerda saqlanadi.",
+  "empty.tenderAwards.title": "G'oliblar arxivi bo'sh",
+  "empty.tenderAwards.hint":
+    "Tender manbalari yoqilganda yig'uvchi natijalarni ham olib keladi: kim qaysi narxda yutgan. Manbalarni tender manbalari bo'limida yoqing.",
+  "empty.touchpoints.title": "Tegishlar hali yo'q",
+  "empty.touchpoints.hint":
+    "Saytga UTM belgili havola yoki reklama orqali kirilganda tegish avtomatik yoziladi. Reklama havolalariga UTM belgilarini qo'shing.",
   "dashboard.urgentRecs": "Muhim tavsiyalar",
   "dashboard.allClear":
     "Hammasi joyida: tasdiq kutayotgan so'rov, muddati o'tgan qarz va shoshilinch muammo yo'q.",

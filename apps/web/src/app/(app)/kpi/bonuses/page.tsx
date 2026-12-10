@@ -15,7 +15,7 @@ import { ENUMS } from "@/lib/enums";
 import { formatMoney } from "@/lib/money";
 
 const CALC_FIELDS: readonly FormField[] = [
-  { name: "period", kind: "date", required: true, hint: "page.bonuses.periodHint" },
+  { name: "period", kind: "month", required: true, hint: "page.bonuses.periodHint" },
 ];
 
 interface BonusDetails {
@@ -69,10 +69,10 @@ export default function BonusesPage() {
         filters={[
           { name: "membership_id", kind: "member" },
           { name: "status", kind: "select", options: ENUMS.bonusStatus, enumGroup: "bonusStatus" },
-          { name: "period", kind: "date" },
+          { name: "period", kind: "month" },
         ]}
         columns={[
-          { key: "period", kind: "date" },
+          { key: "period", kind: "month" },
           { key: "membership_id", kind: "member" },
           { key: "amount", kind: "money", currencyKey: "currency" },
           { key: "status", kind: "enum", enumGroup: "bonusStatus" },

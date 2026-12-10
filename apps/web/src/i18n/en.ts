@@ -1248,14 +1248,14 @@ export const en: Messages = {
   "page.kpiTeam.description": "Monthly plan vs fact (managers ranked by revenue).",
   "page.kpiTeam.legend": "Each cell: fact / plan (% done). Green — plan met, red — below 70%.",
   "page.kpiPlans.description": "Monthly targets per company, manager or channel.",
-  "page.kpiPlans.periodHint": "Any day of the month — normalized to the month start",
+  "page.kpiPlans.periodHint": "The month the plan is for",
   "page.kpiPlans.memberHint": "Empty — company-wide target",
   "page.kpiPlans.channelHint": "Optional channel code (e.g. instagram)",
   "page.kpiPlans.company": "Whole company",
   "page.bonuses.description": "Month-end bonuses: calculate → approve → pay.",
   "page.bonuses.calculate": "Calculate for month",
   "page.bonuses.calculated": "{count} bonuses calculated",
-  "page.bonuses.periodHint": "Any day of the month; approved and paid bonuses are not changed",
+  "page.bonuses.periodHint": "Approved and paid bonuses are not recalculated",
   "page.bonuses.fixedPeriod": "Salary-only period",
   "page.bonuses.formula": "{percent}% of {base}",
   "page.compensations.description":
@@ -1941,7 +1941,7 @@ export const en: Messages = {
   "nav.reports": "Metrics",
   "page.reports.description": "For the selected period: channels and ads, managers, markets.",
   "page.reports.markets": "Markets",
-  "shell.navSearch": "Search the menu",
+  "shell.navSearch": "Search: section, client, deal…",
   "shell.navNoResults": "Nothing found",
   "login.forgotHint": "Forgot your password? Ask your company administrator to set a new one.",
   "deals.items.pickProductFirst": "Pick a product — its price types will appear here",
@@ -2378,6 +2378,59 @@ export const en: Messages = {
   "dashboard.greeting": "Hello, {name}",
   "dashboard.subtitle": "{range} · a quick look at how the company is doing",
   // audit-E: shu guruhning yangi kalitlari shu qatordan keyin
+  "list.moreActions": "More actions",
+  "list.openCard": "Open card",
+  "list.emptyGoTo": "Go to {section}",
+  "list.deleteNamedText": "“{name}” will be deleted. Continue?",
+  "search.searching": "Searching…",
+  "search.sections": "Sections",
+  "calendar.monthsLong":
+    "January,February,March,April,May,June,July,August,September,October,November,December",
+  "calendar.monthsShort": "Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec",
+  "calendar.weekdaysShort": "Mo,Tu,We,Th,Fr,Sa,Su",
+  "calendar.monthYear": "{month} {year}",
+  "calendar.prevMonth": "Previous month",
+  "calendar.nextMonth": "Next month",
+  "calendar.prevYear": "Previous year",
+  "calendar.nextYear": "Next year",
+  "calendar.today": "Today",
+  "calendar.pickMonth": "Pick a month",
+  "empty.quotes.title": "No quotes yet",
+  "empty.quotes.hint":
+    "Quotes are made on the deal card: add products to the deal and press “Quote”. All quotes you create are collected here.",
+  "empty.reservations.title": "No reservations",
+  "empty.reservations.hint":
+    "Stock is reserved from the deal card. Reserved stock can't be sold by another manager; active reservations appear here.",
+  "empty.calls.title": "No calls yet",
+  "empty.calls.hint":
+    "Calls are logged automatically once telephony is connected and are linked to the client card. Connect telephony in the integrations section.",
+  "empty.visits.title": "No visits yet",
+  "empty.visits.hint":
+    "Managers log site visits in the Telegram app (location, photo, outcome); they appear here.",
+  "empty.exportDocuments.title": "No export documents",
+  "empty.exportDocuments.hint":
+    "Proforma invoices, invoices and packing lists are generated on the export shipment card. Create a shipment first.",
+  "empty.loyaltyPoints.title": "No points yet",
+  "empty.loyaltyPoints.hint":
+    "Points are credited automatically when a client brought by a craftsman or partner (via their code) makes a purchase. Add partners and give them codes first.",
+  "empty.bonuses.title": "No bonuses calculated yet",
+  "empty.bonuses.hint":
+    "Bonuses are calculated from each employee's pay scheme and monthly results. Set up a scheme, then press “Calculate for month”.",
+  "empty.cashback.title": "No cashback entries",
+  "empty.cashback.hint":
+    "Cashback is credited automatically when a deal from a partner-referred client is won; payouts to the partner are recorded here too.",
+  "empty.deals.title": "No deals yet",
+  "empty.deals.hint":
+    "Deals open automatically when a lead comes in (website, bot, Instagram), or a manager creates one in the pipeline.",
+  "empty.priceHistory.title": "No price changes",
+  "empty.priceHistory.hint":
+    "Whenever a product price changes, who changed it, when and by how much is saved here.",
+  "empty.tenderAwards.title": "The award archive is empty",
+  "empty.tenderAwards.hint":
+    "With tender sources enabled, the collector also fetches results: who won and at what price. Enable sources in the tender sources section.",
+  "empty.touchpoints.title": "No touchpoints yet",
+  "empty.touchpoints.hint":
+    "A touchpoint is recorded automatically when a visitor arrives on the site via a UTM-tagged link or an ad. Add UTM tags to your ad links.",
   "dashboard.subtitleLoading": "Loading data…",
   "dashboard.attention": "Needs your attention",
   "dashboard.pendingApprovals": "Approvals waiting for you",

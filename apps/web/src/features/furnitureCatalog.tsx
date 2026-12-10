@@ -20,6 +20,7 @@ import type {
 } from "@/api/types";
 import { Money } from "@/components/data/display";
 import { LOCALIZED_LANGS, type FormField, type FormValues } from "@/components/data/fields";
+import { ConfirmDialog } from "@/components/data/Form";
 import { EntityPicker } from "@/components/data/refs";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -373,6 +374,7 @@ export function NodeProductsCard({ nodeId, canManage }: { nodeId: string; canMan
   const toast = useToast();
   const queryKey = ["furniture-product-links", "node", nodeId] as const;
   const [picked, setPicked] = React.useState<string | null>(null);
+  const [removing, setRemoving] = React.useState<string | null>(null);
   const query = useQuery({
     queryKey,
     queryFn: () => listAll("furniture-product-links", { node_id: nodeId }),
@@ -464,7 +466,7 @@ export function NodeProductsCard({ nodeId, canManage }: { nodeId: string; canMan
                         variant="ghost"
                         aria-label={t("common.delete")}
                         disabled={remove.isPending}
-                        onClick={() => remove.mutate(row.id)}
+                        onClick={() => setRemoving(row.id)}
                       >
                         <Trash2 />
                       </Button>
@@ -501,6 +503,17 @@ export function NodeProductsCard({ nodeId, canManage }: { nodeId: string; canMan
             </Button>
           </div>
         ) : null}
+        <ConfirmDialog
+          open={removing !== null}
+          onOpenChange={(v) => !v && setRemoving(null)}
+          title={t("common.deleteConfirmTitle")}
+          description={t("common.deleteConfirmText")}
+          confirmLabel={t("common.delete")}
+          destructive
+          onConfirm={async () => {
+            if (removing) await remove.mutateAsync(removing);
+          }}
+        />
       </CardContent>
     </Card>
   );
@@ -542,6 +555,7 @@ function ItemRow({
     mutationFn: () => deleteResource("furniture-collection-items", row.id),
     onSuccess: onSaved,
   });
+  const [confirming, setConfirming] = React.useState(false);
   const numberInput = (key: keyof QtyDraft, label: string, max = 99) => (
     <Input
       type="number"
@@ -592,10 +606,21 @@ function ItemRow({
             variant="ghost"
             aria-label={t("common.delete")}
             disabled={remove.isPending}
-            onClick={() => remove.mutate()}
+            onClick={() => setConfirming(true)}
           >
             <Trash2 />
           </Button>
+          <ConfirmDialog
+            open={confirming}
+            onOpenChange={setConfirming}
+            title={t("common.deleteConfirmTitle")}
+            description={t("common.deleteConfirmText")}
+            confirmLabel={t("common.delete")}
+            destructive
+            onConfirm={async () => {
+              await remove.mutateAsync();
+            }}
+          />
         </TD>
       ) : null}
     </TR>

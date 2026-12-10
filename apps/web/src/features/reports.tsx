@@ -4,7 +4,7 @@ import type { LucideIcon } from "lucide-react";
 import * as React from "react";
 import { useAuth } from "@/auth/AuthProvider";
 import { DateInput } from "@/components/ui/date-input";
-import { Input } from "@/components/ui/input";
+import { MonthInput } from "@/components/ui/calendar";
 import { Card, CardContent } from "@/components/ui/misc";
 import { useI18n } from "@/i18n/I18nProvider";
 import { todayIso } from "@/lib/format";
@@ -153,11 +153,7 @@ export function MonthPicker({ value, onChange }: { value: string; onChange: (v: 
   return (
     <label className="flex flex-col gap-1 text-xs text-muted-foreground">
       {t("reports.month")}
-      <Input
-        type="month"
-        value={value.slice(0, 7)}
-        onChange={(e) => e.target.value && onChange(`${e.target.value}-01`)}
-      />
+      <MonthInput value={value.slice(0, 7)} onChange={(month) => onChange(`${month}-01`)} />
     </label>
   );
 }

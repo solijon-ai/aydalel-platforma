@@ -1,9 +1,9 @@
 "use client";
 
-import { CalendarDays } from "lucide-react";
 import * as React from "react";
 import { useI18n } from "@/i18n/I18nProvider";
 import { cn } from "@/lib/utils";
+import { CalendarPopover } from "./calendar";
 import { Input } from "./input";
 
 /** ISO (YYYY-MM-DD) → "25.11.2026". */
@@ -46,7 +46,7 @@ export function maskDateText(text: string): string {
 
 /**
  * Sana maydoni interfeys formatida (kk.oo.yyyy) — brauzer tiliga bog'liq emas. Qo'lda yozish
- * mumkin; taqvim tugmasi brauzerning o'z tanlagichini ochadi. Qiymat — ISO (YYYY-MM-DD) yoki "".
+ * mumkin; taqvim tugmasi interfeys tilidagi taqvimni ochadi. Qiymat — ISO (YYYY-MM-DD) yoki "".
  */
 export function DateInput({
   value,
@@ -80,7 +80,6 @@ export function DateInput({
     setSynced(iso);
     setText(isoToDisplayDate(iso));
   }
-  const picker = React.useRef<HTMLInputElement>(null);
   const bad = text !== "" && displayDateToIso(text) === null;
 
   const within = (candidate: string) => (!min || candidate >= min) && (!max || candidate <= max);
@@ -118,33 +117,17 @@ export function DateInput({
           if (text !== "" && (!parsed || !within(parsed))) setText(isoToDisplayDate(iso));
         }}
       />
-      <button
-        type="button"
-        tabIndex={-1}
-        disabled={disabled}
-        aria-label={t("common.pickDate")}
-        className="absolute right-1 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-50"
-        onClick={() => {
-          const el = picker.current;
-          if (!el) return;
-          if (typeof el.showPicker === "function") el.showPicker();
-          else el.focus();
-        }}
-      >
-        <CalendarDays className="size-4" aria-hidden />
-      </button>
-      {/* Brauzer taqvimi: ko'rinmaydi, faqat tanlagich sifatida ishlatiladi */}
-      <input
-        ref={picker}
-        type="date"
-        tabIndex={-1}
-        aria-hidden
+      {/* O'z taqvimimiz: oy va hafta kunlari interfeys tilida (brauzer tilida emas) */}
+      <CalendarPopover
         value={iso}
         min={min}
         max={max}
         disabled={disabled}
-        className="pointer-events-none absolute bottom-0 right-0 size-0 opacity-0"
-        onChange={(e) => onChange(e.target.value)}
+        onSelect={(next) => {
+          setSynced(next);
+          setText(isoToDisplayDate(next));
+          onChange(next);
+        }}
       />
     </span>
   );

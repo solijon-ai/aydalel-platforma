@@ -3,8 +3,10 @@
 import { useQueryClient } from "@tanstack/react-query";
 import {
   ArrowDown,
+  ArrowRight,
   ArrowUp,
   ArrowUpDown,
+  ArrowUpRight,
   Pencil,
   Plus,
   Search,
@@ -24,6 +26,7 @@ import { deleteResource } from "@/api/client";
 import type { CreateOf, ListParams, OutOf, PatchOf, ResourceKey } from "@/api/types";
 import { useAuth } from "@/auth/AuthProvider";
 import { Button } from "@/components/ui/button";
+import { MonthInput } from "@/components/ui/calendar";
 import { DateInput } from "@/components/ui/date-input";
 import { Checkbox, Input, Select } from "@/components/ui/input";
 import { Card, PageHeader } from "@/components/ui/misc";
@@ -33,7 +36,11 @@ import { useToast } from "@/components/ui/toast";
 import { useI18n } from "@/i18n/I18nProvider";
 import type { MessageKey } from "@/i18n/messages";
 import { isSortableKind, nextSort, sortRows, type SortState } from "@/lib/tableSort";
-import { cn } from "@/lib/utils";
+import { cn, localized } from "@/lib/utils";
+import { NAV } from "@/nav/config";
+import { findNavItem, isItemVisible } from "@/nav/filter";
+import { EMPTY_STATES } from "./emptyStates";
+import { RowActionsMenu, type RowAction } from "./RowActions";
 import {
   BoolText,
   DateText,
@@ -41,7 +48,9 @@ import {
   JsonPreview,
   LocalizedText,
   Money,
+  MonthText,
   Num,
+  Rate,
   Ratio,
 } from "./display";
 import type { FormField, FormValues } from "./fields";
@@ -58,6 +67,8 @@ export type ColumnKind =
   | "int"
   | "date"
   | "datetime"
+  /** Oy: "Dekabr 2026" */
+  | "month"
   | "bool"
   | "enum"
   | "localized"
@@ -69,6 +80,8 @@ export type ColumnKind =
   | "member"
   | "json"
   | "ratio"
+  /** Kurs/koeffitsiyent: ortiqcha nollarsiz */
+  | "rate"
   | "mono";
 
 export interface Column<T> {
@@ -85,11 +98,22 @@ export interface Column<T> {
   margin?: boolean;
   /** Saralashni majburan yoqish/o'chirish (standart: oddiy qiymatli ustunlar saralanadi) */
   sortable?: boolean;
+  /**
+   * `code` ustuni (texnik kod: owner, cash_usd, no_time) ro'yxatda standart yashiriladi — u
+   * faqat yaratish/tahrirlash formasida kerak. Kod foydalanuvchi uchun ma'noli bo'lsa (hamkor
+   * kodi, artikul) — `true`.
+   */
+  showInList?: boolean;
+}
+
+/** Ro'yxatda ko'rinadigan ustunmi: texnik `code` ustuni, aniq so'ralmasa, yashiriladi. */
+export function isListColumn(column: { key: string; showInList?: boolean }): boolean {
+  return column.key !== "code" || column.showInList === true;
 }
 
 export interface FilterDef {
   name: string;
-  kind: "select" | "ref" | "member" | "bool" | "text" | "date";
+  kind: "select" | "ref" | "member" | "bool" | "text" | "date" | "month";
   /** So'rov parametri nomi (standart — `name`), masalan `spent_on__gte` */
   param?: string;
   label?: MessageKey;
@@ -118,10 +142,14 @@ export function CellValue<T extends Row>({ column, row }: { column: Column<T>; r
       return <Num value={value as number} digits={0} />;
     case "ratio":
       return <Ratio value={value as string} />;
+    case "rate":
+      return <Rate value={value as string} />;
     case "date":
       return <DateText value={value as string} />;
     case "datetime":
       return <DateText value={value as string} time />;
+    case "month":
+      return <MonthText value={value as string} />;
     case "bool":
       return <BoolText value={value as boolean} />;
     case "enum":
@@ -184,7 +212,7 @@ export function DataTable<T extends Row>({
 }) {
   const { t, tf } = useI18n();
   const { canViewMargin } = useAuth();
-  const visible = columns.filter((c) => !c.margin || canViewMargin);
+  const visible = columns.filter((c) => (!c.margin || canViewMargin) && isListColumn(c));
   const [sort, setSort] = React.useState<SortState | null>(null);
   const sortKind = sort ? visible.find((c) => c.key === sort.key)?.kind : undefined;
   const ordered = sort ? sortRows(rows, sort.key, sortKind, sort.dir) : rows;
@@ -366,6 +394,14 @@ export function FilterBar({
             return wrap(<MemberPicker value={text || null} onChange={(v) => set(key, v)} />);
           case "date":
             return wrap(<DateInput value={text} onChange={(v) => set(key, v || null)} />);
+          case "month":
+            return wrap(
+              <MonthInput
+                value={text.slice(0, 7)}
+                onChange={(v) => set(key, `${v}-01`)}
+                onClear={() => set(key, null)}
+              />,
+            );
           default:
             return wrap(<Input value={text} onChange={(e) => set(key, e.target.value || null)} />);
         }
@@ -385,6 +421,19 @@ export function readUrlFilters(
     if (value !== "" && (known.has(key) || known.has(key.split("__")[0] ?? key))) out[key] = value;
   });
   return out;
+}
+
+/** O'chirish tasdig'ida ko'rsatiladigan yozuv nomi (ism, sarlavha, nom yoki kod). */
+export function rowLabel(row: Row, lang: string): string | null {
+  for (const key of ["full_name", "title", "name", "number", "sku", "code"]) {
+    const value = row[key];
+    if (typeof value === "string" && value.trim()) return value.trim();
+    if (value && typeof value === "object" && !Array.isArray(value)) {
+      const text = localized(value, lang, "");
+      if (text) return text;
+    }
+  }
+  return null;
 }
 
 function useDebouncedValue<T>(value: T, ms: number): T {
@@ -464,7 +513,7 @@ export function CrudPage<K extends ResourceKey>({
   renderErrorExtra,
   children,
 }: CrudPageProps<K>) {
-  const { t, tx } = useI18n();
+  const { t, tx, lang } = useI18n();
   // "Yangi mijoz" / "Mijozni tahrirlash"; birlik nomi bo'lmasa — eski ko'rinish
   const entity = tx(`entity.${resource}`, undefined, "");
   const formTitle = (mode: "create" | "edit") =>
@@ -475,12 +524,19 @@ export function CrudPage<K extends ResourceKey>({
         })
       : `${t(title)} — ${t(mode === "create" ? "common.add" : "common.edit").toLowerCase()}`;
   const toast = useToast();
-  const { can } = useAuth();
+  const { can, access } = useAuth();
   const canManage = can(managePermission);
   // Filtr va qidiruv URL'da saqlanadi: kartadan qaytganda, sahifa yangilanganda yoki havola
   // ulashilganda holat yo'qolmaydi. Faqat shu sahifaning filtr kalitlari o'qiladi.
   const searchParams = useSearchParams();
   const pathname = usePathname();
+  // Bo'sh ro'yxat: shu bo'limning o'z matni va yozuvlar paydo bo'ladigan bo'limga havola
+  const emptyConfig = EMPTY_STATES[resource];
+  const emptyLinkItem = emptyConfig?.link ? findNavItem(NAV, emptyConfig.link) : undefined;
+  const emptyLink =
+    emptyLinkItem && emptyLinkItem.href !== pathname && isItemVisible(emptyLinkItem, access)
+      ? emptyLinkItem
+      : null;
   const [filterValues, setFilterValues] = React.useState<ListParams>(() =>
     urlState ? readUrlFilters(searchParams, filters) : {},
   );
@@ -531,7 +587,38 @@ export function CrudPage<K extends ResourceKey>({
     setQApplied("");
   };
 
-  const showActions = canManage && ((canEdit && fields) || canDelete || extraActions);
+  // Qator amallari "…" menyusida. Tahrirlash formasi bo'lmasa, lekin yozuv kartasida
+  // tahrirlanadigan bo'lsa (mijoz, kompaniya, tender) — "Tahrirlash" kartaga olib boradi.
+  const rowActions = (row: OutOf<K> & Row): RowAction[] => {
+    const out: RowAction[] = [];
+    const href = rowHref?.(row) ?? null;
+    if (canEdit && fields) {
+      out.push({
+        key: "edit",
+        label: t("common.edit"),
+        icon: Pencil,
+        onSelect: () => setEditing(row),
+      });
+    } else if (href) {
+      out.push(
+        fields
+          ? { key: "edit", label: t("common.edit"), icon: Pencil, href }
+          : { key: "open", label: t("list.openCard"), icon: ArrowUpRight, href },
+      );
+    }
+    if (canDelete) {
+      out.push({
+        key: "delete",
+        label: t("common.delete"),
+        icon: Trash2,
+        destructive: true,
+        onSelect: () => setDeleting(row),
+      });
+    }
+    return out;
+  };
+  const showActions =
+    canManage && ((canEdit && fields) || canDelete || rowHref !== undefined || extraActions);
   // Ommaviy o'chirish: faqat hozir ko'rinib turgan qatorlar (filtr o'zgarsa, yashiringanlari tushib qoladi)
   const canBulkDelete = canManage && canDelete;
   const pickedIds = rows.map((r) => String(r.id)).filter((id) => picked.has(id));
@@ -621,18 +708,27 @@ export function CrudPage<K extends ResourceKey>({
             />
           ) : (
             <EmptyState
-              title={emptyTitle}
+              title={emptyTitle ?? (emptyConfig ? t(emptyConfig.title) : undefined)}
               description={
                 emptyHint ??
-                (canManage && canCreate && fields
-                  ? t("list.emptyCreateHint")
-                  : t("list.emptyAutoHint"))
+                (emptyConfig
+                  ? t(emptyConfig.hint)
+                  : canManage && canCreate && fields
+                    ? t("list.emptyCreateHint")
+                    : t("list.emptyAutoHint"))
               }
               action={
                 canManage && canCreate && fields ? (
                   <Button size="sm" onClick={() => setCreating(true)}>
                     <Plus />
                     {formTitle("create")}
+                  </Button>
+                ) : emptyLink && emptyHint === undefined ? (
+                  <Button asChild size="sm" variant="outline">
+                    <Link href={emptyLink.href}>
+                      {t("list.emptyGoTo", { section: t(emptyLink.label) })}
+                      <ArrowRight />
+                    </Link>
                   </Button>
                 ) : null
               }
@@ -670,26 +766,7 @@ export function CrudPage<K extends ResourceKey>({
                   ? (row) => (
                       <>
                         {extraActions?.(row)}
-                        {canEdit && fields ? (
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            aria-label={t("common.edit")}
-                            onClick={() => setEditing(row)}
-                          >
-                            <Pencil />
-                          </Button>
-                        ) : null}
-                        {canDelete ? (
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            aria-label={t("common.delete")}
-                            onClick={() => setDeleting(row)}
-                          >
-                            <Trash2 className="text-destructive" />
-                          </Button>
-                        ) : null}
+                        <RowActionsMenu actions={rowActions(row)} />
                       </>
                     )
                   : extraActions
@@ -758,7 +835,11 @@ export function CrudPage<K extends ResourceKey>({
         open={Boolean(deleting)}
         onOpenChange={(v) => !v && setDeleting(null)}
         title={t("common.deleteConfirmTitle")}
-        description={t("common.deleteConfirmText")}
+        description={
+          deleting && rowLabel(deleting, lang)
+            ? t("list.deleteNamedText", { name: rowLabel(deleting, lang) ?? "" })
+            : t("common.deleteConfirmText")
+        }
         confirmLabel={t("common.delete")}
         destructive
         onConfirm={async () => {

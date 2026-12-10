@@ -1,5 +1,6 @@
 "use client";
 
+import { MonthInput } from "@/components/ui/calendar";
 import { DateInput, DateTimeInput } from "@/components/ui/date-input";
 import { JsonEditor } from "./JsonEditor";
 import { MultiChoice } from "./MultiChoice";
@@ -156,6 +157,14 @@ export function FieldInput({
           onChange={onChange}
           invalid={invalid}
           describedBy={common["aria-describedby"]}
+        />
+      );
+    case "month":
+      return (
+        <MonthInput
+          id={id}
+          value={text.slice(0, 7)}
+          onChange={(month) => onChange(`${month}-01`)}
         />
       );
     case "datetime":

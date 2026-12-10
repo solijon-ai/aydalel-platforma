@@ -7451,6 +7451,68 @@
     ]
    }
   },
+  "/api/v1/search": {
+   "get": {
+    "tags": [
+     "panel"
+    ],
+    "summary": "Global Search",
+    "description": "Mijoz (ism, telefon, email), bitim (nomi) va tender (nomi, buyurtmachi, lot) bo'yicha.\n\nTelefon istalgan ko'rinishda yozilishi mumkin (\"90 123-45-67\", \"+998 90 123\"). Har bir\nguruhda ko'pi bilan `limit` ta natija; ruxsat bo'lmagan guruh bo'sh qaytadi.",
+    "operationId": "global_search_api_v1_search_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "minLength": 2,
+       "maxLength": 100,
+       "title": "Q"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 10,
+       "minimum": 1,
+       "default": 5,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SearchOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/public/{slug}/houses": {
    "get": {
     "tags": [
@@ -64497,6 +64559,85 @@
      "done"
     ],
     "title": "ScriptStepOut"
+   },
+   "SearchHitOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "subtitle": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Subtitle"
+     },
+     "amount": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Amount"
+     },
+     "currency": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Currency"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "title"
+    ],
+    "title": "SearchHitOut"
+   },
+   "SearchOut": {
+    "properties": {
+     "contacts": {
+      "items": {
+       "$ref": "#/components/schemas/SearchHitOut"
+      },
+      "type": "array",
+      "title": "Contacts"
+     },
+     "deals": {
+      "items": {
+       "$ref": "#/components/schemas/SearchHitOut"
+      },
+      "type": "array",
+      "title": "Deals"
+     },
+     "tenders": {
+      "items": {
+       "$ref": "#/components/schemas/SearchHitOut"
+      },
+      "type": "array",
+      "title": "Tenders"
+     }
+    },
+    "type": "object",
+    "title": "SearchOut"
    },
    "SecretIn": {
     "properties": {

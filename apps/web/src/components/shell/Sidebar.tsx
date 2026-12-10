@@ -2,10 +2,11 @@
 
 import { ChevronDown, Search, Settings2 } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import * as React from "react";
 import { useAuth } from "@/auth/AuthProvider";
 import { Avatar } from "@/components/ui/avatar";
+import { EntitySearchResults, entityHrefs, useEntitySearch } from "./EntitySearch";
 import { useI18n } from "@/i18n/I18nProvider";
 import { NAV } from "@/nav/config";
 import { filterNav, findNavItem, searchNav } from "@/nav/filter";
@@ -35,6 +36,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const { access, me } = useAuth();
   const { t, te } = useI18n();
   const pathname = usePathname();
+  const router = useRouter();
   const groups = React.useMemo(() => filterNav(NAV, access), [access]);
   // Logotip faqat to'liq havola bo'lsa (ommaviy media manzili sozlangan); aks holda — bosh harf
   const logoUrl = /^https?:\/\//.test(me?.tenant.logo_url ?? "") ? me?.tenant.logo_url : null;
@@ -52,7 +54,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
     return () => cancelAnimationFrame(frame);
   }, [groups]);
 
-  // Ctrl+K / ⌘K — menyu qidiruviga
+  // Ctrl+K / ⌘K — qidiruvga (menyu bo'limlari + mijoz, bitim, tender)
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
@@ -82,6 +84,8 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const searching = query.trim() !== "";
   const shown = searching ? searchNav(groups, query, (key) => t(key)) : groups;
   const first = searching ? shown[0]?.items[0] : undefined;
+  const entities = useEntitySearch(query);
+  const firstEntity = entityHrefs(entities.data)[0];
 
   return (
     <nav
@@ -143,6 +147,10 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
                 // Birinchi natijaga o'tish — havolaning o'zi bosiladi (Next marshrutlash)
                 document.querySelector<HTMLAnchorElement>(`nav a[href="${first.href}"]`)?.click();
                 setQuery("");
+              } else if (e.key === "Enter" && firstEntity) {
+                router.push(firstEntity);
+                setQuery("");
+                onNavigate?.();
               }
             }}
             className="h-9 w-full rounded-xl border border-white/10 bg-black/20 pl-9 pr-14 text-sm text-white transition-colors placeholder:text-sidebar-foreground/45 focus-visible:border-[var(--color-brand)] focus-visible:bg-black/30 focus-visible:outline-none"
@@ -155,7 +163,21 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
 
       {/* Bo'limlar */}
       <div className="relative flex-1 overflow-y-auto px-3 py-3 [scrollbar-color:rgb(255_255_255/0.15)_transparent] [scrollbar-width:thin]">
-        {searching && shown.length === 0 ? (
+        {searching ? (
+          <EntitySearchResults
+            data={entities.data}
+            pending={entities.pending}
+            sectionsFollow={shown.length > 0}
+            onNavigate={() => {
+              setQuery("");
+              onNavigate?.();
+            }}
+          />
+        ) : null}
+        {searching &&
+        shown.length === 0 &&
+        !entities.pending &&
+        entityHrefs(entities.data).length === 0 ? (
           <p className="px-2 py-4 text-sm text-sidebar-foreground/60">{t("shell.navNoResults")}</p>
         ) : null}
         {shown.map((group) => {

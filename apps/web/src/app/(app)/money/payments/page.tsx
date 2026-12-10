@@ -7,6 +7,7 @@ import { api, unwrap } from "@/api/client";
 import type { S } from "@/api/types";
 import { useAuth } from "@/auth/AuthProvider";
 import { CrudPage } from "@/components/data/CrudPage";
+import { DateText, Rate } from "@/components/data/display";
 import { StatTabs, useCount } from "@/features/statTabs";
 import type { FormField } from "@/components/data/fields";
 import { FormDialog } from "@/components/data/Form";
@@ -76,7 +77,20 @@ export default function PaymentsPage() {
           { key: "amount_base", kind: "money", currencyKey: "base_currency" },
           {
             key: "fx_rate",
-            render: (r) => (r.fx_rate ? `${r.fx_rate} (${r.fx_date ?? ""})` : "—"),
+            render: (r) =>
+              r.fx_rate ? (
+                <span className="whitespace-nowrap">
+                  <Rate value={r.fx_rate} />
+                  {r.fx_date ? (
+                    <span className="text-xs text-muted-foreground">
+                      {" "}
+                      (<DateText value={r.fx_date} />)
+                    </span>
+                  ) : null}
+                </span>
+              ) : (
+                "—"
+              ),
           },
           { key: "contact_id", kind: "ref", ref: "contacts" },
           { key: "deal_id", kind: "ref", ref: "deals" },
