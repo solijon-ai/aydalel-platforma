@@ -115,6 +115,7 @@ async def move_deal_stage(
         stage_id=body.stage_id,
         lost_reason_id=body.lost_reason_id,
         lost_note=body.lost_note,
+        enforce_next_step=True,
     )
     return _deal(principal, deal)
 

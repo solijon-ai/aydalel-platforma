@@ -56,6 +56,11 @@ DEFAULTS: dict[str, Any] = {
     # Mijozlar boti (7.3): bot faqat shu matnlarga va katalogga tayanadi.
     "ai_assistant": {"delivery": "", "discounts": "", "credit": ""},
     "smart_assignment": False,
+    # Mas'ulsiz qolgan yangi so'rovlar: menejer paydo bo'lishi bilan oxirgi shuncha kundagilari
+    # avtomatik taqsimlanadi (0 — o'chirilgan).
+    "auto_assign_unowned_days": 14,
+    # Bitimni ochiq bosqichga o'tkazishda kelajakdagi "keyingi qadam" majburiy (7.17).
+    "next_step_required": False,
     # KPI: oyning shu kunidan keyin rejadan orqada qolish haqida ogohlantirish.
     "kpi_alert_day": 10,
     # Sayt (9-bo'lim): aloqa ma'lumotlari, ishonch raqamlari (mijoz tasdiqlagani).

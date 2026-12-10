@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 from platform_core.config import get_settings
 from platform_core.db.session import create_engine
 from platform_core.services import (
+    assignment,
     dashboard,
     export,
     finance,
@@ -104,8 +105,10 @@ def expire_reservations() -> int:
 
 @app.task(name="platform.speed_to_lead")
 def speed_to_lead() -> int:
-    """Yangi so'rovga aloqa kechiksa: 5 daqiqada menejerga, 15 daqiqada rahbarga (har daqiqa)."""
-    return _tenant_job(sales_method.check_speed_to_lead, "speed_to_lead")
+    """Mas'ulsiz yangi so'rovlarni taqsimlash, so'ng aloqa kechiksa: menejerga, keyin rahbarga
+    (har daqiqa)."""
+    assigned = _tenant_job(assignment.assign_unowned, "assign_unowned")
+    return assigned + _tenant_job(sales_method.check_speed_to_lead, "speed_to_lead")
 
 
 @app.task(name="platform.kpi_alerts")
