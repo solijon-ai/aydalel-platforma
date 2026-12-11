@@ -265,10 +265,11 @@ services:
       SITE_TENANT_SLUG: ${SITE_TENANT_SLUG:-aydalel}
       # Deploy'dan so'ng sahifalar keshini yangilash tokeni (ensure-env.sh o'zi yaratadi)
       SITE_REVALIDATE_TOKEN: ${SITE_REVALIDATE_TOKEN:-}
-      # Qidiruv tizimlarida saytni tasdiqlash (Google Search Console, Yandex Webmaster, Bing)
+      # Qidiruv tizimlarida saytni tasdiqlash (Google Search Console, Yandex Webmaster, Bing, Baidu)
       GOOGLE_SITE_VERIFICATION: ${GOOGLE_SITE_VERIFICATION:-}
       YANDEX_VERIFICATION: ${YANDEX_VERIFICATION:-}
       BING_VERIFICATION: ${BING_VERIFICATION:-}
+      BAIDU_VERIFICATION: ${BAIDU_VERIFICATION:-}
     restart: unless-stopped
     # Faqat edge: sayt baza, Redis va fayl omboriga to'g'ridan-to'g'ri yeta olmaydi (faqat API orqali)
     networks: [edge]

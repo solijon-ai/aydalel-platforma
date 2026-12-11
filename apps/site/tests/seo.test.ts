@@ -124,14 +124,17 @@ describe("qidiruv tizimlari uchun tuzilgan ma'lumot", () => {
     delete process.env.GOOGLE_SITE_VERIFICATION;
     delete process.env.YANDEX_VERIFICATION;
     delete process.env.BING_VERIFICATION;
+    delete process.env.BAIDU_VERIFICATION;
     expect(siteVerification()).toBeUndefined();
+    process.env.BAIDU_VERIFICATION = "codeva-1";
+    expect(siteVerification()).toEqual({ other: { "baidu-site-verification": "codeva-1" } });
     process.env.GOOGLE_SITE_VERIFICATION = "g-code";
     process.env.YANDEX_VERIFICATION = "y-code";
     process.env.BING_VERIFICATION = "b-code";
     expect(siteVerification()).toEqual({
       google: "g-code",
       yandex: "y-code",
-      other: { "msvalidate.01": "b-code" },
+      other: { "msvalidate.01": "b-code", "baidu-site-verification": "codeva-1" },
     });
     process.env = saved;
   });

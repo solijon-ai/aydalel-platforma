@@ -156,9 +156,12 @@ LocalBusiness, WebSite, FAQPage, Product) ni o'zi beradi. Qidiruvda chiqishi uch
    **IndexNow** (akkauntsiz): `make indexnow` — sitemap'dagi barcha URL'larni Yandex va Bing'ga
    yuboradi. Kalit fayli `apps/site/public/<kalit>.txt` saytda ochiq turadi. Har deploy'dan yoki
    ko'p mahsulot qo'shilgandan keyin bir marta ishga tushiring.
-4. **Google Business Profile** (business.google.com): kompaniya kartasi va xaritadagi joy — "granit plitka
+4. **Baidu** (Xitoy bozori, ziyuan.baidu.com): hisob telefon raqami bilan ochiladi (+998 ro'yxatda bor). Sayt
+   qo'shish → "html标签验证" → `content="codeva-..."` qiymati `BAIDU_VERIFICATION` ga. Kod tasdiqdan keyin ham
+   qoladi: Baidu uni vaqti-vaqti bilan qayta tekshiradi.
+5. **Google Business Profile** (business.google.com): kompaniya kartasi va xaritadagi joy — "granit plitka
    Navoiy" kabi mahalliy qidiruvlarda eng ko'p ta'sir qiladi. Yandex Biznes ham xuddi shunday.
-5. **Panelda to'ldiring** (Marketing → Sayt kontenti): telefonlar, manzil, xarita nuqtasi, ijtimoiy
+6. **Panelda to'ldiring** (Sozlamalar → Kompaniya): telefonlar, manzil, ish vaqti, ijtimoiy
    tarmoqlar, logotip — bular JSON-LD ga tushadi. Katalogga mahsulotlarni rasm va tavsif bilan qo'shing:
    har biriga alohida sahifa va sitemap yozuvi yaratiladi.
 

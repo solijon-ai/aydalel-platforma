@@ -222,18 +222,23 @@ export function faqJsonLd(items: { q: string; a: string }[]): unknown | null {
 }
 
 /**
- * Qidiruv tizimlarida saytni tasdiqlash kodlari (Google Search Console, Yandex Webmaster, Bing).
+ * Qidiruv tizimlarida saytni tasdiqlash kodlari (Google Search Console, Yandex Webmaster, Bing, Baidu).
  * Serverda o'qiladi (ISR qayta yig'ishda ham), shuning uchun kodni o'zgartirish uchun build shart emas.
  */
 export function siteVerification(): Metadata["verification"] {
   const google = process.env.GOOGLE_SITE_VERIFICATION?.trim();
   const yandex = process.env.YANDEX_VERIFICATION?.trim();
   const bing = process.env.BING_VERIFICATION?.trim();
-  if (!google && !yandex && !bing) return undefined;
+  const baidu = process.env.BAIDU_VERIFICATION?.trim();
+  if (!google && !yandex && !bing && !baidu) return undefined;
+  const other = {
+    ...(bing ? { "msvalidate.01": bing } : {}),
+    ...(baidu ? { "baidu-site-verification": baidu } : {}),
+  };
   return {
     ...(google ? { google } : {}),
     ...(yandex ? { yandex } : {}),
-    ...(bing ? { other: { "msvalidate.01": bing } } : {}),
+    ...(bing || baidu ? { other } : {}),
   };
 }
 
