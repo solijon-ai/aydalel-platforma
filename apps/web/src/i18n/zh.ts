@@ -85,7 +85,6 @@ export const zh: Messages = {
   "mfa.intro":
     "您的角色必须启用双重身份验证（2FA）。请使用身份验证器应用（Google Authenticator、1Password 等）扫描二维码并输入验证码。",
   "mfa.qrAlt": "2FA 二维码",
-  "mfa.secret": "或手动输入密钥：",
   "nav.group.main": "首页",
   "nav.group.sales": "销售",
   "nav.group.catalog": "产品与价格",

@@ -65,7 +65,13 @@ function LoginInner() {
             <LanguageSwitcher />
           </div>
         </div>
-        <div className="mt-[9vh] w-full max-w-sm animate-fade-up">
+        {/* 2FA sozlash qadami uzunroq: yuqoridagi masofa kichrayadi, tugma ekrandan tushmaydi */}
+        <div
+          className={cn(
+            "w-full max-w-sm animate-fade-up",
+            status === "mfa_setup" ? "mt-6" : "mt-[9vh]",
+          )}
+        >
           <h1 className="text-2xl font-semibold tracking-tight">{t("login.title")}</h1>
           <p className="mb-6 mt-1 text-sm text-muted-foreground">{t("login.subtitle")}</p>
           {expired && status === "anonymous" ? (
@@ -115,7 +121,8 @@ function ProductMark({ className, inverted }: { className?: string; inverted?: b
 function BrandPanel() {
   const { t } = useI18n();
   return (
-    <aside className="relative hidden overflow-hidden bg-[var(--color-ink)] p-10 text-white lg:flex lg:flex-col">
+    // Ekranga qotgan: forma uzun bo'lsa ham sarlavha ko'rinib turadi (sahifa bilan pastga ketmaydi)
+    <aside className="relative hidden overflow-hidden bg-[var(--color-ink)] p-10 text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
       <ConstructionBackdrop />
       <ProductMark inverted className="relative" />
       <div className="relative mt-auto max-w-lg">

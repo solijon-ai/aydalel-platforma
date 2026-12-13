@@ -12,7 +12,7 @@ import {
   nasiyaPending,
   templateErrorLines,
 } from "./furniture";
-import { isReauthRequired, secretFromUri } from "./twoFactor";
+import { isReauthRequired } from "./twoFactor";
 
 const err = (code: string, details: Record<string, unknown> = {}) =>
   new ApiError(422, { code, message: "x", details });
@@ -83,10 +83,5 @@ describe("2FA", () => {
     ).toBe(true);
     expect(isReauthRequired(err("auth.invalid_credentials"))).toBe(false);
     expect(isReauthRequired(null)).toBe(false);
-  });
-
-  it("otpauth havolasidan kalit", () => {
-    expect(secretFromUri("otpauth://totp/X:me?secret=ABC123&issuer=X")).toBe("ABC123");
-    expect(secretFromUri("not a uri")).toBeNull();
   });
 });

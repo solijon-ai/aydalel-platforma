@@ -89,7 +89,6 @@ export const en: Messages = {
   "mfa.intro":
     "Two-factor authentication (2FA) is required for your role. Scan the QR code with an authenticator app (Google Authenticator, 1Password, etc.) and enter the code.",
   "mfa.qrAlt": "QR code for 2FA",
-  "mfa.secret": "Or enter the key manually:",
 
   "nav.group.main": "Home",
   "nav.group.sales": "Sales",

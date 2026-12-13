@@ -92,7 +92,6 @@ export const uz = {
   "mfa.intro":
     "Rolingiz uchun ikki bosqichli himoya (2FA) majburiy. QR kodni autentifikator ilovasi (Google Authenticator, 1Password va h.k.) bilan skanerlang va kodni kiriting.",
   "mfa.qrAlt": "2FA uchun QR kod",
-  "mfa.secret": "Yoki kalitni qo'lda kiriting:",
 
   // --- Menyu ---
   "nav.group.main": "Bosh sahifa",

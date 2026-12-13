@@ -89,7 +89,6 @@ export const ru: Messages = {
   "mfa.intro":
     "Для вашей роли обязательна двухфакторная защита (2FA). Отсканируйте QR-код приложением-аутентификатором (Google Authenticator, 1Password и т.п.) и введите код.",
   "mfa.qrAlt": "QR-код для 2FA",
-  "mfa.secret": "Или введите ключ вручную:",
 
   "nav.group.main": "Главное",
   "nav.group.sales": "Продажи",

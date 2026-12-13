@@ -27,14 +27,6 @@ export function isReauthRequired(error: unknown): boolean {
   return isApiError(error) && error.code === REAUTH_REQUIRED;
 }
 
-export function secretFromUri(uri: string): string | null {
-  try {
-    return new URL(uri).searchParams.get("secret");
-  } catch {
-    return null;
-  }
-}
-
 /** Brauzer tekshiruvi o'rniga o'zimizning (tarjima qilinadigan) xabar. */
 class LocalError {
   constructor(readonly key: MessageKey) {}
@@ -71,7 +63,7 @@ function CodeInput({
 
 /**
  * Sozlash: ochilishi bilan `POST /auth/2fa/setup`; sessiya eski bo'lsa — parol so'raladi.
- * Keyin QR (va qo'lda kiritish uchun kalit) va ilovadagi kod bilan yoqish.
+ * Keyin QR va ilovadagi kod bilan yoqish.
  * `onRelogin` — parolsiz (faqat Telegram) akkaunt uchun qayta kirish yo'li.
  */
 export function TotpSetupPanel({
@@ -86,7 +78,6 @@ export function TotpSetupPanel({
   const { t } = useI18n();
   const formId = React.useId();
   const [qr, setQr] = React.useState<string | null>(null);
-  const [secret, setSecret] = React.useState<string | null>(null);
   const [needPassword, setNeedPassword] = React.useState(false);
   const [password, setPassword] = React.useState("");
   const [starting, setStarting] = React.useState(false);
@@ -107,8 +98,7 @@ export function TotpSetupPanel({
       );
       setNeedPassword(false);
       setPassword("");
-      setSecret(secretFromUri(data.otpauth_uri));
-      setQr(await QRCode.toDataURL(data.otpauth_uri, { margin: 1, width: 200 }));
+      setQr(await QRCode.toDataURL(data.otpauth_uri, { margin: 1, width: 400 }));
     } catch (err) {
       // Sessiya eski: parol so'raladi (xabar matni — serverdan)
       if (isReauthRequired(err)) setNeedPassword(true);
@@ -123,6 +113,11 @@ export function TotpSetupPanel({
     started.current = true;
     void start(null);
   }, [start]);
+
+  // QR chiqqach kursor kod maydonida: skanerlagach darhol yozish mumkin
+  React.useEffect(() => {
+    if (qr) document.getElementById(`${formId}-code`)?.focus();
+  }, [qr, formId]);
 
   async function enable(e: React.FormEvent) {
     e.preventDefault();
@@ -190,23 +185,15 @@ export function TotpSetupPanel({
         <img
           src={qr}
           alt={t("mfa.qrAlt")}
-          width={200}
-          height={200}
-          className="mx-auto rounded border"
+          width={176}
+          height={176}
+          className="mx-auto size-44 rounded border bg-white"
         />
       ) : starting ? (
         <Spinner />
       ) : null}
-      {secret ? (
-        <div className="text-center text-xs text-muted-foreground">
-          {t("mfa.secret")}
-          <code className="mt-1 block select-all break-all rounded bg-muted px-2 py-1 font-mono text-sm text-foreground">
-            {secret}
-          </code>
-        </div>
-      ) : null}
       <form className="flex flex-col gap-3" onSubmit={enable} noValidate>
-        <Field label={t("login.totp")} htmlFor={`${formId}-code`}>
+        <Field label={t("login.totp")} htmlFor={`${formId}-code`} hint={t("login.totpHint")}>
           <CodeInput id={`${formId}-code`} value={code} onChange={setCode} />
         </Field>
         <ErrorLine error={error} />
