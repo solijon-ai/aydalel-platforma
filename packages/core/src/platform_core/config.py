@@ -44,6 +44,9 @@ class Settings(BaseSettings):
     login_account_backoff_seconds: int = 60
     login_trusted_ip_days: int = 30
     auth_rate_limit_per_minute: int = 20
+    # Sessiyani yangilash (refresh) — alohida, kengroq: ofisda hamma bitta IP ortida, har sahifa
+    # yangilanishi va har 15 daqiqa refresh qiladi. Har biri amaldagi tokenni talab qiladi.
+    refresh_rate_limit_per_minute: int = 300
 
     # 2FA yoqish: joriy parol yoki shuncha daqiqa ichida ochilgan sessiya talab qilinadi;
     # yaratilgan, lekin tasdiqlanmagan sir shu muddatdan keyin yaroqsiz.

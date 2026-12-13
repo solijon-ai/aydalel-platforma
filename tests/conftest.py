@@ -43,6 +43,7 @@ os.environ.update(
         "COOKIE_SECURE": "false",
         "TRUSTED_PROXY_COUNT": "0",
         "AUTH_RATE_LIMIT_PER_MINUTE": "100000",
+        "REFRESH_RATE_LIMIT_PER_MINUTE": "100000",
         "SEED_DEMO_PASSWORD": "seed-demo-password-for-tests",
     }
 )

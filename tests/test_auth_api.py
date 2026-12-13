@@ -445,6 +445,22 @@ async def test_auth_endpoints_are_rate_limited(
     assert statuses[3:] == [429, 429]
 
 
+async def test_refresh_has_its_own_limit_separate_from_login(
+    client: httpx.AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Ofisda hamma bitta IP ortida: login limiti tugasa ham ishlayotganlar chiqarib yuborilmaydi."""
+    company = await make_company()
+    _, email = await add_staff(company, ["manager"])
+    assert (await login(client, email)).status_code == 200
+    monkeypatch.setattr(get_settings(), "auth_rate_limit_per_minute", 2)
+    monkeypatch.setattr(get_settings(), "refresh_rate_limit_per_minute", 4)
+    assert [(await login(client, unique_email())).status_code for _ in range(3)][-1] == 429
+    refreshed = [
+        (await client.post(f"{API}/auth/refresh", headers=ORIGIN)).status_code for _ in range(5)
+    ]
+    assert refreshed == [200, 200, 200, 200, 429]
+
+
 async def test_validation_errors_do_not_echo_input(client: httpx.AsyncClient) -> None:
     response = await client.post(
         f"{API}/auth/login", json={"login": "a@b.uz", "password": "maxfiy-qiymat", "extra": 1}

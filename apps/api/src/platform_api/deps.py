@@ -117,12 +117,19 @@ PlatformAdminDep = Annotated[Principal, Depends(require_platform_admin)]
 
 async def auth_rate_limit(request: Request) -> None:
     """Kirish endpointlari uchun IP bo'yicha qattiq limit (CLAUDE.md 4.5)."""
+    await _ip_rate_limit(request, "auth", get_settings().auth_rate_limit_per_minute)
+
+
+async def refresh_rate_limit(request: Request) -> None:
+    """Sessiyani yangilash: login limitidan alohida — ofisdagi xodimlar kirishdan chiqarilmasin."""
+    await _ip_rate_limit(request, "refresh", get_settings().refresh_rate_limit_per_minute)
+
+
+async def _ip_rate_limit(request: Request, bucket: str, limit: int) -> None:
     limiter: RateLimiter = request.app.state.rate_limiter
     ip = get_request_context().ip or "unknown"
     try:
-        allowed = await limiter.allow(
-            f"auth:{ip}", limit=get_settings().auth_rate_limit_per_minute, window_seconds=60
-        )
+        allowed = await limiter.allow(f"{bucket}:{ip}", limit=limit, window_seconds=60)
     except RedisError:
         # Redis ishlamasa kirish to'xtamaydi: parol terish bazadagi qulf bilan baribir cheklangan.
         logger.exception("rate limiter ishlamayapti")

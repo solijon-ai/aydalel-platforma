@@ -5,6 +5,8 @@
  * - 401 bo'lsa bir marta refresh qilinadi va so'rov qayta yuboriladi; bo'lmasa sessiya tugadi.
  * - Bir vaqtda kelgan refreshlar bitta so'rovga birlashtiriladi (single-flight).
  * - `409 auth.refresh_race` (boshqa tab tokenni almashtirgan) — bir marta qayta urinish.
+ * - 429, 5xx yoki tarmoq uzilishi — sessiya tugagani emas: kutib, yana 3 marta urinish
+ *   (ofisda hamma bitta IP ortida — limitga urilgan xodim kirishdan chiqarilmasin).
  */
 
 export interface ApiErrorBody {
@@ -94,6 +96,16 @@ function isNoRefreshPath(url: string): boolean {
   return NO_REFRESH.some((p) => rest === p || rest.startsWith(p + "?"));
 }
 
+/** Vaqtinchalik xato (429, 5xx, tarmoq)da refresh necha marta qayta uriniladi. */
+const TRANSIENT_RETRIES = 3;
+
+/** `Retry-After` (soniya, ko'pi bilan 10) yoki 1 → 2 → 4 soniya. */
+function retryDelay(response: Response | null, attempt: number): number {
+  const header = Number(response?.headers.get("Retry-After"));
+  if (Number.isFinite(header) && header > 0) return Math.min(header, 10) * 1000;
+  return 1000 * 2 ** attempt;
+}
+
 export function createAuthClient(options: AuthClientOptions): AuthClient {
   const doFetch = options.fetch ?? ((input, init) => globalThis.fetch(input, init));
   const sleep = options.sleep ?? ((ms: number) => new Promise((r) => setTimeout(r, ms)));
@@ -116,8 +128,9 @@ export function createAuthClient(options: AuthClientOptions): AuthClient {
   }
 
   async function doRefresh(): Promise<boolean> {
-    for (let attempt = 0; attempt < 2; attempt++) {
-      let response: Response;
+    let raced = false;
+    for (let transient = 0; transient <= TRANSIENT_RETRIES;) {
+      let response: Response | null = null;
       try {
         response = await doFetch(url("/api/v1/auth/refresh"), {
           method: "POST",
@@ -125,20 +138,24 @@ export function createAuthClient(options: AuthClientOptions): AuthClient {
           headers: { "Accept-Language": options.getLanguage() },
         });
       } catch {
-        return false;
+        response = null; // tarmoq uzildi — vaqtinchalik
       }
-      if (response.ok) {
+      if (response?.ok) {
         setToken((await response.json()) as TokenPayload);
         return true;
       }
-      if (response.status === 409 && attempt === 0) {
+      if (response?.status === 409 && !raced) {
         const err = await readError(response);
         if (err.code === "auth.refresh_race") {
+          raced = true;
           await sleep(250);
           continue;
         }
       }
-      break;
+      const temporary = response === null || response.status === 429 || response.status >= 500;
+      if (!temporary || transient === TRANSIENT_RETRIES) break;
+      await sleep(retryDelay(response, transient));
+      transient += 1;
     }
     setToken(null);
     return false;

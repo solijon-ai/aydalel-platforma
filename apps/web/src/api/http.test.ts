@@ -133,6 +133,57 @@ describe("createAuthClient", () => {
     expect(client.getToken()).toBe("C");
   });
 
+  it("waits and retries refresh on 429 / 5xx / network errors instead of logging out", async () => {
+    const replies: (() => Response)[] = [
+      () => json(429, errorBody("rate_limited")),
+      () => {
+        throw new TypeError("network");
+      },
+      () => json(503, {}),
+      () => json(200, token("D")),
+    ];
+    let attempt = 0;
+    const { fn } = makeFetch((url) => {
+      if (url.endsWith("/auth/refresh")) return replies[attempt++]!();
+      return json(200, {});
+    });
+    const sleep = vi.fn(async (ms: number) => void ms);
+    const client = createAuthClient({ baseUrl: BASE, fetch: fn, getLanguage: () => "uz", sleep });
+    expect(await client.refresh()).toBe(true);
+    expect(attempt).toBe(4);
+    expect(sleep.mock.calls.map((c) => c[0])).toEqual([1000, 2000, 4000]);
+    expect(client.getToken()).toBe("D");
+  });
+
+  it("gives up after repeated temporary errors and does not retry a real 401", async () => {
+    let attempt = 0;
+    const { fn } = makeFetch((url) => {
+      if (url.endsWith("/auth/refresh")) {
+        attempt += 1;
+        return json(429, errorBody("rate_limited"));
+      }
+      return json(200, {});
+    });
+    const sleep = vi.fn(async () => undefined);
+    const client = createAuthClient({ baseUrl: BASE, fetch: fn, getLanguage: () => "uz", sleep });
+    expect(await client.refresh()).toBe(false);
+    expect(attempt).toBe(4);
+
+    let denied = 0;
+    const second = makeFetch((url) => {
+      if (url.endsWith("/auth/refresh")) denied += 1;
+      return json(401, errorBody("auth.session_invalid"));
+    });
+    const other = createAuthClient({
+      baseUrl: BASE,
+      fetch: second.fn,
+      getLanguage: () => "uz",
+      sleep,
+    });
+    expect(await other.refresh()).toBe(false);
+    expect(denied).toBe(1);
+  });
+
   it("does not try to refresh on login errors", async () => {
     const { fn, calls } = makeFetch(() => json(401, errorBody("auth.invalid_credentials")));
     const client = createAuthClient({ baseUrl: BASE, fetch: fn, getLanguage: () => "uz" });

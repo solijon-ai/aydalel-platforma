@@ -11,6 +11,7 @@ from platform_api.deps import (
     PrincipalDep,
     SessionDep,
     auth_rate_limit,
+    refresh_rate_limit,
 )
 from platform_api.schemas import (
     PasswordLoginIn,
@@ -92,7 +93,7 @@ async def login_password(body: PasswordLoginIn, response: Response) -> TokenOut:
     "/refresh",
     response_model=TokenOut,
     openapi_extra=PUBLIC,
-    dependencies=[Depends(auth_rate_limit)],
+    dependencies=[Depends(refresh_rate_limit)],
 )
 async def refresh(
     request: Request, response: Response, refresh_token: RefreshCookie = None
