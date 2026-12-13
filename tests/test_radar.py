@@ -11,6 +11,7 @@ from uuid import UUID
 from zoneinfo import ZoneInfo
 
 import httpx
+import pytest
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncEngine
 
@@ -850,3 +851,27 @@ async def test_template_seeds_exhibition_calendar_once() -> None:
     async with db_context(tenant_id=company.tenant_id) as session:
         marmomac = (await session.scalars(select(Event).where(Event.name == "Marmomac 2027"))).all()
     assert len(marmomac) == 1 and marmomac[0].deleted_at is not None
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://tender.mc.uz/api",  # https emas
+        "https://storage:8888/platform/tenants/",  # ichki konteyner nomi
+        "https://api:8000/api/v1/me",
+        "https://169.254.169.254/latest/meta-data/",  # bulut metadata
+        "https://127.0.0.1/x",
+        "https://10.0.0.5/x",
+        "https://[::1]/x",
+        "https://user:pass@tender.mc.uz/x",
+        "https://minio.internal/x",
+    ],
+)
+async def test_tender_fetch_refuses_internal_urls(fake_http: FakeHttp, url: str) -> None:
+    """SSRF: kompaniya kiritgan tender manzili ichki tarmoqqa so'rov yubora olmaydi."""
+    from platform_connectors import http as connector_http
+    from platform_connectors import tenders as tender_connector
+
+    with pytest.raises(connector_http.ConnectorError) as err:
+        await tender_connector.collect(url, {"list_url": "/lots", "max_pages": 1})
+    assert err.value.code == "unsafe_url"

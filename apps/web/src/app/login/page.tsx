@@ -1,5 +1,6 @@
 "use client";
 
+import { safeNext } from "@/lib/safe-next";
 import { ShieldCheck } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import * as React from "react";
@@ -28,13 +29,6 @@ type Step = "credentials" | "totp" | "tenant";
 interface TenantChoice {
   id: string;
   name: string;
-}
-
-function safeNext(value: string | null): string | null {
-  if (!value || !value.startsWith("/") || value.startsWith("//") || value.startsWith("/login")) {
-    return null;
-  }
-  return value;
 }
 
 function LoginInner() {

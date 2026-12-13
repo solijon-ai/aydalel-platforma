@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from typing import Annotated
+from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Cookie, Depends, Request, Response
 
@@ -55,9 +56,25 @@ def _issue(response: Response, result: LoginResult) -> TokenOut:
 
 
 def _check_origin(request: Request) -> None:
-    """Cookie bilan ishlaydigan endpointlar uchun CSRF himoyasi (SameSite=Strict ga qo'shimcha)."""
+    """Cookie bilan ishlaydigan endpointlar (refresh, logout) uchun CSRF himoyasi.
+
+    SameSite=Strict yetarli emas: `aydalel.uz` va `panel.aydalel.uz` bitta "sayt", cookie ommaviy
+    sayt sahifasidan yuborilgan so'rovga ham qo'shiladi. Shuning uchun so'rov faqat shu domenning
+    o'zidan (panel, Mini App — API ular orqali) yoki `AUTH_ORIGINS` ro'yxatidan qabul qilinadi.
+    `CORS_ORIGINS` (sayt formalari uchun) bu yerda ishonchli hisoblanmaydi; faqat dev/testda,
+    `AUTH_ORIGINS` berilmaganda, qulaylik uchun ishlatiladi.
+    """
+    settings = get_settings()
     origin = request.headers.get("origin")
-    if origin is not None and origin not in get_settings().cors_origins:
+    if origin is None:
+        # Brauzer POST'da Origin yuboradi. Yo'q bo'lsa — eski klient yoki brauzer emas (cookie yo'q):
+        # brauzer boshqa domendan ekanini aytgan bo'lsa rad etiladi.
+        if request.headers.get("sec-fetch-site") in (None, "same-origin"):
+            return
+        raise PermissionDenied("auth.bad_origin")
+    trusted = settings.auth_origins or ([] if settings.env == "prod" else settings.cors_origins)
+    same_origin = urlsplit(origin).netloc.lower() == (request.headers.get("host") or "").lower()
+    if not (same_origin or origin in trusted):
         raise PermissionDenied("auth.bad_origin")
 
 

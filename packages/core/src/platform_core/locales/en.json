@@ -461,5 +461,8 @@
   "bot.phone_linked": "✅ Your Telegram is connected. You now open the app through this bot without a password.",
   "bot.phone_unknown": "This number is not on the staff list. Ask your manager to enter your number correctly.",
   "bot.phone_not_own": "Send only your own number: tap «📱 Share phone number» below.",
-  "bot.phone_other_telegram": "Another Telegram is linked to this account. To replace it, use Profile → «Connect Telegram» in the panel or contact your administrator."
+  "bot.phone_other_telegram": "Another Telegram is linked to this account. To replace it, use Profile → «Connect Telegram» in the panel or contact your administrator.",
+  "catalog.product_has_stock": "A product with stock or an active reservation can't be deleted. Write off the stock first or mark the product inactive",
+  "members.identity_unverified": "This person already exists but hasn't confirmed their phone or Telegram yet. Ask them to tap “📱 Share phone” in the staff bot or open the Mini App, then add them again by phone or Telegram ID.",
+  "auth.password_not_for_tenant": "This password was issued by another company and doesn't open this one. Sign in with Telegram, or sign in with Telegram and update your password in Profile → Password."
 }

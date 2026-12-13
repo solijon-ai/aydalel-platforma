@@ -89,7 +89,7 @@ Bu bo'limdagi qoidalarni buzadigan kod qabul qilinmaydi.
   ```
 - Amalda policy `app_tenant_id()` yordamchi funksiyasini ishlatadi (`platform_core.db.rls.tenant_rls_sql`): sozlama o'rnatilmagan bo'lsa NULL qaytaradi va hech qaysi qator ko'rinmaydi (yopiq holatda ishdan chiqadi).
 - Har bir so'rov/vazifa tranzaksiyasi boshida `SET LOCAL app.tenant_id = ...` o'rnatiladi (`platform_core.db.session.db_context`). Ilova bazaga **superuser bo'lmagan**, `BYPASSRLS` huquqi yo'q rol bilan ulanadi.
-- Baza rollari: `app_owner` (faqat migratsiya), `app_user` (API, botlar), `app_worker` (fon vazifalari; qo'shimcha ravishda faqat tenantlar ro'yxatini ko'ra oladi). Hech biri superuser emas.
+- Baza rollari: `app_owner` (faqat migratsiya), `app_user` (API, botlar), `app_worker` (fon vazifalari; qo'shimcha ravishda faqat tenantlar ro'yxatini ko'ra oladi). Hech biri superuser emas. Serverda `app_owner` paroli faqat `migrate` va `cli` (tools profili) konteynerlarida — API'da yo'q.
 - Tenantdan tashqari qidiruv faqat aniq kalit bilan: kirishda `app.login_lookup` (`tg:<id>`, `email:<manzil>`, `phone:<raqam>`, `rt:<token xeshi>`) o'rnatiladi va policy faqat shu kalitga mos bitta qatorni ochadi.
 - Boshqa jadvalga havola tenant ichida qolishi kerak: kompozit tashqi kalit `(tenant_id, x_id) → x(tenant_id, id)`.
 - Yangi jadval qo'shilganda: migratsiyada RLS + policy + **izolyatsiya testi** bo'lishi shart. `tests/test_rls_guard.py` RLS'siz `tenant_id`li jadvalni avtomatik ushlaydi.
@@ -103,6 +103,9 @@ Bu bo'limdagi qoidalarni buzadigan kod qabul qilinmaydi.
 - Parol terish qulfi (hisob + IP) juftligiga qo'yiladi; hisob bo'yicha umumiy chegara faqat ishonchsiz IP'larga qisqa kutish bilan — hujumchi egani o'z IP'sidan bloklay olmaydi.
 - Parol: xodimni taklif qilishda vaqtinchalik parol beriladi (faqat yangi shaxsga); unutilgan parolni `members.manage` egasi tiklaydi. Shaxs boshqa kompaniyada ham faol xodim yoki platforma admini bo'lsa — tiklash rad etiladi (bir kompaniya admini boshqasidagi kirishni egallab olmasin); o'zidan kengroq ruxsatli xodimniki ham. Sessiyalar yopiladi, 2FA o'zgarmaydi.
 - Sessiyalar: qisqa muddatli access token (15 daq) + refresh token (rotatsiya, httpOnly cookie). Eski refresh token qayta ishlatilsa sessiya yopiladi. Yangi qurilmadan kirishda egaga xabar.
+- Refresh/logout faqat panel yoki Mini App'ning o'z domenidan (API ular orqali) yoki `AUTH_ORIGINS`dan qabul qilinadi. Ommaviy sayt `CORS_ORIGINS`da bo'lsa ham sessiyani yangilay olmaydi (bir "sayt" — SameSite himoya qilmaydi).
+- Kalitlarni tasdiqlash: Telegram ID — Mini App'ga kirganda yoki botda ulanganda, telefon — botga "Raqamni yuborish" bilan (`accounts.*_verified_at`). Boshqa kompaniya mavjud shaxsni faqat tasdiqlangan kalit bo'yicha qo'sha oladi (email tasdiqlanmaydi).
+- Admin bergan parol (`accounts.password_origin = tenant:<id>`) faqat o'sha kompaniyaga kiritadi; shaxs Telegram orqali kirib o'zi yangilasa — umumiy (`proven`). Parolsiz hisobga parol qo'yish va boshqa Telegram ulash — faqat yangi kirishdan keyin. 2FA kodi ikkinchi marta qabul qilinmaydi.
 - RBAC: rol → ruxsatlar to'plami. Tekshiruv **backend**da, har bir endpointda (`require_permission("members.manage")`). Frontendda yashirish yetarli emas. `tests/test_route_guard.py` ruxsatsiz endpointni avtomatik ushlaydi.
 - Ruxsat doirasi (`role_permissions.scope`): `own` (o'ziniki), `team` (o'ziga bo'ysunuvchilar, `memberships.reports_to_id`), `all`. "Menejer faqat o'z mijozlarini ko'radi" shu orqali.
 - Ruxsatlar katalogi kodda — modul manifestlarida (`platform_core/modules.py`); modul o'chirilgan bo'lsa uning ruxsatlari ham ishlamaydi. Hech kim o'zida yo'q ruxsatni boshqaga bera olmaydi.
@@ -125,6 +128,7 @@ Bu bo'limdagi qoidalarni buzadigan kod qabul qilinmaydi.
 - OWASP Top 10: barcha kiritmalar Pydantic bilan tekshiriladi, faqat parametrli SQL, XSS'ga qarshi escape, CSRF (cookie sessiyalarda), CORS faqat ruxsat etilgan domenlar.
 - Rate limiting (IP + foydalanuvchi + tenant), login uchun alohida qattiq limit.
 - Webhooklar (Meta, Telegram, Payme, Click) imzo bilan tekshiriladi; idempotentlik kaliti bilan qayta ishlanadi.
+- Kompaniya kiritgan tashqi manzillar (tender manbalari va h.k.) faqat https va internetdagi IP: ichki/xususiy manzillarga so'rov yuborilmaydi (`platform_connectors.http.assert_public_url`, SSRF).
 - Fayl yuklash: turi va hajmi tekshiriladi, antivirus skaneri (ClamAV) orqali.
 - Bog'liqliklar: Dependabot/Renovate, `pip-audit`, `npm audit` CI'da.
 

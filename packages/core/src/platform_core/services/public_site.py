@@ -259,7 +259,9 @@ async def submit_lead(
             (contact.notes or "") + f"\n[{stamp}] {lead.kind}: {lead.message}"
         ).strip()[-20000:]
 
-    if lead.partner_code:
+    if lead.partner_code and created:
+        # Faqat YANGI mijoz hamkorga bog'lanadi: aks holda hamkor formaga kompaniyaning mavjud
+        # mijozlari telefonini yozib, ularning keyingi xaridlaridan keshbek olib qo'yardi.
         from platform_core.services import partners
 
         await partners.attach_code(session, contact, lead.partner_code)

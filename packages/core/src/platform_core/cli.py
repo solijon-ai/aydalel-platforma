@@ -209,7 +209,13 @@ async def _create_tenant(args: argparse.Namespace) -> str:
         owner_password=password,
     )
     result = f"Tenant yaratildi: {created.tenant_id}"
-    if password is not None:
+    if password is not None and not created.owner_created:
+        result += (
+            "\nEgasi tizimda allaqachon bor: parol qo'yilmadi. U Telegram orqali (Mini App yoki "
+            "xodimlar boti) kiradi; o'zi bilgan parol boshqa kompaniya bergan bo'lsa, bu "
+            "kompaniyaga kiritmaydi."
+        )
+    elif password is not None:
         result += (
             f"\nEgasining vaqtinchalik paroli (faqat yangi shaxs uchun, bir marta ko'rsatiladi): "
             f"{password}\nKirgandan keyin Profil → Parol bo'limida almashtiring va 2FA'ni yoqing."

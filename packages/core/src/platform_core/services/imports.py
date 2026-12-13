@@ -19,6 +19,7 @@ import re
 from collections.abc import Awaitable, Callable, Iterable
 from datetime import UTC, date, datetime, time
 from decimal import Decimal, InvalidOperation
+from itertools import islice
 from typing import Any
 from uuid import UUID
 from zoneinfo import ZoneInfo
@@ -50,6 +51,9 @@ from platform_core.timeutil import DEFAULT_TIMEZONE, tenant_today
 
 MAX_BYTES = 5 * 1024 * 1024
 MAX_ROWS = 20000
+# Bo'sh qatorlar bilan birga o'qiladigan eng ko'p qator va ustun (xotira chegarasi)
+MAX_RAW_ROWS = MAX_ROWS * 2 + 1
+MAX_COLUMNS = 200
 MAX_ERRORS = 500
 
 # Maydon → sarlavha sinonimlari (uz / ru / en). Avtomatik moslashtirish shu ro'yxatdan.
@@ -204,8 +208,15 @@ def _parse_xlsx(content: bytes) -> list[list[str]]:
     except Exception as exc:
         raise ValidationFailed("import.unreadable") from exc
     sheet = workbook.worksheets[0]
-    result = [[_clean(c) for c in row] for row in sheet.iter_rows(values_only=True)]
-    workbook.close()
+    try:
+        # Chegaralangan o'qish: "zip-bomba" (5 MB fayl ichida millionlab qator yoki ustun) xotirani
+        # to'ldirib API'ni to'xtatib qo'ymasin — chegaradan oshsa darhol to'xtaydi.
+        rows = sheet.iter_rows(values_only=True, max_col=MAX_COLUMNS)
+        result = [[_clean(c) for c in row] for row in islice(rows, MAX_RAW_ROWS + 1)]
+    finally:
+        workbook.close()
+    if len(result) > MAX_RAW_ROWS:
+        raise ValidationFailed("import.too_many_rows", details={"max": MAX_ROWS})
     return result
 
 
@@ -223,7 +234,11 @@ def _parse_csv(content: bytes) -> list[list[str]]:
         dialect: Any = csv.Sniffer().sniff(sample, delimiters=",;\t")
     except csv.Error:
         dialect = csv.excel
-    return [[_clean(c) for c in row] for row in csv.reader(io.StringIO(text), dialect)]
+    reader = csv.reader(io.StringIO(text), dialect)
+    result = [[_clean(c) for c in row[:MAX_COLUMNS]] for row in islice(reader, MAX_RAW_ROWS + 1)]
+    if len(result) > MAX_RAW_ROWS:
+        raise ValidationFailed("import.too_many_rows", details={"max": MAX_ROWS})
+    return result
 
 
 def suggest_mapping(entity: str, headers: list[str]) -> dict[str, str]:

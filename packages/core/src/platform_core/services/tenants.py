@@ -18,7 +18,11 @@ from platform_core.models import Membership, MembershipRole, Role, RolePermissio
 from platform_core.modules import CORE_MODULES, MODULES, missing_dependencies
 from platform_core.rbac import Principal
 from platform_core.services import audit, outbox, template_data
-from platform_core.services.accounts import AccountLookup, find_or_create_account
+from platform_core.services.accounts import (
+    AccountLookup,
+    find_or_create_account,
+    tenant_password_origin,
+)
 from platform_core.templates import load_template
 
 
@@ -27,6 +31,8 @@ class ProvisionedTenant:
     tenant_id: UUID
     owner_account_id: UUID
     owner_membership_id: UUID
+    # Egasi yangi shaxsmi (vaqtinchalik parol faqat shunda qo'yiladi)
+    owner_created: bool = True
 
 
 async def provision_tenant(
@@ -82,12 +88,13 @@ async def provision_tenant(
                 owner_role = role
         assert owner_role is not None  # noqa: S101 - shablon tekshiruvi kafolatlaydi
 
-        account, _ = await find_or_create_account(
+        account, owner_created = await find_or_create_account(
             session,
             owner,
             full_name=owner_name,
             locale=template.default_language,
             password=owner_password,
+            password_origin=tenant_password_origin(new_id),
         )
         membership = Membership(tenant_id=new_id, account_id=account.id, display_name=owner_name)
         session.add(membership)
@@ -112,7 +119,7 @@ async def provision_tenant(
             event_type="tenant.created",
             payload={"tenant_id": str(new_id), "template": template.key},
         )
-        return ProvisionedTenant(new_id, account.id, membership.id)
+        return ProvisionedTenant(new_id, account.id, membership.id, owner_created)
 
 
 async def get_tenant(session: AsyncSession, tenant_id: UUID) -> Tenant:

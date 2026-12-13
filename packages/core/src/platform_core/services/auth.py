@@ -48,7 +48,15 @@ from platform_core.security.tokens import (
     new_refresh_token,
 )
 from platform_core.services import audit, outbox
-from platform_core.services.accounts import AccountLookup, find_account, get_own_account
+from platform_core.services.accounts import (
+    PASSWORD_PROVEN,
+    AccountLookup,
+    find_account,
+    get_own_account,
+    mark_telegram_verified,
+    password_allows_tenant,
+    tenant_password_origin,
+)
 
 _FAILURE_KINDS = ("login_failed", "mfa_failed")
 
@@ -128,6 +136,27 @@ async def _failures_since_success(
         )
     ).one()
     return int(count), last_at
+
+
+async def _totp_ok(session: AsyncSession, account_id: UUID, secret: str, code: str) -> bool:
+    """2FA kodi to'g'ri va hali ishlatilmagan. Bir kod (~90 s amal qiladi) ikkinchi marta qabul
+    qilinmaydi: yelkadan ko'rilgan yoki ushlab qolingan kod bilan qayta kirib bo'lmaydi."""
+    if not totp.verify(secret, code):
+        return False
+    key = f"totp:{account_id}:{code.strip()}"
+    used = await session.scalar(
+        select(AuthEvent.id)
+        .where(
+            AuthEvent.lookup_hash == _lookup_hash(key),
+            AuthEvent.account_id == account_id,
+            AuthEvent.created_at >= datetime.now(UTC) - timedelta(seconds=120),
+        )
+        .limit(1)
+    )
+    if used is not None:
+        return False
+    await _record_event(session, key, "totp_used", account_id)
+    return True
 
 
 async def _failure_stats(session: AsyncSession, key: str) -> _FailureStats:
@@ -216,6 +245,7 @@ async def _open_session(
     *,
     tenant_id: UUID | None,
     totp_code: str | None,
+    method: str = "password",
 ) -> LoginResult:
     settings = get_settings()
     await set_scope(session, account_id=account.id)
@@ -237,6 +267,17 @@ async def _open_session(
     choices = [(m, t) for m, t in rows]
     if not choices:
         raise PermissionDenied("auth.no_membership")
+    if method == "password":
+        # Admin bergan parol faqat o'sha kompaniyaga kiritadi (boshqa kompaniya admini shaxsning
+        # parolini bilsa ham, uning boshqa kompaniyalariga kira olmaydi). Qolganlariga — Telegram
+        # orqali, yoki parolni Telegram'dan kirib o'zi yangilaganda.
+        allowed = [(m, t) for m, t in choices if password_allows_tenant(account, t.id)]
+        if not allowed:
+            raise PermissionDenied("auth.password_not_for_tenant")
+        requested = {t.id for _, t in choices} & ({tenant_id} if tenant_id else set())
+        if requested and not any(t.id == tenant_id for _, t in allowed):
+            raise PermissionDenied("auth.password_not_for_tenant")
+        choices = allowed
     if tenant_id is not None:
         choices = [(m, t) for m, t in choices if t.id == tenant_id]
         if not choices:
@@ -247,6 +288,9 @@ async def _open_session(
             details={"tenants": [{"id": str(t.id), "name": t.name} for _, t in choices]},
         )
     membership, tenant = choices[0]
+    if method == "telegram":
+        # initData imzosi Telegram'niki: shu Telegram ID shaxsning o'ziniki
+        mark_telegram_verified(account)
     await set_scope(session, tenant_id=tenant.id)
 
     requires_2fa = bool(
@@ -274,7 +318,7 @@ async def _open_session(
         if not totp_code:
             raise AuthError("auth.mfa_required")
         secret = decrypt(account.totp_secret_enc, context=_totp_context(account.id))
-        if not totp.verify(secret, totp_code):
+        if not await _totp_ok(session, account.id, secret, totp_code):
             await _register_failure(session, lookup.key, account, "mfa_failed")
             raise AuthError("auth.mfa_invalid")
         mfa_passed = True
@@ -295,6 +339,7 @@ async def _open_session(
         membership_id=membership.id,
         token_hash=hash_token(refresh_token),
         mfa_passed=mfa_passed,
+        method=method,
         ip=ctx.ip,
         user_agent=ctx.user_agent,
         last_used_at=now,
@@ -348,6 +393,7 @@ async def _authenticate(
     totp_code: str | None,
     unknown_account_error: AppError,
     count_failures: bool,
+    method: str = "password",
 ) -> LoginResult:
     failure: AppError | None = None
     result: LoginResult | None = None
@@ -364,7 +410,12 @@ async def _authenticate(
             else:
                 try:
                     result = await _open_session(
-                        session, account, lookup, tenant_id=tenant_id, totp_code=totp_code
+                        session,
+                        account,
+                        lookup,
+                        tenant_id=tenant_id,
+                        totp_code=totp_code,
+                        method=method,
                     )
                 except AppError as exc:
                     failure = exc
@@ -394,6 +445,7 @@ async def login_with_telegram(
         totp_code=totp_code,
         unknown_account_error=PermissionDenied("auth.no_membership"),
         count_failures=False,
+        method="telegram",
     )
 
 
@@ -622,6 +674,14 @@ async def _reauthenticate(
     raise PermissionDenied("auth.reauth_required")
 
 
+async def require_fresh_for_telegram_relink(principal: Principal) -> None:
+    """Telegram ulangan hisobda boshqa Telegram ulash havolasi faqat yangi sessiyada beriladi."""
+    async with db_context(account_id=principal.account_id) as session:
+        account = await get_own_account(session, principal.account_id)
+        if account.telegram_id is not None:
+            await _reauthenticate(session, principal, account, None)
+
+
 async def _account_memberships(session: AsyncSession, account_id: UUID) -> list[tuple[UUID, UUID]]:
     """Shaxsning faol a'zoliklari: (tenant_id, membership_id)."""
     await set_scope(session, account_id=account_id)
@@ -788,12 +848,34 @@ async def totp_disable(
 async def change_password(
     session: AsyncSession, principal: Principal, *, current_password: str | None, new_password: str
 ) -> None:
-    """Parolni o'rnatadi yoki almashtiradi; boshqa qurilmalardagi sessiyalar yopiladi."""
+    """Parolni o'rnatadi yoki almashtiradi; boshqa qurilmalardagi sessiyalar yopiladi.
+
+    Parol bor bo'lsa — joriy parol (noto'g'ri urinishlar sanaladi, chegaradan keyin 429).
+    Parol yo'q bo'lsa — faqat yangi ochilgan sessiyada: o'g'irlangan 15 daqiqalik token bilan
+    Telegram'li hisobga doimiy parol qo'yib bo'lmaydi.
+    """
     account = await get_own_account(session, principal.account_id)
-    if account.password_hash is not None and not verify_password(
-        account.password_hash, current_password or ""
+    if account.password_hash is not None:
+        if not current_password:
+            raise ValidationFailed("auth.invalid_credentials")
+        await _reauthenticate(session, principal, account, current_password)
+    else:
+        await _reauthenticate(session, principal, account, None)
+    method = (
+        await session.scalar(
+            select(AuthSession.method).where(AuthSession.id == principal.session_id)
+        )
+        if principal.session_id is not None
+        else None
+    )
+    if method == "telegram" or (
+        account.password_hash is not None and account.password_origin in (None, PASSWORD_PROVEN)
     ):
-        raise AuthError("auth.invalid_credentials")
+        # Telegram orqali kirgan shaxsning o'zi yoki o'zi bilgan (umumiy) parolni almashtirdi
+        account.password_origin = PASSWORD_PROVEN
+    else:
+        # Admin bergan parol bilan kirib almashtirgan: hali ham faqat shu kompaniya uchun
+        account.password_origin = tenant_password_origin(principal.tenant_id)
     account.password_hash = hash_password(new_password)
     await session.flush()
     await revoke_sessions(

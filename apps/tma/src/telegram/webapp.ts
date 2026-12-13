@@ -95,6 +95,18 @@ export function isInTelegram(): boolean {
 const LAUNCH_INIT_DATA = ((): string => {
   try {
     if (typeof window === "undefined") return "";
+    // Faqat Telegram ichida (mobil webview proksisi, Desktop yoki web.telegram.org iframe'i).
+    // Oddiy brauzerda hash'dagi initData qabul qilinmaydi: aks holda tayyorlangan havola
+    // qurbonni hujumchining hisobiga kiritib qo'yardi (login CSRF).
+    const w = window as Window & {
+      TelegramWebviewProxy?: unknown;
+      external?: { notify?: unknown };
+    };
+    const inTelegram =
+      Boolean(w.TelegramWebviewProxy) ||
+      typeof w.external?.notify === "function" ||
+      window.parent !== window;
+    if (!inTelegram) return "";
     return new URLSearchParams(window.location.hash.slice(1)).get("tgWebAppData") ?? "";
   } catch {
     return "";

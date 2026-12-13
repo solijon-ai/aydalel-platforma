@@ -16,7 +16,7 @@ from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from platform_core import resources
-from platform_core.errors import NotFound, PermissionDenied, ValidationFailed
+from platform_core.errors import Conflict, NotFound, PermissionDenied, ValidationFailed
 from platform_core.models.crm import (
     CustomFieldDefinition,
     LeadSource,
@@ -236,6 +236,39 @@ async def _check_product(
     return data
 
 
+async def _no_delete_with_stock(session: AsyncSession, principal: Principal, obj: Product) -> None:
+    """Omborda qoldig'i yoki faol broni bor mahsulot o'chirilmaydi: aks holda partiyalar
+    "egasiz" qoladi (ombor, tannarx va namunalarda nomsiz qator) va sotuvdan tushib qoladi."""
+    from platform_core.models.finance import Reservation, StockBatch
+
+    stock = (
+        await session.execute(
+            select(StockBatch.id)
+            .where(
+                StockBatch.tenant_id == principal.tenant_id,
+                StockBatch.product_id == obj.id,
+                StockBatch.deleted_at.is_(None),
+                StockBatch.quantity > 0,
+            )
+            .limit(1)
+        )
+    ).first()
+    reserved = (
+        await session.execute(
+            select(Reservation.id)
+            .where(
+                Reservation.tenant_id == principal.tenant_id,
+                Reservation.product_id == obj.id,
+                Reservation.deleted_at.is_(None),
+                Reservation.status == "active",
+            )
+            .limit(1)
+        )
+    ).first()
+    if stock is not None or reserved is not None:
+        raise Conflict("catalog.product_has_stock", details={"sku": obj.sku})
+
+
 PRODUCTS = resources.register(
     resources.ResourceSpec(
         key="products",
@@ -251,6 +284,7 @@ PRODUCTS = resources.register(
         custom_fields_entity="product",
         custom_fields_column="attributes",
         before_save=_check_product,
+        before_delete=_no_delete_with_stock,
     )
 )
 

@@ -1,0 +1,3 @@
+overrides:
+  # @react-three/drei > cross-env > cross-spawn 7.0.x: Windows buyruq inyeksiyasi (GHSA-w3gc-668g-rf8f)
+  cross-spawn: ">=7.1.1 <8"

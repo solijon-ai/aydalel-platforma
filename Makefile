@@ -43,7 +43,7 @@ backup-test:
 
 # --- Server (production): .env.prod va infra/compose.prod.yaml. Batafsil: docs/server-deploy.md ---
 PROD = docker compose --env-file .env.prod -f infra/compose.prod.yaml
-CLI = $(PROD) run --rm --no-deps api python -m platform_core.cli
+CLI = $(PROD) --profile tools run --rm --no-deps cli python -m platform_core.cli
 
 # Tavsiya etilgan yangilash: toza git daraxti, deploy oldidan zaxira, obrazlar SHA bilan belgilanadi,
 # HTTPS tekshiruvi. Batafsil: infra/server/deploy.sh

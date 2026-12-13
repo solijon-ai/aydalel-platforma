@@ -8,6 +8,7 @@ import re
 import time
 from collections.abc import Sequence
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from typing import Literal
 from uuid import UUID
 
@@ -17,7 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from platform_core.config import get_settings
 from platform_core.db.session import set_scope
 from platform_core.errors import Conflict, NotFound, ValidationFailed
-from platform_core.models import Account
+from platform_core.models import Account, Membership
 from platform_core.security.passwords import hash_password
 
 _PHONE = re.compile(r"^\+[1-9][0-9]{6,14}$")
@@ -61,6 +62,20 @@ class AccountLookup:
         return cls.email(login) if "@" in login else cls.phone(login)
 
 
+PASSWORD_PROVEN = "proven"  # noqa: S105 - parol emas, uning kelib chiqishi belgisi
+
+
+def tenant_password_origin(tenant_id: UUID) -> str:
+    """Kompaniya admini o'rnatgan (yoki shu kompaniya sessiyasida almashtirilgan) parol."""
+    return f"tenant:{tenant_id}"
+
+
+def password_allows_tenant(account: Account, tenant_id: UUID) -> bool:
+    """Parol bilan shu kompaniyaga kirish mumkinmi (`Account.password_origin` izohiga qarang)."""
+    origin = account.password_origin
+    return origin in (None, PASSWORD_PROVEN) or origin == tenant_password_origin(tenant_id)
+
+
 async def find_account(session: AsyncSession, lookup: AccountLookup) -> Account | None:
     """Chaqiruvchi avval `app.login_lookup = lookup.key` o'rnatgan bo'lishi kerak."""
     if lookup.kind == "tg":
@@ -72,6 +87,19 @@ async def find_account(session: AsyncSession, lookup: AccountLookup) -> Account 
     return (await session.execute(select(Account).where(condition))).scalar_one_or_none()
 
 
+def _is_verified(account: Account, lookup: AccountLookup) -> bool:
+    if lookup.kind == "tg":
+        return account.telegram_verified_at is not None
+    if lookup.kind == "phone":
+        return account.phone_verified_at is not None
+    return False  # email tasdiqlanmaydi — faqat telefon yoki Telegram bilan birga
+
+
+def mark_telegram_verified(account: Account) -> None:
+    if account.telegram_verified_at is None:
+        account.telegram_verified_at = datetime.now(UTC)
+
+
 async def find_or_create_account(
     session: AsyncSession,
     lookup: AccountLookup | Sequence[AccountLookup],
@@ -79,6 +107,8 @@ async def find_or_create_account(
     full_name: str,
     locale: str = "uz",
     password: str | None = None,
+    password_origin: str | None = None,
+    attach_to_tenant: UUID | None = None,
 ) -> tuple[Account, bool]:
     """Aniq kalit(lar) bo'yicha topadi yoki yaratadi. (shaxs, yangi_yaratildimi) qaytaradi.
 
@@ -86,7 +116,9 @@ async def find_or_create_account(
     - hech biri topilmasa, yangi shaxs barcha kalitlar bilan yaratiladi;
     - topilgan shaxsda kiritilgan kalitlarning hammasi bo'lishi kerak. Mavjud shaxsga kalit
       qo'shilmaydi (u boshqa kompaniyada ham bo'lishi mumkin — Telegram'ni o'zi ulaydi);
-    - kalitlar turli shaxslarga tegishli bo'lsa — rad etiladi.
+    - kalitlar turli shaxslarga tegishli bo'lsa — rad etiladi;
+    - `attach_to_tenant` berilsa va topilgan shaxs bu kompaniyada hali bo'lmagan bo'lsa — kalitlardan
+      kamida bittasi (Telegram ID yoki telefon) shaxsning o'zi tomonidan tasdiqlangan bo'lishi shart.
     """
     lookups = list(dict.fromkeys([lookup] if isinstance(lookup, AccountLookup) else lookup))
     if not lookups:
@@ -102,7 +134,17 @@ async def find_or_create_account(
         if accounts:
             if None in found:
                 raise Conflict("members.identity_mismatch")
-            return next(iter(accounts.values())), False
+            account = next(iter(accounts.values()))
+            # Mavjud shaxs (boshqa kompaniya qo'shgan bo'lishi mumkin) faqat o'zi tasdiqlagan kalit
+            # bo'yicha biriktiriladi. Aks holda bir kompaniya admini birovning raqami/emaili bilan
+            # oldindan hisob ochib, keyin shu odamni qo'shgan boshqa kompaniyaga kirib olardi.
+            if (
+                attach_to_tenant is not None
+                and not any(_is_verified(account, item) for item in lookups)
+                and not await _is_member_of(session, account.id, attach_to_tenant)
+            ):
+                raise Conflict("members.identity_unverified")
+            return account, False
         values = {item.kind: item.value for item in lookups}
         # RLS: yangi qator joriy kalitga mos (u ham shu qatorda) — WITH CHECK o'tadi
         account = Account(
@@ -112,12 +154,23 @@ async def find_or_create_account(
             full_name=full_name,
             locale=locale,
             password_hash=hash_password(password) if password else None,
+            password_origin=(password_origin or PASSWORD_PROVEN) if password else None,
         )
         session.add(account)
         await session.flush()
         return account, True
     finally:
         await set_scope(session, login_lookup=None)
+
+
+async def _is_member_of(session: AsyncSession, account_id: UUID, tenant_id: UUID) -> bool:
+    """Shaxs shu kompaniyada (faol yoki avval o'chirilgan) xodim bo'lganmi."""
+    found = await session.scalar(
+        select(Membership.id)
+        .where(Membership.tenant_id == tenant_id, Membership.account_id == account_id)
+        .limit(1)
+    )
+    return found is not None
 
 
 async def get_own_account(session: AsyncSession, account_id: UUID) -> Account:
@@ -175,9 +228,16 @@ async def link_telegram(
         owner = await session.scalar(select(Account).where(Account.telegram_id == int(telegram_id)))
     finally:
         await set_scope(session, login_lookup=None)
-    if owner is not None:
-        return "already" if owner.id == account_id else "taken"
+    if owner is not None and owner.id != account_id:
+        return "taken"
     account = await get_own_account(session, account_id)
+    if owner is not None:
+        # Admin yozib qo'ygan Telegram ID — endi egasining o'zi tasdiqladi
+        account.telegram_verified_at = account.telegram_verified_at or datetime.now(UTC)
+        await session.flush()
+        return "already"
     account.telegram_id = int(telegram_id)
+    # Bot yuboruvchining o'zi — Telegram shu shaxsniki
+    account.telegram_verified_at = datetime.now(UTC)
     await session.flush()
     return "linked"

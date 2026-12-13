@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from urllib.parse import parse_qs, urlparse
 from uuid import UUID, uuid4
 
@@ -10,11 +11,11 @@ import httpx
 from sqlalchemy import select
 
 from platform_core.db.session import db_context
-from platform_core.models import AuditLog, OutboxEvent
+from platform_core.models import Account, AuditLog, OutboxEvent
 from platform_core.rbac import Principal, load_principal
 from platform_core.security import totp
 from platform_core.services import members, tenants
-from platform_core.services.accounts import AccountLookup
+from platform_core.services.accounts import PASSWORD_PROVEN, AccountLookup, find_account
 from platform_core.services.members import MemberView
 
 PASSWORD = "Sinov-paroli-12345"
@@ -72,6 +73,7 @@ async def add_staff(
     telegram_id: int | None = None,
     reports_to_id: UUID | None = None,
     name: str = "Sinov Xodim",
+    password: str | None = PASSWORD,
 ) -> tuple[MemberView, str]:
     """Egasi nomidan xodim qo'shadi. (xodim, email) qaytaradi."""
     email = email or unique_email("staff")
@@ -87,9 +89,32 @@ async def add_staff(
             display_name=name,
             role_codes=roles,
             reports_to_id=reports_to_id,
-            password=PASSWORD,
+            password=password,
         )
     return member, email
+
+
+async def prove_identity(who: str | AccountLookup, telegram_id: int | None = None) -> int:
+    """Shaxs o'zini tasdiqladi: botga raqamini yubordi, Mini App'ga Telegram orqali kirdi va
+    parolini o'zi yangiladi. Endi boshqa kompaniya uni Telegram ID yoki telefon bo'yicha qo'sha oladi.
+    Telegram ID qaytaradi."""
+    lookup = who if isinstance(who, AccountLookup) else AccountLookup.email(who)
+    async with db_context(login_lookup=lookup.key) as session:
+        found = await find_account(session, lookup)
+        assert found is not None
+        account_id = found.id
+    async with db_context(account_id=account_id) as session:
+        account = await session.get(Account, account_id)
+        assert account is not None
+        if telegram_id is None:
+            telegram_id = account.telegram_id or 900_000_000_000 + uuid4().int % 10**9
+        account.telegram_id = telegram_id
+        account.telegram_verified_at = datetime.now(UTC)
+        if account.phone is not None:
+            account.phone_verified_at = datetime.now(UTC)
+        if account.password_hash is not None:
+            account.password_origin = PASSWORD_PROVEN
+    return telegram_id
 
 
 async def login(

@@ -10,6 +10,7 @@ from collections.abc import Iterator
 from datetime import UTC, datetime
 from typing import Any
 from urllib.parse import parse_qs, urlparse
+from uuid import uuid4
 
 import httpx
 import pytest
@@ -28,7 +29,7 @@ from platform_core.security import totp
 from platform_core.security.ratelimit import MemoryRateLimiter
 from platform_core.services import ai_budget, outbox, read_guard
 from platform_core.services import auth as auth_service
-from tests.conftest import FakeHttp
+from tests.conftest import ClientFactory, FakeHttp
 from tests.helpers import (
     API,
     PASSWORD,
@@ -441,3 +442,76 @@ def test_sentry_init_scrubs_personal_data(monkeypatch: pytest.MonkeyPatch) -> No
     assert "data" not in out["request"] and "headers" not in out["request"]
     assert out["user"] == {"id": "m1"}
     assert out["exception"]["values"][0]["stacktrace"]["frames"][0]["vars"]["password"] == "***"
+
+
+# --- Kalitlarni tasdiqlash, bir martalik 2FA kodi, yangi kirish talabi ---
+
+
+async def test_totp_code_is_accepted_only_once(
+    client: httpx.AsyncClient, client_factory: ClientFactory
+) -> None:
+    """Yelkadan ko'rilgan yoki ushlab qolingan kod bilan ikkinchi marta kirib bo'lmaydi."""
+    company = await make_company()
+    _, secret = await login_owner(client, company)
+    code = totp.current_code(secret)
+    async with client_factory() as first:
+        assert (await login(first, company.owner_email, totp_code=code)).status_code == 200
+    async with client_factory() as second:
+        replay = await login(second, company.owner_email, totp_code=code)
+        assert (replay.status_code, error_code(replay)) == (401, "auth.mfa_invalid")
+
+
+async def test_telegram_login_proves_the_telegram_id(client: httpx.AsyncClient) -> None:
+    """Admin yozgan Telegram ID egasi kirmaguncha tasdiqlanmagan: boshqa kompaniya bu shaxsni
+    biriktira olmaydi. Telegram orqali kirgach — biriktiradi."""
+    from platform_core.errors import Conflict
+    from tests.test_security_units import make_init_data
+
+    first, second = await make_company(), await make_company()
+    telegram_id = 800_000_000_000 + uuid4().int % 10**9
+    await add_staff(first, ["manager"], telegram_id=telegram_id)
+    with pytest.raises(Conflict) as err:
+        await add_staff(second, ["manager"], telegram_id=telegram_id)
+    assert err.value.code == "members.identity_unverified"
+
+    signed_in = await client.post(
+        f"{API}/auth/telegram", json={"init_data": make_init_data(telegram_id)}
+    )
+    assert signed_in.status_code == 200, signed_in.text
+    await add_staff(second, ["manager"], telegram_id=telegram_id)
+
+
+async def test_first_password_and_telegram_relink_need_fresh_login(
+    client: httpx.AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """O'g'irlangan qisqa token bilan Telegram'li hisobga doimiy parol qo'yib yoki boshqa
+    Telegram ulab bo'lmaydi. Telegram orqali kirgan shaxsning o'zi qo'ygan parol — umumiy."""
+    from tests.test_security_units import make_init_data
+
+    company = await make_company()
+    telegram_id = 810_000_000_000 + uuid4().int % 10**9
+    await add_staff(company, ["manager"], telegram_id=telegram_id, password=None)
+    headers = bearer(
+        await client.post(f"{API}/auth/telegram", json={"init_data": make_init_data(telegram_id)})
+    )
+    new_password = "Ozim-qoygan-parol-77"
+
+    _set(monkeypatch, mfa_fresh_login_minutes=-1)  # sessiya "eski"
+    stale = await client.put(
+        f"{API}/me/password", headers=headers, json={"new_password": new_password}
+    )
+    assert (stale.status_code, error_code(stale)) == (403, "auth.reauth_required")
+    relink = await client.post(f"{API}/me/telegram-link", headers=headers)
+    assert (relink.status_code, error_code(relink)) == (403, "auth.reauth_required")
+
+    monkeypatch.undo()
+    fresh = await client.put(
+        f"{API}/me/password", headers=headers, json={"new_password": new_password}
+    )
+    assert fresh.status_code == 204, fresh.text
+    async with db_context(login_lookup=f"tg:{telegram_id}") as session:
+        from platform_core.models import Account
+
+        account = await session.scalar(select(Account).where(Account.telegram_id == telegram_id))
+        assert account is not None
+        assert account.password_origin == "proven"

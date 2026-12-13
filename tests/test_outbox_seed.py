@@ -15,7 +15,7 @@ from platform_core.errors import Conflict, ValidationFailed
 from platform_core.models import OutboxEvent
 from platform_core.services import outbox, tenants
 from platform_core.services.accounts import AccountLookup
-from tests.helpers import API, bearer, login, make_company, outbox_events
+from tests.helpers import API, bearer, login, make_company, outbox_events, prove_identity
 from tests.test_auth_api import error_code
 
 # --- Outbox ---
@@ -138,6 +138,13 @@ async def test_existing_person_can_own_second_company(client: httpx.AsyncClient)
         owner_name="Sinov Egasi",
     )
     assert second.owner_account_id == first.owner_account_id
+    # Parolni birinchi kompaniya bergan: ikkinchisiga kiritmaydi (egasi Telegram orqali kiradi)
+    only_first = await login(client, first.owner_email)
+    assert only_first.json()["tenant_id"] == str(first.tenant_id)
+    refused = await login(client, first.owner_email, tenant_id=second.tenant_id)
+    assert error_code(refused) == "auth.password_not_for_tenant"
+    # Telegram orqali kirib parolini o'zi yangilagach — ikkalasiga ham
+    await prove_identity(first.owner_email)
     choose = await login(client, first.owner_email)
     assert error_code(choose) == "auth.tenant_selection_required"
     chosen = await login(client, first.owner_email, tenant_id=second.tenant_id)

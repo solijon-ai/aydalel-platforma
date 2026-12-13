@@ -54,6 +54,16 @@ class Account(IdMixin, TimestampMixin, Base):
     phone: Mapped[str | None] = mapped_column(unique=True)
     full_name: Mapped[str]
     password_hash: Mapped[str | None]
+    # Parolni kim o'rnatgan: `proven` — shaxsning o'zi, Telegram orqali ochilgan sessiyada (yoki
+    # eski yozuv); `tenant:<id>` — shu kompaniya admini (vaqtinchalik parol) yoki shu kompaniya
+    # sessiyasida parol bilan almashtirilgan. Bunday parol faqat o'sha kompaniyaga kiritadi:
+    # bir kompaniya admini boshqa kompaniyadagi shaxs hisobiga parol bilan kira olmaydi.
+    password_origin: Mapped[str | None]
+    # Kalit shaxsning o'ziniki ekani tasdiqlangan vaqt: Telegram — Mini App'ga kirganda yoki botda
+    # ulaganda; telefon — botga "Raqamni yuborish" bilan (Telegram raqam egasini kafolatlaydi).
+    # Boshqa kompaniya mavjud shaxsni faqat tasdiqlangan kalit bo'yicha qo'sha oladi.
+    telegram_verified_at: Mapped[datetime | None]
+    phone_verified_at: Mapped[datetime | None]
     totp_secret_enc: Mapped[str | None]
     # 2FA sozlash boshlangan vaqt: tasdiqlanmagan sir `mfa_pending_ttl_minutes` dan keyin eskiradi.
     totp_pending_at: Mapped[datetime | None]
@@ -120,6 +130,8 @@ class AuthSession(IdMixin, TenantMixin, CreatedAtMixin, Base):
     prev_token_hash: Mapped[str | None]
     rotated_at: Mapped[datetime | None]
     mfa_passed: Mapped[bool] = mapped_column(default=False)
+    # Qanday kirilgan: `password` yoki `telegram` (refresh bilan yangilanganda o'zgarmaydi)
+    method: Mapped[str] = mapped_column(default="password")
     ip: Mapped[str | None]
     user_agent: Mapped[str | None]
     last_used_at: Mapped[datetime | None]

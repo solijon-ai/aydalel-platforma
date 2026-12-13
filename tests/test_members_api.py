@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+from typing import Any
 from uuid import uuid4
 
 import httpx
+import pytest
 
+from platform_core.services.accounts import AccountLookup
 from tests.conftest import ClientFactory
 from tests.helpers import (
     API,
@@ -18,6 +21,7 @@ from tests.helpers import (
     make_company,
     outbox_events,
     principal_of,
+    prove_identity,
     unique_email,
 )
 from tests.test_auth_api import error_code
@@ -104,6 +108,7 @@ async def test_invited_member_logs_in_with_initial_password(
 
     # Shaxs boshqa kompaniyada allaqachon bor: yangi kompaniya admini uning parolini almashtira olmaydi
     other = await make_company()
+    telegram_id = await prove_identity(email)
     async with client_factory() as other_client:
         other_headers, _ = await login_owner(other_client, other)
         linked = await other_client.post(
@@ -112,6 +117,7 @@ async def test_invited_member_logs_in_with_initial_password(
             json={
                 "display_name": "O'sha odam",
                 "email": email,
+                "telegram_id": telegram_id,
                 "roles": ["manager"],
                 "password": "Egallab-olish-urinishi-1",
             },
@@ -187,7 +193,7 @@ async def test_admin_resets_forgotten_password_within_own_company_only(
 
     # Shaxs boshqa kompaniyada ham ishlaydi: bu yerdan parolini almashtirib bo'lmaydi
     other = await make_company()
-    await add_staff(other, ["manager"], email=email)
+    await add_staff(other, ["manager"], telegram_id=await prove_identity(email))
     shared = await client.post(url, headers=headers, json={"password": "Egallab-olish-2"})
     assert (shared.status_code, error_code(shared)) == (409, "members.password_shared")
     async with client_factory() as staff:
@@ -621,7 +627,9 @@ async def test_member_added_with_email_phone_and_telegram_together(
     entry = (await audit_actions(company.tenant_id, "member.added"))[-1]
     assert entry.new_values["lookup"] == "tg+email+phone"
 
-    # Xuddi shu shaxs boshqa kompaniyaga: hamma kalit unga tegishli — bog'lanadi, paroli o'zgarmaydi
+    # Xuddi shu shaxs boshqa kompaniyaga: hamma kalit unga tegishli va Telegram'ni o'zi tasdiqlagan —
+    # bog'lanadi, paroli o'zgarmaydi
+    await prove_identity(email, telegram_id)
     other = await make_company()
     other_headers, _ = await login_owner(client, other)
     linked = await client.post(
@@ -730,7 +738,12 @@ async def test_member_profile_saved_per_company_and_masked_in_audit(
     linked = await client.post(
         f"{API}/members",
         headers=other_headers,
-        json={"display_name": "Alisher", "email": email, "roles": ["manager"]},
+        json={
+            "display_name": "Alisher",
+            "email": email,
+            "telegram_id": await prove_identity(email),
+            "roles": ["manager"],
+        },
     )
     assert linked.status_code == 201, linked.text
     assert all(linked.json()[key] is None for key in profile)
@@ -802,6 +815,7 @@ async def test_member_contacts_can_be_corrected(client: httpx.AsyncClient) -> No
     # Boshqa kompaniyada ham ishlaydigan shaxs — bu yerdan o'zgartirilmaydi
     second = await make_company()
     second_headers, _ = await login_owner(client, second)
+    await prove_identity(AccountLookup.phone(phone))
     linked = await client.post(
         f"{API}/members",
         headers=second_headers,
@@ -817,3 +831,56 @@ async def test_member_contacts_can_be_corrected(client: httpx.AsyncClient) -> No
         json={"phone": _phone()},
     )
     assert (own.status_code, error_code(own)) == (409, "members.contact_self")
+
+
+async def test_existing_person_joins_another_company_only_by_verified_key(
+    client: httpx.AsyncClient,
+) -> None:
+    """Bir kompaniya admini birovning raqami bilan oldindan hisob ochib qo'ysa ham, shu odamni
+    keyin qo'shgan boshqa kompaniyaga o'zi bergan parol bilan kira olmaydi."""
+    from platform_core.db.session import db_context
+    from platform_core.errors import Conflict
+    from platform_core.services import members, staff_bot
+    from tests.helpers import PASSWORD, make_company, owner_principal, unique_email
+
+    first, second = await make_company(), await make_company()
+    phone = f"+99890{uuid4().int % 10**7:07d}"
+    attacker_email = unique_email("attacker")
+    telegram_id = 700_000_000 + uuid4().int % 10**8
+
+    async def add(company: Any, lookups: list[AccountLookup], password: str | None = None) -> Any:
+        owner = await owner_principal(company)
+        async with db_context(
+            tenant_id=company.tenant_id, account_id=company.owner_account_id
+        ) as session:
+            return await members.add_member(
+                session,
+                owner,
+                lookup=lookups,
+                display_name="Sinov",
+                role_codes=["manager"],
+                password=password,
+            )
+
+    # 1-kompaniya admini: begona raqam + o'z emaili + o'zi bilgan parol
+    await add(first, [AccountLookup.phone(phone), AccountLookup.email(attacker_email)], PASSWORD)
+    # Raqam egasi hali tasdiqlamagan — 2-kompaniya bu hisobni biriktira olmaydi
+    with pytest.raises(Conflict) as err:
+        await add(second, [AccountLookup.phone(phone)])
+    assert err.value.code == "members.identity_unverified"
+    # Email hech qachon tasdiqlanmaydi — faqat email bilan ham biriktirilmaydi
+    with pytest.raises(Conflict):
+        await add(second, [AccountLookup.email(attacker_email)])
+
+    # Raqam egasi botda "Raqamni yuborish" bosdi: Telegram raqam unikiligini kafolatlaydi
+    sender = {"id": telegram_id, "language_code": "uz"}
+    contact = {"user_id": telegram_id, "phone_number": phone.lstrip("+")}
+    await staff_bot._link_by_phone(1, contact, sender, None, None)
+    await add(second, [AccountLookup.phone(phone)])
+
+    # Admin bergan parol faqat o'sha kompaniyaga kiritadi
+    foreign = await login(client, attacker_email, tenant_id=second.tenant_id)
+    assert (foreign.status_code, error_code(foreign)) == (403, "auth.password_not_for_tenant")
+    own = await login(client, attacker_email)
+    assert own.status_code == 200, own.text
+    assert own.json()["tenant_id"] == str(first.tenant_id)

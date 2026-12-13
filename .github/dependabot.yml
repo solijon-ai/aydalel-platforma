@@ -1,0 +1,24 @@
+# Bog'liqliklar yangilanishi (CLAUDE.md 4.5): xavfsizlik tuzatishlari haftalik PR sifatida keladi.
+# Har bir PR CI'dan o'tadi (testlar, pip-audit, pnpm audit); birlashtirishni odam hal qiladi.
+version: 2
+updates:
+  - package-ecosystem: uv
+    directory: /
+    schedule: { interval: weekly, day: monday }
+    open-pull-requests-limit: 5
+    groups:
+      python-minor:
+        update-types: [minor, patch]
+  - package-ecosystem: npm
+    directories: [/apps/web, /apps/site, /apps/tma]
+    schedule: { interval: weekly, day: monday }
+    open-pull-requests-limit: 5
+    groups:
+      js-minor:
+        update-types: [minor, patch]
+  - package-ecosystem: docker
+    directories: [/infra/docker]
+    schedule: { interval: weekly, day: monday }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }

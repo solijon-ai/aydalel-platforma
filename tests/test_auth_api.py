@@ -25,6 +25,7 @@ from tests.helpers import (
     login_staff,
     make_company,
     outbox_events,
+    prove_identity,
     unique_email,
 )
 from tests.test_security_units import make_init_data
@@ -291,6 +292,34 @@ async def test_refresh_requires_cookie_and_trusted_origin(client: httpx.AsyncCli
     assert (await client.post(f"{API}/auth/refresh", headers=ORIGIN)).status_code == 401
 
 
+async def test_refresh_rejects_public_site_in_prod(
+    client: httpx.AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Ommaviy sayt (aydalel.uz) CORS ro'yxatida bo'lsa ham panel sessiyasini yangilay olmaydi."""
+    settings = get_settings()
+    monkeypatch.setattr(settings, "env", "prod")
+    monkeypatch.setattr(settings, "auth_origins", [])
+    monkeypatch.setattr(
+        settings, "cors_origins", ["https://aydalel.uz", "https://panel.aydalel.uz"]
+    )
+    company = await make_company()
+    _, email = await add_staff(company, ["manager"])
+    await login(client, email)
+    site = await client.post(
+        f"{API}/auth/refresh",
+        headers={"Origin": "https://aydalel.uz", "Sec-Fetch-Site": "same-site"},
+    )
+    assert (site.status_code, error_code(site)) == (403, "auth.bad_origin")
+    cross = await client.post(f"{API}/auth/refresh", headers={"Sec-Fetch-Site": "cross-site"})
+    assert (cross.status_code, error_code(cross)) == (403, "auth.bad_origin")
+    # Panelning o'z domeni (API shu domen orqali) — qabul qilinadi
+    own = await client.post(
+        f"{API}/auth/refresh",
+        headers={"Origin": "https://panel.aydalel.uz", "Host": "panel.aydalel.uz"},
+    )
+    assert own.status_code == 200, own.text
+
+
 async def test_logout_invalidates_access_token_immediately(client: httpx.AsyncClient) -> None:
     company = await make_company()
     _, email = await add_staff(company, ["manager"])
@@ -350,7 +379,8 @@ async def test_password_change_revokes_other_sessions(
             headers=headers,
             json={"current_password": "notogri", "new_password": new_password},
         )
-        assert wrong.status_code == 401
+        # 422: sessiya haqiqiy, faqat parol noto'g'ri (401 foydalanuvchini chiqarib yuborardi)
+        assert wrong.status_code == 422
         weak = await client.put(
             f"{API}/me/password",
             headers=headers,
@@ -376,7 +406,7 @@ async def test_password_change_revokes_other_sessions(
 async def test_account_in_two_companies_must_choose(client: httpx.AsyncClient) -> None:
     first, second = await make_company("dealer_wholesale"), await make_company("services")
     _, email = await add_staff(first, ["marketer"])
-    await add_staff(second, ["receptionist"], email=email)
+    await add_staff(second, ["receptionist"], telegram_id=await prove_identity(email))
 
     ambiguous = await login(client, email)
     assert (ambiguous.status_code, error_code(ambiguous)) == (409, "auth.tenant_selection_required")
@@ -397,7 +427,7 @@ async def test_account_in_two_companies_must_choose(client: httpx.AsyncClient) -
 async def test_token_of_one_company_shows_only_that_company(client: httpx.AsyncClient) -> None:
     first, second = await make_company(), await make_company()
     _, email = await add_staff(first, ["sales_head"])
-    await add_staff(second, ["sales_head"], email=email)
+    await add_staff(second, ["sales_head"], telegram_id=await prove_identity(email))
     headers = bearer(await login(client, email, tenant_id=first.tenant_id))
     members = (await client.get(f"{API}/members", headers=headers)).json()["items"]
     assert first.owner_email in {m["email"] for m in members}

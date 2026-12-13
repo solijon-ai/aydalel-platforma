@@ -33,6 +33,7 @@ from platform_core.services.accounts import (
     TELEGRAM_LINK_PREFIX,
     AccountLookup,
     find_account,
+    get_own_account,
     link_telegram,
     parse_telegram_link_token,
 )
@@ -194,6 +195,11 @@ async def _link_by_phone(
             return [BotReply(chat_id, translate("bot.link_taken", lang), remove_keyboard=True)]
         if result == "linked":
             await _record_link_event(session, account.id)
+        # Telegram kontaktdagi raqam yuboruvchiniki ekanini kafolatlaydi: raqam ham tasdiqlandi
+        own = await get_own_account(session, account.id)
+        now = datetime.now(UTC)
+        own.phone_verified_at = own.phone_verified_at or now
+        own.telegram_verified_at = own.telegram_verified_at or now
     return [
         BotReply(chat_id, translate("bot.phone_linked", _lang(account)), remove_keyboard=True),
         _welcome(chat_id, account, memberships, tma_url),

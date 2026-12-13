@@ -461,5 +461,8 @@
   "bot.phone_linked": "✅ 您的 Telegram 已连接。现在可通过此机器人免密码进入应用。",
   "bot.phone_unknown": "员工名单中没有此号码。请让主管正确录入您的号码。",
   "bot.phone_not_own": "只能发送您本人的号码：请点击下方的「📱 发送手机号」。",
-  "bot.phone_other_telegram": "此账号已绑定其他 Telegram。如需更换，请在管理面板中使用「个人资料 → 连接 Telegram」或联系管理员。"
+  "bot.phone_other_telegram": "此账号已绑定其他 Telegram。如需更换，请在管理面板中使用「个人资料 → 连接 Telegram」或联系管理员。",
+  "catalog.product_has_stock": "库存中仍有余量或预留的产品无法删除。请先清理库存，或将产品设为停用",
+  "members.identity_unverified": "此人已在系统中，但尚未亲自确认手机号或 Telegram。请让其在员工机器人中点击“📱 发送号码”或打开小程序，然后再通过手机号或 Telegram ID 添加。",
+  "auth.password_not_for_tenant": "此密码由其他公司发放，无法登录本公司。请通过 Telegram 登录，或通过 Telegram 登录后在 个人资料 → 密码 中更新密码。"
 }

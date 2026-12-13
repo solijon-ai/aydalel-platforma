@@ -782,3 +782,38 @@ async def test_payment_reminders_create_tasks(client: httpx.AsyncClient) -> None
         assert await finance.schedule_reminders(session, company.tenant_id) == 0
         tasks = (await session.scalars(select(Task).where(Task.kind == "payment"))).all()
     assert len(tasks) == 1 and invoice["number"] in tasks[0].title
+
+
+async def test_product_with_stock_cannot_be_deleted(client_factory: Any) -> None:
+    company = await make_company()
+    async with client_factory() as client:
+        owner, _ = await login_owner(client, company)
+        product = (
+            await client.post(
+                f"{API}/products",
+                headers=owner,
+                json={"sku": "DEL-1", "name": {"uz": "D"}, "unit_code": "m2"},
+            )
+        ).json()
+        batch = await client.post(
+            f"{API}/stock-batches",
+            headers=owner,
+            json={
+                "product_id": product["id"],
+                "batch_code": "B-DEL",
+                "quantity": "5",
+                "unit_code": "m2",
+            },
+        )
+        assert batch.status_code == 201, batch.text
+        # Qoldiq bor — o'chirilmaydi, partiya "egasiz" qolmaydi
+        blocked = await client.delete(f"{API}/products/{product['id']}", headers=owner)
+        assert blocked.status_code == 409, blocked.text
+        assert blocked.json()["error"]["code"] == "catalog.product_has_stock"
+        # Qoldiq chiqarilgach o'chiriladi
+        emptied = await client.patch(
+            f"{API}/stock-batches/{batch.json()['id']}", headers=owner, json={"quantity": "0"}
+        )
+        assert emptied.status_code == 200, emptied.text
+        deleted = await client.delete(f"{API}/products/{product['id']}", headers=owner)
+        assert deleted.status_code == 204, deleted.text

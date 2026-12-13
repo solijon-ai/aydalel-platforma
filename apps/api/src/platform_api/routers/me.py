@@ -104,6 +104,9 @@ async def telegram_link(principal: PrincipalDep) -> TelegramLinkOut:
     """
     from datetime import UTC, datetime
 
+    # Telegram allaqachon ulangan bo'lsa, almashtirish — muhim amal: faqat yangi kirishdan keyin
+    # (o'g'irlangan qisqa token bilan hujumchi o'z Telegram'ini ulab, doimiy kirish ololmasin).
+    await auth_service.require_fresh_for_telegram_relink(principal)
     token, expires = accounts.telegram_link_token(principal.account_id)
     username = (await platform_settings.get("staff_bot_username")).lstrip("@")
     return TelegramLinkOut(

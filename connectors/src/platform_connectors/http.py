@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import asyncio
+import ipaddress
 import logging
 import random
+import socket
 from collections.abc import Mapping
 from typing import Any
+from urllib.parse import urlsplit
 
 import httpx
 
@@ -38,6 +41,49 @@ def set_transport(transport: httpx.AsyncBaseTransport | None) -> None:
     """Testlar uchun: barcha ulagichlar shu transport orqali "tashqariga" chiqadi."""
     global _transport
     _transport = transport
+
+
+def _is_public_ip(value: str) -> bool:
+    try:
+        return ipaddress.ip_address(value).is_global
+    except ValueError:
+        return False
+
+
+async def assert_public_url(provider: str, url: str) -> None:
+    """Kompaniya o'zi kiritgan manzil (tender manbasi va h.k.) faqat internetdagi https sayt bo'lsin.
+
+    SSRF himoyasi: `http://storage:8888`, `http://api:8000`, `169.254.169.254`, `localhost`,
+    xususiy tarmoq (10.x, 192.168.x) va shunga o'xshash ichki manzillarga so'rov yuborilmaydi.
+    Domen nomi IP'ga aylantirilib tekshiriladi (ichki IP'ga ko'rsatgan domen ham rad etiladi).
+    Testlarda (soxta transport) DNS so'ralmaydi — faqat sxema va IP-literal tekshiriladi.
+    """
+    parts = urlsplit(url)
+    host = (parts.hostname or "").rstrip(".").lower()
+    if parts.scheme != "https" or not host or parts.username or parts.password:
+        raise ConnectorError(provider, "unsafe_url")
+    try:
+        ipaddress.ip_address(host)
+    except ValueError:
+        literal = False
+    else:
+        literal = True
+    if literal:
+        if not _is_public_ip(host):
+            raise ConnectorError(provider, "unsafe_url")
+        return
+    if "." not in host or host.endswith((".local", ".internal", ".localhost")):
+        raise ConnectorError(provider, "unsafe_url")
+    if _transport is not None:
+        return
+    try:
+        infos = await asyncio.get_running_loop().getaddrinfo(
+            host, parts.port or 443, type=socket.SOCK_STREAM
+        )
+    except OSError as exc:
+        raise ConnectorError(provider, "network", detail=type(exc).__name__) from exc
+    if not infos or not all(_is_public_ip(str(info[4][0])) for info in infos):
+        raise ConnectorError(provider, "unsafe_url")
 
 
 def client(timeout: float = 20.0) -> httpx.AsyncClient:

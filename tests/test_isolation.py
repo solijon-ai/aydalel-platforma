@@ -14,7 +14,7 @@ from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from platform_core.db.session import db_context, set_scope
-from tests.helpers import Company, add_staff, make_company
+from tests.helpers import Company, add_staff, make_company, prove_identity
 
 # Kompaniya ochilgandan keyin ichida albatta qator bo'ladigan jadvallar.
 _POPULATED = {
@@ -186,7 +186,7 @@ async def test_member_sees_own_memberships_across_tenants(pair: tuple[Company, C
     """Bitta shaxs ikki kompaniyada: o'z a'zoliklarini ko'radi, boshqalarnikini emas."""
     a, b = pair
     shared, email = await add_staff(a, ["marketer"])
-    await add_staff(b, ["receptionist"], email=email)
+    await add_staff(b, ["receptionist"], telegram_id=await prove_identity(email))
     async with db_context(account_id=shared.account_id) as session:
         tenants = (
             (await session.execute(text("SELECT tenant_id FROM memberships ORDER BY 1")))

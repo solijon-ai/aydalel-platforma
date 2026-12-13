@@ -210,6 +210,8 @@ async def _fetch(
     body: dict[str, Any] | None,
     timeout: float = DEFAULT_TIMEOUT,  # noqa: ASYNC109 - httpx vaqt chegarasi
 ) -> Any:
+    # Manzil kompaniya sozlamasidan keladi: ichki tarmoqqa so'rov yuborilmasin (SSRF)
+    await http.assert_public_url(PROVIDER, url)
     response = await http.request(
         PROVIDER,
         method,

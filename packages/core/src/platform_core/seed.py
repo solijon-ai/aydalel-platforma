@@ -45,8 +45,10 @@ class DemoTenant:
         return uuid5(NAMESPACE_URL, f"demo-tenant:{self.slug}")
 
 
-# Ikkala kompaniyada ham ishlaydigan marketolog: bitta shaxs — ikkita a'zolik.
+# Ikkala kompaniyada ham ishlaydigan marketolog: bitta shaxs — ikkita a'zolik. Ikkinchi kompaniya
+# mavjud shaxsni faqat u o'zi tasdiqlagan kalit (Telegram) bo'yicha qo'sha oladi.
 _SHARED_MARKETER = "marketolog@demo.test"
+_SHARED_MARKETER_TG = 990000010
 
 DEMO_TENANTS: tuple[DemoTenant, ...] = (
     DemoTenant(
@@ -75,7 +77,9 @@ DEMO_TENANTS: tuple[DemoTenant, ...] = (
             DemoMember(
                 "ombor@aydalel-demo.test", "Omborchi", ("warehouse",), telegram_id=990000003
             ),
-            DemoMember(_SHARED_MARKETER, "Marketolog", ("marketer",)),
+            DemoMember(
+                _SHARED_MARKETER, "Marketolog", ("marketer",), telegram_id=_SHARED_MARKETER_TG
+            ),
         ),
     ),
     DemoTenant(
@@ -86,7 +90,9 @@ DEMO_TENANTS: tuple[DemoTenant, ...] = (
         staff=(
             DemoMember("qabul@oquv-demo.test", "Qabulxona", ("receptionist",)),
             DemoMember("ustoz@oquv-demo.test", "Ustoz", ("specialist",)),
-            DemoMember(_SHARED_MARKETER, "Marketolog", ("receptionist",)),
+            DemoMember(
+                _SHARED_MARKETER, "Marketolog", ("receptionist",), telegram_id=_SHARED_MARKETER_TG
+            ),
         ),
     ),
 )
@@ -143,7 +149,8 @@ async def seed_demo() -> list[str]:
                 member = await members.add_member(
                     session,
                     owner,
-                    lookup=AccountLookup.email(person.email),
+                    lookup=[AccountLookup.email(person.email)]
+                    + ([AccountLookup.telegram(person.telegram_id)] if person.telegram_id else []),
                     display_name=person.name,
                     role_codes=list(person.roles),
                     reports_to_id=by_email.get(person.reports_to) if person.reports_to else None,
@@ -194,9 +201,9 @@ async def _load_demo_data(demo: DemoTenant) -> int:
 
 
 async def _link_telegram_ids(demo: DemoTenant) -> None:
+    """Demo shaxslar o'zini tasdiqlagan holatga keltiriladi: Telegram ulangan va parol o'ziniki
+    (demo parol bitta — ikkala kompaniyaga ham kiradi)."""
     for person in (demo.owner, *demo.staff):
-        if person.telegram_id is None:
-            continue
         lookup = AccountLookup.email(person.email)
         async with db_context(login_lookup=lookup.key) as session:
             account_id = await session.scalar(
@@ -205,4 +212,8 @@ async def _link_telegram_ids(demo: DemoTenant) -> None:
         if account_id is None:
             continue
         async with db_context(account_id=account_id) as session:
-            await accounts.link_telegram(session, account_id, person.telegram_id)
+            account = await accounts.get_own_account(session, account_id)
+            if account.password_hash is not None:
+                account.password_origin = accounts.PASSWORD_PROVEN
+            if person.telegram_id is not None:
+                await accounts.link_telegram(session, account_id, person.telegram_id)

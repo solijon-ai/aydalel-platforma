@@ -7,13 +7,16 @@
 #             internetga chiqish yo'q). site va web bu tarmoqda EMAS: sayt buzilsa ham bazaga yeta olmaydi.
 #   media   — faqat caddy ↔ storage (media domeni orqali ommaviy rasmlar)
 #   egress  — worker, beat, clamav: tashqi API'lar (Meta, Telegram, CBU, tender portallari) va imzo yangilanishi
+#   scan    — faqat api/worker ↔ clamav (internal). ClamAV begona fayllarni tahlil qiladi va internetga
+#             chiqadi — u buzilsa ham baza, Redis va fayllar omboriga yeta olmaydi.
+#
+# Baza egasi (`app_owner`) paroli faqat `migrate` va `cli` (tools) konteynerlarida: internetga ochiq
+# API buzilsa ham RLS'ni o'chirib, audit triggerlarini olib tashlay olmaydi.
 name: aydalel
 
 x-app-env: &app-env
   ENV: prod
   DATABASE_URL: postgresql+asyncpg://app_user:${APP_USER_PASSWORD}@postgres:5432/platform
-  DATABASE_OWNER_URL: postgresql+asyncpg://app_owner:${APP_OWNER_PASSWORD}@postgres:5432/platform
-  DATABASE_WORKER_URL: postgresql+asyncpg://app_worker:${APP_WORKER_PASSWORD}@postgres:5432/platform
   # Parol faqat harf va raqam (URL ichida turadi): openssl rand -hex 24
   REDIS_URL: redis://:${REDIS_PASSWORD:?REDIS_PASSWORD kerak}@redis:6379/0
   JWT_SECRET: ${JWT_SECRET:?JWT_SECRET kerak}
@@ -21,6 +24,9 @@ x-app-env: &app-env
   STAFF_BOT_TOKEN: ${STAFF_BOT_TOKEN:-}
   STAFF_BOT_USERNAME: ${STAFF_BOT_USERNAME:-}
   CORS_ORIGINS: ${CORS_ORIGINS:?CORS_ORIGINS kerak}
+  # Sessiyani yangilash (refresh/logout) qo'shimcha ruxsat etilgan manbalar; bo'sh — faqat panel va
+  # Mini App'ning o'z domeni (API ular orqali chaqiriladi). Ommaviy sayt bu yerga qo'shilmaydi.
+  AUTH_ORIGINS: ${AUTH_ORIGINS:-[]}
   COOKIE_SECURE: "true"
   # Ilova oldida bitta proksi (Caddy)
   TRUSTED_PROXY_COUNT: "1"
@@ -38,6 +44,12 @@ x-app-env: &app-env
   # Hozircha ishlatilmaydi: backend'ga sentry-sdk qo'shilgach o'qiladi (docs/server-deploy.md, 10-bo'lim)
   SENTRY_DSN: ${SENTRY_DSN:-}
 
+x-worker-db: &worker-db
+  DATABASE_WORKER_URL: postgresql+asyncpg://app_worker:${APP_WORKER_PASSWORD}@postgres:5432/platform
+
+x-owner-db: &owner-db
+  DATABASE_OWNER_URL: postgresql+asyncpg://app_owner:${APP_OWNER_PASSWORD}@postgres:5432/platform
+
 x-app: &app
   build:
     context: ..
@@ -45,6 +57,7 @@ x-app: &app
   image: aydalel/backend:latest
   environment: *app-env
   restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
   networks: [backend]
   logging: &logging
     driver: json-file
@@ -168,8 +181,8 @@ services:
     image: clamav/clamav:1.4
     volumes:
       - clamavdata:/var/lib/clamav
-    # egress: imzo bazasini yangilash (freshclam)
-    networks: [backend, egress]
+    # egress: imzo bazasini yangilash (freshclam); scan: faqat api/worker bilan
+    networks: [scan, egress]
     healthcheck:
       test: ["CMD", "clamdcheck.sh"]
       interval: 30s
@@ -181,6 +194,8 @@ services:
 
   migrate:
     <<: *app
+    environment:
+      <<: [*app-env, *owner-db]
     command: ["alembic", "upgrade", "head"]
     restart: "no"
     depends_on:
@@ -196,7 +211,7 @@ services:
       - --workers=${API_WORKERS:-2}
       # Mijoz IP'si X-Forwarded-For'dan ilovaning o'zida olinadi (TRUSTED_PROXY_COUNT=1)
       - --no-proxy-headers
-    networks: [edge, backend]
+    networks: [edge, backend, scan]
     depends_on:
       migrate: { condition: service_completed_successfully }
       redis: { condition: service_healthy }
@@ -210,7 +225,9 @@ services:
   worker:
     <<: *app
     command: ["celery", "-A", "platform_workers.celery_app", "worker", "--loglevel=INFO", "--concurrency=${WORKER_CONCURRENCY:-2}"]
-    networks: [backend, egress]
+    environment:
+      <<: [*app-env, *worker-db]
+    networks: [backend, egress, scan]
     depends_on:
       migrate: { condition: service_completed_successfully }
       redis: { condition: service_healthy }
@@ -221,7 +238,7 @@ services:
     <<: *app
     command: ["celery", "-A", "platform_workers.celery_app", "beat", "--loglevel=INFO"]
     environment:
-      <<: *app-env
+      <<: [*app-env, *worker-db]
       CELERY_BEAT_SCHEDULE: /var/lib/celery-beat/celerybeat-schedule
     volumes:
       - beatdata:/var/lib/celery-beat
@@ -229,6 +246,16 @@ services:
     depends_on:
       migrate: { condition: service_completed_successfully }
       redis: { condition: service_healthy }
+
+  # Server buyruqlari (make prod-create-tenant, prod-platform-admin, prod-bot-setup...):
+  # `--profile tools run --rm cli python -m platform_core.cli ...`. Baza egasi paroli faqat shu yerda.
+  cli:
+    <<: *app
+    profiles: [tools]
+    environment:
+      <<: [*app-env, *worker-db, *owner-db]
+    restart: "no"
+    networks: [backend, egress]
 
   web:
     build:
@@ -338,6 +365,8 @@ volumes:
 networks:
   edge:
   backend:
+    internal: true
+  scan:
     internal: true
   media:
     internal: true

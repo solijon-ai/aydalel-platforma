@@ -75,6 +75,9 @@ class Settings(BaseSettings):
     sentry_traces_sample_rate: float = 0.0
 
     cors_origins: list[str] = []
+    # Refresh/logout (cookie) qabul qilinadigan boshqa domenlar. Production'da panel va Mini App
+    # API'ni o'z domeni orqali chaqiradi — odatda bo'sh qoladi. Ommaviy saytni bu yerga QO'SHMANG.
+    auth_origins: list[str] = []
     cookie_secure: bool = True
     trusted_proxy_count: int = 0
 

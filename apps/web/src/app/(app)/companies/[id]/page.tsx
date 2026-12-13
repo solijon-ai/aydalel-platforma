@@ -1,5 +1,6 @@
 "use client";
 
+import { safeHref } from "@/features/reports";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   Briefcase,
@@ -112,7 +113,7 @@ export default function CompanyDetailPage() {
                 ) : null}
                 {c.website ? (
                   <a
-                    href={c.website}
+                    href={safeHref(c.website)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center gap-1.5"
@@ -175,7 +176,7 @@ export default function CompanyDetailPage() {
                   label: t("field.website"),
                   value: c.website ? (
                     <a
-                      href={c.website}
+                      href={safeHref(c.website)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-primary hover:underline"

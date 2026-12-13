@@ -461,5 +461,8 @@
   "bot.phone_linked": "✅ Telegram hisobingiz ulandi. Endi ilovaga shu bot orqali parolsiz kirasiz.",
   "bot.phone_unknown": "Bu raqam xodimlar ro'yxatida topilmadi. Rahbaringizdan raqamingizni tizimga to'g'ri yozishini so'rang.",
   "bot.phone_not_own": "Faqat o'zingizning raqamingizni yuboring: pastdagi «📱 Raqamni yuborish» tugmasini bosing.",
-  "bot.phone_other_telegram": "Bu hisobga boshqa Telegram ulangan. Uni almashtirish uchun panelda Profil → «Telegram'ni ulash» dan foydalaning yoki administratorga murojaat qiling."
+  "bot.phone_other_telegram": "Bu hisobga boshqa Telegram ulangan. Uni almashtirish uchun panelda Profil → «Telegram'ni ulash» dan foydalaning yoki administratorga murojaat qiling.",
+  "catalog.product_has_stock": "Omborda qoldig'i yoki broni bor mahsulotni o'chirib bo'lmaydi. Avval qoldiqni chiqaring yoki mahsulotni «Faol emas» qiling",
+  "members.identity_unverified": "Bu shaxs tizimda bor, lekin raqami yoki Telegram'i hali o'zi tomonidan tasdiqlanmagan. U xodimlar botida «📱 Raqamni yuborish» tugmasini bossin yoki Mini App'ga kirsin, keyin uni telefon raqami yoki Telegram ID orqali qayta qo'shing.",
+  "auth.password_not_for_tenant": "Bu parol boshqa kompaniya tomonidan berilgan va bu kompaniyaga kiritmaydi. Telegram orqali kiring yoki Telegram'dan kirib, Profil → Parol bo'limida parolingizni yangilang."
 }

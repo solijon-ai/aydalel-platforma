@@ -107,6 +107,14 @@
 		path_regexp ^/[a-z0-9.-]+/tenants/[0-9a-f-]+/public/
 	}
 	handle @public {
+		# So'rov parametrlari omborga uzatilmaydi (`response-content-type=text/html` kabi
+		# javob turini almashtirish yo'q), fayl hech qachon sahifa sifatida ishlamaydi.
+		rewrite * {path}
+		header {
+			Content-Security-Policy "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'; sandbox"
+			X-Content-Type-Options nosniff
+			-Set-Cookie
+		}
 		reverse_proxy storage:8333
 	}
 	respond 404

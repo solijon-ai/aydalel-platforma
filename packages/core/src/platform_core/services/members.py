@@ -18,7 +18,12 @@ from platform_core.models.inbox import Conversation
 from platform_core.rbac import Principal, Scope
 from platform_core.security.passwords import hash_password
 from platform_core.services import audit, outbox
-from platform_core.services.accounts import AccountLookup, find_account, find_or_create_account
+from platform_core.services.accounts import (
+    AccountLookup,
+    find_account,
+    find_or_create_account,
+    tenant_password_origin,
+)
 from platform_core.services.auth import revoke_sessions
 from platform_core.services.roles import OWNER, RoleView, assert_can_grant, get_roles_by_codes
 
@@ -282,7 +287,13 @@ async def add_member(
         await _validate_reports_to(session, principal.tenant_id, None, reports_to_id)
 
     account, created = await find_or_create_account(
-        session, lookups, full_name=display_name, locale=principal.locale, password=password
+        session,
+        lookups,
+        full_name=display_name,
+        locale=principal.locale,
+        password=password,
+        password_origin=tenant_password_origin(principal.tenant_id),
+        attach_to_tenant=principal.tenant_id,
     )
     membership = (
         await session.execute(
@@ -641,6 +652,7 @@ async def reset_password(
         if account.email is None and account.phone is None:
             raise Conflict("members.password_no_login")
         account.password_hash = hash_password(new_password)
+        account.password_origin = tenant_password_origin(principal.tenant_id)
         await session.flush()
     finally:
         await set_scope(session, account_id=principal.account_id)
