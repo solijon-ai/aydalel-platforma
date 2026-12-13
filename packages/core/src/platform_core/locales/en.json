@@ -129,7 +129,7 @@
   "webhook.bad_signature": "Invalid webhook signature.",
   "webhook.bad_payload": "Invalid webhook payload.",
   "webhook.too_large": "Webhook payload too large.",
-  "bot.not_registered": "You are not registered as staff. Give your Telegram ID to your manager.",
+  "bot.not_registered": "You are not connected as staff yet. Tap «📱 Share phone number» below: if your manager added your number to the system, your account connects right away.",
   "bot.welcome": "Hello, {name}!\nYour companies:\n{companies}\n\n/tasks — today's tasks",
   "bot.open_app": "Open app",
   "bot.open": "Open",
@@ -456,5 +456,10 @@
   "monthly.rec.top_objection.action": "Update the prepared answers for this objection and train managers.",
   "monthly.rec.no_sales.what": "{leads} leads but no sales",
   "monthly.rec.no_sales.why": "Leads are not turning into deals.",
-  "monthly.rec.no_sales.action": "Check lead quality and the sales team's work."
+  "monthly.rec.no_sales.action": "Check lead quality and the sales team's work.",
+  "bot.share_phone": "📱 Share phone number",
+  "bot.phone_linked": "✅ Your Telegram is connected. You now open the app through this bot without a password.",
+  "bot.phone_unknown": "This number is not on the staff list. Ask your manager to enter your number correctly.",
+  "bot.phone_not_own": "Send only your own number: tap «📱 Share phone number» below.",
+  "bot.phone_other_telegram": "Another Telegram is linked to this account. To replace it, use Profile → «Connect Telegram» in the panel or contact your administrator."
 }

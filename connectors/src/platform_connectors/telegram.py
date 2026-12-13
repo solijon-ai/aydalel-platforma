@@ -75,11 +75,22 @@ class TelegramBot:
         *,
         buttons: list[list[BotButton]] | None = None,
         html: bool = True,
+        contact_button: str | None = None,
+        remove_keyboard: bool = False,
     ) -> int:
         payload: dict[str, Any] = {"chat_id": chat_id, "text": text[:4096]}
         if html:
             payload["parse_mode"] = "HTML"
         markup = _markup(buttons or [])
+        if contact_button:
+            # Pastki klaviatura: Telegram foydalanuvchining o'z raqamini tasdiqlab yuboradi
+            markup = {
+                "keyboard": [[{"text": contact_button, "request_contact": True}]],
+                "resize_keyboard": True,
+                "one_time_keyboard": True,
+            }
+        elif remove_keyboard:
+            markup = {"remove_keyboard": True}
         if markup:
             payload["reply_markup"] = markup
         result = await self.call("sendMessage", payload)
@@ -118,7 +129,13 @@ class TelegramBot:
             }
             await self.call("editMessageText", payload)
             return
-        await self.send_message(reply.chat_id, reply.text, buttons=reply.buttons)
+        await self.send_message(
+            reply.chat_id,
+            reply.text,
+            buttons=reply.buttons,
+            contact_button=reply.contact_button,
+            remove_keyboard=reply.remove_keyboard,
+        )
 
     async def set_webhook(self, url: str, secret_token: str) -> None:
         await self.call(

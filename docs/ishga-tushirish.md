@@ -30,7 +30,7 @@ platform-admin --email ... --revoke`.
 
 | Ulanish | Kerak | Eslatma |
 |---|---|---|
-| Xodimlar boti | Panel → Platforma → "Platforma sozlamalari"da token kiritiladi (platforma admini): Telegram'da tekshiriladi, bot nomi va webhook o'zi o'rnatiladi. Muqobil: `STAFF_BOT_TOKEN`, `STAFF_BOT_USERNAME` (.env) + webhook qo'lda: `PUBLIC_API_URL/api/v1/webhooks/staff-bot` | Maxfiy token: `telegram.webhook_secret(token, "staff")`. Email bilan qo'shilgan xodim Telegram'ni o'zi ulaydi: panel → Profil → "Telegram'ni ulash" (bir martalik havola, 15 daqiqa) |
+| Xodimlar boti | Panel → Platforma → "Platforma sozlamalari"da token kiritiladi (platforma admini): Telegram'da tekshiriladi, bot nomi va webhook o'zi o'rnatiladi. Muqobil: `STAFF_BOT_TOKEN`, `STAFF_BOT_USERNAME` (.env) + webhook qo'lda: `PUBLIC_API_URL/api/v1/webhooks/staff-bot` | Maxfiy token: `telegram.webhook_secret(token, "staff")`. Xodim Telegram'ni o'zi ulaydi: **telefon raqami bilan qo'shilgan bo'lsa** — botda /start → "📱 Raqamni yuborish" (Telegram tasdiqlagan o'z raqami xodim kartasidagi raqamga mos kelsa ulanadi, birovning kontakti qabul qilinmaydi, hisobdagi boshqa Telegram almashtirilmaydi); yoki panel → Profil → "Telegram'ni ulash" (bir martalik havola, 15 daqiqa) |
 | Mini App | BotFather → `/newapp`, URL = `TMA_URL` | `apps/tma/README.md` |
 | Mijozlar boti | `telegram_bot` ulanishi + kanal → "Ulash" tugmasi | Webhook avtomatik o'rnatiladi |
 | Hamkorlar boti | `telegram_bot` ulanishi, `settings.role=partner` | Webhook: `/api/v1/webhooks/partner-bot/{tenant}/{integration}` |
@@ -56,6 +56,6 @@ platform-admin --email ... --revoke`.
 
 ## 4. Pilot (2 hafta)
 
-- [ ] Xodimlarni qo'shish (Telegram ID), rollar, rahbar ierarxiyasi.
+- [ ] Xodimlarni qo'shish (telefon raqami — xodim botda raqamini yuborib o'zi ulanadi), rollar, rahbar ierarxiyasi.
 - [ ] Menejerlar o'qishi: Mini App, "o'ylab ko'raman", CLOSER skripti, tashrif.
 - [ ] O'lchanadigan maqsad: so'rovlarning 100% manbasi bilan, javob ≤ 15 daqiqa.

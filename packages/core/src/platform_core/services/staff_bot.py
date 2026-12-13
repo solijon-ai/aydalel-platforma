@@ -3,7 +3,8 @@
 Bu modul faqat mantiq: Telegram yangilanishi → javoblar ro'yxati (`BotReply`). Yuborish
 ulagich orqali (connectors/telegram). Imkoniyatlar:
 
-- /start — Mini App tugmasi va kompaniyalar ro'yxati;
+- /start — Mini App tugmasi va kompaniyalar ro'yxati; ulanmagan odamga "Raqamni yuborish" tugmasi:
+  Telegram tasdiqlagan o'z raqami xodimga yozilgan raqamga mos kelsa, Telegram hisobga ulanadi;
 - /app — faqat Mini App tugmasi (bot menyusidagi tugma ham shu ilovani ochadi);
 - /tasks — bugungi va muddati o'tgan vazifalar (har bir kompaniya bo'yicha);
 - xabarnomalar (vazifa, SLA, tasdiq so'rovi) — tasdiq uchun "Tasdiqlash / Rad etish" tugmalari.
@@ -22,14 +23,16 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
 from platform_core.db.session import db_context
-from platform_core.errors import AppError
-from platform_core.i18n import translate
+from platform_core.errors import AppError, ValidationFailed
+from platform_core.i18n import SUPPORTED, translate
 from platform_core.models import Account, Membership, Tenant
 from platform_core.models.crm import Approval, Notification, Task
 from platform_core.rbac import Principal, load_principal
 from platform_core.services import approvals, notifications
 from platform_core.services.accounts import (
     TELEGRAM_LINK_PREFIX,
+    AccountLookup,
+    find_account,
     link_telegram,
     parse_telegram_link_token,
 )
@@ -57,6 +60,9 @@ class BotReply:
     buttons: list[list[BotButton]] = field(default_factory=list)
     edit_message_id: int | None = None
     answer_callback_id: str | None = None
+    # Pastki klaviatura: "o'z raqamini yuborish" tugmasi (Telegram raqamni o'zi tasdiqlaydi)
+    contact_button: str | None = None
+    remove_keyboard: bool = False
 
 
 async def _account(telegram_id: int, engine: AsyncEngine | None) -> Account | None:
@@ -89,6 +95,27 @@ def _lang(account: Account) -> str:
     return account.locale or "uz"
 
 
+def _sender_lang(sender: dict[str, Any]) -> str:
+    code = str(sender.get("language_code") or "")[:2]
+    return code if code in SUPPORTED else "uz"
+
+
+def _welcome(
+    chat_id: int,
+    account: Account,
+    memberships: list[tuple[Membership, Tenant]],
+    tma_url: str | None,
+) -> BotReply:
+    lang = _lang(account)
+    buttons = [[BotButton(translate("bot.open_app", lang), web_app_url=tma_url)]] if tma_url else []
+    companies = "\n".join(f"• {t.name} — {m.display_name}" for m, t in memberships) or "—"
+    return BotReply(
+        chat_id,
+        translate("bot.welcome", lang, {"name": account.full_name, "companies": companies}),
+        buttons,
+    )
+
+
 async def handle_update(
     update: dict[str, Any], *, tma_url: str | None = None, engine: AsyncEngine | None = None
 ) -> list[BotReply]:
@@ -101,6 +128,8 @@ async def handle_update(
     if not sender.get("id") or chat.get("type") != "private":
         return []
     chat_id = int(chat["id"])
+    if message.get("contact"):
+        return await _link_by_phone(chat_id, message["contact"], sender, tma_url, engine)
     parts = text.split()
     if len(parts) == 2 and parts[0] == "/start" and parts[1].startswith(TELEGRAM_LINK_PREFIX):
         notice = await _link(parts[1], int(sender["id"]), sender.get("language_code"), engine)
@@ -108,24 +137,66 @@ async def handle_update(
             return [BotReply(chat_id, notice)]
     account = await _account(int(sender["id"]), engine)
     if account is None:
+        lang = _sender_lang(sender)
         return [
-            BotReply(chat_id, translate("bot.not_registered", sender.get("language_code") or "uz"))
+            BotReply(
+                chat_id,
+                translate("bot.not_registered", lang),
+                contact_button=translate("bot.share_phone", lang),
+            )
         ]
     lang = _lang(account)
     memberships = await _memberships(account, engine)
     command = text.split()[0].split("@")[0].lower() if text else ""
     if command == "/tasks":
         return [await _tasks_reply(chat_id, account, memberships, lang, engine)]
-    buttons = [[BotButton(translate("bot.open_app", lang), web_app_url=tma_url)]] if tma_url else []
-    if command == "/app" and buttons:
-        return [BotReply(chat_id, translate("bot.app_hint", lang), buttons)]
-    companies = "\n".join(f"• {t.name} — {m.display_name}" for m, t in memberships) or "—"
+    if command == "/app" and tma_url:
+        button = BotButton(translate("bot.open_app", lang), web_app_url=tma_url)
+        return [BotReply(chat_id, translate("bot.app_hint", lang), [[button]])]
+    return [_welcome(chat_id, account, memberships, tma_url)]
+
+
+async def _link_by_phone(
+    chat_id: int,
+    contact: dict[str, Any],
+    sender: dict[str, Any],
+    tma_url: str | None,
+    engine: AsyncEngine | None,
+) -> list[BotReply]:
+    """Xodim "Raqamni yuborish" tugmasini bosdi: raqam xodimga yozilgan bo'lsa — Telegram ulanadi.
+
+    Faqat o'z raqami qabul qilinadi: tugma orqali yuborilgan kontaktda `user_id` yuboruvchiniki
+    (boshqa odamning kontaktini ulashib birovning hisobiga kirib bo'lmaydi). Hisobga boshqa
+    Telegram ulangan bo'lsa almashtirilmaydi — buni faqat panel orqali o'zi qila oladi.
+    """
+    lang = _sender_lang(sender)
+    telegram_id = int(sender["id"])
+    share = translate("bot.share_phone", lang)
+    if int(contact.get("user_id") or 0) != telegram_id:
+        return [BotReply(chat_id, translate("bot.phone_not_own", lang), contact_button=share)]
+    raw = str(contact.get("phone_number") or "").strip()
+    try:
+        lookup = AccountLookup.phone(raw if raw.startswith("+") else f"+{raw}")
+    except ValidationFailed:
+        return [BotReply(chat_id, translate("bot.phone_unknown", lang), remove_keyboard=True)]
+    async with db_context(login_lookup=lookup.key, engine=engine) as session:
+        account = await find_account(session, lookup)
+    memberships = await _memberships(account, engine) if account else []
+    if account is None or account.status != "active" or not memberships:
+        return [BotReply(chat_id, translate("bot.phone_unknown", lang), remove_keyboard=True)]
+    if account.telegram_id is not None and account.telegram_id != telegram_id:
+        return [
+            BotReply(chat_id, translate("bot.phone_other_telegram", lang), remove_keyboard=True)
+        ]
+    async with db_context(account_id=account.id, engine=engine) as session:
+        result = await link_telegram(session, account.id, telegram_id)
+        if result == "taken":
+            return [BotReply(chat_id, translate("bot.link_taken", lang), remove_keyboard=True)]
+        if result == "linked":
+            await _record_link_event(session, account.id)
     return [
-        BotReply(
-            chat_id,
-            translate("bot.welcome", lang, {"name": account.full_name, "companies": companies}),
-            buttons,
-        )
+        BotReply(chat_id, translate("bot.phone_linked", _lang(account)), remove_keyboard=True),
+        _welcome(chat_id, account, memberships, tma_url),
     ]
 
 
@@ -133,7 +204,7 @@ async def _link(
     token: str, telegram_id: int, language: str | None, engine: AsyncEngine | None
 ) -> str | None:
     """Panelda olingan havola. None — muvaffaqiyatli (keyin odatdagi salom ko'rsatiladi)."""
-    lang = language if language in ("uz", "ru", "en") else "uz"
+    lang = language if language in SUPPORTED else "uz"
     account_id = parse_telegram_link_token(token)
     if account_id is None:
         return translate("bot.link_invalid", lang)

@@ -129,7 +129,7 @@
   "webhook.bad_signature": "Webhook imzosi noto'g'ri.",
   "webhook.bad_payload": "Webhook ma'lumoti noto'g'ri.",
   "webhook.too_large": "Webhook ma'lumoti juda katta.",
-  "bot.not_registered": "Siz tizimda xodim sifatida ro'yxatdan o'tmagansiz. Rahbaringizga Telegram ID'ingizni bering.",
+  "bot.not_registered": "Siz hali xodim sifatida ulanmagansiz. Pastdagi «📱 Raqamni yuborish» tugmasini bosing: rahbaringiz tizimga yozgan raqamingiz bo'lsa, hisobingiz darhol ulanadi.",
   "bot.welcome": "Assalomu alaykum, {name}!\nKompaniyalaringiz:\n{companies}\n\n/tasks — bugungi vazifalar",
   "bot.open_app": "Ilovani ochish",
   "bot.open": "Ochish",
@@ -456,5 +456,10 @@
   "monthly.rec.top_objection.action": "Shu e'tiroz uchun tayyor javoblarni yangilang va menejerlarni o'rgating.",
   "monthly.rec.no_sales.what": "{leads} ta so'rov bor, lekin sotuv yo'q",
   "monthly.rec.no_sales.why": "So'rovlar bitimga aylanmayapti.",
-  "monthly.rec.no_sales.action": "So'rovlar sifatini va sotuv bo'limi ishini tekshiring."
+  "monthly.rec.no_sales.action": "So'rovlar sifatini va sotuv bo'limi ishini tekshiring.",
+  "bot.share_phone": "📱 Raqamni yuborish",
+  "bot.phone_linked": "✅ Telegram hisobingiz ulandi. Endi ilovaga shu bot orqali parolsiz kirasiz.",
+  "bot.phone_unknown": "Bu raqam xodimlar ro'yxatida topilmadi. Rahbaringizdan raqamingizni tizimga to'g'ri yozishini so'rang.",
+  "bot.phone_not_own": "Faqat o'zingizning raqamingizni yuboring: pastdagi «📱 Raqamni yuborish» tugmasini bosing.",
+  "bot.phone_other_telegram": "Bu hisobga boshqa Telegram ulangan. Uni almashtirish uchun panelda Profil → «Telegram'ni ulash» dan foydalaning yoki administratorga murojaat qiling."
 }

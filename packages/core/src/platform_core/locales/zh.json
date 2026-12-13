@@ -129,7 +129,7 @@
   "webhook.bad_signature": "Webhook 签名无效。",
   "webhook.bad_payload": "Webhook 数据无效。",
   "webhook.too_large": "Webhook 数据过大。",
-  "bot.not_registered": "您尚未登记为员工，请将您的 Telegram ID 提供给主管。",
+  "bot.not_registered": "您尚未以员工身份连接。请点击下方的「📱 发送手机号」：如果主管已将您的号码录入系统，账号会立即连接。",
   "bot.welcome": "您好，{name}！\n您所在的公司：\n{companies}\n\n/tasks — 今日任务",
   "bot.open_app": "打开应用",
   "bot.open": "打开",
@@ -456,5 +456,10 @@
   "monthly.rec.top_objection.action": "更新针对该异议的应答话术，并培训经理。",
   "monthly.rec.no_sales.what": "有 {leads} 个询盘，但没有销售",
   "monthly.rec.no_sales.why": "询盘未能转化为交易。",
-  "monthly.rec.no_sales.action": "检查询盘质量和销售团队的工作。"
+  "monthly.rec.no_sales.action": "检查询盘质量和销售团队的工作。",
+  "bot.share_phone": "📱 发送手机号",
+  "bot.phone_linked": "✅ 您的 Telegram 已连接。现在可通过此机器人免密码进入应用。",
+  "bot.phone_unknown": "员工名单中没有此号码。请让主管正确录入您的号码。",
+  "bot.phone_not_own": "只能发送您本人的号码：请点击下方的「📱 发送手机号」。",
+  "bot.phone_other_telegram": "此账号已绑定其他 Telegram。如需更换，请在管理面板中使用「个人资料 → 连接 Telegram」或联系管理员。"
 }

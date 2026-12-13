@@ -286,7 +286,7 @@ async def test_staff_bot_start_tasks_and_approval_buttons(
         assert stranger.status_code == 200
     texts = [json.loads(r.content)["text"] for r in fake_http.sent("/sendMessage")]
     assert any("Menejer TG" in t or company_name_in(t) for t in texts)
-    assert any("ro'yxatdan o'tmagansiz" in t for t in texts)
+    assert any("Raqamni yuborish" in t for t in texts)  # ulanmagan: raqam so'raladi
 
     # Tasdiq so'rovi → direktorga tugmali xabar → tugma bosiladi → tasdiqlandi.
     async with db_context(tenant_id=company.tenant_id) as session:
