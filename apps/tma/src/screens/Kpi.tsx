@@ -11,6 +11,8 @@ import { formatPeriod } from "../lib/time";
 
 const METRICS: (keyof KpiValues)[] = ["leads", "contracts", "quantity", "revenue"];
 
+const hasValue = (v: unknown) => v !== undefined && v !== null && v !== "";
+
 export default function Kpi() {
   const { t, lang } = useI18n();
   const { me, can } = useAuth();
@@ -40,7 +42,10 @@ export default function Kpi() {
             {k.rank !== null && <div className="hero-title">{t("kpi.rank", { rank: k.rank })}</div>}
           </div>
           <Section title={t("kpi.plan_fact")}>
-            {METRICS.filter((m) => k.plan[m] !== undefined || k.fact[m] !== undefined).map((m) => {
+            {METRICS.filter(
+              // Rejasi qo'yilmagan va hali fakti yo'q ko'rsatkich — bo'sh "0 / —" qatori ko'rsatilmaydi
+              (m) => hasValue(k.plan[m]) || Number(k.fact[m] ?? 0) !== 0,
+            ).map((m) => {
               const pct = toPercent(
                 k.progress[m] === undefined || k.progress[m] === null
                   ? null

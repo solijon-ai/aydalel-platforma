@@ -944,8 +944,8 @@ h2 {
 .kpi-row {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding-bottom: 10px;
+  gap: 8px;
+  padding: 4px 0 14px;
   border-bottom: 1px solid var(--separator);
 }
 .kpi-row:last-child {
@@ -961,8 +961,8 @@ h2 {
 }
 .progress {
   height: 8px;
-  border-radius: 4px;
-  background: var(--separator);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--hint) 16%, transparent);
   overflow: hidden;
 }
 .progress-bar {
@@ -1375,6 +1375,10 @@ body.scroll-locked {
 
 .notification-title {
   white-space: normal;
+  font-weight: 450;
+}
+.row-unread .notification-title {
+  font-weight: 650;
 }
 
 /* Yuborilmagan xabar: sababi ko'rinadi, qayta yuborish tugmasi 44 px */
