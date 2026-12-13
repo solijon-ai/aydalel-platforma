@@ -1369,3 +1369,107 @@ body.scroll-locked {
   word-break: break-all;
   user-select: all;
 }
+
+/* --- Bugun: menejerning kunlik ish rejasi --- */
+.today-focus {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 4px;
+}
+.today-focus-count {
+  font-size: 15px;
+  font-weight: 650;
+}
+.today-focus-clear {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ok);
+}
+.guide-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 14px;
+  background: color-mix(in srgb, var(--accent) 10%, var(--card));
+  border-radius: var(--radius);
+}
+.guide-title {
+  font-weight: 650;
+}
+.guide-steps {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+}
+.plan-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  padding: 14px;
+  background: var(--card);
+  border-radius: var(--radius);
+  text-align: left;
+  color: var(--text);
+}
+.plan-card:active {
+  transform: scale(0.99);
+}
+.plan-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.plan-title {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--section-head);
+}
+.plan-pct {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.plan-amounts {
+  font-size: 17px;
+}
+.plan-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--separator);
+}
+.ok-text {
+  color: var(--ok);
+}
+.agenda-hint {
+  margin: 0;
+  padding: 0 4px;
+  font-size: 13px;
+  color: var(--hint);
+}
+.agenda-danger > .list {
+  box-shadow: inset 3px 0 0 var(--danger);
+}
+.agenda-warn > .list {
+  box-shadow: inset 3px 0 0 var(--warn);
+}
+.agenda-danger > .section-head span {
+  color: var(--danger);
+}
+.agenda-row .row-right {
+  display: flex;
+  align-items: center;
+}
+.agenda-row .btn-small {
+  min-height: 34px;
+  white-space: nowrap;
+}
