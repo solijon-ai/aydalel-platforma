@@ -5,8 +5,10 @@ import { errorMessage, isChunkLoadError } from "./errors";
 import { routeLink, routeLinkVia } from "./geo";
 import {
   approvalFacts,
+  avatarTone,
   bonusRows,
   humanizeCode,
+  initials,
   memoryView,
   queueErrorKey,
   trimZeros,
@@ -253,5 +255,19 @@ describe("routeLinkVia", () => {
         { lat: 40.2, lng: 65.4 },
       ]),
     ).toBe("https://yandex.uz/maps/?rtext=~40.1,65.3~40.2,65.4&rtt=auto");
+  });
+});
+
+describe("initials", () => {
+  it("takes up to two first letters", () => {
+    expect(initials("Ali Valiyev")).toBe("AV");
+    expect(initials("  dilnoza  ")).toBe("D");
+    expect(initials("Mehmet Can Yilmaz")).toBe("MC");
+    expect(initials(null)).toBe("");
+  });
+  it("gives the same avatar colour for the same name", () => {
+    expect(avatarTone("Ali Valiyev")).toBe(avatarTone("Ali Valiyev"));
+    expect(avatarTone("Ali Valiyev")).toBeGreaterThanOrEqual(0);
+    expect(avatarTone("Ali Valiyev")).toBeLessThan(6);
   });
 });

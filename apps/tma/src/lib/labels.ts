@@ -178,3 +178,21 @@ export function approvalFacts(payload: Record<string, unknown> | null | undefine
     belowPrice,
   };
 }
+
+/** "Ali Valiyev" → "AV": avatar uchun ism-familiya bosh harflari (ko'pi 2 ta). */
+export function initials(name: string | null | undefined): string {
+  return (name ?? "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p.charAt(0).toLocaleUpperCase())
+    .join("");
+}
+
+/** Avatar rangi (0–5): bir ism doim bir xil rangda — ro'yxatda odamni ko'z bilan tez topish uchun. */
+export function avatarTone(name: string | null | undefined): number {
+  let h = 0;
+  for (const ch of name ?? "") h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return h % 6;
+}

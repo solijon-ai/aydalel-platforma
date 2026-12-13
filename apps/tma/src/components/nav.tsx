@@ -83,7 +83,9 @@ export function Screen({
             onClick={onBack}
             aria-label={t("common.back")}
           >
-            ‹
+            <span className="header-back-icon">
+              <Icon name="chevron" size={22} />
+            </span>
           </button>
         )}
         <h1 className="header-title">{title}</h1>
@@ -162,7 +164,7 @@ export function TabBar() {
             }}
           >
             <span className="tab-icon">
-              <Icon name={tab.icon} />
+              <Icon name={tab.icon} active={active(tab.path)} />
             </span>
             <span className="tab-label">{t(tab.label)}</span>
             {tab.badge ? (

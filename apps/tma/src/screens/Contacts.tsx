@@ -21,6 +21,7 @@ import {
   Spinner,
   useDebounced,
 } from "../components/ui";
+import { avatarTone, initials } from "../lib/labels";
 import { useI18n } from "../i18n";
 import { cleanCountryCode, normalizePhone } from "../lib/phone";
 import { haptic } from "../telegram/webapp";
@@ -168,6 +169,11 @@ export default function Contacts() {
           {items.map((c) => (
             <Row
               key={c.id}
+              left={
+                <span className={`avatar avatar-sm avatar-${avatarTone(c.full_name)}`}>
+                  {initials(c.full_name) || "?"}
+                </span>
+              }
               title={c.full_name}
               subtitle={[c.phone, c.city].filter(Boolean).join(" · ")}
               right={

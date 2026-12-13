@@ -1,10 +1,11 @@
 import { useCount, useList } from "../api/queries";
 import type { Approval, Notification } from "../api/types";
 import { useAuth } from "../auth/AuthProvider";
-import { Icon, type IconName } from "../components/icons";
+import { Tile, type IconName, type TileColor } from "../components/icons";
 import { go, Screen } from "../components/nav";
 import { Badge, Chip, Row, Section } from "../components/ui";
 import { useI18n, type MessageKey } from "../i18n";
+import { initials } from "../lib/labels";
 import type { Lang } from "../lib/money";
 import { useVisitQueue } from "../offline/useVisitQueue";
 import { confirmAction } from "../telegram/webapp";
@@ -14,6 +15,16 @@ const LANGS: { code: Lang; label: string }[] = [
   { code: "ru", label: "Русский" },
   { code: "en", label: "English" },
 ];
+
+interface Item {
+  to: string;
+  icon: IconName;
+  color: TileColor;
+  label: MessageKey;
+  hint: MessageKey;
+  show: boolean;
+  badge?: number;
+}
 
 export default function More() {
   const { t, tc, lang, setLang } = useI18n();
@@ -39,70 +50,118 @@ export default function More() {
   );
   const unreadCount = unread.data?.items.length ?? 0;
 
-  const items: { to: string; icon: IconName; label: MessageKey; show: boolean; badge?: number }[] =
-    [
-      { to: "/more/prices", icon: "tag", label: "more.prices", show: can("catalog.read") },
-      {
-        to: "/more/calculator",
-        icon: "calc",
-        label: "more.calculator",
-        show: hasModule("stone_tools") && can("stone_tools.use"),
-      },
-      {
-        to: "/more/visits",
-        icon: "pin",
-        label: "more.visits",
-        show: hasModule("field_sales") && can("visits.read"),
-        badge: queue.items.length + queue.unknown.length,
-      },
-      {
-        to: "/more/kpi",
-        icon: "chart",
-        label: "more.kpi",
-        show: hasModule("kpi") && can("kpi.read"),
-      },
-      {
-        to: "/more/notifications",
-        icon: "bell",
-        label: "more.notifications",
-        show: true,
-        badge: unreadCount,
-      },
-      {
-        to: "/more/objections",
-        icon: "chat",
-        label: "more.objections",
-        show: hasModule("sales_method") && can("sales_method.read"),
-      },
-      {
-        to: "/more/approvals",
-        icon: "seal",
-        label: canDecide ? "more.approvals_decide" : "more.approvals",
-        show: can("approvals.read"),
-        badge: canDecide ? (decideTotal ?? toDecide.data?.items.length ?? 0) : undefined,
-      },
-    ];
+  const work: Item[] = [
+    {
+      to: "/more/prices",
+      icon: "tag",
+      color: "blue",
+      label: "more.prices",
+      hint: "more.prices_hint",
+      show: can("catalog.read"),
+    },
+    {
+      to: "/more/calculator",
+      icon: "calc",
+      color: "orange",
+      label: "more.calculator",
+      hint: "more.calculator_hint",
+      show: hasModule("stone_tools") && can("stone_tools.use"),
+    },
+    {
+      to: "/more/visits",
+      icon: "pin",
+      color: "green",
+      label: "more.visits",
+      hint: "more.visits_hint",
+      show: hasModule("field_sales") && can("visits.read"),
+      badge: queue.items.length + queue.unknown.length,
+    },
+    {
+      to: "/more/kpi",
+      icon: "target",
+      color: "purple",
+      label: "more.kpi",
+      hint: "more.kpi_hint",
+      show: hasModule("kpi") && can("kpi.read"),
+    },
+    {
+      to: "/more/objections",
+      icon: "chat",
+      color: "teal",
+      label: "more.objections",
+      hint: "more.objections_hint",
+      show: hasModule("sales_method") && can("sales_method.read"),
+    },
+    {
+      to: "/more/approvals",
+      icon: "seal",
+      color: "pink",
+      label: canDecide ? "more.approvals_decide" : "more.approvals",
+      hint: canDecide ? "more.approvals_decide_hint" : "more.approvals_hint",
+      show: can("approvals.read"),
+      badge: canDecide ? (decideTotal ?? toDecide.data?.items.length ?? 0) : undefined,
+    },
+  ];
+
+  const roles = me.roles.map((r) => tc("role", r)).join(", ");
 
   return (
     <Screen title={t("tab.more")}>
-      <div className="hero">
-        <div className="hero-title">{me.display_name}</div>
-        <div className="muted">{me.tenant.name}</div>
+      <div className="profile-card">
+        <span className="avatar">{initials(me.display_name) || "?"}</span>
+        <div>
+          <div className="profile-name">{me.display_name}</div>
+          <div className="profile-sub">
+            {me.tenant.name}
+            {roles && ` · ${roles}`}
+          </div>
+        </div>
       </div>
-      <Section>
-        {items
-          .filter((i) => i.show)
-          .map((i) => (
-            <Row
-              key={i.to}
-              left={<Icon name={i.icon} />}
-              title={t(i.label)}
-              right={i.badge ? <Badge tone="danger">{i.badge}</Badge> : undefined}
-              onClick={() => go(i.to)}
-              chevron
-            />
-          ))}
+
+      {work.some((i) => i.show) && (
+        <Section title={t("more.group.work")}>
+          {work
+            .filter((i) => i.show)
+            .map((i) => (
+              <Row
+                key={i.to}
+                left={<Tile icon={i.icon} color={i.color} />}
+                title={t(i.label)}
+                subtitle={t(i.hint)}
+                right={i.badge ? <Badge tone="danger">{i.badge}</Badge> : undefined}
+                onClick={() => go(i.to)}
+                chevron
+              />
+            ))}
+        </Section>
+      )}
+
+      <Section title={t("more.group.account")}>
+        <Row
+          left={<Tile icon="bell" color="red" />}
+          title={t("more.notifications")}
+          subtitle={t("more.notifications_hint")}
+          right={unreadCount ? <Badge tone="danger">{unreadCount}</Badge> : undefined}
+          onClick={() => go("/more/notifications")}
+          chevron
+        />
+        <Row
+          left={<Tile icon="shield" color="green" />}
+          title={t("mfa.title")}
+          subtitle={t("more.security_hint")}
+          onClick={() => go("/more/security")}
+          chevron
+        />
+        <Row
+          left={<Tile icon="swap" color="gray" />}
+          title={t("more.switch_company")}
+          subtitle={me.tenant.name}
+          onClick={() =>
+            void confirmAction(t("more.switch_company_confirm")).then((ok) => ok && switchCompany())
+          }
+        />
       </Section>
+
       <Section title={t("more.language")}>
         <div className="chips wrap pad">
           {LANGS.map((l) => (
@@ -112,27 +171,8 @@ export default function More() {
           ))}
         </div>
       </Section>
-      <Section>
-        <Row
-          left={<Icon name="lock" />}
-          title={t("mfa.title")}
-          onClick={() => go("/more/security")}
-          chevron
-        />
-        <Row
-          left={<Icon name="swap" />}
-          title={t("more.switch_company")}
-          subtitle={me.tenant.name}
-          onClick={() =>
-            void confirmAction(t("more.switch_company_confirm")).then((ok) => ok && switchCompany())
-          }
-        />
-      </Section>
-      <div className="footer-note muted small">
-        SIFATDEV
-        {me.roles.length > 0 &&
-          ` · ${t("more.roles", { roles: me.roles.map((r) => tc("role", r)).join(", ") })}`}
-      </div>
+
+      <div className="footer-note muted small">SIFATDEV</div>
     </Screen>
   );
 }

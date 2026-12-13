@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { Icon, type IconName } from "./icons";
 import { ApiError } from "../api/client";
 import { shownOfTotal } from "../api/paging";
 import { currentLang, translate, useI18n } from "../i18n";
@@ -86,11 +87,29 @@ export function SoonOrError({ error, onRetry }: { error: unknown; onRetry?: () =
   return <ErrorBox error={error} onRetry={onRetry} />;
 }
 
+// Eski chaqiruvlar emoji beradi — bir xil uslub uchun ikonaga o'giriladi.
+const EMPTY_ICON: Record<string, IconName> = {
+  "✅": "check",
+  "🏗": "deals",
+  "💬": "chat",
+  "📍": "pin",
+  "📝": "edit",
+  "📦": "box",
+  "🔓": "lock",
+  "🔔": "bell",
+  "🚚": "box",
+  "🛠": "calc",
+  "🧱": "box",
+  "🎉": "check",
+  "📭": "inbox",
+};
+
 export function Empty({ text, icon = "📭" }: { text: string; icon?: string }) {
+  const name = EMPTY_ICON[icon];
   return (
     <div className="empty">
-      <div className="empty-icon">{icon}</div>
-      <div className="muted">{text}</div>
+      <div className="empty-icon">{name ? <Icon name={name} size={28} /> : icon}</div>
+      <div className="empty-text">{text}</div>
     </div>
   );
 }
@@ -229,7 +248,7 @@ export function SearchInput({
   return (
     <div className="search">
       <span className="search-icon" aria-hidden="true">
-        ⌕
+        <Icon name="search" size={18} />
       </span>
       <input
         className="search-input"
