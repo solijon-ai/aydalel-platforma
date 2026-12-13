@@ -14,13 +14,30 @@ import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { ErrorState, Spinner } from "@/components/ui/states";
 import { useI18n } from "@/i18n/I18nProvider";
 
+/**
+ * Kalit o'rniga to'liq https havola saqlangan bo'lsa (tashqi rasm — sayt ham shunday qabul qiladi),
+ * u to'g'ridan-to'g'ri ishlatiladi. Boshqa sxemalar (http, javascript, data) — yo'q.
+ */
+export function externalFileUrl(fileKey: string | null | undefined): string | null {
+  if (!fileKey || !/^https:\/\//i.test(fileKey)) return null;
+  try {
+    const url = new URL(fileKey);
+    return url.protocol === "https:" ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
 export function useFileLink(fileKey: string | null | undefined, enabled = true) {
+  const external = externalFileUrl(fileKey);
   return useQuery({
     queryKey: ["files-by-key", fileKey],
     enabled: Boolean(fileKey) && enabled,
     staleTime: 5 * 60_000,
-    queryFn: () =>
-      unwrap(api.GET("/api/v1/files-by-key", { params: { query: { key: fileKey ?? "" } } })),
+    queryFn: async (): Promise<{ url: string }> =>
+      external
+        ? { url: external }
+        : unwrap(api.GET("/api/v1/files-by-key", { params: { query: { key: fileKey ?? "" } } })),
   });
 }
 
