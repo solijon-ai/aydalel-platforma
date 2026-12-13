@@ -1370,52 +1370,207 @@ body.scroll-locked {
   user-select: all;
 }
 
-/* --- Bugun: menejerning kunlik ish rejasi --- */
-.today-focus {
+/* --- Bugun: menejerning kunlik ish rejasi ---
+   Ohanglar (tone-*) bitta joyda: qizil — mijoz/muddat kutyapti, sariq — e'tibor, ko'k — rejali ish. */
+.tone-danger {
+  --tone: var(--danger);
+}
+.tone-warn {
+  --tone: var(--warn);
+}
+.tone-accent {
+  --tone: var(--accent);
+}
+.tone-ok {
+  --tone: var(--ok);
+}
+
+.day-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: -4px 0 -6px;
+  padding: 0 4px;
+  font-size: 14px;
+  color: var(--hint);
+}
+.day-help {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-right: -8px;
+  border-radius: 50%;
+  color: var(--hint);
+}
+.guide-strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--accent) 10%, var(--card));
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 550;
+  text-align: left;
+}
+.guide-strip span:nth-child(2) {
+  flex: 1;
+  color: var(--text);
+}
+.guide-steps {
+  margin: 0 0 4px;
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.guide-steps li::marker {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* "Keyingi ish" — ekranning asosiy kartasi */
+.next-card {
+  --tone: var(--accent);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 18px;
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--tone) 16%, transparent), transparent 70%),
+    var(--card);
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--tone) 25%, transparent) inset,
+    0 6px 20px -12px color-mix(in srgb, var(--tone) 60%, transparent);
+  overflow: hidden;
+}
+.next-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--tone);
+}
+.next-danger {
+  --tone: var(--danger);
+}
+.next-warn {
+  --tone: var(--warn);
+}
+.next-clear {
+  --tone: var(--ok);
+}
+.next-eyebrow {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0 4px;
-}
-.today-focus-count {
-  font-size: 15px;
-  font-weight: 650;
-}
-.today-focus-clear {
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--ok);
-}
-.guide-card {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
   gap: 8px;
-  padding: 14px;
-  background: color-mix(in srgb, var(--accent) 10%, var(--card));
-  border-radius: var(--radius);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--hint);
 }
-.guide-title {
+.next-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tone) 14%, transparent);
+  color: var(--tone);
+  letter-spacing: 0.02em;
+  text-transform: none;
+  font-size: 12px;
   font-weight: 650;
 }
-.guide-steps {
-  margin: 0;
-  padding-left: 20px;
+.next-body {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 14px;
+  text-align: left;
+  color: var(--text);
 }
+.next-title {
+  font-size: 22px;
+  line-height: 1.2;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.next-sub {
+  font-size: 14px;
+  line-height: 1.35;
+  color: color-mix(in srgb, var(--tone) 70%, var(--text));
+}
+.next-clear .next-sub {
+  color: var(--hint);
+}
+.next-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.next-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  font-size: 16px;
+}
+.next-more {
+  font-size: 13px;
+  color: var(--hint);
+}
+
+/* Tezkor sanoq: bosilsa o'sha bo'limga o'tadi */
+.counters {
+  display: flex;
+  gap: 8px;
+}
+.counter {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text);
+  font-size: 14px;
+  box-shadow: 0 0 0 1px var(--separator) inset;
+}
+.counter b {
+  font-size: 17px;
+  font-weight: 750;
+  color: var(--tone);
+  font-variant-numeric: tabular-nums;
+}
+.counter:active {
+  background: color-mix(in srgb, var(--tone) 12%, var(--card));
+}
+
+/* Oylik reja: 10 ta brusçatka plitkasi */
 .plan-card {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 10px;
   width: 100%;
-  padding: 14px;
+  padding: 16px;
+  border-radius: 18px;
   background: var(--card);
-  border-radius: var(--radius);
-  text-align: left;
   color: var(--text);
+  text-align: left;
 }
 .plan-card:active {
   transform: scale(0.99);
@@ -1426,50 +1581,242 @@ body.scroll-locked {
   align-items: baseline;
 }
 .plan-title {
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  letter-spacing: 0.02em;
-  color: var(--section-head);
+  color: var(--hint);
 }
 .plan-pct {
-  font-size: 22px;
-  font-weight: 700;
+  font-size: 24px;
+  font-weight: 750;
   color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 4px;
+}
+.tile {
+  position: relative;
+  height: 20px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  box-shadow:
+    inset 0 -2px 0 color-mix(in srgb, var(--text) 8%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #fff 30%, transparent);
+}
+.tile-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 80%, #fff),
+    var(--accent) 60%
+  );
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, #000 18%, transparent);
+}
+.tile-done .tile-fill {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ok) 80%, #fff), var(--ok) 60%);
 }
 .plan-amounts {
   font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+.plan-need {
+  font-size: 14px;
 }
 .plan-foot {
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  padding-top: 6px;
+  padding-top: 10px;
   border-top: 1px solid var(--separator);
+  font-size: 14px;
 }
 .ok-text {
   color: var(--ok);
 }
-.agenda-hint {
+
+/* Tezkor amallar — gorizontal qator */
+.quick-row {
+  display: flex;
+  gap: 8px;
+}
+.quick-pill {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 6px;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 550;
+}
+.quick-pill-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+}
+.quick-pill:active {
+  transform: scale(0.97);
+}
+
+/* Bo'limlar */
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  scroll-margin-top: 64px;
+}
+.block-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 4px 0;
+}
+.block-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+.block-count {
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tone, var(--hint)) 15%, transparent);
+  color: var(--tone, var(--hint));
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.block-hint {
+  margin: 0 0 2px;
   padding: 0 4px;
   font-size: 13px;
+  line-height: 1.35;
   color: var(--hint);
 }
-.agenda-danger > .list {
-  box-shadow: inset 3px 0 0 var(--danger);
-}
-.agenda-warn > .list {
-  box-shadow: inset 3px 0 0 var(--warn);
-}
-.agenda-danger > .section-head span {
-  color: var(--danger);
-}
-.agenda-row .row-right {
+.work-row {
   display: flex;
   align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--separator);
+  cursor: pointer;
 }
-.agenda-row .btn-small {
-  min-height: 34px;
+.work-row:last-child {
+  border-bottom: 0;
+}
+.work-row:active {
+  background: var(--separator);
+}
+.work-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--tone) 14%, transparent);
+  color: var(--tone);
+}
+.work-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+}
+.work-title {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
+}
+.work-sub {
+  font-size: 13px;
+  color: var(--hint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.btn-soft {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  min-height: 34px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+/* Ochiq bitimlar: bosqichlar ulushi bilan */
+.pipeline-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--text);
+  text-align: left;
+}
+.pipeline-label {
+  font-weight: 600;
+}
+.pipeline-amount {
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.pipeline-stages {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 3px;
+  height: 8px;
+}
+.pipeline-stage {
+  flex-basis: 0;
+  border-radius: 3px;
+  background: var(--accent);
+}
+.pipeline-stage:nth-child(2) {
+  opacity: 0.8;
+}
+.pipeline-stage:nth-child(3) {
+  opacity: 0.62;
+}
+.pipeline-stage:nth-child(4) {
+  opacity: 0.46;
+}
+.pipeline-stage:nth-child(n + 5) {
+  opacity: 0.32;
+}
+.pipeline-sub {
+  grid-column: 1 / -1;
+  font-size: 13px;
+  color: var(--link);
 }

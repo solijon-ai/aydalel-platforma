@@ -173,3 +173,28 @@ export function tomorrowAt10(now = new Date()): Date {
   d.setHours(10, 0, 0, 0);
   return d;
 }
+
+const WEEKDAYS: Record<Lang, readonly string[]> = {
+  uz: ["Yakshanba", "Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba"],
+  ru: ["Воскресенье", "Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота"],
+  en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+};
+const WEEKDAY_INDEX: Record<string, number> = {
+  Sun: 0,
+  Mon: 1,
+  Tue: 2,
+  Wed: 3,
+  Thu: 4,
+  Fri: 5,
+  Sat: 6,
+};
+
+/** "Shanba, 13 dek" — kompaniya vaqt zonasida (oy nomlari qo'lda, WebView'da CLDR yo'q). */
+export function formatWeekdayDate(date: Date, lang: Lang): string {
+  const short = new Intl.DateTimeFormat("en-US", {
+    timeZone: displayTimeZone,
+    weekday: "short",
+  }).format(date);
+  const weekday = WEEKDAYS[lang][WEEKDAY_INDEX[short] ?? date.getDay()] ?? "";
+  return `${weekday}, ${formatDate(date.toISOString(), lang)}`;
+}
