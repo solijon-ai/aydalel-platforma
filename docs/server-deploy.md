@@ -335,6 +335,13 @@ Eski `make prod-up` ham ishlaydi (zaxira va tekshiruvsiz) — faqat favqulodda.
 **Sayt sahifalari suratsiz yoki katalogsiz ko'rinsa:** `make prod-site-refresh` barcha sahifalar va sitemap keshini
 API ma'lumoti bilan qayta yaratadi. `make prod-deploy` va `make prod-up` buni o'zi bajaradi.
 
+**Build Docker Hub'da to'xtasa** (`timeout awaiting response headers`, `node:24-alpine`/`python:3.12-slim`): serverdan
+Docker Hub vaqtincha ochilmayapti. Obrazni Google nusxasidan olib, xuddi shu nom bilan belgilang va qayta yangilang
+(sayt to'xtamaydi):
+`docker pull mirror.gcr.io/library/node:24-alpine && docker tag mirror.gcr.io/library/node:24-alpine node:24-alpine && make prod-deploy`.
+Takrorlanaversa — `/etc/docker/daemon.json`ga `{"registry-mirrors": ["https://mirror.gcr.io"]}` (fayl bor bo'lsa birlashtiring)
+va `systemctl restart docker` (konteynerlar ~1 daqiqa qayta ishga tushadi).
+
 **Orqaga qaytish:** `make prod-rollback` (oldingi muvaffaqiyatli versiya) yoki `make prod-rollback SHA=abc1234`.
 Faqat obrazlar qaytadi, baza o'zgarmaydi. Agar yangi versiyada migratsiya bo'lgan va eski kod yangi sxema bilan
 ishlamasa — deploy oldidan olingan `*_predeploy.dump.enc` dan tiklang (7.3) yoki tuzatishni yangi versiya
