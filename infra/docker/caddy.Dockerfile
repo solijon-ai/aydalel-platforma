@@ -9,6 +9,6 @@ COPY apps/tma/ ./
 ENV VITE_API_URL=/
 RUN corepack pnpm build
 
-FROM caddy:2.10-alpine
+FROM caddy:2.11-alpine
 COPY infra/caddy/Caddyfile /etc/caddy/Caddyfile
 COPY --from=tma /src/dist /srv/tma
