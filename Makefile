@@ -2,7 +2,7 @@
 COMPOSE = docker compose --env-file .env -f infra/compose.yaml
 
 .PHONY: dev infra down test lint fmt migrate seed-demo backup backup-test platform-admin \
-	prod-up prod-deploy prod-rollback prod-down prod-logs prod-create-tenant prod-platform-admin prod-bot-setup prod-backup prod-backup-test prod-offsite prod-basebackup prod-monitor server-setup server-ssh-harden indexnow prod-reapply-template
+	prod-up prod-deploy prod-rollback prod-site-refresh prod-down prod-logs prod-create-tenant prod-platform-admin prod-bot-setup prod-backup prod-backup-test prod-offsite prod-basebackup prod-monitor server-setup server-ssh-harden indexnow prod-reapply-template
 
 dev:            ## barcha xizmatlar (baza, Redis, API, worker)
 	$(COMPOSE) --profile app up -d --build --wait
@@ -57,6 +57,11 @@ prod-rollback:
 prod-up:        ## eski usul (moslik uchun): build + ishga tushirish, zaxira va tekshiruvsiz
 	bash infra/server/ensure-env.sh
 	$(PROD) up -d --build --wait
+	bash infra/server/deploy.sh refresh
+
+# Sayt sahifalari keshini yangilash (konteyner qo'lda qayta yaratilgan bo'lsa)
+prod-site-refresh:
+	bash infra/server/deploy.sh refresh
 
 prod-down:
 	$(PROD) down

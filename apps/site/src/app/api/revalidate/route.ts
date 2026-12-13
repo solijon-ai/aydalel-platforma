@@ -13,7 +13,7 @@ import { timingSafeEqual } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
 
-import { LOCALES } from "@/lib/i18n/locales";
+import { SITEMAP_PATH, warmPaths } from "@/lib/warmPaths";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +30,7 @@ export function POST(request: NextRequest): NextResponse {
     return new NextResponse(null, { status: 404 });
   }
   revalidatePath("/", "layout");
+  revalidatePath(SITEMAP_PATH);
   // Skript shu sahifalarni ochib, keshni yangi ma'lumot bilan to'ldiradi
-  return NextResponse.json({ revalidated: true, paths: LOCALES.map((l) => `/${l}`) });
+  return NextResponse.json({ revalidated: true, paths: warmPaths() });
 }

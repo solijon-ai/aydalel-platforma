@@ -4,6 +4,7 @@
 #   make prod-deploy                 # yangi versiya
 #   make prod-rollback               # oldingi muvaffaqiyatli versiya obrazlariga qaytish
 #   make prod-rollback SHA=abc1234   # aniq versiyaga
+#   make prod-site-refresh           # faqat sayt sahifalari keshini yangilash
 #
 # prod-deploy:
 #   1. git daraxti toza bo'lmasa — rad etadi (serverda qo'lda o'zgartirilgan fayl deploy'ga tushmasin)
@@ -47,7 +48,8 @@ health_check() {
 
 # Sayt Docker build paytida API'siz quriladi: sahifalar katalog va modul bo'limlarisiz chiqadi va ISR
 # ularni faqat 5 daqiqadan keyin almashtirardi (shu vaqt sayt "bo'sh" ko'rinadi). Ishga tushgach
-# kesh ichki manzil orqali yangilanadi va har til sahifasi API ma'lumoti bilan qayta yaratiladi.
+# kesh ichki manzil orqali yangilanadi va barcha sahifalar (`src/lib/warmPaths.ts`) hamda sitemap API
+# ma'lumoti bilan qayta yaratiladi. 404 — xato emas (masalan, moduli o'chiq /mebel).
 # Har sahifa ikki marta ochiladi: birinchisi qayta yaratishni boshlaydi, ikkinchisi tayyorini oladi.
 # Xato deploy'ni to'xtatmaydi — eng yomon holatda sahifalar 5 daqiqada o'zi yangilanadi.
 # (Quyidagi JS bash'ning bittalik qo'shtirnog'i ichida: unda apostrof bo'lmasin.)
@@ -65,7 +67,7 @@ refresh_site() {
       for (let round = 0; round < 2; round += 1) {
         for (const path of paths) {
           const page = await fetch(base + path);
-          if (!page.ok) throw new Error(path + " HTTP " + page.status);
+          if (!page.ok && page.status !== 404) throw new Error(path + " HTTP " + page.status);
           await page.arrayBuffer();
         }
         await sleep(3000);
@@ -174,5 +176,6 @@ rollback() {
 case "$MODE" in
   deploy) deploy ;;
   rollback) rollback ;;
-  *) die "Noma'lum rejim: $MODE (deploy | rollback)" ;;
+  refresh) refresh_site ;;
+  *) die "Noma'lum rejim: $MODE (deploy | rollback | refresh)" ;;
 esac

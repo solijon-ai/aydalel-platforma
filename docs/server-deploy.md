@@ -332,6 +332,9 @@ cd /srv/aydalel-platforma && git pull --ff-only && make prod-deploy && make inde
 
 Eski `make prod-up` ham ishlaydi (zaxira va tekshiruvsiz) — faqat favqulodda.
 
+**Sayt sahifalari suratsiz yoki katalogsiz ko'rinsa:** `make prod-site-refresh` barcha sahifalar va sitemap keshini
+API ma'lumoti bilan qayta yaratadi. `make prod-deploy` va `make prod-up` buni o'zi bajaradi.
+
 **Orqaga qaytish:** `make prod-rollback` (oldingi muvaffaqiyatli versiya) yoki `make prod-rollback SHA=abc1234`.
 Faqat obrazlar qaytadi, baza o'zgarmaydi. Agar yangi versiyada migratsiya bo'lgan va eski kod yangi sxema bilan
 ishlamasa — deploy oldidan olingan `*_predeploy.dump.enc` dan tiklang (7.3) yoki tuzatishni yangi versiya

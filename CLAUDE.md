@@ -487,6 +487,7 @@ make backup-test  # zaxiradan tiklash sinovi
 make prod-deploy  # serverda yangilash (tavsiya): toza git, zaxira, build + SHA teg, ishga tushirish, HTTPS tekshiruv
 make prod-rollback [SHA=...]  # serverda: oldingi versiya obrazlariga qaytish (baza o'zgarmaydi)
 make prod-up      # serverda: build + ishga tushirish, zaxira/tekshiruvsiz (eski usul, moslik uchun)
+make prod-site-refresh  # serverda: sayt sahifalari keshini yangilash (deploy va prod-up o'zi ham qiladi)
 make prod-create-tenant OWNER_EMAIL=... OWNER_NAME="..."   # serverda kompaniya ochish (vaqtinchalik parol chiqadi)
 make prod-platform-admin EMAIL=...  # serverda platforma admini
 make prod-bot-setup  # serverda: xodimlar boti webhooki, Mini App menyu tugmasi va buyruqlarini qayta o'rnatish
