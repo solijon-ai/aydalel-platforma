@@ -70,6 +70,17 @@ class Principal:
         scope = self.scope_of(permission)
         return scope is not None and scope.rank >= at_least.rank
 
+    def holds(self, permission: str, at_least: Scope = Scope.OWN) -> bool:
+        """Ruxsat rollarda bormi — modul yoqilganidan qat'i nazar (berish huquqini tekshirish uchun).
+
+        O'chirilgan modul ruxsati hech kimda ishlamaydi, lekin rolda turadi: egasi (yoki shu
+        ruxsat rolida bor odam) uni o'z ichiga olgan rolni bera olishi kerak.
+        """
+        if self.is_superuser:
+            return True
+        scope = self.grants.get(permission)
+        return scope is not None and scope.rank >= at_least.rank
+
     def effective_permissions(self) -> dict[str, str]:
         result: dict[str, str] = {}
         for permission in all_permissions():

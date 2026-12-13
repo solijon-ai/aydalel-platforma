@@ -37,12 +37,16 @@ class RoleView:
 
 
 def assert_can_grant(principal: Principal, grants: Iterable[Grant]) -> None:
-    """Hech kim o'zida yo'q ruxsatni (yoki kengroq doirani) boshqaga bera olmaydi."""
+    """Hech kim o'zida yo'q ruxsatni (yoki kengroq doirani) boshqaga bera olmaydi.
+
+    Rollardagi ruxsat tekshiriladi, modul holati emas: o'chirilgan modul ruxsati ham
+    rolda turadi va modul yoqilganda ishlaydi.
+    """
     for grant in grants:
         if grant.permission == WILDCARD:
             allowed = principal.is_superuser
         else:
-            allowed = principal.can(grant.permission, at_least=grant.scope)
+            allowed = principal.holds(grant.permission, at_least=grant.scope)
         if not allowed:
             raise PermissionDenied("roles.cannot_grant", details={"permission": grant.permission})
 

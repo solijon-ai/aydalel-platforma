@@ -17,6 +17,7 @@ from tests.helpers import (
     login_with_2fa,
     make_company,
     outbox_events,
+    principal_of,
     unique_email,
 )
 from tests.test_auth_api import error_code
@@ -379,6 +380,51 @@ async def test_admin_cannot_escalate_or_touch_owner(
     )
     assert ok.status_code == 200
     assert ok.json()["roles"] == ["sales_head"]
+
+
+async def test_role_with_disabled_module_permissions_can_be_granted(
+    client: httpx.AsyncClient, client_factory: ClientFactory
+) -> None:
+    """Menejer rolida o'chirilgan modul (mebel) ruxsati bor: egasi va admin baribir bera oladi."""
+    company = await make_company()
+    headers, _ = await login_owner(client, company)
+    tenant = (await client.get(f"{API}/tenant", headers=headers)).json()
+    enabled = [m for m in tenant["enabled_modules"] if m != "furniture"]
+    off = await client.patch(f"{API}/tenant", headers=headers, json={"enabled_modules": enabled})
+    assert off.status_code == 200, off.text
+    assert "furniture" not in off.json()["enabled_modules"]
+
+    staff, _ = await add_staff(company, ["marketer"])
+    granted = await client.patch(
+        f"{API}/members/{staff.id}", headers=headers, json={"roles": ["manager"]}
+    )
+    assert granted.status_code == 200, granted.text
+    assert granted.json()["roles"] == ["manager"]
+
+    invited = await client.post(
+        f"{API}/members",
+        headers=headers,
+        json={"display_name": "Yangi menejer", "email": unique_email(), "roles": ["manager"]},
+    )
+    assert invited.status_code == 201, invited.text
+
+    # Admin rolida ham shu ruxsat bor: u ham beradi, lekin egalikni hamon bera olmaydi
+    _, admin_email = await add_staff(company, ["admin"])
+    async with client_factory() as admin:
+        admin_headers, _ = await login_with_2fa(admin, admin_email)
+        other, _ = await add_staff(company, ["marketer"])
+        ok = await admin.patch(
+            f"{API}/members/{other.id}", headers=admin_headers, json={"roles": ["manager"]}
+        )
+        assert ok.status_code == 200, ok.text
+        owner = await admin.patch(
+            f"{API}/members/{other.id}", headers=admin_headers, json={"roles": ["owner"]}
+        )
+        assert (owner.status_code, error_code(owner)) == (403, "roles.cannot_grant")
+
+    # Rolda tursa ham ruxsat ishlamaydi: modul o'chiq
+    manager = await principal_of(company.tenant_id, staff.account_id, staff.id)
+    assert manager.holds("furniture.read") and not manager.can("furniture.read")
 
 
 async def test_company_always_keeps_an_owner(client: httpx.AsyncClient) -> None:
