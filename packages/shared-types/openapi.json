@@ -56535,6 +56535,11 @@
       "title": "Mfa Enabled",
       "default": false
      },
+     "has_password": {
+      "type": "boolean",
+      "title": "Has Password",
+      "default": false
+     },
      "platform_admin": {
       "type": "boolean",
       "title": "Platform Admin",

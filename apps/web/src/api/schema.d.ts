@@ -11826,6 +11826,11 @@ export interface components {
              */
             mfa_enabled?: boolean;
             /**
+             * Has Password
+             * @default false
+             */
+            has_password?: boolean;
+            /**
              * Platform Admin
              * @default false
              */

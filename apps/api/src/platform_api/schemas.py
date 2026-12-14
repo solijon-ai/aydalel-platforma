@@ -130,6 +130,8 @@ class MeOut(BaseModel):
     telegram_linked: bool = False
     # 2FA (TOTP) yoqilganmi — profilda "yoqish"/"o'chirish" tugmasini tanlash uchun.
     mfa_enabled: bool = False
+    # Parol o'rnatilganmi — profilda "almashtirish" (joriy parol bilan) yoki "o'rnatish".
+    has_password: bool = False
     # Platforma admini (super admin): panelda "Platforma" bo'limi ko'rinadi.
     platform_admin: bool = False
     tenant: TenantOut

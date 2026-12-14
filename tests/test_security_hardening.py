@@ -495,6 +495,8 @@ async def test_first_password_and_telegram_relink_need_fresh_login(
         await client.post(f"{API}/auth/telegram", json={"init_data": make_init_data(telegram_id)})
     )
     new_password = "Ozim-qoygan-parol-77"
+    # Profil "parol o'rnatish" formasini ko'rsatadi (hozirgi parol so'ralmaydi)
+    assert (await client.get(f"{API}/me", headers=headers)).json()["has_password"] is False
 
     _set(monkeypatch, mfa_fresh_login_minutes=-1)  # sessiya "eski"
     stale = await client.put(
@@ -509,6 +511,7 @@ async def test_first_password_and_telegram_relink_need_fresh_login(
         f"{API}/me/password", headers=headers, json={"new_password": new_password}
     )
     assert fresh.status_code == 204, fresh.text
+    assert (await client.get(f"{API}/me", headers=headers)).json()["has_password"] is True
     async with db_context(login_lookup=f"tg:{telegram_id}") as session:
         from platform_core.models import Account
 

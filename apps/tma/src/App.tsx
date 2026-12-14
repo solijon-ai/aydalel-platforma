@@ -32,6 +32,7 @@ const LOADERS = {
   QuoteView: () => import("./screens/QuoteView"),
   Objections: () => import("./screens/Objections"),
   Security: () => import("./screens/Security"),
+  Profile: () => import("./screens/Profile"),
 };
 
 const Deals = lazy(LOADERS.Deals);
@@ -49,6 +50,7 @@ const Approvals = lazy(LOADERS.Approvals);
 const QuoteView = lazy(LOADERS.QuoteView);
 const Objections = lazy(LOADERS.Objections);
 const Security = lazy(LOADERS.Security);
+const Profile = lazy(LOADERS.Profile);
 
 /**
  * Birinchi ekran chizilgach qolgan bo'laklar fonda yuklab qo'yiladi: keyin internet uzilsa ham
@@ -84,6 +86,7 @@ const ROUTES: [string, ComponentType][] = [
   ["/more/approvals", Approvals],
   ["/more/objections", Objections],
   ["/more/security", Security],
+  ["/more/profile", Profile],
 ];
 
 /**

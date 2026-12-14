@@ -194,8 +194,6 @@ export const uz = {
   "more.notifications": "Bildirishnomalar",
   "more.approvals": "Tasdiq so'rovlarim",
   "more.language": "Til",
-  "more.switch_company": "Kompaniyani almashtirish",
-  "more.switch_company_confirm": "Boshqa kompaniyaga o'tilsinmi?",
 
   "catalog.search": "Mahsulot qidirish",
   "catalog.empty": "Mahsulot topilmadi",
@@ -564,6 +562,28 @@ export const uz = {
   "mfa.continue": "Davom etish",
   "mfa.relogin": "Telegram orqali qayta kirish",
   "mfa.relogin_confirm": "Telegram orqali tasdiqlab o'chirish",
+  "more.profile_hint": "parolni almashtirish",
+  "profile.title": "Profil",
+  "profile.company": "Kompaniya",
+  "profile.password": "Parol",
+  "profile.password_text":
+    "Bu parol bilan veb-panelga kirasiz. Almashtirish uchun avval hozirgi parolingizni yozing.",
+  "profile.password_set_text":
+    "Sizda hali parol yo'q. Parol o'rnatsangiz, veb-panelga ham kira olasiz.",
+  "profile.current_password": "Hozirgi parol",
+  "profile.new_password": "Yangi parol",
+  "profile.repeat_password": "Yangi parolni takrorlang",
+  "profile.password_rule": "Kamida 10 ta belgi",
+  "profile.change_password": "Parolni almashtirish",
+  "profile.set_password": "Parol o'rnatish",
+  "profile.password_changed": "Parol almashtirildi. Boshqa qurilmalardagi kirishlar yopildi.",
+  "profile.password_set": "Parol o'rnatildi",
+  "profile.err_current": "Hozirgi parolni yozing",
+  "profile.err_short": "Yangi parol kamida 10 ta belgidan iborat bo'lsin",
+  "profile.err_mismatch": "Yangi parollar bir xil emas",
+  "profile.err_wrong_current": "Hozirgi parol noto'g'ri",
+  "profile.err_same": "Yangi parol eskisidan farq qilsin",
+  "profile.relogin": "Telegram orqali tasdiqlash",
 } as const;
 
 export type MessageKey = keyof typeof uz;

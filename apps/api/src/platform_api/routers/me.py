@@ -27,6 +27,7 @@ async def me(session: SessionDep, principal: AnyPrincipalDep) -> MeOut:
         roles=sorted(principal.roles),
         telegram_linked=account.telegram_id is not None,
         mfa_enabled=account.totp_enabled_at is not None,
+        has_password=account.password_hash is not None,
         platform_admin=await platform_settings.is_admin(session, principal.account_id),
         # 2FA sozlanmaguncha hech qaysi ruxsat ishlamaydi.
         permissions={} if principal.mfa_pending else principal.effective_permissions(),
@@ -73,6 +74,7 @@ async def update_me(body: MePatchIn, session: SessionDep, principal: PrincipalDe
         membership_id=principal.membership_id,
         telegram_linked=account.telegram_id is not None,
         mfa_enabled=account.totp_enabled_at is not None,
+        has_password=account.password_hash is not None,
         platform_admin=await platform_settings.is_admin(session, principal.account_id),
         display_name=body.display_name or principal.display_name,
         locale=body.locale or principal.locale,

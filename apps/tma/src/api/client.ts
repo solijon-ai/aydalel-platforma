@@ -139,6 +139,7 @@ export const api = {
     request<T>("GET", path, { query, signal }),
   post: <T>(path: string, body?: unknown) => request<T>("POST", path, { body: body ?? {} }),
   patch: <T>(path: string, body: unknown) => request<T>("PATCH", path, { body }),
+  put: <T>(path: string, body: unknown) => request<T>("PUT", path, { body }),
   del: <T>(path: string) => request<T>("DELETE", path),
   text: (path: string) => request<string>("GET", path, { text: true }),
   upload: <T>(path: string, form: FormData) => request<T>("POST", path, { form }),

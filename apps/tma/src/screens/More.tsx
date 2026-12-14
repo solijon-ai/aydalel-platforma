@@ -8,7 +8,7 @@ import { useI18n, type MessageKey } from "../i18n";
 import { initials } from "../lib/labels";
 import type { Lang } from "../lib/money";
 import { useVisitQueue } from "../offline/useVisitQueue";
-import { confirmAction } from "../telegram/webapp";
+import { haptic } from "../telegram/webapp";
 
 const LANGS: { code: Lang; label: string }[] = [
   { code: "uz", label: "O'zbekcha" },
@@ -27,8 +27,8 @@ interface Item {
 }
 
 export default function More() {
-  const { t, tc, lang, setLang } = useI18n();
-  const { me, can, hasModule, switchCompany } = useAuth();
+  const { t, lang, setLang } = useI18n();
+  const { me, can, hasModule } = useAuth();
   const unread = useList<Notification>(
     "notifications",
     { unread: true, limit: 50 },
@@ -103,20 +103,25 @@ export default function More() {
     },
   ];
 
-  const roles = me.roles.map((r) => tc("role", r)).join(", ");
-
   return (
     <Screen title={t("tab.more")}>
-      <div className="profile-card">
+      <button
+        type="button"
+        className="profile-card profile-card-button"
+        onClick={() => {
+          haptic.select();
+          go("/more/profile");
+        }}
+      >
         <span className="avatar">{initials(me.display_name) || "?"}</span>
-        <div>
-          <div className="profile-name">{me.display_name}</div>
-          <div className="profile-sub">
-            {me.tenant.name}
-            {roles && ` · ${roles}`}
-          </div>
-        </div>
-      </div>
+        <span className="profile-text">
+          <span className="profile-name">{t("profile.title")}</span>
+          <span className="profile-sub">
+            {me.display_name} · {t("more.profile_hint")}
+          </span>
+        </span>
+        <span className="chevron">›</span>
+      </button>
 
       {work.some((i) => i.show) && (
         <Section title={t("more.group.work")}>
@@ -151,14 +156,6 @@ export default function More() {
           subtitle={t("more.security_hint")}
           onClick={() => go("/more/security")}
           chevron
-        />
-        <Row
-          left={<Tile icon="swap" color="gray" />}
-          title={t("more.switch_company")}
-          subtitle={me.tenant.name}
-          onClick={() =>
-            void confirmAction(t("more.switch_company_confirm")).then((ok) => ok && switchCompany())
-          }
         />
       </Section>
 

@@ -32,7 +32,7 @@ export function reauthBody(password: string): { current_password?: string } {
  * Telegram bilan yangi sessiya (shu kompaniyaga). 2FA yoqilgan bo'lsa kod ham kerak.
  * `null` — muvaffaqiyatli, aks holda ko'rsatiladigan xato.
  */
-async function freshLogin(totpCode: string | null): Promise<unknown> {
+export async function freshLogin(totpCode: string | null): Promise<unknown> {
   const result = await login({ tenantId: currentTenantId(), totpCode });
   if (result.kind === "ok") return null;
   if (result.kind === "error") return result.error;
@@ -40,7 +40,7 @@ async function freshLogin(totpCode: string | null): Promise<unknown> {
   return new ApiError(409, "auth.tenant_selection_required", "");
 }
 
-function ErrorLine({ error }: { error: unknown }) {
+export function ErrorLine({ error }: { error: unknown }) {
   const { t } = useI18n();
   if (!error) return null;
   const text =

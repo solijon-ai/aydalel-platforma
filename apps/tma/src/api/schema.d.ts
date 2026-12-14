@@ -363,6 +363,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/members/{membership_id}/contacts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Change Member Contacts
+         * @description Xodimning kirish email/telefonini to'g'rilash (shu kompaniyagagina tegishli shaxs uchun).
+         */
+        put: operations["change_member_contacts_api_v1_members__membership_id__contacts_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/members/{membership_id}/password": {
         parameters: {
             query?: never;
@@ -1357,7 +1377,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Analytics Trend */
+        /**
+         * Analytics Trend
+         * @description Grafik: kun, hafta yoki oy bo'yicha; oraliqdagi bo'sh kunlar nol bilan.
+         */
         get: operations["analytics_trend_api_v1_analytics_trend_get"];
         put?: never;
         post?: never;
@@ -2349,6 +2372,29 @@ export interface paths {
          * @description Shu kompaniyaning mijoz turlari: sozlama/shablon + bazada ishlatilganlari.
          */
         get: operations["contact_kinds_api_v1_meta_contact_kinds_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Global Search
+         * @description Mijoz (ism, telefon, email), bitim (nomi) va tender (nomi, buyurtmachi, lot) bo'yicha.
+         *
+         *     Telefon istalgan ko'rinishda yozilishi mumkin ("90 123-45-67", "+998 90 123"). Har bir
+         *     guruhda ko'pi bilan `limit` ta natija; ruxsat bo'lmagan guruh bo'sh qaytadi.
+         */
+        get: operations["global_search_api_v1_search_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3684,7 +3730,9 @@ export interface paths {
         };
         /**
          * fx-rates: ro'yxat
-         * @description Filtrlar: currency, source
+         * @description Valyuta kurslari. CBU kurslari avtomatik keladi va o'zgartirilmaydi.
+         *
+         *     Filtrlar: currency, source
          *
          *     Oraliq (`__gte`/`__lte`): day
          */
@@ -5687,7 +5735,7 @@ export interface paths {
         };
         /**
          * tender-awards: ro'yxat
-         * @description Filtrlar: source_code, winner_inn, region, we_participated
+         * @description Filtrlar: source_code, winner_inn, region, we_participated, matched
          *
          *     Oraliq (`__gte`/`__lte`): awarded_at
          */
@@ -6780,6 +6828,8 @@ export interface components {
             tender_external_id?: string | null;
             /** Title */
             title?: string | null;
+            /** Lot Number */
+            lot_number?: string | null;
             /** Winner Name */
             winner_name?: string | null;
             /** Winner Inn */
@@ -6796,6 +6846,10 @@ export interface components {
             region?: string | null;
             /** Ikpu Codes */
             ikpu_codes?: string[] | null;
+            /** Source Code */
+            source_code?: string | null;
+            /** Matched */
+            matched?: boolean | null;
         };
         /** AwardFieldsOutPage */
         AwardFieldsOutPage: {
@@ -7484,6 +7538,11 @@ export interface components {
             our_wins: number;
             /** Avg Price Gap */
             avg_price_gap: string | null;
+            /**
+             * Own Inn Set
+             * @default false
+             */
+            own_inn_set?: boolean;
         };
         /** ConnectOut */
         ConnectOut: {
@@ -8884,6 +8943,7 @@ export interface components {
             cash_in: string | null;
             /** Profit */
             profit?: string | null;
+            previous?: components["schemas"]["DirectorPreviousOut"] | null;
         };
         /** DirectorDebtOut */
         DirectorDebtOut: {
@@ -8958,6 +9018,9 @@ export interface components {
             /** Recommendations */
             recommendations: components["schemas"]["RecommendationOut"][];
             open_pipeline: components["schemas"]["OpenPipelineOut"];
+            speed_norm?: components["schemas"]["SpeedNormOut"] | null;
+            /** Sales Team */
+            sales_team?: number | null;
         };
         /** DirectorOwnerOut */
         DirectorOwnerOut: {
@@ -8989,6 +9052,26 @@ export interface components {
             roas?: string | null;
             /** Name */
             name: string | null;
+        };
+        /**
+         * DirectorPreviousOut
+         * @description Oldingi (taqqoslanadigan) davr qiymatlari — o'zgarish foizi yonida ko'rsatish uchun.
+         */
+        DirectorPreviousOut: {
+            /** Start */
+            start: string;
+            /** End */
+            end: string;
+            /** Leads */
+            leads: number;
+            /** Won */
+            won: number;
+            /** Revenue */
+            revenue: string;
+            /** Cash In */
+            cash_in: string;
+            /** Profit */
+            profit?: string | null;
         };
         /** EmailSequenceIn */
         EmailSequenceIn: {
@@ -9511,6 +9594,11 @@ export interface components {
             cash_collected: string | null;
             /** Bottleneck */
             bottleneck: ("scheduled" | "held" | "offered" | "won") | null;
+            /**
+             * Min Leads
+             * @default 20
+             */
+            min_leads?: number;
         };
         /** FunnelStageOut */
         FunnelStageOut: {
@@ -11738,24 +11826,54 @@ export interface components {
              */
             mfa_enabled?: boolean;
             /**
+             * Has Password
+             * @default false
+             */
+            has_password?: boolean;
+            /**
              * Platform Admin
              * @default false
              */
             platform_admin?: boolean;
             tenant: components["schemas"]["TenantOut"];
+            /**
+             * Has Subscription
+             * @default false
+             */
+            has_subscription?: boolean;
         };
         /** MePatchIn */
         MePatchIn: {
             /** Locale */
-            locale?: ("uz" | "ru" | "en") | null;
+            locale?: ("uz" | "ru" | "en" | "zh") | null;
             /** Display Name */
             display_name?: string | null;
         };
         /**
+         * MemberContactsIn
+         * @description Kirish email/telefonini to'g'rilash: faqat yuborilgan maydon o'zgaradi, `null` — o'chiradi.
+         */
+        MemberContactsIn: {
+            /** Email */
+            email?: string | null;
+            /** Phone */
+            phone?: string | null;
+        };
+        /**
          * MemberCreateIn
-         * @description Shaxs aynan bitta kalit bilan ko'rsatiladi: Telegram ID, email yoki telefon.
+         * @description Shaxs kalitlari: Telegram ID, email, telefon — kamida bittasi (bir nechtasi ham mumkin).
          */
         MemberCreateIn: {
+            /** Last Name */
+            last_name?: string | null;
+            /** Middle Name */
+            middle_name?: string | null;
+            /** Birth Date */
+            birth_date?: string | null;
+            /** Position */
+            position?: string | null;
+            /** Hired On */
+            hired_on?: string | null;
             /** Display Name */
             display_name: string;
             /** Telegram Id */
@@ -11802,6 +11920,16 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /** Last Name */
+            last_name?: string | null;
+            /** Middle Name */
+            middle_name?: string | null;
+            /** Birth Date */
+            birth_date?: string | null;
+            /** Position */
+            position?: string | null;
+            /** Hired On */
+            hired_on?: string | null;
             /**
              * Password Set
              * @default false
@@ -11825,6 +11953,16 @@ export interface components {
         };
         /** MemberPatchIn */
         MemberPatchIn: {
+            /** Last Name */
+            last_name?: string | null;
+            /** Middle Name */
+            middle_name?: string | null;
+            /** Birth Date */
+            birth_date?: string | null;
+            /** Position */
+            position?: string | null;
+            /** Hired On */
+            hired_on?: string | null;
             /** Display Name */
             display_name?: string | null;
             /** Roles */
@@ -13955,6 +14093,31 @@ export interface components {
             /** Note */
             note?: string | null;
         };
+        /** SearchHitOut */
+        SearchHitOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /** Subtitle */
+            subtitle?: string | null;
+            /** Amount */
+            amount?: string | null;
+            /** Currency */
+            currency?: string | null;
+        };
+        /** SearchOut */
+        SearchOut: {
+            /** Contacts */
+            contacts?: components["schemas"]["SearchHitOut"][];
+            /** Deals */
+            deals?: components["schemas"]["SearchHitOut"][];
+            /** Tenders */
+            tenders?: components["schemas"]["SearchHitOut"][];
+        };
         /** SecretIn */
         SecretIn: {
             /** Value */
@@ -14614,6 +14777,16 @@ export interface components {
             /** Roas */
             roas?: string | null;
         };
+        /**
+         * SpeedNormOut
+         * @description So'rovga javob me'yori (daqiqa): `warn` dan oshsa — ogohlantirish, `escalate` dan — jiddiy.
+         */
+        SpeedNormOut: {
+            /** Warn */
+            warn: number;
+            /** Escalate */
+            escalate: number;
+        };
         /** StageIn */
         StageIn: {
             /**
@@ -14843,6 +15016,10 @@ export interface components {
             containers: number;
             /** Price */
             price?: {
+                [key: string]: string;
+            };
+            /** Unit Price */
+            unit_price?: {
                 [key: string]: string;
             };
         };
@@ -16065,6 +16242,18 @@ export interface components {
             change_pct?: string | null;
             /** Approval Id */
             approval_id?: string | null;
+            /** Product Sku */
+            product_sku?: string | null;
+            /** Product Name */
+            product_name?: {
+                [key: string]: unknown;
+            } | null;
+            /** Product Deleted */
+            product_deleted?: boolean | null;
+            /** Price List Name */
+            price_list_name?: {
+                [key: string]: unknown;
+            } | null;
         };
         /** _HistoryFieldsOutPage */
         _HistoryFieldsOutPage: {
@@ -16959,6 +17148,41 @@ export interface operations {
         requestBody?: {
             content: {
                 "application/json": components["schemas"]["DeactivateIn"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_member_contacts_api_v1_members__membership_id__contacts_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                membership_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemberContactsIn"];
             };
         };
         responses: {
@@ -18883,6 +19107,7 @@ export interface operations {
         parameters: {
             query?: {
                 days?: number;
+                group?: string;
             };
             header?: never;
             path?: never;
@@ -20645,6 +20870,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ContactKindOut"][];
+                };
+            };
+        };
+    };
+    global_search_api_v1_search_get: {
+        parameters: {
+            query: {
+                q: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -32568,6 +32825,7 @@ export interface operations {
                 winner_inn?: string;
                 region?: string;
                 we_participated?: boolean;
+                matched?: boolean;
                 awarded_at__gte?: string;
                 awarded_at__lte?: string;
             };
