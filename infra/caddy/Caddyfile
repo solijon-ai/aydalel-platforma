@@ -61,11 +61,12 @@
 # Veb-panel. API so'rovlari panelning o'zi orqali (refresh cookie bir xil domenda qoladi).
 {$PANEL_DOMAIN} {
 	import common
-	# Panelni boshqa saytlar iframe ichiga ola olmaydi (clickjacking). Majburiy qism skriptlarni
-	# cheklamaydi; to'liq ro'yxat — Report-Only (API panel domeni orqali, fayllar — media domenidan).
+	# To'liq CSP majburiy: skript faqat panelning o'zidan (begona skript yuklab bo'lmaydi), so'rovlar
+	# faqat panel domeni (API shu yerda) va API domeniga, panelni iframe'ga olib bo'lmaydi. img-src
+	# https: — mijoz/mahsulot kartasidagi tashqi rasmlar to'g'ridan ko'rsatiladi. Production
+	# yig'masida barcha rollar va sahifalarda buzilishsiz tekshirilgan.
 	header {
-		Content-Security-Policy "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
-		Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://{$MEDIA_DOMAIN}; font-src 'self' data:; media-src 'self' blob: https://{$MEDIA_DOMAIN}; connect-src 'self' https://{$API_DOMAIN}; frame-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' blob: https://{$MEDIA_DOMAIN}; connect-src 'self' https://{$API_DOMAIN}; frame-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
 	}
 	# API so'rovlari to'g'ridan-to'g'ri API'ga (Mini App kabi): Next.js serveri orqali aylanib
 	# o'tmaydi — u sahifalarni oldindan yuklash (prefetch) bilan band bo'lganda API ham kutib qolardi.

@@ -16,6 +16,7 @@ from typing import Any
 from uuid import UUID
 
 from fastapi import APIRouter, Query, Request, Response
+from redis.exceptions import RedisError
 from sqlalchemy import select
 
 from platform_api.deps import PUBLIC
@@ -25,6 +26,7 @@ from platform_core.config import get_settings
 from platform_core.db.session import db_context
 from platform_core.errors import AuthError, NotFound
 from platform_core.models.inbox import Channel
+from platform_core.security.ratelimit import RateLimiter
 from platform_core.services import (
     client_cabinet,
     inbox,
@@ -117,6 +119,10 @@ async def staff_bot_webhook(request: Request) -> dict[str, bool]:
     if not token or not telegram.verify_webhook(token, "staff", header):
         raise AuthError("webhook.bad_signature")
     _, update = await _json(request)
+    if not await _first_delivery(request, update):
+        # Telegram javob kechiksa o'sha yangilanishni qayta yuboradi: tasdiq tugmasi yoki
+        # buyruq ikki marta bajarilmasin
+        return {"ok": True}
     replies = await staff_bot.handle_update(update, tma_url=settings.tma_url or None)
     bot = telegram.TelegramBot(token)
     for reply in replies:
@@ -125,6 +131,19 @@ async def staff_bot_webhook(request: Request) -> dict[str, bool]:
         except ConnectorError:
             logger.warning("staff_bot javobi yuborilmadi")
     return {"ok": True}
+
+
+async def _first_delivery(request: Request, update: dict[str, Any]) -> bool:
+    """`update_id` birinchi marta kelyaptimi (1 soat eslab qolinadi; Redis ishlamasa — ha)."""
+    update_id = update.get("update_id")
+    if not isinstance(update_id, int):
+        return True
+    limiter: RateLimiter = request.app.state.rate_limiter
+    try:
+        return await limiter.allow(f"staffbot:update:{update_id}", limit=1, window_seconds=3600)
+    except RedisError:
+        logger.exception("staff_bot takror tekshiruvi ishlamadi")
+        return True
 
 
 def meta_verify_token(app_secret: str, integration_id: UUID) -> str:

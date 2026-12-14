@@ -44,6 +44,9 @@ class Settings(BaseSettings):
     login_account_backoff_seconds: int = 60
     login_trusted_ip_days: int = 30
     auth_rate_limit_per_minute: int = 20
+    # Sayt formalari: bitta kompaniyaga soatiga eng ko'p so'rov (ko'p IP'dan spam bazani va
+    # menejerlar vazifalarini to'ldirib yubormasin). IP bo'yicha daqiqalik chegara alohida.
+    public_leads_per_tenant_hour: int = 300
     # Sessiyani yangilash (refresh) — alohida, kengroq: ofisda hamma bitta IP ortida, har sahifa
     # yangilanishi va har 15 daqiqa refresh qiladi. Har biri amaldagi tokenni talab qiladi.
     refresh_rate_limit_per_minute: int = 300

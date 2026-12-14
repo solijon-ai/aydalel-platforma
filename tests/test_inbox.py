@@ -456,3 +456,26 @@ async def test_inbox_isolation(client_factory: Any) -> None:
     async with db_context(tenant_id=b.tenant_id) as session:
         count = (await session.execute(text("SELECT count(*) FROM messages"))).scalar_one()
     assert count == 0
+
+
+async def test_staff_bot_ignores_repeated_update(client_factory: Any, fake_http: FakeHttp) -> None:
+    """Telegram javob kechiksa yangilanishni qayta yuboradi: bot ikki marta javob bermaydi."""
+    secret = telegram.webhook_secret(get_settings().staff_bot_token.get_secret_value(), "staff")
+    update = {
+        "update_id": 777,
+        "message": {
+            "message_id": 1,
+            "chat": {"id": 5, "type": "private"},
+            "from": {"id": 5},
+            "text": "/start",
+        },
+    }
+    async with client_factory() as client:
+        for _ in range(2):
+            response = await client.post(
+                f"{API}/webhooks/staff-bot",
+                json=update,
+                headers={"X-Telegram-Bot-Api-Secret-Token": secret},
+            )
+            assert response.status_code == 200
+    assert len(fake_http.sent("/sendMessage")) == 1

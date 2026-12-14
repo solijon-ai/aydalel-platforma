@@ -1,8 +1,9 @@
 #!/bin/sh
 # SeaweedFS (S3-mos ombor). Kalitlar muhit o'zgaruvchilaridan olinadi, konfiguratsiya fayli
 # konteyner ichida yaratiladi (sirlar repoga yoki diskka ochiq yozilmaydi).
-# Anonim foydalanuvchiga faqat o'qish beriladi; tashqaridan faqat Caddy orqali va faqat
-# tenants/*/public/ yo'li ochiq (infra/caddy/Caddyfile, media domeni).
+# Anonim foydalanuvchi faqat tenants/*/public/ ostidagi fayllarni o'qiy oladi (ro'yxat ham yopiq) —
+# omborning o'zida ham, Caddy'da ham (infra/caddy/Caddyfile, media domeni). Ikki qavat: biri
+# xato sozlansa ham maxfiy fayllar (shartnoma, hujjat) ochilib qolmaydi.
 set -eu
 : "${S3_ACCESS_KEY:?S3_ACCESS_KEY kerak}"
 : "${S3_SECRET_KEY:?S3_SECRET_KEY kerak}"
@@ -19,7 +20,7 @@ cat > /tmp/s3.json <<EOF
     },
     {
       "name": "anonymous",
-      "actions": ["Read:${S3_BUCKET}"]
+      "actions": ["Read:${S3_BUCKET}/tenants/*/public/*"]
     }
   ]
 }

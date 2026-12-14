@@ -385,3 +385,18 @@ async def test_site_lead_with_product_and_quantity_gets_deal_item(
     deals_list = (await client.get(f"{API}/deals", headers=owner)).json()["items"]
     other = next(d for d in deals_list if d["title"].startswith("Ikki Mahsulot"))
     assert Decimal(other["amount"]) == 0
+
+
+async def test_site_leads_are_capped_per_company(
+    client: httpx.AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Ko'p IP'dan kelgan spam ham kompaniyaning soatlik chegarasidan oshmaydi."""
+    from platform_core.config import get_settings
+
+    monkeypatch.setattr(get_settings(), "public_leads_per_tenant_hour", 2)
+    slug = await _slug(await make_company())
+    body = {"kind": "callback", "name": "Sinov", "phone": "+998901112233"}
+    statuses = [
+        (await client.post(f"{API}/public/{slug}/leads", json=body)).status_code for _ in range(3)
+    ]
+    assert statuses == [201, 201, 429]

@@ -13,6 +13,7 @@ from fastapi import APIRouter, Query, Request
 from redis.exceptions import RedisError
 
 from platform_api.deps import PUBLIC
+from platform_core.config import get_settings
 from platform_core.context import get_request_context
 from platform_core.db.session import db_context
 from platform_core.errors import NotFound, RateLimited
@@ -25,11 +26,13 @@ router = APIRouter(prefix="/public/{slug}", tags=["public"])
 Lang = Annotated[str, Query(pattern=r"^(uz|ru|en|tr|zh)$")]
 
 
-async def _limit(request: Request, bucket: str, limit: int) -> None:
+async def _limit(
+    request: Request, bucket: str, limit: int, *, key: str | None = None, window: int = 60
+) -> None:
     limiter: RateLimiter = request.app.state.rate_limiter
-    ip = get_request_context().ip or "unknown"
+    who = key or get_request_context().ip or "unknown"
     try:
-        allowed = await limiter.allow(f"public:{bucket}:{ip}", limit=limit, window_seconds=60)
+        allowed = await limiter.allow(f"public:{bucket}:{who}", limit=limit, window_seconds=window)
     except RedisError:
         logger.exception("rate limiter ishlamayapti")
         return
@@ -82,6 +85,13 @@ async def site_lead(slug: str, body: LeadIn, request: Request) -> LeadOut:
     """Narx so'rash, namuna, katalog, hamkor bo'lish... → bitim (manba bilan)."""
     await _limit(request, "lead", 10)
     tenant_id = await public_site.tenant_by_slug(slug)
+    await _limit(
+        request,
+        "lead-tenant",
+        get_settings().public_leads_per_tenant_hour,
+        key=str(tenant_id),
+        window=3600,
+    )
     async with db_context(tenant_id=tenant_id) as session:
         reference = await public_site.submit_lead(
             session, tenant_id, body, ip=get_request_context().ip
