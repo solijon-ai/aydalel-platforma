@@ -562,7 +562,7 @@ export const uz = {
   "mfa.continue": "Davom etish",
   "mfa.relogin": "Telegram orqali qayta kirish",
   "mfa.relogin_confirm": "Telegram orqali tasdiqlab o'chirish",
-  "more.profile_hint": "parolni almashtirish",
+  "more.profile_hint": "rasm va parol",
   "profile.title": "Profil",
   "profile.company": "Kompaniya",
   "profile.password": "Parol",
@@ -584,6 +584,13 @@ export const uz = {
   "profile.err_wrong_current": "Hozirgi parol noto'g'ri",
   "profile.err_same": "Yangi parol eskisidan farq qilsin",
   "profile.relogin": "Telegram orqali tasdiqlash",
+  "profile.photo_add": "Rasm qo'yish",
+  "profile.photo_change": "Rasmni almashtirish",
+  "profile.photo_remove": "Rasmni olib tashlash",
+  "profile.photo_saved": "Rasm saqlandi",
+  "profile.photo_removed": "Rasm olib tashlandi",
+  "profile.photo_remove_confirm": "Profil rasmi olib tashlansinmi?",
+  "profile.photo_bad": "Bu faylni rasm sifatida ochib bo'lmadi. JPG yoki PNG tanlang.",
 } as const;
 
 export type MessageKey = keyof typeof uz;

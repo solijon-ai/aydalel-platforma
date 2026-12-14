@@ -41,7 +41,15 @@ _SIGNATURES: dict[str, tuple[bytes, ...]] = {
     "video/mp4": (b"\x00\x00\x00",),
     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": (b"PK\x03\x04",),
 }
-_PURPOSES = {"visit_photo", "product_photo", "document", "call_recording", "contract", "attachment"}
+_PURPOSES = {
+    "visit_photo",
+    "product_photo",
+    "document",
+    "call_recording",
+    "contract",
+    "attachment",
+    "avatar",
+}
 
 
 def sniff(content: bytes) -> str | None:
@@ -224,10 +232,14 @@ def _sign(key: str, expires: int) -> str:
     return hmac.new(secret, f"file:{key}:{expires}".encode(), hashlib.sha256).hexdigest()
 
 
-def signed_url(item: StoredFile, *, ttl_seconds: int = 600) -> str:
-    """Vaqtli imzolangan havola (standart 10 daqiqa)."""
+def signed_url(item: StoredFile, *, ttl_seconds: int = 600, relative: bool = False) -> str:
+    """Vaqtli imzolangan havola (standart 10 daqiqa).
+
+    `relative` — domensiz (`/api/v1/...`): ilova qaysi domenda ochilgan bo'lsa, o'sha orqali
+    (panel va Mini App `/api` ni o'zi uzatadi); ilova ichida ko'rsatiladigan rasmlar uchun.
+    """
     expires = int(time.time()) + ttl_seconds
-    base = get_settings().public_api_url.rstrip("/")
+    base = "" if relative else get_settings().public_api_url.rstrip("/")
     query = urlencode({"key": item.key, "expires": expires, "sig": _sign(item.key, expires)})
     return f"{base}/api/v1/files-download?{query}"
 

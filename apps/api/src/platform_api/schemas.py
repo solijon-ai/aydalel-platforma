@@ -132,6 +132,8 @@ class MeOut(BaseModel):
     mfa_enabled: bool = False
     # Parol o'rnatilganmi — profilda "almashtirish" (joriy parol bilan) yoki "o'rnatish".
     has_password: bool = False
+    # Profil rasmi: vaqtli imzolangan havola (rasm yo'q bo'lsa — null).
+    avatar_url: str | None = None
     # Platforma admini (super admin): panelda "Platforma" bo'limi ko'rinadi.
     platform_admin: bool = False
     tenant: TenantOut

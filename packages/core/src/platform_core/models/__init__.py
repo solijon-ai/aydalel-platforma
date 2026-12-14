@@ -85,6 +85,8 @@ class Membership(IdMixin, TenantMixin, TimestampMixin, Base):
     birth_date: Mapped[date | None]
     position: Mapped[str | None]
     hired_on: Mapped[date | None]
+    # Profil rasmi (`stored_files`, maqsad `avatar`)
+    avatar_file_id: Mapped[UUID | None]
     reports_to_id: Mapped[UUID | None]
     status: Mapped[str] = mapped_column(default="active")
     deactivated_at: Mapped[datetime | None]

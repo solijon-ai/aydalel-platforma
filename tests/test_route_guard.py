@@ -65,6 +65,8 @@ PUBLIC = {
 AUTHENTICATED = {
     ("GET", "/api/v1/me"),
     ("PUT", "/api/v1/me/password"),
+    ("POST", "/api/v1/me/avatar"),
+    ("DELETE", "/api/v1/me/avatar"),
     ("POST", "/api/v1/me/telegram-link"),
     ("POST", "/api/v1/auth/2fa/setup"),
     ("POST", "/api/v1/auth/2fa/enable"),

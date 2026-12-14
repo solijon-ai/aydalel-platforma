@@ -1,20 +1,22 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import { api, ApiError } from "../api/client";
 import { keys } from "../api/queries";
 import { useAuth } from "../auth/AuthProvider";
 import { ErrorLine, freshLogin, isReauthRequired } from "../auth/TwoFactor";
 import { Screen } from "../components/nav";
 import { useToast } from "../components/toast";
+import { UserAvatar } from "../components/UserAvatar";
 import { Button, Row, Section } from "../components/ui";
 import { useI18n } from "../i18n";
-import { initials } from "../lib/labels";
+import { prepareAvatar } from "../lib/avatar";
 import { passwordProblem, type PasswordForm } from "../lib/password";
+import { confirmAction } from "../telegram/webapp";
 
 const EMPTY: PasswordForm = { current: "", next: "", repeat: "" };
 
 /**
- * Profil: kim ekani (ism, kompaniya, lavozim) va parolni almashtirish.
+ * Profil: rasm, kim ekani (ism, kompaniya, lavozim) va parolni almashtirish.
  * Parol bor bo'lsa — hozirgisi majburiy (server ham tekshiradi, noto'g'ri urinishlar sanaladi).
  * Parol yo'q bo'lsa — o'rnatish; server yangi kirishni talab qilsa, Telegram orqali tasdiqlanadi.
  */
@@ -78,9 +80,10 @@ export default function Profile() {
   return (
     <Screen title={t("profile.title")} back="/more">
       <div className="profile-hero">
-        <span className="avatar avatar-lg">{initials(me.display_name) || "?"}</span>
-        <div className="profile-name">{me.display_name}</div>
-        <div className="profile-sub">{roles}</div>
+        <ProfilePhoto name={me.display_name} url={me.avatar_url}>
+          <div className="profile-name">{me.display_name}</div>
+          <div className="profile-sub">{roles}</div>
+        </ProfilePhoto>
       </div>
 
       <Section>
@@ -165,5 +168,108 @@ function PasswordInput({
       />
       {hint && <span className="muted small field-hint">{hint}</span>}
     </label>
+  );
+}
+
+/** Rasm qo'yish/almashtirish (telefonda kvadrat 512 px JPEG qilinadi) va olib tashlash. */
+function ProfilePhoto({
+  name,
+  url,
+  children,
+}: {
+  name: string;
+  url?: string | null;
+  children?: ReactNode;
+}) {
+  const { t } = useI18n();
+  const toast = useToast();
+  const qc = useQueryClient();
+  const input = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+
+  const run = async (action: () => Promise<void>) => {
+    setBusy(true);
+    setError(null);
+    try {
+      await action();
+      await qc.invalidateQueries({ queryKey: keys.me });
+    } catch (e) {
+      setError(e);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const pick = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    void run(async () => {
+      let photo: Blob;
+      try {
+        photo = await prepareAvatar(file);
+      } catch {
+        throw new ApiError(422, "profile.photo_bad", t("profile.photo_bad"));
+      }
+      const form = new FormData();
+      form.append("file", photo, "avatar.jpg");
+      await api.upload("/me/avatar", form);
+      toast.show(t("profile.photo_saved"), "ok");
+    });
+  };
+
+  const remove = () =>
+    void confirmAction(t("profile.photo_remove_confirm")).then(
+      (ok) =>
+        ok &&
+        run(async () => {
+          await api.del("/me/avatar");
+          toast.show(t("profile.photo_removed"), "ok");
+        }),
+    );
+
+  return (
+    <>
+      <button
+        type="button"
+        className={`profile-photo${busy ? " is-busy" : ""}`}
+        onClick={() => input.current?.click()}
+        disabled={busy}
+        aria-label={t(url ? "profile.photo_change" : "profile.photo_add")}
+      >
+        <UserAvatar name={name} url={url} className="avatar-lg" />
+        <span className="profile-photo-badge" aria-hidden>
+          <svg viewBox="0 0 24 24" width="16" height="16">
+            <path
+              d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.2-1.8c.3-.4.7-.7 1.2-.7h3c.5 0 .9.3 1.2.7L15.9 6h1.6A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z M12 9.5a3.2 3.2 0 1 0 0 6.4a3.2 3.2 0 0 0 0-6.4z"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </span>
+      </button>
+      <input
+        ref={input}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        hidden
+        onChange={pick}
+      />
+      {children}
+      <div className="profile-photo-actions">
+        <Button variant="plain" small onClick={() => input.current?.click()} disabled={busy}>
+          {t(url ? "profile.photo_change" : "profile.photo_add")}
+        </Button>
+        {url && (
+          <Button variant="plain" small onClick={remove} disabled={busy}>
+            {t("profile.photo_remove")}
+          </Button>
+        )}
+      </div>
+      <ErrorLine error={error} />
+    </>
   );
 }

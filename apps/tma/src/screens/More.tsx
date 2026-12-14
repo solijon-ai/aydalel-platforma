@@ -3,9 +3,9 @@ import type { Approval, Notification } from "../api/types";
 import { useAuth } from "../auth/AuthProvider";
 import { Tile, type IconName, type TileColor } from "../components/icons";
 import { go, Screen } from "../components/nav";
+import { UserAvatar } from "../components/UserAvatar";
 import { Badge, Chip, Row, Section } from "../components/ui";
 import { useI18n, type MessageKey } from "../i18n";
-import { initials } from "../lib/labels";
 import type { Lang } from "../lib/money";
 import { useVisitQueue } from "../offline/useVisitQueue";
 import { haptic } from "../telegram/webapp";
@@ -113,7 +113,7 @@ export default function More() {
           go("/more/profile");
         }}
       >
-        <span className="avatar">{initials(me.display_name) || "?"}</span>
+        <UserAvatar name={me.display_name} url={me.avatar_url} />
         <span className="profile-text">
           <span className="profile-name">{t("profile.title")}</span>
           <span className="profile-sub">

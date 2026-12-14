@@ -224,6 +224,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/avatar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set Avatar
+         * @description Profil rasmini qo'yish yoki almashtirish (JPEG/PNG/WebP, ≤5 MB, faqat o'ziniki).
+         */
+        post: operations["set_avatar_api_v1_me_avatar_post"];
+        /** Remove Avatar */
+        delete: operations["remove_avatar_api_v1_me_avatar_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/telegram-link": {
         parameters: {
             query?: never;
@@ -6808,6 +6829,11 @@ export interface components {
             /** Total */
             total?: number | null;
         };
+        /** AvatarOut */
+        AvatarOut: {
+            /** Avatar Url */
+            avatar_url: string;
+        };
         /** AwardFieldsOut */
         AwardFieldsOut: {
             /**
@@ -6936,6 +6962,11 @@ export interface components {
             price_monthly: string;
             /** Currency */
             currency: string;
+        };
+        /** Body_set_avatar_api_v1_me_avatar_post */
+        Body_set_avatar_api_v1_me_avatar_post: {
+            /** File */
+            file: string;
         };
         /** Body_upload_file_api_v1_files_post */
         Body_upload_file_api_v1_files_post: {
@@ -11830,6 +11861,8 @@ export interface components {
              * @default false
              */
             has_password?: boolean;
+            /** Avatar Url */
+            avatar_url?: string | null;
             /**
              * Platform Admin
              * @default false
@@ -16881,6 +16914,57 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    set_avatar_api_v1_me_avatar_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_set_avatar_api_v1_me_avatar_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvatarOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_avatar_api_v1_me_avatar_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

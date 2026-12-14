@@ -2052,3 +2052,43 @@ body.scroll-locked {
 .field-hint {
   padding: 0 4px;
 }
+
+/* Profil rasmi: bosiladigan avatar, kamera belgisi */
+.avatar-img {
+  object-fit: cover;
+  background: var(--card);
+}
+.profile-photo {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.profile-photo.is-busy {
+  opacity: 0.55;
+}
+.profile-photo:focus-visible {
+  outline: 3px solid var(--c-blue);
+  outline-offset: 3px;
+}
+.profile-photo-badge {
+  position: absolute;
+  right: 0;
+  bottom: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--c-blue);
+  color: #fff;
+  box-shadow: 0 0 0 3px var(--bg);
+}
+.profile-photo-actions {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+}

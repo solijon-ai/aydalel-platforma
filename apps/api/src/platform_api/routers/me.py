@@ -1,14 +1,14 @@
 from __future__ import annotations
 
-from typing import Literal
+from typing import Annotated, Literal
 
-from fastapi import APIRouter
+from fastapi import APIRouter, File, UploadFile
 from pydantic import BaseModel, ConfigDict, Field
 
 from platform_api.deps import AUTHENTICATED, AnyPrincipalDep, PrincipalDep, SessionDep
 from platform_api.routers.tenant import tenant_out
 from platform_api.schemas import MeOut, PasswordChangeIn, TelegramLinkOut
-from platform_core.services import accounts, billing, platform_settings, tenants
+from platform_core.services import accounts, billing, platform_settings, profile, tenants
 from platform_core.services import auth as auth_service
 
 router = APIRouter(prefix="/me", tags=["me"])
@@ -28,6 +28,7 @@ async def me(session: SessionDep, principal: AnyPrincipalDep) -> MeOut:
         telegram_linked=account.telegram_id is not None,
         mfa_enabled=account.totp_enabled_at is not None,
         has_password=account.password_hash is not None,
+        avatar_url=await profile.avatar_url(session, principal),
         platform_admin=await platform_settings.is_admin(session, principal.account_id),
         # 2FA sozlanmaguncha hech qaysi ruxsat ishlamaydi.
         permissions={} if principal.mfa_pending else principal.effective_permissions(),
@@ -75,6 +76,7 @@ async def update_me(body: MePatchIn, session: SessionDep, principal: PrincipalDe
         telegram_linked=account.telegram_id is not None,
         mfa_enabled=account.totp_enabled_at is not None,
         has_password=account.password_hash is not None,
+        avatar_url=await profile.avatar_url(session, principal),
         platform_admin=await platform_settings.is_admin(session, principal.account_id),
         display_name=body.display_name or principal.display_name,
         locale=body.locale or principal.locale,
@@ -96,6 +98,27 @@ async def change_password(
         current_password=body.current_password,
         new_password=body.new_password,
     )
+
+
+class AvatarOut(BaseModel):
+    avatar_url: str
+
+
+@router.post("/avatar", response_model=AvatarOut, openapi_extra=AUTHENTICATED)
+async def set_avatar(
+    session: SessionDep, principal: PrincipalDep, file: Annotated[UploadFile, File()]
+) -> AvatarOut:
+    """Profil rasmini qo'yish yoki almashtirish (JPEG/PNG/WebP, ≤5 MB, faqat o'ziniki)."""
+    content = await file.read(profile.AVATAR_MAX_BYTES + 1)
+    url = await profile.set_avatar(
+        session, principal, filename=file.filename or "avatar", content=content
+    )
+    return AvatarOut(avatar_url=url)
+
+
+@router.delete("/avatar", status_code=204, openapi_extra=AUTHENTICATED)
+async def remove_avatar(session: SessionDep, principal: PrincipalDep) -> None:
+    await profile.remove_avatar(session, principal)
 
 
 @router.post("/telegram-link", response_model=TelegramLinkOut, openapi_extra=AUTHENTICATED)

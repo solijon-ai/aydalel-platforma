@@ -488,6 +488,72 @@
     "x-access": "authenticated"
    }
   },
+  "/api/v1/me/avatar": {
+   "post": {
+    "tags": [
+     "me"
+    ],
+    "summary": "Set Avatar",
+    "description": "Profil rasmini qo'yish yoki almashtirish (JPEG/PNG/WebP, ≤5 MB, faqat o'ziniki).",
+    "operationId": "set_avatar_api_v1_me_avatar_post",
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_set_avatar_api_v1_me_avatar_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AvatarOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "x-access": "authenticated"
+   },
+   "delete": {
+    "tags": [
+     "me"
+    ],
+    "summary": "Remove Avatar",
+    "operationId": "remove_avatar_api_v1_me_avatar_delete",
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "x-access": "authenticated"
+   }
+  },
   "/api/v1/me/telegram-link": {
    "post": {
     "tags": [
@@ -36924,6 +36990,19 @@
     ],
     "title": "AutoreplyOutPage"
    },
+   "AvatarOut": {
+    "properties": {
+     "avatar_url": {
+      "type": "string",
+      "title": "Avatar Url"
+     }
+    },
+    "type": "object",
+    "required": [
+     "avatar_url"
+    ],
+    "title": "AvatarOut"
+   },
    "AwardFieldsOut": {
     "properties": {
      "id": {
@@ -37398,6 +37477,20 @@
      "currency"
     ],
     "title": "BillingPlanOut"
+   },
+   "Body_set_avatar_api_v1_me_avatar_post": {
+    "properties": {
+     "file": {
+      "type": "string",
+      "contentMediaType": "application/octet-stream",
+      "title": "File"
+     }
+    },
+    "type": "object",
+    "required": [
+     "file"
+    ],
+    "title": "Body_set_avatar_api_v1_me_avatar_post"
    },
    "Body_upload_file_api_v1_files_post": {
     "properties": {
@@ -56539,6 +56632,17 @@
       "type": "boolean",
       "title": "Has Password",
       "default": false
+     },
+     "avatar_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Avatar Url"
      },
      "platform_admin": {
       "type": "boolean",
