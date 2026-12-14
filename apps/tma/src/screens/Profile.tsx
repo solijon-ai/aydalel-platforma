@@ -219,15 +219,13 @@ function ProfilePhoto({
     });
   };
 
-  const remove = () =>
-    void confirmAction(t("profile.photo_remove_confirm")).then(
-      (ok) =>
-        ok &&
-        run(async () => {
-          await api.del("/me/avatar");
-          toast.show(t("profile.photo_removed"), "ok");
-        }),
-    );
+  const remove = async () => {
+    if (!(await confirmAction(t("profile.photo_remove_confirm")))) return;
+    await run(async () => {
+      await api.del("/me/avatar");
+      toast.show(t("profile.photo_removed"), "ok");
+    });
+  };
 
   return (
     <>
@@ -264,7 +262,7 @@ function ProfilePhoto({
           {t(url ? "profile.photo_change" : "profile.photo_add")}
         </Button>
         {url && (
-          <Button variant="plain" small onClick={remove} disabled={busy}>
+          <Button variant="plain" small onClick={() => void remove()} disabled={busy}>
             {t("profile.photo_remove")}
           </Button>
         )}
