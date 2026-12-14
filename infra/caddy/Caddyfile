@@ -110,7 +110,8 @@
 	handle @public {
 		# So'rov parametrlari omborga uzatilmaydi (`response-content-type=text/html` kabi
 		# javob turini almashtirish yo'q), fayl hech qachon sahifa sifatida ishlamaydi.
-		rewrite * {path}
+		# Oxiridagi `?` so'rov parametrlarini tozalaydi (`{path}` yolg'iz ularni saqlab qoladi)
+		rewrite * {path}?
 		header {
 			Content-Security-Policy "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'; sandbox"
 			X-Content-Type-Options nosniff
