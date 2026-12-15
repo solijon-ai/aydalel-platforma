@@ -778,7 +778,7 @@ async def test_member_contacts_can_be_corrected(client: httpx.AsyncClient) -> No
     url = f"{API}/members/{member_id}/contacts"
 
     # +998 dan keyin aniq 9 raqam: ortiqcha raqamli telefon qabul qilinmaydi
-    bad = await client.put(url, headers=headers, json={"phone": "+9989905006026"})
+    bad = await client.put(url, headers=headers, json={"phone": "+9989000000001"})
     assert (bad.status_code, error_code(bad)) == (422, "validation.phone")
 
     phone = _phone()
