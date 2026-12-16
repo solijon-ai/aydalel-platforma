@@ -766,7 +766,7 @@
      "members"
     ],
     "summary": "List Members",
-    "description": "Xodimlar ro'yxati. Doira ruxsatga bog'liq: o'zi, jamoasi yoki hamma.",
+    "description": "Xodimlar ro'yxati. Doira ruxsatga bog'liq: o'zi, jamoasi yoki hamma.\n\n`include_removed` — ro'yxatdan olib tashlanganlar ham (tarixdagi ismlar uchun).",
     "operationId": "list_members_api_v1_members_get",
     "security": [
      {
@@ -801,6 +801,16 @@
        "minimum": 1,
        "default": 50,
        "title": "Limit"
+      }
+     },
+     {
+      "name": "include_removed",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false,
+       "title": "Include Removed"
       }
      }
     ],
@@ -916,6 +926,46 @@
         }
        }
       }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "members"
+    ],
+    "summary": "Remove Member",
+    "description": "Kirishi o'chirilgan xodimni ro'yxatdan olib tashlash (tarix saqlanadi).",
+    "operationId": "remove_member_api_v1_members__membership_id__delete",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "membership_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Membership Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
      },
      "422": {
       "description": "Validation Error",

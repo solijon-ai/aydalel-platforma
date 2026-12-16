@@ -592,6 +592,68 @@ async def test_deactivation_transfers_work_to_another_member(
     assert entry.new_values["contacts"] == 1 and entry.new_values["deals"] == 1
 
 
+async def test_removed_member_leaves_list_but_keeps_history(
+    client: httpx.AsyncClient, client_factory: ClientFactory
+) -> None:
+    """O'chirilgan xodim ro'yxatdan olib tashlanadi: tarix qoladi, qayta qo'shsa tiklanadi."""
+    company, other = await make_company(), await make_company()
+    leaving, email = await add_staff(company, ["manager"])
+    successor, successor_email = await add_staff(company, ["manager"])
+    async with client_factory() as staff_client:
+        staff_headers = await login_staff(staff_client, email)
+        contact = await staff_client.post(
+            f"{API}/contacts",
+            headers=staff_headers,
+            json={"full_name": "Egasiz qolmaydigan mijoz", "phone": _phone()},
+        )
+        assert contact.status_code == 201, contact.text
+
+    headers, _ = await login_owner(client, company)
+    url = f"{API}/members/{leaving.id}"
+
+    async def listed(**params: str) -> set[str]:
+        page = await client.get(f"{API}/members", headers=headers, params=params)
+        assert page.status_code == 200, page.text
+        return {m["id"] for m in page.json()["items"]}
+
+    # Faol xodim olib tashlanmaydi — avval kirishi o'chiriladi
+    active = await client.delete(url, headers=headers)
+    assert (active.status_code, error_code(active)) == (409, "members.remove_active")
+    assert (await client.post(f"{url}/deactivate", headers=headers)).status_code == 200
+
+    # Ishi o'tkazilmagan xodim ham: mijozlari egasiz qolmasin
+    busy = await client.delete(url, headers=headers)
+    assert (busy.status_code, error_code(busy)) == (409, "members.remove_has_work")
+    moved = await client.post(
+        f"{url}/deactivate", headers=headers, json={"transfer_to_id": str(successor.id)}
+    )
+    assert moved.status_code == 200, moved.text
+
+    # Ruxsatsiz xodim va boshqa kompaniya egasi olib tashlay olmaydi
+    async with client_factory() as staff_client:
+        staff_headers = await login_staff(staff_client, successor_email)
+        assert (await staff_client.delete(url, headers=staff_headers)).status_code == 403
+    async with client_factory() as foreign_client:
+        foreign_headers, _ = await login_owner(foreign_client, other)
+        assert (await foreign_client.delete(url, headers=foreign_headers)).status_code == 404
+    assert str(leaving.id) in await listed()
+
+    assert (await client.delete(url, headers=headers)).status_code == 204
+    assert str(leaving.id) not in await listed()
+    assert str(leaving.id) in await listed(include_removed="true")  # tarixdagi ism uchun
+    assert (await client.delete(url, headers=headers)).status_code == 404
+    entries = await audit_actions(company.tenant_id, "member.removed")
+    assert [e.object_id for e in entries] == [str(leaving.id)]
+
+    back = await client.post(
+        f"{API}/members",
+        headers=headers,
+        json={"display_name": "Qaytgan Xodim", "email": email, "roles": ["manager"]},
+    )
+    assert (back.status_code, back.json()["id"]) == (201, str(leaving.id))
+    assert str(leaving.id) in await listed()
+
+
 def _phone() -> str:
     return f"+998{uuid4().int % 10**9:09d}"
 

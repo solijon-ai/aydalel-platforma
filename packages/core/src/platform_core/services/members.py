@@ -9,6 +9,7 @@ from uuid import UUID
 
 from sqlalchemy import ColumnElement, delete, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import InstrumentedAttribute
 
 from platform_core.db.session import set_scope
 from platform_core.errors import Conflict, NotFound, PermissionDenied, ValidationFailed
@@ -118,14 +119,15 @@ def _view(membership: Membership, account: Account, roles: list[str]) -> MemberV
     )
 
 
-def _visible(principal: Principal) -> list[ColumnElement[bool]]:
+def _visible(principal: Principal, *, include_removed: bool = False) -> list[ColumnElement[bool]]:
     """`members.read` doirasiga mos shart: o'zi, jamoasi yoki hamma."""
     # Tenant sharti RLS'dan tashqari ham ochiq yoziladi: `own_memberships` policy'si
     # foydalanuvchining boshqa tenantlardagi a'zoliklarini ham ko'rsatadi.
     conditions: list[ColumnElement[bool]] = [
         Membership.tenant_id == principal.tenant_id,
-        Membership.deleted_at.is_(None),
     ]
+    if not include_removed:
+        conditions.append(Membership.deleted_at.is_(None))
     scope = principal.scope_of("members.read")
     if scope is Scope.OWN:
         conditions.append(Membership.id == principal.membership_id)
@@ -142,12 +144,18 @@ def _visible(principal: Principal) -> list[ColumnElement[bool]]:
 
 
 async def list_members(
-    session: AsyncSession, principal: Principal, *, cursor: UUID | None = None, limit: int = 50
+    session: AsyncSession,
+    principal: Principal,
+    *,
+    cursor: UUID | None = None,
+    limit: int = 50,
+    include_removed: bool = False,
 ) -> tuple[list[MemberView], UUID | None]:
+    """`include_removed` — olib tashlanganlar ham (tarixda ularning ismi ko'rinishi uchun)."""
     query = (
         select(Membership, Account)
         .join(Account, Account.id == Membership.account_id)
-        .where(*_visible(principal))
+        .where(*_visible(principal, include_removed=include_removed))
     )
     if cursor is not None:
         query = query.where(Membership.id < cursor)
@@ -414,6 +422,42 @@ async def update_member(
     return await _load_view(session, principal.tenant_id, Membership.id == membership.id)
 
 
+def _work_of(
+    tenant_id: UUID, membership_id: UUID
+) -> dict[str, tuple[InstrumentedAttribute[UUID | None], list[ColumnElement[bool]]]]:
+    """Xodimning tugallanmagan ishi: (mas'ul ustuni, shartlar). O'tkazish va olib tashlash uchun."""
+    return {
+        "contacts": (
+            Contact.owner_id,
+            [Contact.tenant_id == tenant_id, Contact.owner_id == membership_id],
+        ),
+        "companies": (
+            Company.owner_id,
+            [Company.tenant_id == tenant_id, Company.owner_id == membership_id],
+        ),
+        "deals": (
+            Deal.owner_id,
+            [
+                Deal.tenant_id == tenant_id,
+                Deal.owner_id == membership_id,
+                Deal.stage_kind == "open",
+            ],
+        ),
+        "tasks": (
+            Task.assignee_id,
+            [
+                Task.tenant_id == tenant_id,
+                Task.assignee_id == membership_id,
+                Task.status == "open",
+            ],
+        ),
+        "conversations": (
+            Conversation.assignee_id,
+            [Conversation.tenant_id == tenant_id, Conversation.assignee_id == membership_id],
+        ),
+    }
+
+
 async def transfer_ownership(
     session: AsyncSession, tenant_id: UUID, from_id: UUID, to_id: UUID
 ) -> dict[str, int]:
@@ -421,21 +465,8 @@ async def transfer_ownership(
     vazifalar va suhbatlar. Yopilgan bitimlar tarixi (KPI, mukofot) o'z egasida qoladi.
     """
     statements = {
-        "contacts": update(Contact)
-        .where(Contact.tenant_id == tenant_id, Contact.owner_id == from_id)
-        .values(owner_id=to_id),
-        "companies": update(Company)
-        .where(Company.tenant_id == tenant_id, Company.owner_id == from_id)
-        .values(owner_id=to_id),
-        "deals": update(Deal)
-        .where(Deal.tenant_id == tenant_id, Deal.owner_id == from_id, Deal.stage_kind == "open")
-        .values(owner_id=to_id),
-        "tasks": update(Task)
-        .where(Task.tenant_id == tenant_id, Task.assignee_id == from_id, Task.status == "open")
-        .values(assignee_id=to_id),
-        "conversations": update(Conversation)
-        .where(Conversation.tenant_id == tenant_id, Conversation.assignee_id == from_id)
-        .values(assignee_id=to_id),
+        key: update(owner.class_).where(*conditions).values({owner.key: to_id})
+        for key, (owner, conditions) in _work_of(tenant_id, from_id).items()
     }
     counts: dict[str, int] = {}
     for key, statement in statements.items():
@@ -520,6 +551,33 @@ async def deactivate_member(
                 new={"to": str(transfer_to_id), **moved},
             )
     return await _load_view(session, principal.tenant_id, Membership.id == membership.id)
+
+
+async def remove_member(session: AsyncSession, principal: Principal, membership_id: UUID) -> None:
+    """Kirishi o'chirilgan xodimni ro'yxatdan olib tashlaydi (soft delete).
+
+    Tarix (audit, yopilgan bitimlar) o'zgarmaydi, shu kalit bilan qayta qo'shilsa — tiklanadi.
+    Ishi boshqasiga o'tkazilmagan xodim olib tashlanmaydi: mijozlari egasiz qolib ketmasin.
+    """
+    membership = await _get(session, principal.tenant_id, membership_id)
+    if membership.status != "deactivated":
+        raise Conflict("members.remove_active")
+    await _assert_can_manage(session, principal, membership)
+    for owner, conditions in _work_of(principal.tenant_id, membership.id).values():
+        row = (owner.class_.deleted_at.is_(None),) if hasattr(owner.class_, "deleted_at") else ()
+        if await session.scalar(select(owner).where(*conditions, *row).limit(1)):
+            raise Conflict("members.remove_has_work")
+    membership.deleted_at = datetime.now(UTC)
+    await session.flush()
+    await audit.record(
+        session,
+        tenant_id=principal.tenant_id,
+        actor=principal,
+        action="member.removed",
+        object_type="membership",
+        object_id=membership.id,
+        old={"display_name": membership.display_name},
+    )
 
 
 async def change_contacts(

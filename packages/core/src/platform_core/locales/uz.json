@@ -327,6 +327,8 @@
   "platform.bot_token_rejected": "Telegram bu tokenni qabul qilmadi — token saqlanmadi. BotFather'da tokenni tekshiring.",
   "members.password_self": "O'z parolingizni Profil bo'limida almashtiring.",
   "members.password_inactive": "Bu xodimning kirishi o'chirilgan — avval uni qayta qo'shing.",
+  "members.remove_active": "Avval xodimning kirishini o'chiring, keyin ro'yxatdan olib tashlang.",
+  "members.remove_has_work": "Bu xodimda mijozlar yoki ochiq ishlar qolgan — avval ularni boshqa xodimga o'tkazing.",
   "members.password_shared": "Bu odam boshqa kompaniyada ham ishlaydi, shuning uchun uning parolini bu yerdan almashtirib bo'lmaydi. U parolini o'zi Profil bo'limida almashtiradi.",
   "members.password_no_login": "Bu xodim faqat Telegram orqali kiradi (email ham, telefon ham yo'q) — parol kerak emas.",
   "members.contact_self": "O'z email va telefoningizni bu yerdan o'zgartirib bo'lmaydi.",

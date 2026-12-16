@@ -46,10 +46,18 @@ async def list_members(
     principal: Reader,
     cursor: UUID | None = None,
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
+    include_removed: bool = False,
 ) -> MemberPage:
-    """Xodimlar ro'yxati. Doira ruxsatga bog'liq: o'zi, jamoasi yoki hamma."""
+    """Xodimlar ro'yxati. Doira ruxsatga bog'liq: o'zi, jamoasi yoki hamma.
+
+    `include_removed` — ro'yxatdan olib tashlanganlar ham (tarixdagi ismlar uchun).
+    """
     items, next_cursor = await members.list_members(
-        session, principal, cursor=cursor, limit=page_limit(limit)
+        session,
+        principal,
+        cursor=cursor,
+        limit=page_limit(limit),
+        include_removed=include_removed,
     )
     await track_rows(request, principal, len(items))
     return MemberPage(items=[MemberOut(**asdict(m)) for m in items], next_cursor=next_cursor)
@@ -117,6 +125,12 @@ async def deactivate_member(
         transfer_to_id=body.transfer_to_id if body else None,
     )
     return MemberOut(**asdict(member))
+
+
+@router.delete("/{membership_id}", status_code=204)
+async def remove_member(membership_id: UUID, session: SessionDep, principal: Manager) -> None:
+    """Kirishi o'chirilgan xodimni ro'yxatdan olib tashlash (tarix saqlanadi)."""
+    await members.remove_member(session, principal, membership_id)
 
 
 def _contact(value: str | None, make: Callable[[str], AccountLookup]) -> AccountLookup | None:

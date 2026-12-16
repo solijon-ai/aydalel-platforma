@@ -1,7 +1,7 @@
 "use client";
 
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Copy, KeyRound, Pencil, Plus, UserX } from "lucide-react";
+import { Copy, KeyRound, Pencil, Plus, Trash2, UserX } from "lucide-react";
 import * as React from "react";
 import { api, request, unwrap } from "@/api/client";
 import type { Member, Page, Role } from "@/api/types";
@@ -521,6 +521,7 @@ export default function MembersPage() {
   const roles = useRoles();
   const [editing, setEditing] = React.useState<Member | "new" | null>(null);
   const [deactivating, setDeactivating] = React.useState<Member | null>(null);
+  const [removing, setRemoving] = React.useState<Member | null>(null);
   const [resetting, setResetting] = React.useState<Member | null>(null);
   const [transferTo, setTransferTo] = React.useState<string | null>(null);
   const canManage = can("members.manage");
@@ -634,6 +635,17 @@ export default function MembersPage() {
                             <UserX className="text-destructive" />
                           </Button>
                         ) : null}
+                        {m.status === "deactivated" ? (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label={t("members.remove")}
+                            title={t("members.remove")}
+                            onClick={() => setRemoving(m)}
+                          >
+                            <Trash2 className="text-destructive" />
+                          </Button>
+                        ) : null}
                       </TD>
                     ) : null}
                   </TR>
@@ -694,6 +706,51 @@ export default function MembersPage() {
           <TransferPicker
             id="transfer-to"
             exclude={deactivating?.id}
+            value={transferTo}
+            onChange={setTransferTo}
+          />
+        </Field>
+      </ConfirmDialog>
+      <ConfirmDialog
+        open={Boolean(removing)}
+        onOpenChange={(v) => {
+          if (!v) {
+            setRemoving(null);
+            setTransferTo(null);
+          }
+        }}
+        title={t("members.remove")}
+        description={t("members.removeText", { name: removing ? fullName(removing) : "" })}
+        confirmLabel={t("members.remove")}
+        destructive
+        onConfirm={async () => {
+          if (!removing) return;
+          const path = { membership_id: removing.id };
+          // Ishi hali o'tkazilmagan bo'lsa — avval o'tkaziladi (server ishi bor xodimni rad etadi)
+          if (transferTo) {
+            await unwrap(
+              api.POST("/api/v1/members/{membership_id}/deactivate", {
+                params: { path },
+                body: { transfer_to_id: transferTo },
+              }),
+            );
+          }
+          await unwrap(api.DELETE("/api/v1/members/{membership_id}", { params: { path } }));
+          if (transferTo) await qc.invalidateQueries();
+          else await qc.invalidateQueries({ queryKey: ["members"] });
+          toast.success(t("members.removed"));
+          setTransferTo(null);
+        }}
+      >
+        <Field
+          label={t("members.transferTo")}
+          htmlFor="remove-transfer-to"
+          hint={t("members.transferHint")}
+          className="mb-2"
+        >
+          <TransferPicker
+            id="remove-transfer-to"
+            exclude={removing?.id}
             value={transferTo}
             onChange={setTransferTo}
           />

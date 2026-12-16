@@ -362,6 +362,10 @@ export const en: Messages = {
   "members.deactivateText":
     "{name} will no longer be able to sign in. Remember to reassign their customers.",
   "members.deactivated": "Member deactivated",
+  "members.remove": "Remove from list",
+  "members.removeText":
+    "{name} will no longer appear in the list. History and closed deals are kept, and you can add them again later with the same number.",
+  "members.removed": "Member removed from the list",
   "members.description": "Invite team members, assign roles and reporting lines.",
   "members.invite": "Invite member",
   "members.invited": "Member added",
@@ -684,6 +688,9 @@ export const en: Messages = {
   "audit.contact.merged": "Contacts merged",
   "audit.member.added": "Member added",
   "audit.member.deactivated": "Member deactivated",
+  "audit.member.removed": "Member removed from the list",
+  "audit.member.contacts_changed": "Member phone or email changed",
+  "audit.member.avatar_changed": "Member photo changed",
   "audit.role.updated": "Role changed",
   "audit.tenant.settings_updated": "Settings changed",
   "audit.access.denied": "Unauthorized attempt",

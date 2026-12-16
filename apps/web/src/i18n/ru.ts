@@ -363,6 +363,10 @@ export const ru: Messages = {
   "members.deactivateText":
     "{name} больше не сможет войти. Не забудьте передать его клиентов другому менеджеру.",
   "members.deactivated": "Сотрудник отключён",
+  "members.remove": "Удалить из списка",
+  "members.removeText":
+    "{name} не будет виден в списке. История и закрытые сделки сохранятся, позже можно снова добавить по тому же номеру.",
+  "members.removed": "Сотрудник удалён из списка",
   "members.description": "Приглашение сотрудников, роли и подчинённость.",
   "members.invite": "Пригласить сотрудника",
   "members.invited": "Сотрудник добавлен",
@@ -682,6 +686,9 @@ export const ru: Messages = {
   "audit.contact.merged": "Клиенты объединены",
   "audit.member.added": "Сотрудник добавлен",
   "audit.member.deactivated": "Сотрудник отключён",
+  "audit.member.removed": "Сотрудник удалён из списка",
+  "audit.member.contacts_changed": "Изменён телефон или email сотрудника",
+  "audit.member.avatar_changed": "Изменено фото сотрудника",
   "audit.role.updated": "Роль изменена",
   "audit.tenant.settings_updated": "Настройки изменены",
   "audit.access.denied": "Попытка без доступа",

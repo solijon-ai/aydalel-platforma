@@ -377,6 +377,10 @@ export const uz = {
   "members.deactivateText":
     "{name} tizimga kira olmaydi. Uning mijozlarini boshqa menejerga o'tkazishni unutmang.",
   "members.deactivated": "Xodim o'chirildi",
+  "members.remove": "Ro'yxatdan olib tashlash",
+  "members.removeText":
+    "{name} ro'yxatda ko'rinmaydi. Tarix va yopilgan bitimlari saqlanadi, keyin shu raqam bilan qayta qo'shsa bo'ladi.",
+  "members.removed": "Xodim ro'yxatdan olib tashlandi",
   "members.description": "Xodimlarni taklif qilish, rollar va bo'ysunish (kimga hisobot beradi).",
   "members.invite": "Xodim taklif qilish",
   "members.invited": "Xodim qo'shildi",
@@ -702,6 +706,9 @@ export const uz = {
   "audit.contact.merged": "Mijozlar birlashtirildi",
   "audit.member.added": "Xodim qo'shildi",
   "audit.member.deactivated": "Xodim o'chirildi",
+  "audit.member.removed": "Xodim ro'yxatdan olib tashlandi",
+  "audit.member.contacts_changed": "Xodimning telefoni yoki emaili o'zgardi",
+  "audit.member.avatar_changed": "Xodim rasmi o'zgardi",
   "audit.role.updated": "Rol o'zgardi",
   "audit.tenant.settings_updated": "Sozlamalar o'zgardi",
   "audit.access.denied": "Ruxsatsiz urinish",

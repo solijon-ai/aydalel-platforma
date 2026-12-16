@@ -327,6 +327,8 @@
   "platform.bot_token_rejected": "Telegram 拒绝了该令牌，因此未保存。请在 BotFather 中检查令牌。",
   "members.password_self": "请在“个人资料”中修改您自己的密码。",
   "members.password_inactive": "该成员的访问权限已关闭，请先重新添加。",
+  "members.remove_active": "请先停用该成员的访问权限，再从列表中移除。",
+  "members.remove_has_work": "该成员仍有客户或未完成的工作，请先移交给他人。",
   "members.password_shared": "此人同时在另一家公司任职，因此无法在此修改其密码，请由本人在“个人资料”中修改。",
   "members.password_no_login": "该成员仅通过 Telegram 登录（没有邮箱或电话），无需密码。",
   "members.contact_self": "不能在此修改您自己的邮箱和电话。",

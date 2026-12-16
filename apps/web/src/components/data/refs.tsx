@@ -410,7 +410,8 @@ export function useMembers() {
       let cursor: string | null | undefined;
       for (let i = 0; i < 10; i++) {
         const page = await request<Page<Member>>("GET", "/members", {
-          query: { limit: 200, cursor },
+          // Olib tashlangan xodim ham kerak: tarixda (audit, bitim) uning ismi ko'rinsin
+          query: { limit: 200, cursor, include_removed: true },
         });
         items.push(...page.items);
         cursor = page.next_cursor;

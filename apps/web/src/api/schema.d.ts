@@ -336,6 +336,8 @@ export interface paths {
         /**
          * List Members
          * @description Xodimlar ro'yxati. Doira ruxsatga bog'liq: o'zi, jamoasi yoki hamma.
+         *
+         *     `include_removed` — ro'yxatdan olib tashlanganlar ham (tarixdagi ismlar uchun).
          */
         get: operations["list_members_api_v1_members_get"];
         put?: never;
@@ -357,7 +359,11 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Remove Member
+         * @description Kirishi o'chirilgan xodimni ro'yxatdan olib tashlash (tarix saqlanadi).
+         */
+        delete: operations["remove_member_api_v1_members__membership_id__delete"];
         options?: never;
         head?: never;
         /** Update Member */
@@ -17125,6 +17131,7 @@ export interface operations {
             query?: {
                 cursor?: string | null;
                 limit?: number;
+                include_removed?: boolean;
             };
             header?: never;
             path?: never;
@@ -17173,6 +17180,35 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["MemberOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_member_api_v1_members__membership_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                membership_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
