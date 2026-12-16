@@ -22,8 +22,9 @@ from platform_core.errors import NotFound
 from platform_core.formatting import fmt_duration, fmt_number
 from platform_core.i18n import translate
 from platform_core.models import Membership, MembershipRole, Role, RolePermission, Tenant
-from platform_core.models.crm import Deal
-from platform_core.models.finance import AggDealsDaily, Payment
+from platform_core.models.ads import AdSpendDaily
+from platform_core.models.crm import Deal, Pipeline, PipelineStage
+from platform_core.models.finance import AggDealsDaily, Expense, ExpenseCategory, Payment
 from platform_core.money import ZERO, q2
 from platform_core.rbac import Principal
 from platform_core.services import finance, notifications, settings
@@ -304,7 +305,32 @@ async def director(
     )
     data["open_pipeline"] = await _open_pipeline(session, tenant)
     data["sales_team"] = await _sales_team(session, tenant.id)
+    data["plan"] = await _company_plan(session, tenant, report)
     return data
+
+
+async def _company_plan(
+    session: AsyncSession, tenant: Tenant, report: metrics.Report
+) -> dict[str, Any] | None:
+    """Joriy oyning kompaniya sotuv rejasi (fakt va oy oxiri prognozi bilan); reja yo'q — None."""
+    from platform_core.services import kpi  # kechiktirilgan: modul yuklanish tartibi o'zgarmasin
+
+    month = await tenant_today_for(session, tenant.id)
+    target = (await kpi.plans_for(session, tenant.id, month, None)).get("revenue")
+    if not target or target <= 0:
+        return None
+    _, _, days = kpi.month_bounds(month, tenant.timezone)
+    if report.period.label != "month":
+        report = await metrics.build(
+            session, tenant.id, metrics.period_for("month", tenant.timezone)
+        )
+    fact = q2(report.totals.revenue)
+    return {
+        "period": month.strftime("%Y-%m"),
+        "target": str(q2(target)),
+        "fact": str(fact),
+        "forecast": str(q2(fact / Decimal(month.day) * Decimal(days))),
+    }
 
 
 async def _sales_team(session: AsyncSession, tenant_id: UUID) -> int:
@@ -329,14 +355,52 @@ async def _sales_team(session: AsyncSession, tenant_id: UUID) -> int:
 
 
 async def _open_pipeline(session: AsyncSession, tenant: Tenant) -> dict[str, Any]:
-    row = (
-        await session.execute(
-            select(func.count(), func.coalesce(func.sum(Deal.amount), 0)).where(
-                Deal.tenant_id == tenant.id, Deal.stage_kind == "open", Deal.deleted_at.is_(None)
-            )
+    """Ochiq bitimlar: jami va bosqichlar bo'yicha (asosiy valyutada).
+
+    Asosiy voronkaning ochiq bosqichlari bo'sh bo'lsa ham qaytariladi (qaysi bosqichda bitim
+    yo'qligi ham ma'lumot); boshqa voronkalarnikidan faqat bitimi borlari.
+    """
+    today = await tenant_today_for(session, tenant.id)
+    to_base = metrics.BaseConverter(session, tenant)
+    rows = await session.execute(
+        select(Deal.stage_id, Deal.currency, func.count(), func.coalesce(func.sum(Deal.amount), 0))
+        .where(Deal.tenant_id == tenant.id, Deal.stage_kind == "open", Deal.deleted_at.is_(None))
+        .group_by(Deal.stage_id, Deal.currency)
+    )
+    counts: dict[UUID, int] = {}
+    amounts: dict[UUID, Decimal] = {}
+    for stage_id, currency, count, amount in rows:
+        counts[stage_id] = counts.get(stage_id, 0) + int(count)
+        amounts[stage_id] = amounts.get(stage_id, ZERO) + await to_base(
+            Decimal(amount), currency, today
         )
-    ).one()
-    return {"count": int(row[0]), "amount": str(q2(Decimal(row[1])))}
+    stages = (
+        await session.execute(
+            select(PipelineStage.id, PipelineStage.name, Pipeline.is_default)
+            .join(Pipeline, Pipeline.id == PipelineStage.pipeline_id)
+            .where(
+                PipelineStage.tenant_id == tenant.id,
+                PipelineStage.kind == "open",
+                PipelineStage.deleted_at.is_(None),
+                Pipeline.deleted_at.is_(None),
+            )
+            .order_by(Pipeline.is_default.desc(), Pipeline.position, PipelineStage.position)
+        )
+    ).all()
+    return {
+        "count": sum(counts.values()),
+        "amount": str(q2(sum(amounts.values(), ZERO))),
+        "stages": [
+            {
+                "stage_id": str(stage_id),
+                "name": name,
+                "count": counts.get(stage_id, 0),
+                "amount": str(q2(amounts.get(stage_id, ZERO))),
+            }
+            for stage_id, name, is_default in stages
+            if is_default or counts.get(stage_id)
+        ],
+    }
 
 
 async def refresh_aggregates(session: AsyncSession, tenant_id: UUID, *, days: int = 3) -> int:
@@ -396,6 +460,9 @@ async def refresh_aggregates(session: AsyncSession, tenant_id: UUID, *, days: in
                 Payment.tenant_id == tenant_id,
                 Payment.received_at >= start,
                 Payment.direction == "in",
+                # Direktor ekranidagi "Tushum" bilan bir xil shart (kutilayotgan to'lov — pul emas)
+                Payment.status.in_(("completed", "refunded")),
+                Payment.deleted_at.is_(None),
             )
         )
     ).all()
@@ -449,6 +516,65 @@ def _next_bucket(day: date, group: str) -> date:
     return day + timedelta(days=1)
 
 
+async def _outflow_by_day(
+    session: AsyncSession, tenant: Tenant, start: date
+) -> dict[date, Decimal]:
+    """Kunlik chiqim: xarajatlar + reklama + mijozlarga qaytarilgan pul (asosiy valyutada).
+
+    Ta'rif `metrics.Report.net_cash` bilan bir xil: "reklama" turidagi xarajat yozuvi olinmaydi —
+    reklama puli `ad_spend_daily` dan keladi (ikki marta hisoblanmasin).
+    """
+    tz = ZoneInfo(tenant.timezone)
+    out: dict[date, Decimal] = {}
+
+    def add(day: date, amount: Decimal) -> None:
+        out[day] = out.get(day, ZERO) + amount
+
+    expenses = await session.execute(
+        select(Expense.spent_on, func.sum(Expense.amount_base))
+        .join(
+            ExpenseCategory,
+            (ExpenseCategory.code == Expense.category_code)
+            & (ExpenseCategory.tenant_id == Expense.tenant_id)
+            & ExpenseCategory.deleted_at.is_(None),
+            isouter=True,
+        )
+        .where(
+            Expense.tenant_id == tenant.id,
+            Expense.spent_on >= start,
+            Expense.deleted_at.is_(None),
+            func.coalesce(ExpenseCategory.kind, "other").not_in(metrics.ADS_KINDS),
+        )
+        .group_by(Expense.spent_on)
+    )
+    for day, amount in expenses:
+        add(day, Decimal(amount or 0))
+    to_base = metrics.BaseConverter(session, tenant)
+    spend = await session.execute(
+        select(AdSpendDaily.day, AdSpendDaily.currency, func.sum(AdSpendDaily.spend))
+        .where(
+            AdSpendDaily.tenant_id == tenant.id,
+            AdSpendDaily.day >= start,
+            AdSpendDaily.deleted_at.is_(None),
+        )
+        .group_by(AdSpendDaily.day, AdSpendDaily.currency)
+    )
+    for day, currency, amount in spend:
+        add(day, await to_base(Decimal(amount or 0), currency, day))
+    refunds = await session.execute(
+        select(Payment.received_at, Payment.amount_base).where(
+            Payment.tenant_id == tenant.id,
+            Payment.direction == "out",
+            Payment.status.in_(("completed", "refunded")),
+            Payment.received_at >= datetime.combine(start, datetime.min.time(), tz),
+            Payment.deleted_at.is_(None),
+        )
+    )
+    for received_at, amount in refunds:
+        add(received_at.astimezone(tz).date(), amount)
+    return out
+
+
 async def trend(
     session: AsyncSession, principal: Principal, days: int = 30, group: str = "day"
 ) -> list[dict[str, Any]]:
@@ -460,6 +586,9 @@ async def trend(
     """
     if group not in TREND_GROUPS:
         group = "day"
+    tenant = await session.get(Tenant, principal.tenant_id)
+    if tenant is None:
+        raise NotFound()
     today = await tenant_today_for(session, principal.tenant_id)
     start = bucket_start(today - timedelta(days=days - 1), group)
     rows = await session.execute(
@@ -479,7 +608,7 @@ async def trend(
     buckets: dict[date, list[Any]] = {}
     cursor = start
     while cursor <= today:
-        buckets[cursor] = [0, 0, ZERO, ZERO, ZERO]
+        buckets[cursor] = [0, 0, ZERO, ZERO, ZERO, ZERO]
         cursor = _next_bucket(cursor, group)
     for day, leads, won, revenue, profit, cash in rows:
         cell = buckets.get(bucket_start(day, group))
@@ -490,14 +619,19 @@ async def trend(
         cell[2] += Decimal(revenue or 0)
         cell[3] += Decimal(profit or 0)
         cell[4] += Decimal(cash or 0)
+    for day, amount in (await _outflow_by_day(session, tenant, start)).items():
+        cell = buckets.get(bucket_start(day, group))
+        if cell is not None:
+            cell[5] += amount
     result = []
-    for day, (leads, won, revenue, profit, cash) in buckets.items():
+    for day, (leads, won, revenue, profit, cash, outflow) in buckets.items():
         item: dict[str, Any] = {
             "day": day.isoformat(),
             "leads": leads,
             "won": won,
             "revenue": str(q2(revenue)),
             "cash": str(q2(cash)),
+            "outflow": str(q2(outflow)),
         }
         if show_margin:
             item["profit"] = str(q2(profit))

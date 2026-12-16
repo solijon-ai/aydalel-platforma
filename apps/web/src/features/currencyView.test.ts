@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { conversionFactor, convertAmount, latestRates } from "./currencyView";
+import { conversionFactor, convertAmount, convertTrend, latestRates } from "./currencyView";
 
 const rates = latestRates([
   { currency: "USD", rate: "12700.000000", day: "2026-11-27" },
@@ -26,5 +26,20 @@ describe("display currency", () => {
   it("returns null when a rate is missing and 1 for the same currency", () => {
     expect(conversionFactor("USD", "RUB", rates)).toBeNull();
     expect(conversionFactor("USD", "USD", rates)).toBe("1");
+  });
+
+  it("converts every money field of the trend and leaves the counts alone", () => {
+    const point = {
+      day: "2026-12-01",
+      leads: 3,
+      won: 1,
+      revenue: "10.00",
+      cash: "4.00",
+      outflow: "2.00",
+      profit: "5.00",
+    };
+    expect(convertTrend([point], "2")).toEqual([
+      { ...point, revenue: "20.00", cash: "8.00", outflow: "4.00", profit: "10.00" },
+    ]);
   });
 });

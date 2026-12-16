@@ -7386,6 +7386,20 @@ export interface components {
             /** Total */
             total?: number | null;
         };
+        /**
+         * CompanyPlanOut
+         * @description Joriy oy sotuv rejasi (kompaniya bo'yicha).
+         */
+        CompanyPlanOut: {
+            /** Period */
+            period: string;
+            /** Target */
+            target: string;
+            /** Fact */
+            fact: string;
+            /** Forecast */
+            forecast: string;
+        };
         /** CompensationIn */
         CompensationIn: {
             /**
@@ -9058,6 +9072,7 @@ export interface components {
             speed_norm?: components["schemas"]["SpeedNormOut"] | null;
             /** Sales Team */
             sales_team?: number | null;
+            plan?: components["schemas"]["CompanyPlanOut"] | null;
         };
         /** DirectorOwnerOut */
         DirectorOwnerOut: {
@@ -12386,6 +12401,27 @@ export interface components {
         };
         /** OpenPipelineOut */
         OpenPipelineOut: {
+            /** Count */
+            count: number;
+            /** Amount */
+            amount: string;
+            /**
+             * Stages
+             * @default []
+             */
+            stages?: components["schemas"]["OpenStageOut"][];
+        };
+        /** OpenStageOut */
+        OpenStageOut: {
+            /**
+             * Stage Id
+             * Format: uuid
+             */
+            stage_id: string;
+            /** Name */
+            name: {
+                [key: string]: string;
+            };
             /** Count */
             count: number;
             /** Amount */
@@ -15837,6 +15873,11 @@ export interface components {
             revenue: string;
             /** Cash */
             cash: string;
+            /**
+             * Outflow
+             * @default 0
+             */
+            outflow?: string;
             /** Profit */
             profit?: string | null;
         };

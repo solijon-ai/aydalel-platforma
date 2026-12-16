@@ -352,7 +352,14 @@ export interface DirectorData {
     top: { contact_id: string; name: string; overdue: string; outstanding: string; days: number }[];
   };
   recommendations: Recommendation[];
-  open_pipeline: { count: number; amount: string };
+  open_pipeline: {
+    count: number;
+    amount: string;
+    /** Ochiq bosqichlar tartib bilan (summalar asosiy valyutada) */
+    stages?: { stage_id: string; name: Record<string, string>; count: number; amount: string }[];
+  };
+  /** Joriy oyning kompaniya sotuv rejasi; belgilanmagan bo'lsa — null */
+  plan?: { period: string; target: string; fact: string; forecast: string } | null;
   /** So'rovga javob me'yori (daqiqa): `warn` — ogohlantirish, `escalate` — jiddiy */
   speed_norm?: { warn: number; escalate: number } | null;
   /** Bitim yuritadigan faol xodimlar soni */
@@ -386,6 +393,8 @@ export interface TrendPoint {
   won: number;
   revenue: string;
   cash: string;
+  /** Chiqim: xarajatlar + reklama + mijozlarga qaytarilgan pul */
+  outflow: string;
   profit?: string;
 }
 

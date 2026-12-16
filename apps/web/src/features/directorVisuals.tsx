@@ -2,7 +2,7 @@
 
 /**
  * Direktor ekranining vizual "g'ishtlari": son sanab chiqishi, halqa ko'rsatkich, avatar,
- * kanal belgisi, shishasimon karta. Faqat ko'rsatish uchun — hisob-kitob emas.
+ * shishasimon karta. Faqat ko'rsatish uchun — hisob-kitob emas.
  */
 import * as React from "react";
 import { cn } from "@/lib/utils";
@@ -116,36 +116,6 @@ export function Ring({
 }
 
 export { Avatar } from "@/components/ui/avatar";
-
-/** Kanal rangi — hamma kanal uchun bitta (rang-baranglik ko'zni charchatadi; farq — nomda). */
-const TONES = [
-  "var(--color-primary)",
-  "var(--color-tone-teal)",
-  "var(--color-tone-amber)",
-  "var(--color-tone-violet)",
-  "var(--color-tone-sky)",
-  "var(--color-tone-rose)",
-];
-
-/** Kanal rangi — ro'yxatdagi o'rni bo'yicha yumshoq urg'u (bir xil yorug'likda, olachalpoq emas). */
-export function channelColor(index = 0): string {
-  return TONES[index % TONES.length]!;
-}
-
-export function ChannelMark({ label, index = 0 }: { label: string; index?: number }) {
-  const color = channelColor(index);
-  return (
-    <span
-      aria-hidden
-      className="grid size-9 shrink-0 place-items-center rounded-xl text-sm font-bold text-white shadow-sm"
-      style={{
-        background: `linear-gradient(135deg, ${color}, color-mix(in oklch, ${color} 70%, black))`,
-      }}
-    >
-      {label.charAt(0).toUpperCase()}
-    </span>
-  );
-}
 
 /** Bento plitkasi: bir xil radius va soya, ichida sarlavha qatori. */
 export function Tile({

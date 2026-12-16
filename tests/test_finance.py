@@ -7,7 +7,7 @@ import re
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from typing import Any
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import httpx
 from sqlalchemy import select, update
@@ -686,7 +686,27 @@ async def test_director_dashboard_and_daily_report(client_factory: Any) -> None:
             headers=owner,
             json={"method": "cash", "amount": "400", "currency": "USD", "deal_id": deal["id"]},
         )
-        await client.post(f"{API}/deals", headers=owner, json={"title": "Ochiq"})
+        # So'mdagi ochiq bitim: voronka summasi asosiy valyutaga (USD) o'giriladi.
+        open_deal = await client.post(
+            f"{API}/deals", headers=owner, json={"title": "Ochiq", "currency": "UZS"}
+        )
+        assert open_deal.status_code == 201, open_deal.text
+        async with db_context(tenant_id=company.tenant_id) as session:
+            row = await session.get(Deal, UUID(open_deal.json()["id"]))
+            assert row is not None
+            row.amount = Decimal("1250000")
+        for category, amount in (("rent", "30"), ("ads", "70")):
+            expense = await client.post(
+                f"{API}/expenses",
+                headers=owner,
+                json={
+                    "category_code": category,
+                    "amount": amount,
+                    "currency": "USD",
+                    "spent_on": _today().isoformat(),
+                },
+            )
+            assert expense.status_code == 201, expense.text
 
         board = await client.get(
             f"{API}/analytics/director", headers=owner, params={"period": "month"}
@@ -718,11 +738,35 @@ async def test_director_dashboard_and_daily_report(client_factory: Any) -> None:
             - Decimal(report["refunds"])
             - Decimal(report["expenses"])
             - Decimal(report["ad_spend"])
+            + Decimal("70")  # "ads" xarajat yozuvi: reklama puli kabinetdan olingan
         )
         campaign_row = next(r for r in data["by_source"] if r["source_id"] == campaign["source_id"])
         assert campaign_row["spend"] == "100.00" and campaign_row["won"] == 1
         assert "roas" in campaign_row and "profit" in data["totals"]
-        assert data["open_pipeline"]["count"] == 1
+        pipeline = data["open_pipeline"]
+        assert pipeline["count"] == 1 and pipeline["amount"] == "100.00"
+        # Asosiy voronkaning bo'sh bosqichlari ham qaytadi; yopilgan bosqichlar — yo'q.
+        assert len(pipeline["stages"]) > 1 and pipeline["stages"][0]["count"] == 1
+        assert sum(s["count"] for s in pipeline["stages"]) == 1
+        assert data["plan"] is None
+        plan = await client.post(
+            f"{API}/kpi-plans",
+            headers=owner,
+            json={
+                "period": _today().replace(day=1).isoformat(),
+                "metric": "revenue",
+                "target": "4000",
+            },
+        )
+        assert plan.status_code == 201, plan.text
+        for label in ("month", "today"):  # reja har doim joriy oy bo'yicha
+            planned = (
+                await client.get(
+                    f"{API}/analytics/director", headers=owner, params={"period": label}
+                )
+            ).json()["plan"]
+            assert planned["target"] == "4000.00" and planned["fact"] == "1000.00"
+            assert Decimal(planned["forecast"]) >= Decimal("1000")
 
         manager_headers = await login_staff(client, manager_email)
         assert (
@@ -742,6 +786,8 @@ async def test_director_dashboard_and_daily_report(client_factory: Any) -> None:
         assert trend.status_code == 200
         points = trend.json()
         assert sum(day["leads"] for day in points) == 2
+        # Chiqim = ijara 30 + reklama kabineti 100; "ads" xarajat yozuvi ikki marta hisoblanmaydi.
+        assert sum(Decimal(day["outflow"]) for day in points) == Decimal("130")
         # Oraliqdagi har bir kun — ma'lumotsizlari nol bilan.
         assert len(points) == 30 and points[-1]["day"] == _today().isoformat()
         assert sum(1 for p in points if p["leads"] == 0 and p["revenue"] == "0.00") >= 28

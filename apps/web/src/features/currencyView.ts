@@ -91,7 +91,19 @@ export function convertDirector(d: DirectorData, target: string, factor: string)
       overdue_total: m(d.debts.overdue_total),
       top: d.debts.top.map((r) => ({ ...r, overdue: m(r.overdue), outstanding: m(r.outstanding) })),
     },
-    open_pipeline: { ...d.open_pipeline, amount: m(d.open_pipeline.amount) },
+    open_pipeline: {
+      ...d.open_pipeline,
+      amount: m(d.open_pipeline.amount),
+      stages: d.open_pipeline.stages?.map((s) => ({ ...s, amount: m(s.amount) })),
+    },
+    plan: d.plan
+      ? {
+          ...d.plan,
+          target: m(d.plan.target),
+          fact: m(d.plan.fact),
+          forecast: m(d.plan.forecast),
+        }
+      : d.plan,
     compare: {
       ...d.compare,
       previous: d.compare.previous
@@ -118,5 +130,7 @@ export function convertTrend(points: readonly TrendPoint[], factor: string): Tre
     ...p,
     revenue: convertAmount(p.revenue, factor) as string,
     cash: convertAmount(p.cash, factor) as string,
+    outflow: convertAmount(p.outflow, factor) as string,
+    ...(p.profit !== undefined ? { profit: convertAmount(p.profit, factor) as string } : {}),
   }));
 }

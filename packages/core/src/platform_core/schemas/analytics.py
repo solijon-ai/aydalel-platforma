@@ -146,9 +146,26 @@ class RecommendationOut(BaseModel):
     params: dict[str, str | int]
 
 
+class OpenStageOut(BaseModel):
+    stage_id: UUID
+    name: dict[str, str]
+    count: int
+    amount: Decimal
+
+
 class OpenPipelineOut(BaseModel):
     count: int
     amount: Decimal
+    stages: list[OpenStageOut] = []
+
+
+class CompanyPlanOut(BaseModel):
+    """Joriy oy sotuv rejasi (kompaniya bo'yicha)."""
+
+    period: str
+    target: Decimal
+    fact: Decimal
+    forecast: Decimal
 
 
 class DirectorOut(ReportOut):
@@ -160,6 +177,8 @@ class DirectorOut(ReportOut):
     speed_norm: SpeedNormOut | None = None
     # Bitim yuritadigan faol xodimlar soni (rolida `deals.manage`)
     sales_team: int | None = None
+    # Joriy oyning kompaniya sotuv rejasi; belgilanmagan bo'lsa — null
+    plan: CompanyPlanOut | None = None
 
 
 class TrendPointOut(BaseModel):
@@ -169,6 +188,8 @@ class TrendPointOut(BaseModel):
     won: int
     revenue: Decimal
     cash: Decimal
+    # Chiqim: xarajatlar + reklama + mijozlarga qaytarilgan pul
+    outflow: Decimal = Decimal(0)
     # `finance.view_margin` bo'lsagina:
     profit: Decimal | None = None
 

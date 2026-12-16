@@ -39270,6 +39270,35 @@
     ],
     "title": "CompanyOutPage"
    },
+   "CompanyPlanOut": {
+    "properties": {
+     "period": {
+      "type": "string",
+      "title": "Period"
+     },
+     "target": {
+      "type": "string",
+      "title": "Target"
+     },
+     "fact": {
+      "type": "string",
+      "title": "Fact"
+     },
+     "forecast": {
+      "type": "string",
+      "title": "Forecast"
+     }
+    },
+    "type": "object",
+    "required": [
+     "period",
+     "target",
+     "fact",
+     "forecast"
+    ],
+    "title": "CompanyPlanOut",
+    "description": "Joriy oy sotuv rejasi (kompaniya bo'yicha)."
+   },
    "CompensationIn": {
     "properties": {
      "membership_id": {
@@ -46204,6 +46233,16 @@
        }
       ],
       "title": "Sales Team"
+     },
+     "plan": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/CompanyPlanOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
      }
     },
     "type": "object",
@@ -58406,6 +58445,14 @@
      "amount": {
       "type": "string",
       "title": "Amount"
+     },
+     "stages": {
+      "items": {
+       "$ref": "#/components/schemas/OpenStageOut"
+      },
+      "type": "array",
+      "title": "Stages",
+      "default": []
      }
     },
     "type": "object",
@@ -58414,6 +58461,38 @@
      "amount"
     ],
     "title": "OpenPipelineOut"
+   },
+   "OpenStageOut": {
+    "properties": {
+     "stage_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Stage Id"
+     },
+     "name": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Name"
+     },
+     "count": {
+      "type": "integer",
+      "title": "Count"
+     },
+     "amount": {
+      "type": "string",
+      "title": "Amount"
+     }
+    },
+    "type": "object",
+    "required": [
+     "stage_id",
+     "name",
+     "count",
+     "amount"
+    ],
+    "title": "OpenStageOut"
    },
    "OpportunityIn": {
     "properties": {
@@ -71436,6 +71515,11 @@
      "cash": {
       "type": "string",
       "title": "Cash"
+     },
+     "outflow": {
+      "type": "string",
+      "title": "Outflow",
+      "default": "0"
      },
      "profit": {
       "anyOf": [
