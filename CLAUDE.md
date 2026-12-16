@@ -164,7 +164,7 @@ Bu bo'limdagi qoidalarni buzadigan kod qabul qilinmaydi.
 | `client` | site, client_bot | Katalog, narx so'rash, o'z buyurtmalari va to'lovlari |
 | `platform_admin` | web → "Platforma" bo'limi | Platforma sozlamalari (umumiy AI kaliti, xodimlar boti), kompaniyalar ro'yxati va obunani boshqarish — **qurilgan**. Texnik holat va kompaniya ochish — keyin (hozir CLI). Tenant ma'lumotini faqat yozma ruxsat bilan (break-glass, audit bilan) |
 
-Rollar shablondan yaratiladi (`roles`, `role_permissions`); har bir tenant rollarini moslashtira oladi. `owner` roli o'zgartirilmaydi.
+Rollar shablondan yaratiladi (`roles`, `role_permissions`); har bir tenant rollarini moslashtira oladi. `owner` roli o'zgartirilmaydi. Menyu har bir rolda alohida soddalashtiriladi (`settings.menu_hidden`, panelda Rollar → Menyuni sozlash): bu faqat ko'rinish, ruxsat emas — sahifa havola orqali ochiladi.
 
 `platform_admin` tenant roli emas: shaxsga bog'langan belgi (`platform_admins` jadvali). U faqat serverda tayinlanadi (`make platform-admin EMAIL=...`) — ilova roli bu jadvalga yoza olmaydi, panel orqali hech kim o'zini admin qila olmaydi. 2FA majburiy.
 

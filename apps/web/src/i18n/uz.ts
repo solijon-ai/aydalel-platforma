@@ -2132,6 +2132,13 @@ export const uz = {
   "members.transferred": "Xodim bo'shatildi, ishi o'tkazildi",
   "roles.allGrants": "Hammasi",
   "roles.mfaLockedHint": "Bu tizim roli uchun 2FA majburiy",
+  "roles.menu": "Menyuni sozlash",
+  "roles.menuTitle": "Menyu: {name}",
+  "roles.menuHint":
+    "Belgi olib tashlangan bo'lim shu rol menyusida ko'rinmaydi. Huquqlar o'zgarmaydi, ma'lumotlar joyida qoladi. Bir necha rolli xodimda bo'lim hamma rolida yashirilgan bo'lsagina yo'qoladi.",
+  "roles.menuCount": "Ko'rinadi: {shown} / {total}",
+  "roles.menuGroup": "Guruhni belgilash: {name}",
+  "roles.menuEmpty": "Bu rolda ochiq bo'lim yo'q",
   "form.tagsHint": "Vergul bilan ajrating",
   "json.rawToggle": "JSON",
   "json.formMode": "Forma ko'rinishi",

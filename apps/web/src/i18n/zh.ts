@@ -2004,6 +2004,13 @@ export const zh: Messages = {
   "members.transferred": "成员已停用，工作已移交",
   "roles.allGrants": "全部",
   "roles.mfaLockedHint": "该系统角色必须启用 2FA",
+  "roles.menu": "设置菜单",
+  "roles.menuTitle": "菜单：{name}",
+  "roles.menuHint":
+    "未勾选的栏目不会显示在该角色的菜单中。权限和数据保持不变。拥有多个角色的员工，仅当所有角色都隐藏该栏目时才不显示。",
+  "roles.menuCount": "显示：{shown} / {total}",
+  "roles.menuGroup": "选择分组：{name}",
+  "roles.menuEmpty": "该角色没有可用栏目",
   "form.tagsHint": "用逗号分隔",
   "json.rawToggle": "JSON",
   "json.formMode": "表单视图",

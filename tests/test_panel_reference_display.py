@@ -12,6 +12,7 @@ import httpx
 from platform_core.db.session import db_context
 from platform_core.models.finance import FxRate
 from platform_core.services import billing
+from platform_core.services.settings import hidden_sections
 from platform_core.timeutil import DEFAULT_TIMEZONE, tenant_today
 from tests.helpers import API, login_owner, make_company
 
@@ -166,3 +167,39 @@ async def test_me_reports_subscription_state(client: httpx.AsyncClient) -> None:
         await billing.subscribe(session, company.tenant_id, "start")
     me = await client.get(f"{API}/me", headers=owner)
     assert me.json()["has_subscription"] is True
+
+
+async def test_role_menu_hides_sections_without_touching_permissions(
+    client: httpx.AsyncClient,
+) -> None:
+    company = await make_company()
+    owner, _ = await login_owner(client, company)
+    before = (await client.get(f"{API}/me", headers=owner)).json()
+
+    saved = await client.patch(
+        f"{API}/tenant/settings",
+        headers=owner,
+        json={"menu_hidden": {"owner": ["units", "companies"], "manager": ["contacts"]}},
+    )
+    assert saved.status_code == 200, saved.text
+    me = (await client.get(f"{API}/me", headers=owner)).json()
+    assert me["hidden_sections"] == ["companies", "units"]
+    # Faqat menyu: ruxsat va sahifa ma'lumoti o'zgarmaydi
+    assert me["permissions"] == before["permissions"]
+    assert (await client.get(f"{API}/units", headers=owner)).status_code == 200
+
+    for bad in ({"owner": "units"}, {"owner": [1]}, {"owner": [""]}, ["units"]):
+        response = await client.patch(
+            f"{API}/tenant/settings", headers=owner, json={"menu_hidden": bad}
+        )
+        assert response.status_code == 422, bad
+
+
+def test_section_is_hidden_only_when_every_role_hides_it() -> None:
+    settings = {"menu_hidden": {"owner": ["units", "roles"], "marketer": ["units"]}}
+    assert hidden_sections(settings, ["owner"]) == ["roles", "units"]
+    assert hidden_sections(settings, ["owner", "marketer"]) == ["units"]
+    # Administrator uchun sozlanmagan — hammasi ko'rinadi
+    assert hidden_sections(settings, ["owner", "admin"]) == []
+    assert hidden_sections(settings, []) == []
+    assert hidden_sections(None, ["owner"]) == []

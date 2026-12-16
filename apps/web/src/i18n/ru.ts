@@ -2101,6 +2101,13 @@ export const ru: Messages = {
   "members.transferred": "Сотрудник уволен, работа передана",
   "roles.allGrants": "Все",
   "roles.mfaLockedHint": "Для этой системной роли 2FA обязательна",
+  "roles.menu": "Настроить меню",
+  "roles.menuTitle": "Меню: {name}",
+  "roles.menuHint":
+    "Раздел без отметки не показывается в меню этой роли. Права не меняются, данные остаются. У сотрудника с несколькими ролями раздел исчезает, только если скрыт во всех ролях.",
+  "roles.menuCount": "Показано: {shown} / {total}",
+  "roles.menuGroup": "Отметить группу: {name}",
+  "roles.menuEmpty": "У этой роли нет доступных разделов",
   "form.tagsHint": "Через запятую",
   "json.rawToggle": "JSON",
   "json.formMode": "Вид формы",

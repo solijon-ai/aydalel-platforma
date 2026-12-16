@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { can, type AccessInfo } from "@/lib/permissions";
 import { NAV } from "./config";
@@ -252,5 +253,38 @@ describe("obuna bo'limi", () => {
   it("sahifaning o'zi ochiladi (shartnoma haqida tushuntiradi)", () => {
     const item = findNavItem(NAV, "/settings/billing");
     expect(item && isItemVisible(item, owner)).toBe(true);
+  });
+});
+
+describe("rol menyusini soddalashtirish", () => {
+  const access: AccessInfo = {
+    permissions: { "crm.read": "all", "deals.read": "all", "tenant.manage": "all" },
+    enabledModules: ["crm"],
+    hiddenSections: ["companies", "units"],
+  };
+
+  it("yashirilgan bo'lim menyuda yo'q, lekin sahifasi ochiladi", () => {
+    expect(keys(access)).toContain("contacts");
+    expect(keys(access)).not.toContain("companies");
+    expect(keys(access)).not.toContain("units");
+    const item = findNavItem(NAV, "/companies");
+    expect(item && isItemVisible(item, access)).toBe(true);
+  });
+
+  it("shablondagi ro'yxat faqat mavjud bo'limlardan iborat, kundaliklar joyida", () => {
+    const yaml = readFileSync(
+      new URL("../../../../templates/dealer_wholesale/template.yaml", import.meta.url),
+      "utf8",
+    );
+    const list = /menu_hidden:\s+owner:\s+\[([^\]]+)\]/.exec(yaml)?.[1];
+    const hidden = (list ?? "").split(",").map((k) => k.trim());
+    const known = new Set(NAV.flatMap((g) => g.items.map((i) => i.key)));
+    expect(hidden).toHaveLength(60);
+    expect(new Set(hidden).size).toBe(60);
+    expect(hidden.filter((k) => !known.has(k))).toEqual([]);
+    // Direktorga doim kerak: adminda yo'q tannarx, xodimlar, audit va asosiy ekranlar
+    for (const key of ["dashboard", "approvals", "deals", "product-costs", "members", "audit"]) {
+      expect(hidden).not.toContain(key);
+    }
   });
 });

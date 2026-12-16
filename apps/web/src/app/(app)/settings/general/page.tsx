@@ -134,8 +134,8 @@ const OTHER: Section = { id: "other", icon: Settings2, keys: [] };
 
 /** Bo'lim ichidagi alohida kalit faqat shu modul yoqilganda. */
 const KEY_MODULE: Record<string, string> = { stone: "stone_tools", furniture: "furniture" };
-/** Boshqa sahifada tahrirlanadi (Kompaniya → logotip va sayt kontaktlari). */
-const HIDDEN_KEYS = new Set(["site"]);
+/** Boshqa sahifada tahrirlanadi (Kompaniya → logotip va sayt kontaktlari; Rollar → menyu). */
+const HIDDEN_KEYS = new Set(["site", "menu_hidden"]);
 /** Yangi yozuv qo'shish mantiqli bo'lgan obyektlar (toifa kodi, siyosat mavzusi). */
 const OPEN_KEYS = new Set(["product_categories", "ai_assistant"]);
 /** Tanlov ro'yxati bilan beriladigan qiymatlar. */

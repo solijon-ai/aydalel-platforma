@@ -5,6 +5,7 @@ Sozlanadigan qoida (muddat, foiz, chegaralar) kodga yozilmaydi — shu yerdan o'
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from typing import Any
 from uuid import UUID
 
@@ -66,6 +67,9 @@ DEFAULTS: dict[str, Any] = {
     # Dala savdosi xaritasi (7.10): obyekt hali bo'lmaganda xarita shu joydan ochiladi.
     # Platforma standarti — O'zbekiston; kompaniya o'z shahrini (lat, lng, zoom) kiritadi.
     "map_center": {"lat": 41.3, "lng": 64.5, "zoom": 6},
+    # Panel menyusi: rol kodi → shu rol menyusida ko'rsatilmaydigan bo'limlar. Ruxsat emas —
+    # menyuni soddalashtirish: sahifa havola orqali ochiladi, huquqlar o'zgarmaydi.
+    "menu_hidden": {},
     # Sayt (9-bo'lim): aloqa ma'lumotlari, ishonch raqamlari (mijoz tasdiqlagani).
     "site": {},
     # Tenderlar va ko'rgazmalar (7.14)
@@ -130,6 +134,32 @@ def logo_key(tenant_id: UUID, settings: dict[str, Any] | None) -> str | None:
     return key if is_own_public_key(tenant_id, key) else None
 
 
+def hidden_sections(settings: dict[str, Any] | None, roles: Iterable[str]) -> list[str]:
+    """Menyuda yashiriladigan bo'limlar: xodimning HAMMA rolida yashirilganlari.
+
+    Bitta rolida ko'rinadigan bo'lim ikkinchi rol sababli yo'qolib qolmaydi.
+    """
+    by_role = merged(settings)["menu_hidden"]
+    if not isinstance(by_role, dict):
+        return []
+    hidden = [set(by_role.get(role) or []) for role in roles]
+    return sorted(set.intersection(*hidden)) if hidden else []
+
+
+def _valid_menu(value: Any) -> bool:
+    """`menu_hidden` shakli: {rol kodi: [bo'lim kaliti, ...]}."""
+    return (
+        isinstance(value, dict)
+        and len(value) <= 100
+        and all(
+            isinstance(keys, list)
+            and len(keys) <= 300
+            and all(isinstance(key, str) and 0 < len(key) <= 64 for key in keys)
+            for keys in value.values()
+        )
+    )
+
+
 def _same_shape(default: Any, value: Any) -> bool:
     if default is None or value is None:
         return True
@@ -154,7 +184,9 @@ async def update_settings(
     bad = [
         key
         for key, value in changes.items()
-        if key not in current or not _same_shape(current[key], value)
+        if key not in current
+        or not _same_shape(current[key], value)
+        or (key == "menu_hidden" and not _valid_menu(value))
     ]
     if bad:
         raise ValidationFailed("validation.settings", details={"keys": sorted(bad)})

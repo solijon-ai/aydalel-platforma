@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { PanelLeft, Pencil, Plus, Trash2 } from "lucide-react";
 import * as React from "react";
 import { api, unwrap } from "@/api/client";
 import type { Role, S } from "@/api/types";
@@ -18,6 +18,7 @@ import { useToast } from "@/components/ui/toast";
 import { useI18n } from "@/i18n/I18nProvider";
 import { sortRoles } from "@/lib/members";
 import { localized } from "@/lib/utils";
+import { RoleMenuDialog } from "@/features/roleMenu";
 
 type Scope = "own" | "team" | "all";
 type Permission = S["PermissionOut"];
@@ -214,7 +215,10 @@ export default function RolesPage() {
   });
   const [editing, setEditing] = React.useState<Role | "new" | null>(null);
   const [deleting, setDeleting] = React.useState<Role | null>(null);
+  const [menuOf, setMenuOf] = React.useState<Role | null>(null);
   const canManage = can("roles.manage");
+  // Menyu — kompaniya sozlamasi (ruxsat emas), shuning uchun egasi roli uchun ham sozlanadi
+  const canMenu = can("tenant.manage");
 
   return (
     <div>
@@ -244,7 +248,7 @@ export default function RolesPage() {
                 <TH>{t("field.name")}</TH>
                 <TH>{t("roles.grants")}</TH>
                 <TH>2FA</TH>
-                {canManage ? <TH className="w-px" /> : null}
+                {canManage || canMenu ? <TH className="w-px" /> : null}
               </tr>
             </THead>
             <TBody>
@@ -258,11 +262,11 @@ export default function RolesPage() {
                     {r.code === "owner" ? t("roles.allGrants") : r.grants.length}
                   </TD>
                   <TD>{r.requires_2fa ? t("common.yes") : t("common.no")}</TD>
-                  {canManage ? (
+                  {canManage || canMenu ? (
                     <TD className="whitespace-nowrap text-right">
                       <RowActionsMenu
                         actions={[
-                          ...(r.code !== "owner"
+                          ...(canManage && r.code !== "owner"
                             ? [
                                 {
                                   key: "edit",
@@ -272,7 +276,17 @@ export default function RolesPage() {
                                 } satisfies RowAction,
                               ]
                             : []),
-                          ...(!r.is_system
+                          ...(canMenu
+                            ? [
+                                {
+                                  key: "menu",
+                                  label: t("roles.menu"),
+                                  icon: PanelLeft,
+                                  onSelect: () => setMenuOf(r),
+                                } satisfies RowAction,
+                              ]
+                            : []),
+                          ...(canManage && !r.is_system
                             ? [
                                 {
                                   key: "delete",
@@ -300,6 +314,7 @@ export default function RolesPage() {
           onClose={() => setEditing(null)}
         />
       ) : null}
+      {menuOf ? <RoleMenuDialog role={menuOf} onClose={() => setMenuOf(null)} /> : null}
       <ConfirmDialog
         open={Boolean(deleting)}
         onOpenChange={(v) => !v && setDeleting(null)}

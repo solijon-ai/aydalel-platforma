@@ -12,8 +12,10 @@ export function isItemVisible(item: NavItem, access: AccessInfo): boolean {
 /**
  * Menyuda ko'rsatiladimi. Ruxsatdan tashqari: obuna bo'limi shartnoma asosida ishlaydigan
  * (obunasi yo'q) kompaniyada menyudan yashiriladi — sahifaning o'zi ochiladi va buni tushuntiradi.
+ * Rol uchun yashirilgan bo'limlar (`Rollar → Menyuni sozlash`) ham shunday: havola ishlayveradi.
  */
 function isListed(item: NavItem, access: AccessInfo): boolean {
+  if (access.hiddenSections?.includes(item.key)) return false;
   if (item.subscription && !access.hasSubscription) return false;
   return isItemVisible(item, access);
 }

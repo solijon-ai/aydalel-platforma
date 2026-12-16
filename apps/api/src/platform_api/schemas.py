@@ -140,6 +140,8 @@ class MeOut(BaseModel):
     # Kompaniya tarif (obuna) asosida ishlaydimi. Obunasi yo'q — shartnoma/qo'lda kelishilgan
     # rejim: panelda "Obuna" bo'limi va tarif tanlash ko'rsatilmaydi.
     has_subscription: bool = False
+    # Shu foydalanuvchi menyusida ko'rsatilmaydigan bo'limlar (`settings.menu_hidden`, rol bo'yicha).
+    hidden_sections: list[str] = []
 
 
 class TelegramLinkOut(BaseModel):

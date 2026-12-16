@@ -11880,6 +11880,11 @@ export interface components {
              * @default false
              */
             has_subscription?: boolean;
+            /**
+             * Hidden Sections
+             * @default []
+             */
+            hidden_sections?: string[];
         };
         /** MePatchIn */
         MePatchIn: {

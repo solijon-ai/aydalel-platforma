@@ -56706,6 +56706,14 @@
       "type": "boolean",
       "title": "Has Subscription",
       "default": false
+     },
+     "hidden_sections": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Hidden Sections",
+      "default": []
      }
     },
     "type": "object",

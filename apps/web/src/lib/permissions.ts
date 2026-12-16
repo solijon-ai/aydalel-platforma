@@ -13,6 +13,8 @@ export interface AccessInfo {
   platformAdmin?: boolean;
   /** Kompaniya tarif (obuna) asosida ishlaydi; yo'q bo'lsa — shartnoma/qo'lda kelishilgan rejim. */
   hasSubscription?: boolean;
+  /** Menyuda ko'rsatilmaydigan bo'limlar (rol bo'yicha sozlanadi) — ruxsatga ta'siri yo'q. */
+  hiddenSections?: readonly string[];
 }
 
 export function scopeOf(access: AccessInfo, permission: string): Scope | null {

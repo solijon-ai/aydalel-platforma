@@ -10,6 +10,7 @@ from platform_api.routers.tenant import tenant_out
 from platform_api.schemas import MeOut, PasswordChangeIn, TelegramLinkOut
 from platform_core.services import accounts, billing, platform_settings, profile, tenants
 from platform_core.services import auth as auth_service
+from platform_core.services import settings as settings_service
 
 router = APIRouter(prefix="/me", tags=["me"])
 
@@ -35,6 +36,7 @@ async def me(session: SessionDep, principal: AnyPrincipalDep) -> MeOut:
         mfa_setup_required=principal.mfa_pending,
         tenant=tenant_out(tenant),
         has_subscription=await billing.current(session, principal.tenant_id) is not None,
+        hidden_sections=settings_service.hidden_sections(tenant.settings, principal.roles),
     )
 
 
@@ -85,6 +87,7 @@ async def update_me(body: MePatchIn, session: SessionDep, principal: PrincipalDe
         mfa_setup_required=False,
         tenant=tenant_out(tenant),
         has_subscription=await billing.current(session, principal.tenant_id) is not None,
+        hidden_sections=settings_service.hidden_sections(tenant.settings, principal.roles),
     )
 
 

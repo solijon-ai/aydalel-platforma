@@ -2097,6 +2097,13 @@ export const en: Messages = {
   "members.transferred": "Member deactivated, work transferred",
   "roles.allGrants": "All",
   "roles.mfaLockedHint": "2FA is mandatory for this system role",
+  "roles.menu": "Customize menu",
+  "roles.menuTitle": "Menu: {name}",
+  "roles.menuHint":
+    "Unchecked sections are not shown in this role's menu. Permissions and data stay the same. For someone with several roles, a section disappears only if every role hides it.",
+  "roles.menuCount": "Shown: {shown} / {total}",
+  "roles.menuGroup": "Select group: {name}",
+  "roles.menuEmpty": "This role has no available sections",
   "form.tagsHint": "Separate with commas",
   "json.rawToggle": "JSON",
   "json.formMode": "Form view",

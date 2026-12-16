@@ -43,6 +43,24 @@ settings:
     strip: { uz: Polosa, ru: Полоса, en: Strips, tr: Şerit, zh: 条石 }
     blocks: { uz: Bloklar, ru: Блоки, en: Blocks, tr: Bloklar, zh: 砌块 }
     house: { uz: Modulli uylar, ru: Модульные дома, en: Modular houses, tr: Modüler evler, zh: 模块化房屋 }
+  # Egasi (direktor) menyusi: kundalik qaror uchun kerak bo'lmagan bo'limlar ko'rsatilmaydi —
+  # ular administratorda. Panelda: Rollar → Menyuni sozlash. Huquqlar o'zgarmaydi.
+  menu_hidden:
+    owner:
+      [companies, quotes, appointments,
+       tender-awards, competitors, competitor-prices, opportunities, tender-filters, tender-sources,
+       invoices, debt-limits, returns, fx-rates,
+       compensations, call-scores,
+       price-lists, price-history, houses, house-plans,
+       reservations, deliveries, calculator,
+       lead-sources, ad-spend, ad-accounts, touchpoints, ad-audiences,
+       social-stats, content-items, content-scripts, shooting-days, keyword-autoreplies, site-content,
+       calls, site-objects, visits,
+       samples, export-documents, export-calculator, email-sequences,
+       partners-leaderboard, partner-referrals, cashback-ledger, loyalty-points,
+       playbooks, objections, offers,
+       roles, tenant-settings, onboarding, import, integrations, channels, reply-templates,
+       pipelines, lost-reasons, custom-fields, units, expense-categories, automation]
   max_discount_pct: 10
   price_change_threshold_pct: 30
   rethink_reminder_days: 2

@@ -34,7 +34,7 @@ export function Checkbox({
   label,
   className,
   ...props
-}: Omit<React.InputHTMLAttributes<HTMLInputElement>, "type"> & { label?: React.ReactNode }) {
+}: Omit<React.ComponentProps<"input">, "type"> & { label?: React.ReactNode }) {
   return (
     <label className={cn("inline-flex cursor-pointer items-center gap-2 text-sm", className)}>
       <input type="checkbox" className="size-4 rounded border-input accent-primary" {...props} />
