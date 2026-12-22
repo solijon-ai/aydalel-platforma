@@ -2,12 +2,9 @@
 
 import * as React from "react";
 import { detectUiLang } from "@/i18n/detect";
-import { en } from "@/i18n/en";
-import { ru } from "@/i18n/ru";
+import { cachedMessages, loadMessages } from "@/i18n/load";
+import type { Messages } from "@/i18n/messages";
 import { uz } from "@/i18n/uz";
-import { zh } from "@/i18n/zh";
-
-const MESSAGES = { uz, ru, en, zh };
 
 /** Ildiz layout'ning o'zi yiqilsa (provayderlar ham yo'q): eng sodda, bog'liqliksiz sahifa. */
 export default function GlobalError({
@@ -21,7 +18,13 @@ export default function GlobalError({
     console.error(error);
   }, [error]);
   const lang = detectUiLang(typeof navigator === "undefined" ? null : navigator.languages);
-  const t = MESSAGES[lang];
+  // Lug'at alohida yuklanadi (har sahifaga 4 tilni qo'shmaslik uchun); kelguncha — o'zbekcha.
+  const [t, setT] = React.useState<Messages>(() => cachedMessages(lang) ?? uz);
+  React.useEffect(() => {
+    loadMessages(lang)
+      .then(setT)
+      .catch(() => undefined);
+  }, [lang]);
   return (
     <html lang={lang}>
       <body

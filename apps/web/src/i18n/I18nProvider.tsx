@@ -5,14 +5,11 @@ import { setApiLanguage } from "@/api/client";
 import { setUiLang } from "@/lib/uiContext";
 import type { UiLang } from "@/lib/money";
 import { detectUiLang } from "./detect";
-import { en } from "./en";
-import { humanize, interpolate, type MessageKey, type Messages, type Params } from "./messages";
-import { ru } from "./ru";
+import { cachedMessages, loadMessages } from "./load";
+import { humanize, interpolate, type MessageKey, type Params } from "./messages";
 import { uz } from "./uz";
-import { zh } from "./zh";
 
 export const LANGS: readonly UiLang[] = ["uz", "ru", "en", "zh"];
-const DICTS: Record<UiLang, Messages> = { uz, ru, en, zh };
 const STORAGE_KEY = "panel.lang";
 
 export function isUiLang(value: unknown): value is UiLang {
@@ -54,6 +51,11 @@ function readBrowserLang(): UiLang {
 
 const noopSubscribe = () => () => undefined;
 
+// Tanlangan til lug'ati sahifa skripti ishga tushishi bilan yuklana boshlaydi (hydration bilan parallel).
+if (typeof window !== "undefined") {
+  void loadMessages(readStored() ?? readBrowserLang()).catch(() => undefined);
+}
+
 const listeners = new Set<() => void>();
 
 function subscribe(callback: () => void): () => void {
@@ -75,11 +77,26 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     readBrowserLang,
     () => "uz" as UiLang,
   );
-  const lang: UiLang = sessionLang ?? stored ?? profileLang ?? browserLang;
+  const requested: UiLang = sessionLang ?? stored ?? profileLang ?? browserLang;
   const hasStoredChoice = sessionLang !== null || stored !== null;
+  // Lug'at hali yuklanmagan bo'lsa — oldingi tayyor til ko'rsatiladi (sahifa bo'sh qolmaydi).
+  const [shown, setShown] = React.useState<UiLang>("uz");
+  const lang: UiLang = cachedMessages(requested) ? requested : shown;
+
+  React.useEffect(() => {
+    let alive = true;
+    loadMessages(requested)
+      .then(() => {
+        if (alive) setShown(requested);
+      })
+      .catch(() => undefined); // tarmoq xatosi — oldingi til qoladi, keyingi tanlovda qayta urinadi
+    return () => {
+      alive = false;
+    };
+  }, [requested]);
 
   // Birinchi so'rovlardan oldin ham to'g'ri til yuborilsin.
-  setApiLanguage(lang);
+  setApiLanguage(requested);
   setUiLang(lang);
 
   React.useEffect(() => {
@@ -101,7 +118,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   const setDefaultLang = React.useCallback((next: UiLang) => setProfileLang(next), []);
 
   const value = React.useMemo<I18nValue>(() => {
-    const dict = DICTS[lang];
+    const dict = cachedMessages(lang) ?? uz;
     const loose = dict as Record<string, string | undefined>;
     const tx = (key: string, params?: Params, fallback?: string) => {
       const template = loose[key] ?? (uz as Record<string, string | undefined>)[key];
