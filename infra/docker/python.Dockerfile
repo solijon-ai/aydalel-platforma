@@ -1,7 +1,9 @@
 # api, worker va migrate uchun bitta obraz.
 FROM python:3.12-slim
 
-COPY --from=ghcr.io/astral-sh/uv:0.13.7 /uv /usr/local/bin/uv
+# uv PyPI'dan: ghcr.io obrazini Docker xostning IPv6 yo'li bilan tortadi, u serverda juda sekin (deploy
+# qotib qolgan). RUN esa konteyner tarmog'ida — IPv4 bilan yuklaydi.
+RUN pip install --no-cache-dir --disable-pip-version-check --root-user-action=ignore uv==0.13.7
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \

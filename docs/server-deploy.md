@@ -342,6 +342,12 @@ Docker Hub vaqtincha ochilmayapti. Obrazni Google nusxasidan olib, xuddi shu nom
 Takrorlanaversa — `/etc/docker/daemon.json`ga `{"registry-mirrors": ["https://mirror.gcr.io"]}` (fayl bor bo'lsa birlashtiring)
 va `systemctl restart docker` (konteynerlar ~1 daqiqa qayta ishga tushadi).
 
+**Yuklash qotib qolsa** (qator bor, lekin MB deyarli o'smaydi): ko'pincha server hostining IPv6 yo'li sekin
+(2026-12-23 da 5–85 KB/s, IPv4 esa 6–19 MB/s edi). Ctrl+C bosish xavfsiz: build tugamaguncha ishlab turgan versiyaga
+tegilmaydi. Solishtirish: `for v in 4 6; do curl -$v -s -m 10 -o /dev/null -w "v$v %{speed_download}\n" https://registry.npmjs.org/next/-/next-16.0.0.tgz; done`.
+Build ichidagi `RUN` konteyner tarmog'ida (IPv4) yuklaydi, `FROM` va `COPY --from=<obraz>` esa host orqali — shuning
+uchun yangi tashqi obraz o'rniga paketni `RUN` bilan o'rnating (`python.Dockerfile`dagi `uv` kabi).
+
 **Orqaga qaytish:** `make prod-rollback` (oldingi muvaffaqiyatli versiya) yoki `make prod-rollback SHA=abc1234`.
 Faqat obrazlar qaytadi, baza o'zgarmaydi. Agar yangi versiyada migratsiya bo'lgan va eski kod yangi sxema bilan
 ishlamasa — deploy oldidan olingan `*_predeploy.dump.enc` dan tiklang (7.3) yoki tuzatishni yangi versiya
