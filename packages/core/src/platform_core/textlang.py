@@ -54,12 +54,33 @@ _TURKIC_TO_UZ = {
 _TURKIC = re.compile("[" + "".join(_TURKIC_TO_UZ) + "]")
 
 
-def fix_uz_latin(text: str) -> str:
-    """O'zbekcha lotin matndagi turkcha harflarni o'zbek lotin harflariga almashtiradi.
+# Lotin so'z ichiga tushib qolgan kirill harflar ("TOSHKЕNT" — "Е" kirillcha): ko'zga bir xil,
+# lekin qidiruv va hudud filtri topmaydi.
+_LOOKALIKE = str.maketrans("АВЕКМНОРСТХаеорсх", "ABEKMHOPCTXaeopcx")
+_LATIN_LOOKALIKES = set("ABEKMHOPCTXaeopcx")
+_LETTERS = re.compile(r"[A-Za-zЀ-ӿ]+")
 
-    "Yöl bordyurı" → "Yo'l bordyuri". Kirill va boshqa yozuvga tegmaydi. Butun so'z katta
-    harfda bo'lsa ikki harfli almashtirish ham katta: "ŞAHAR" → "SHAHAR".
+
+def _fix_mixed_word(match: re.Match[str]) -> str:
+    word = match.group(0)
+    latin = {c for c in word if c.isascii()}
+    cyrillic = {c for c in word if not c.isascii()}
+    # Aniq lotincha so'z bo'lsagina: boshqa yozuvda o'xshashi yo'q kamida bitta lotin harfi bor
+    # va hamma kirill harflarning lotincha egizagi bor. Aks holda ("МОСT") tegilmaydi.
+    if not cyrillic or not latin - _LATIN_LOOKALIKES:
+        return word
+    fixed = word.translate(_LOOKALIKE)
+    return fixed if fixed.isascii() else word
+
+
+def fix_uz_latin(text: str) -> str:
+    """O'zbekcha lotin matndagi begona harflarni o'zbek lotin harflariga almashtiradi.
+
+    "Yöl bordyurı" → "Yo'l bordyuri", "TOSHKЕNT" (kirillcha "Е") → "TOSHKENT". Butun kirill va
+    boshqa yozuvga tegmaydi. Butun so'z katta harfda bo'lsa ikki harfli almashtirish ham katta:
+    "ŞAHAR" → "SHAHAR".
     """
+    text = _LETTERS.sub(_fix_mixed_word, text)
     if not _TURKIC.search(text):
         return text
 

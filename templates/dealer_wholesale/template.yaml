@@ -657,11 +657,95 @@ seed:
           deadline_at: placement_term
         # tender.mc.uz endi shaffofxarid.uz ga yo'naltiradi; eski /tender-list/... yo'li "topilmadi" beradi
         url_template: "https://shaffofxarid.uz/tender/tenders/{id}"
+    # cooperation.uz (yangi versiyasi — new.cooperation.uz): davlat tashkilotlari va yirik korxonalar
+    # mahalliy ishlab chiqaruvchidan oladi. Ochiq JSON, kirish shart emas, robots.txt taqiqlamaydi.
+    # `plan` — xarid reja-jadvali (190 mingga yaqin yozuv, shuning uchun tender filtrlari kalit
+    # so'zlari bilan portalning o'z qidiruvi orqali): kim, nimani, qaysi oyda olmoqchi — savdo
+    # e'lon qilinishidan OLDIN ko'rinadi. "Muddat" — reja oyining oxiri.
+    - code: cooperation
+      name: "cooperation.uz"
+      base_url: "https://cabinet.cooperation.uz/api"
+      active: true
+      min_interval_minutes: 240
+      settings:
+        items_path: data
+        page_param: pageIndex
+        params: { pageSize: 50 }
+        max_pages: 1
+        delay_seconds: 3
+        timezone: Asia/Tashkent
+        lists:
+          - key: tender
+            title_prefix: "Tender: "
+            list_url: /tender/public
+            url_template: "https://new.cooperation.uz/tender/{id}"
+            fields: &cooperation_tender
+              external_id: id
+              lot_number: number
+              title: name.uz|name.ru|name
+              customer_name: companyName.uz|companyName.ru|companyName
+              customer_inn: companyTin
+              region: regionName.uz|regionName.ru|regionName
+              amount: startPrice
+              published_at: beginDate
+              deadline_at: endDate
+          - key: selection
+            title_prefix: "Tanlash: "
+            list_url: /selection/public
+            url_template: "https://new.cooperation.uz/selection/{id}"
+            fields: *cooperation_tender
+          - key: request
+            title_prefix: "Taklif so'rovi: "
+            list_url: /bid-flow/public/lots
+            url_template: "https://new.cooperation.uz/bid-flow/{id}"
+            fields: &cooperation_lot
+              external_id: id
+              lot_number: lotNumber
+              title: name.uz|name.ru|name
+              customer_name: companyName.uz|companyName.ru|companyName
+              region: region.uz|region.ru|region
+              amount: startPrice
+              published_at: beginDate
+              deadline_at: endDate
+          - key: auction
+            title_prefix: "Auksion: "
+            list_url: /auction/public/lots
+            url_template: "https://new.cooperation.uz/auction/{id}"
+            fields: *cooperation_lot
+          - key: local-auction
+            title_prefix: "Mahalliy auksion: "
+            list_url: /local-auction/public/lots
+            url_template: "https://new.cooperation.uz/local-auction/{id}"
+            fields: *cooperation_lot
+          - key: plan
+            title_prefix: "Xarid rejasi: "
+            list_url: /schedule-plan/schedule-plans/for-client
+            search_param: productName
+            url_template: "https://new.cooperation.uz/plan-schedule"
+            fields:
+              external_id: guid
+              title: name.uz|name.ru
+              customer_name: companyName.uz|companyName.ru
+              customer_inn: tin
+              region: supplyRegion.uz|supplyRegion.ru
+              ikpu: products.*.enktCode
+            line_items:
+              path: products
+              name: productName.uz|productName.ru
+              quantity: quantity
+              price: price
+              # 100 mlrd so'mdan katta reja — amalda xato kiritilgan raqam (trillionlab bo'lib chiqadi)
+              max_total: 100000000000
+              unit: { path: properties, key: propertyName.ru, equals: "Единица измерения", value: valueName.uz }
+            deadline_period: { year: year, month: month }
 
+  # `ikpu_codes` — tovar kodi (boshlanishi ham bo'ladi). cooperation.uz IKPU emas, ENKT kodini beradi:
+  # granit, granit panel, granit bordyur, bruschatka, yo'l bordyuri.
   tender_filters:
     - name: Granit va obodonlashtirish
       keywords: [granit, bruschatka, bordyur, plitka, obodonlashtirish, trotuar, гранит, брусчатка, бордюр, плитка, благоустройство, тротуар]
-      exclude_keywords: [keramik, кафель, ламинат]
+      exclude_keywords: [keramik, keramogranit, керамическ, керамогранит, кафель, ламинат]
+      ikpu_codes: ["08.11.12.151", "08.11.12.190", "23.99.19.190-00020", "23.69.19.000-00001", "23.61.12.143-00001"]
       regions: []
 
   # Ko'rgazmalar (7.14): sanalar tashkilotchilarning rasmiy saytlaridan (2026-12-09 holatiga).

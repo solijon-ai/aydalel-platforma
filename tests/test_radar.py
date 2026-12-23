@@ -125,7 +125,11 @@ async def test_tender_filter_score_estimate_and_notification(
     sources = await _items(client, "tender-sources", owner)
     assert {s["code"] for s in sources} >= {"xarid_uzex", "etender_uzex", "xt_xarid", "tender_mc"}
     # Ochiq API'si tekshirilgan manbalar yoqilgan, qolganlari operator ruxsatigacha o'chiq
-    assert {s["code"] for s in sources if s["active"]} == {"etender_uzex", "tender_mc"}
+    assert {s["code"] for s in sources if s["active"]} == {
+        "etender_uzex",
+        "tender_mc",
+        "cooperation",
+    }
 
     async with db_context(tenant_id=company.tenant_id) as session:
         matched = await radar.ingest(
@@ -405,6 +409,9 @@ async def test_tender_collector_uses_source_mapping(fake_http: FakeHttp) -> None
         source = (
             await session.scalars(select(TenderSource).where(TenderSource.code == "tender_mc"))
         ).one()
+        await session.execute(
+            update(TenderSource).where(TenderSource.code != "tender_mc").values(active=False)
+        )
         source.active = True
         source.settings = {
             "list_url": "/api/lots",
@@ -457,6 +464,10 @@ def test_fix_uz_latin() -> None:
     # O'zbek lotin va kirill matnga tegilmaydi
     assert fix_uz_latin("Yo‘l bordyuri") == "Yo‘l bordyuri"
     assert fix_uz_latin("Тошкент вилояти") == "Тошкент вилояти"
+    # Lotin so'z ichidagi kirill "Е": ko'zga bir xil, lekin hudud filtri topmaydi
+    assert fix_uz_latin("TOSHK\u0415NT SHAHAR") == "TOSHKENT SHAHAR"
+    # Kirill so'zga tushib qolgan lotin "T" — so'z lotinlashtirilmaydi
+    assert fix_uz_latin("\u041c\u041e\u0421T") == "\u041c\u041e\u0421T"
 
 
 async def test_failing_source_alerts_once_per_streak_and_keeps_partial_pages(
@@ -470,6 +481,7 @@ async def test_failing_source_alerts_once_per_streak_and_keeps_partial_pages(
     async with db_context(tenant_id=company.tenant_id) as session:
         sources = {s.code: s for s in (await session.scalars(select(TenderSource))).all()}
         sources["etender_uzex"].active = False
+        sources["cooperation"].active = False
         mc = sources["tender_mc"]
         mc.settings = {**mc.settings, "delay_seconds": 1, "max_pages": 2}
 
@@ -524,7 +536,9 @@ async def test_tender_collector_post_from_to_and_tashkent_time(fake_http: FakeHt
         assert not sources["xarid_uzex"].active and not sources["xt_xarid"].active
         etender.settings = {**etender.settings, "delay_seconds": 1}
         sources["tender_mc"].active = False
+        sources["cooperation"].active = False
 
+    deadline_day = _today() + timedelta(days=10)
     bodies: list[dict[str, Any]] = []
 
     def trade_list(request: httpx.Request) -> httpx.Response:
@@ -541,7 +555,7 @@ async def test_tender_collector_post_from_to_and_tashkent_time(fake_http: FakeHt
                 "cost": 150000000.5,
                 "currency_codeabc": "UZS",
                 "start_date": "2026-11-24T10:00:00",
-                "end_date": "2026-12-20T18:00:00",
+                "end_date": f"{deadline_day}T18:00:00",
             }
         ]
         return httpx.Response(200, json=rows if body["From"] == 1 else [])
@@ -577,7 +591,7 @@ async def test_tender_collector_post_from_to_and_tashkent_time(fake_http: FakeHt
         award = (await session.scalars(select(TenderAward))).one()
     assert tender.url == "https://etender.uzex.uz/lot/9001" and tender.lot_number == "26-111"
     # 18:00 Toshkent = 13:00 UTC
-    assert tender.deadline_at == datetime(2026, 12, 20, 13, 0, tzinfo=UTC)
+    assert tender.deadline_at == datetime.combine(deadline_day, time(13), tzinfo=UTC)
     assert award.winner_name == "Tosh Qurilish MChJ"
     # Nomi — lot nomi, raqami alohida
     assert (award.title, award.lot_number, award.matched) == (
@@ -585,6 +599,215 @@ async def test_tender_collector_post_from_to_and_tashkent_time(fake_http: FakeHt
         "26-099",
         True,
     )
+
+
+COOPERATION = "cabinet.cooperation.uz/api"
+
+
+async def _only_cooperation(company: Company, **changes: Any) -> None:
+    """Faqat cooperation.uz manbasi yoqilgan (shablondagi tayyor sozlama bilan)."""
+    from platform_core.models.radar import TenderSource
+
+    async with db_context(tenant_id=company.tenant_id) as session:
+        for source in (await session.scalars(select(TenderSource))).all():
+            source.active = source.code == "cooperation"
+            if source.active:
+                source.settings = {**source.settings, **changes}
+
+
+def _name(text: str) -> dict[str, str]:
+    return {"uz": text, "ru": text, "en": "", "cyrl": ""}
+
+
+def _plan(guid: str, title: str, day: date, **product: Any) -> dict[str, Any]:
+    """Portal javobidagi xarid rejasi (haqiqiy tuzilish, tashkilot nomi o'ylab topilgan)."""
+    return {
+        "guid": guid,
+        "companyName": _name("Navoiy yo'l xizmati DM"),
+        "name": _name(title),
+        "tin": "200000001",
+        "year": day.year,
+        "month": day.month,
+        # Portal: uzilmas bo'shliq va lotin so'z ichida kirill "Е"
+        "supplyRegion": _name("TOSHK\u0415NT\u00a0VILOYATI"),
+        "products": [
+            {
+                "productName": {"uz": "Granit bordyur", "ru": "Бордюр гранитный"},
+                "quantity": 7160.0,
+                "price": 132000.0,
+                "enktCode": "23.99.19.190-00020",
+                "properties": [
+                    {"propertyName": {"ru": "Форма"}, "valueName": {"uz": "To'g'ri"}},
+                    {"propertyName": {"ru": "Единица измерения"}, "valueName": {"uz": "M^2"}},
+                ],
+                **product,
+            }
+        ],
+    }
+
+
+@pytest.fixture
+def no_delay(monkeypatch: pytest.MonkeyPatch) -> list[float]:
+    """Portalga so'rovlar orasidagi kutish testda kutilmaydi, lekin yozib boriladi."""
+    from platform_connectors import tenders as tender_connector
+
+    waits: list[float] = []
+
+    async def sleep(seconds: float) -> None:
+        waits.append(seconds)
+
+    monkeypatch.setattr(tender_connector.asyncio, "sleep", sleep)
+    return waits
+
+
+async def test_cooperation_lists_and_purchase_plans(
+    fake_http: FakeHttp, no_delay: list[float]
+) -> None:
+    """cooperation.uz: bir manbada bir nechta ro'yxat; xarid rejalari filtr so'zlari bilan
+    portal qidiruvi orqali; summa = miqdor × narx, muddat = reja oyining oxiri."""
+    company = await make_company()
+    await _only_cooperation(company)
+    today = _today()
+    past = today.replace(day=1) - timedelta(days=1)
+    lot = {
+        "id": 243,
+        "lotNumber": "AL1",
+        "name": _name("Granit plitka"),
+        "companyName": _name("Maktab"),
+        "region": _name("NAVOIY VILOYATI"),
+        "startPrice": 1100000,
+        "beginDate": f"{today}T10:00:00.1",
+        "endDate": f"{today + timedelta(days=5)}T10:53:05.895",
+    }
+    tender = {
+        "id": 7,
+        "number": "T-7",
+        "name": _name("Granit bruschatka"),
+        "companyName": "Hokimlik",
+        "companyTin": 200000002,
+        "regionName": _name("Navoiy viloyati"),
+        "startPrice": 5000000,
+        "endDate": f"{today + timedelta(days=9)}T18:00:00",
+    }
+
+    def plans(request: httpx.Request) -> httpx.Response:
+        rows = {
+            "гранит": [
+                _plan("a", "Гранит бордюр", today),
+                _plan("old", "Гранит", past),
+                _plan("typo", "Гранит", today, quantity=1_000_000, price=1_471_350),
+                _plan("open", "Гранит", today, quantity=0),
+            ],
+            "бордюр": [_plan("a", "Гранит бордюр", today)],
+        }.get(request.url.params["productName"], [])
+        return httpx.Response(200, json={"data": rows})
+
+    fake_http.on(f"{COOPERATION}/", {"data": []})
+    fake_http.on(f"{COOPERATION}/tender/public", {"data": [tender]})
+    fake_http.on(f"{COOPERATION}/auction/public/lots", {"data": [lot]})
+    fake_http.on(f"{COOPERATION}/local-auction/public/lots", {"data": [lot]})
+    fake_http.on(f"{COOPERATION}/schedule-plan/", plans)
+    async with db_context(tenant_id=company.tenant_id) as session:
+        assert await handlers.collect_tenders(session, company.tenant_id) == 6
+
+    searches = fake_http.sent("/schedule-plan/")
+    words = [r.url.params["productName"] for r in searches]
+    assert "granit" in words and "гранит" in words and len(words) == len(set(words)) <= 20
+    assert searches[0].url.params["pageIndex"] == "1"
+    assert searches[0].url.params["pageSize"] == "50"
+    # Yumshoq tezlik: har so'rovdan keyin kutiladi
+    assert len(no_delay) == len(fake_http.sent(COOPERATION)) and min(no_delay) >= 3
+
+    async with db_context(tenant_id=company.tenant_id) as session:
+        lots = {t.external_id: t for t in (await session.scalars(select(Tender))).all()}
+    # Turli ro'yxatlardagi bir xil ID (243) aralashmaydi; o'tgan oy rejasi olinmaydi
+    assert set(lots) == {
+        "tender:7",
+        "auction:243",
+        "local-auction:243",
+        "plan:a",
+        "plan:typo",
+        "plan:open",
+    }
+    assert lots["auction:243"].url == "https://new.cooperation.uz/auction/243"
+    assert lots["tender:7"].customer_name == "Hokimlik"
+    assert lots["tender:7"].customer_inn == "200000002" and lots["tender:7"].lot_number == "T-7"
+    plan = lots["plan:a"]
+    assert plan.title == "Xarid rejasi: Гранит бордюр"
+    assert plan.amount == Decimal("945120000") and plan.quantity_text == "7 160 M²"
+    assert plan.description == "Granit bordyur — 7 160 M² × 132 000 UZS"
+    assert plan.region == "TOSHKENT VILOYATI" and plan.ikpu_codes == ["23.99.19.190-00020"]
+    assert plan.score >= 6  # tovar kodi mos — egaga xabar boradi
+    local = plan.deadline_at.astimezone(ZoneInfo(DEFAULT_TIMEZONE)) if plan.deadline_at else None
+    assert local is not None and (local + timedelta(seconds=1)).day == 1
+    assert (local.year, local.month, local.hour) == (today.year, today.month, 23)
+    # Xato kiritilgan trillionlik summa va miqdori yozilmagan reja: summa noma'lum, taxmin yo'q
+    assert lots["plan:typo"].amount is None and lots["plan:open"].amount is None
+    assert lots["plan:open"].description == "Granit bordyur — 132 000 UZS / M²"
+
+
+async def test_cooperation_partial_failures(fake_http: FakeHttp, no_delay: list[float]) -> None:
+    """Bitta ro'yxat manzili o'zgarsa qolganlari olinadi; portal javob bermasa to'xtaladi; format
+    o'zgarsa jimgina "lot yo'q" emas, xato ko'rinadi."""
+    from platform_connectors import http as connector_http
+    from platform_connectors import tenders as tender_connector
+    from platform_core.models.radar import TenderSource
+
+    company = await make_company()
+    await _only_cooperation(company)
+    async with db_context(tenant_id=company.tenant_id) as session:
+        source = (
+            await session.scalars(select(TenderSource).where(TenderSource.code == "cooperation"))
+        ).one()
+        base_url, settings = source.base_url, source.settings
+
+    fake_http.on(f"{COOPERATION}/", {"data": []})
+    fake_http.on(f"{COOPERATION}/tender/public", lambda _r: httpx.Response(404))
+    fake_http.on(
+        f"{COOPERATION}/schedule-plan/", {"data": [_plan("a", "Granit bordyur", _today())]}
+    )
+    with pytest.raises(tender_connector.PartialCollect) as partial:
+        await tender_connector.collect(base_url, settings, ["granit", "Granit ", "ab"])
+    assert partial.value.status == 404
+    assert [i.external_id for i in partial.value.items] == ["plan:a"]
+    assert len(fake_http.sent("/schedule-plan/")) == 1  # takror va juda qisqa so'z qidirilmaydi
+
+    fake_http.on(f"{COOPERATION}/tender/public", {"data": [{"raqam": 1, "nomi": "Granit"}]})
+    with pytest.raises(tender_connector.PartialCollect) as changed:
+        await tender_connector.collect(base_url, settings, ["granit"])
+    assert changed.value.code == "unexpected_format"
+
+    fake_http.requests.clear()
+    fake_http.on(f"{COOPERATION}/", lambda _r: httpx.Response(503))
+    with pytest.raises(connector_http.ConnectorError):
+        await tender_connector.collect(base_url, settings, ["granit"])
+    assert {r.url.path for r in fake_http.requests} == {"/api/tender/public"}
+
+
+async def test_reapply_template_updates_only_untouched_filters() -> None:
+    """Hech kim tahrirlamagan shablon filtri yangilanadi, tenant o'zgartirgani qoladi."""
+    from platform_core.models.radar import TenderFilter
+    from platform_core.services import tenants
+
+    company = await make_company()
+    async with db_context(tenant_id=company.tenant_id) as session:
+        rule = (await session.scalars(select(TenderFilter))).one()
+        name, codes = rule.name, list(rule.ikpu_codes)
+        assert codes
+        # Eski shablondan yaratilgan, tegilmagan filtr
+        await session.delete(rule)
+        await session.flush()
+        session.add(TenderFilter(tenant_id=company.tenant_id, name=name, keywords=["granit"]))
+    await tenants.reapply_template(company.tenant_id)
+    async with db_context(tenant_id=company.tenant_id) as session:
+        rule = (await session.scalars(select(TenderFilter))).one()
+        assert rule.ikpu_codes == codes and "гранит" in rule.keywords
+        rule.keywords = ["marmar"]
+        rule.ikpu_codes = []
+    await tenants.reapply_template(company.tenant_id)
+    async with db_context(tenant_id=company.tenant_id) as session:
+        rule = (await session.scalars(select(TenderFilter))).one()
+    assert rule.keywords == ["marmar"] and rule.ikpu_codes == []
 
 
 async def test_reapply_template_fills_unconfigured_sources_only() -> None:

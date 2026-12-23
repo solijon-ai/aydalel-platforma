@@ -357,7 +357,11 @@ async def ingest(
         )
     ).all()
     matched = 0
+    now = datetime.now(UTC)
     for item in items:
+        # Muddati o'tib bo'lgan lot (eski xarid rejasi, yopilgan auksion) imkoniyat emas
+        if item.deadline_at is not None and item.deadline_at < now:
+            continue
         exists = await session.scalar(
             select(Tender.id).where(
                 Tender.tenant_id == tenant_id,
@@ -772,6 +776,12 @@ async def _active_rules(session: AsyncSession, tenant_id: UUID) -> list[TenderFi
     )
 
 
+async def search_terms(session: AsyncSession, tenant_id: UUID) -> list[str]:
+    """Faol filtrlarning kalit so'zlari: ro'yxati juda katta portallarda qidirish uchun."""
+    rules = await _active_rules(session, tenant_id)
+    return list(dict.fromkeys(word for rule in rules for word in rule.keywords or []))
+
+
 def award_matches(item: AwardItem | TenderAward, rules: list[TenderFilter]) -> bool:
     """G'olib lot tenant filtrlaridan biriga mosmi (lotlar bilan bir xil qoida)."""
     return any(match_filter(item, rule)[0] for rule in rules)
@@ -1150,9 +1160,39 @@ async def _seed_sources(session: AsyncSession, tenant_id: UUID, rows: list[_Sour
 
 @template_data.section("tender_filters", _FilterRow)
 async def _seed_filters(session: AsyncSession, tenant_id: UUID, rows: list[_FilterRow]) -> int:
-    return await template_data.insert_missing(
-        session, TenderFilter, tenant_id, [r.model_dump() for r in rows], key="name"
+    return await filters_seed(session, tenant_id, rows)
+
+
+async def filters_seed(session: AsyncSession, tenant_id: UUID, rows: list[_FilterRow]) -> int:
+    """Yo'q filtrlarni qo'shadi; yaratilgandan beri hech kim tahrirlamagan shablon filtriga
+    shablondagi yangi qiymatlarni yozadi. Tenant o'zi o'zgartirgan filtrga tegilmaydi (yangilangan
+    filtr ham keyingi safar "tahrirlangan" hisoblanadi: `updated_at` o'zgaradi)."""
+    data = {r.name: r.model_dump() for r in rows}
+    untouched = (
+        await session.scalars(
+            select(TenderFilter).where(
+                TenderFilter.tenant_id == tenant_id,
+                TenderFilter.name.in_(data),
+                TenderFilter.deleted_at.is_(None),
+                TenderFilter.created_by.is_(None),
+                TenderFilter.updated_at == TenderFilter.created_at,
+            )
+        )
+    ).all()
+    changed = 0
+    for rule in untouched:
+        row = data[rule.name]
+        if all(getattr(rule, column) == value for column, value in row.items()):
+            continue
+        for column, value in row.items():
+            setattr(rule, column, value)
+        changed += 1
+    added = await template_data.insert_missing(
+        session, TenderFilter, tenant_id, data.values(), key="name"
     )
+    if changed:
+        await rematch_awards(session, tenant_id, reset=True)
+    return added + changed
 
 
 class _EventRow(template_data.Row):

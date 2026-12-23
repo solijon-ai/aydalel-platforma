@@ -56,7 +56,7 @@ Jamoa boshqa stekni tanlasa, shu faylni yangilang. Stekni vazifa o'rtasida o'zga
   /workers        Celery vazifalari (sinxronlash, hisobotlar, AI, tenderlar)
 /connectors       Tashqi tizimlar ulagichlari (`platform_connectors`: har tizim alohida modul)
   /meta  /telegram  /whatsapp  /google  /linkedin  /onec  /payme  /click
-  /bank  /cbu_rate  /telephony  /tenders/{xarid_uzex,etender,xt_xarid,tender_mc}
+  /bank  /cbu_rate  /telephony  /tenders/{xarid_uzex,etender,xt_xarid,tender_mc,cooperation}
 /packages
   /core           Python yadro (`platform_core`): modellar, RLS, xavfsizlik, `services/`, migratsiyalar.
                   api, bots va workers shu paketni ishlatadi — ular yupqa qobiq, biznes mantiq faqat shu yerda
@@ -291,7 +291,7 @@ Asosiy (har bir tenantda yoqilgan): 1–6. Qolganlari tenant sozlamasida yoqilad
 - Provayder ulagichi orqali: kompaniya raqamlari, yozuvlar, mijoz kartasiga bog'lash, AI transkript va qisqa xulosa, javobsiz qo'ng'iroqqa vazifa.
 
 ### 7.14 Imkoniyatlar radari
-- **Tenderlar:** o'z yig'uvchilarimiz — xarid.uzex.uz, etender.uzex.uz, xt-xarid.uz, tender.mc. Har 1–2 soatda, yumshoq tezlikda, portal shartlariga rioya qilgan holda. Kalit so'zlar (uz/ru), hudud, summa filtri. AI: nima kerak, hajm, muddat, foyda bahosi (1–10). Telegram kartochka: "Qatnashamiz / O'tkazib yuboramiz" → bitim. Muddatdan 3 va 1 kun oldin eslatma. G'oliblar arxivi → g'olib pudratchilar "imkoniyat" sifatida mijozlar bazasiga. Har bir portal yig'uvchisi alohida, ishlamay qolsa ogohlantirish.
+- **Tenderlar:** o'z yig'uvchilarimiz — xarid.uzex.uz, etender.uzex.uz, xt-xarid.uz, tender.mc, cooperation.uz (xarid rejalari ham). Har 1–4 soatda, yumshoq tezlikda, portal shartlariga rioya qilgan holda. Kalit so'zlar (uz/ru), hudud, summa filtri. AI: nima kerak, hajm, muddat, foyda bahosi (1–10). Telegram kartochka: "Qatnashamiz / O'tkazib yuboramiz" → bitim. Muddatdan 3 va 1 kun oldin eslatma. G'oliblar arxivi → g'olib pudratchilar "imkoniyat" sifatida mijozlar bazasiga. Har bir portal yig'uvchisi alohida, ishlamay qolsa ogohlantirish.
 - **Ko'rgazmalar:** Marmomac, Marble Izmir, Stone+tec, Stone Poznań, Rocalia, Xiamen, Toshkent qurilish ko'rgazmalari. 90/60/30 kun oldin eslatma, ro'yxatdan o'tish va davlat kompensatsiyasi muddatlari, tayyorgarlik ro'yxati, ko'rgazma kontaktlari → bitim + avtomatik xatlar ketma-ketligi.
 - **Raqobatchilar narxi:** ochiq e'lonlardan oylik solishtirma.
 - **Raqobatchi (uztender.com) dan farqimiz — majburiy:** u tenderni faqat topib Telegram'ga yuboradi ("oddiy filtr"). Bizda:

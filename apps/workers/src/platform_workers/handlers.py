@@ -432,12 +432,15 @@ async def collect_tenders(session: AsyncSession, tenant_id: UUID) -> int:
     ).all()
     # Filtr o'zgargach hali solishtirilmagan g'oliblar (raqobatchilar, imkoniyatlar)
     await radar.rematch_awards(session, tenant_id)
+    terms = await radar.search_terms(session, tenant_id)
     total = 0
     for source in sources:
         if not radar.due(source):
             continue
         try:
-            items, awards = await tender_connector.collect(source.base_url, source.settings or {})
+            items, awards = await tender_connector.collect(
+                source.base_url, source.settings or {}, terms
+            )
         except tender_connector.PartialCollect as exc:
             # Olingan sahifalar yo'qolmaydi, lekin manba xato bilan belgilanadi
             total += await radar.ingest(session, tenant_id, source.code, exc.items)
