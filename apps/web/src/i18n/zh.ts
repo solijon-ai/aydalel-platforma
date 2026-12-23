@@ -1717,6 +1717,8 @@ export const zh: Messages = {
   "siteContacts.whatsappHint": "国际格式：+998901234567",
   "siteContacts.telegram": "Telegram",
   "siteContacts.instagram": "Instagram",
+  "siteContacts.facebook": "Facebook",
+  "siteContacts.youtube": "YouTube",
   "siteContacts.handleHint": "用户名或完整链接",
   "siteContacts.email": "邮箱",
   "siteContacts.hours": "工作时间",

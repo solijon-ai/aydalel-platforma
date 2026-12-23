@@ -10,6 +10,8 @@ export interface SiteContactsDraft {
   whatsapp: string;
   telegram: string;
   instagram: string;
+  facebook: string;
+  youtube: string;
   email: string;
   address: string;
   hours: string;
@@ -37,6 +39,8 @@ export function toDraft(site: Site, lang: string): SiteContactsDraft {
     whatsapp: str("whatsapp"),
     telegram: str("telegram"),
     instagram: str("instagram"),
+    facebook: str("facebook"),
+    youtube: str("youtube"),
     email: str("email"),
     address: textOf(site.address, lang),
     hours: textOf(site.hours, lang),
@@ -68,7 +72,14 @@ export function applyDraft(site: Site, draft: SiteContactsDraft, lang: string): 
     .filter(Boolean);
   if (phones.length) next.phones = phones;
   else delete next.phones;
-  for (const key of ["whatsapp", "telegram", "instagram", "email"] as const) {
+  for (const key of [
+    "whatsapp",
+    "telegram",
+    "instagram",
+    "facebook",
+    "youtube",
+    "email",
+  ] as const) {
     const value = draft[key].trim();
     if (value) next[key] = value;
     else delete next[key];

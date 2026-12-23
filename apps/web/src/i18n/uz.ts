@@ -1841,6 +1841,8 @@ export const uz = {
   "siteContacts.whatsappHint": "Xalqaro formatda: +998901234567",
   "siteContacts.telegram": "Telegram",
   "siteContacts.instagram": "Instagram",
+  "siteContacts.facebook": "Facebook",
+  "siteContacts.youtube": "YouTube",
   "siteContacts.handleHint": "Foydalanuvchi nomi yoki to'liq havola",
   "siteContacts.email": "Email",
   "siteContacts.hours": "Ish vaqti",

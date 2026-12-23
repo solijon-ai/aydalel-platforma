@@ -132,6 +132,19 @@ describe("sayt sozlamalari", () => {
     expect(settings.catalogUrl).toBeUndefined();
   });
 
+  it("ijtimoiy tarmoqlar: foydalanuvchi nomi ham, to'liq havola ham", () => {
+    const byHandle = parseSiteSettings({ facebook: "kompaniya", youtube: "@kom-paniya" }, "uz");
+    expect(byHandle.facebookUrl).toBe("https://www.facebook.com/kompaniya");
+    expect(byHandle.youtubeUrl).toBe("https://www.youtube.com/@kom-paniya");
+    const byLink = parseSiteSettings(
+      { facebook: "https://facebook.com/k", youtube: "https://youtube.com/@k" },
+      "uz",
+    );
+    expect(byLink.facebookUrl).toBe("https://facebook.com/k");
+    expect(byLink.youtubeUrl).toBe("https://youtube.com/@k");
+    expect(parseSiteSettings({ youtube: "javascript:alert(1)" }, "uz").youtubeUrl).toBeUndefined();
+  });
+
   it("bo'sh sozlama — xatosiz", () => {
     expect(parseSiteSettings(undefined, "uz")).toEqual({ phones: [], trust: [], projects: [] });
   });

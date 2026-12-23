@@ -641,6 +641,7 @@ export function Contacts({
     settings.telegramUrl ? { href: settings.telegramUrl, label: "Telegram" } : null,
     settings.instagramUrl ? { href: settings.instagramUrl, label: "Instagram" } : null,
     settings.facebookUrl ? { href: settings.facebookUrl, label: "Facebook" } : null,
+    settings.youtubeUrl ? { href: settings.youtubeUrl, label: "YouTube" } : null,
   ].filter((m): m is { href: string; label: string } => m !== null);
   const map = settings.map;
   const delta = map ? 0.6 / 2 ** (map.zoom - 10) : 0;

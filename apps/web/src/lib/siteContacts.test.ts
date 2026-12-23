@@ -32,6 +32,19 @@ describe("site contacts form", () => {
     expect(next.address).toEqual({ uz: "Navoiy, Karmana", ru: "Кармана" });
   });
 
+  it("reads, saves and clears social links", () => {
+    const draft = toDraft({ facebook: "kompaniya", youtube: "https://youtube.com/@k" }, "uz");
+    expect(draft.facebook).toBe("kompaniya");
+    expect(draft.youtube).toBe("https://youtube.com/@k");
+    const next = applyDraft(
+      { youtube: "old" },
+      { ...draft, instagram: " nik ", youtube: "" },
+      "uz",
+    );
+    expect(next).toMatchObject({ facebook: "kompaniya", instagram: "nik" });
+    expect(next).not.toHaveProperty("youtube");
+  });
+
   it("warns only when there is no phone and no messenger", () => {
     const empty = toDraft({}, "uz");
     expect(hasDirectChannel(empty)).toBe(false);

@@ -49,7 +49,10 @@ function ContactsForm({ site, lang }: { site: Site; lang: string }) {
     }
   }
 
-  const text = (key: "whatsapp" | "telegram" | "instagram" | "email", hint?: string) => (
+  const text = (
+    key: "whatsapp" | "telegram" | "instagram" | "facebook" | "youtube" | "email",
+    hint?: string,
+  ) => (
     <Field label={t(`siteContacts.${key}`)} htmlFor={`sc-${key}`} hint={hint}>
       <Input
         id={`sc-${key}`}
@@ -89,6 +92,8 @@ function ContactsForm({ site, lang }: { site: Site; lang: string }) {
       {text("whatsapp", t("siteContacts.whatsappHint"))}
       {text("telegram", t("siteContacts.handleHint"))}
       {text("instagram", t("siteContacts.handleHint"))}
+      {text("facebook", t("siteContacts.handleHint"))}
+      {text("youtube", t("siteContacts.handleHint"))}
       {text("email")}
       <Field label={t("siteContacts.hours")} htmlFor="sc-hours" hint={t("siteContacts.hoursHint")}>
         <Input

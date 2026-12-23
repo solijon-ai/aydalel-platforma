@@ -1806,6 +1806,8 @@ export const en: Messages = {
   "siteContacts.whatsappHint": "International format: +998901234567",
   "siteContacts.telegram": "Telegram",
   "siteContacts.instagram": "Instagram",
+  "siteContacts.facebook": "Facebook",
+  "siteContacts.youtube": "YouTube",
   "siteContacts.handleHint": "Username or full link",
   "siteContacts.email": "Email",
   "siteContacts.hours": "Working hours",

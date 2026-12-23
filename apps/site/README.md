@@ -129,7 +129,7 @@ bo'lishi mumkin (joriy til → `uz` → `en` → `ru`).
 
 - `hours` bo'lmasa "24/7" ko'rsatiladi. `trust` faqat mijoz tasdiqlagan raqamlar bilan to'ldiriladi
   (bo'sh bo'lsa ko'rsatilmaydi).
-- URL'lar faqat `http(s)`; telegram/instagram/facebook uchun foydalanuvchi nomi ham bo'ladi.
+- URL'lar faqat `http(s)`; telegram/instagram/facebook/youtube uchun foydalanuvchi nomi ham bo'ladi.
 
 ## Kontent bloklari (`content`) — `site_content` jadvali (kalit + til, `published: true`)
 

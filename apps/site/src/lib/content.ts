@@ -90,7 +90,7 @@ function handleUrl(value: unknown, base: string): string | undefined {
   if (direct) return direct;
   if (typeof value !== "string") return undefined;
   const handle = value.trim().replace(/^@/, "");
-  return /^[A-Za-z0-9_.]{2,64}$/.test(handle) ? `${base}${handle}` : undefined;
+  return /^[A-Za-z0-9_.-]{2,64}$/.test(handle) ? `${base}${handle}` : undefined;
 }
 
 export function whatsappDigits(value: unknown): string | undefined {
@@ -150,7 +150,7 @@ export function parseSiteSettings(site: unknown, lang: Locale): SiteSettings {
   if (instagram) settings.instagramUrl = instagram;
   const facebook = handleUrl(raw.facebook, "https://www.facebook.com/");
   if (facebook) settings.facebookUrl = facebook;
-  const youtube = safeUrl(raw.youtube);
+  const youtube = handleUrl(raw.youtube, "https://www.youtube.com/@");
   if (youtube) settings.youtubeUrl = youtube;
   const map = record(raw.map);
   const lat = num(map.lat);

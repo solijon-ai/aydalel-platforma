@@ -1811,6 +1811,8 @@ export const ru: Messages = {
   "siteContacts.whatsappHint": "В международном формате: +998901234567",
   "siteContacts.telegram": "Telegram",
   "siteContacts.instagram": "Instagram",
+  "siteContacts.facebook": "Facebook",
+  "siteContacts.youtube": "YouTube",
   "siteContacts.handleHint": "Имя пользователя или полная ссылка",
   "siteContacts.email": "Email",
   "siteContacts.hours": "Часы работы",
