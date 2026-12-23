@@ -1,6 +1,6 @@
 # Next.js ilovalari (veb-panel va sayt) uchun bitta obraz: APP=web yoki APP=site.
 # NEXT_PUBLIC_* qiymatlari build paytida kodga yoziladi, shuning uchun ular build argumenti.
-FROM node:24-alpine AS build
+FROM node:26-alpine AS build
 ARG APP
 RUN corepack enable
 WORKDIR /src
@@ -35,7 +35,7 @@ ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL} \
 # public/ bo'sh bo'lsa git uni saqlamaydi — keyingi bosqichdagi COPY uchun papka bo'lishi shart.
 RUN mkdir -p public && corepack pnpm build
 
-FROM node:24-alpine
+FROM node:26-alpine
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     HOSTNAME=0.0.0.0 \

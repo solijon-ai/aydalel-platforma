@@ -1,5 +1,5 @@
 # Kirish nuqtasi: Caddy (avtomatik HTTPS) + Telegram Mini App'ning statik fayllari.
-FROM node:24-alpine AS tma
+FROM node:26-alpine AS tma
 RUN corepack enable
 WORKDIR /src
 COPY apps/tma/package.json apps/tma/pnpm-lock.yaml apps/tma/pnpm-workspace.yaml ./
