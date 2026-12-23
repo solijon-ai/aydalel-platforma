@@ -86,9 +86,24 @@ async def assert_public_url(provider: str, url: str) -> None:
         raise ConnectorError(provider, "unsafe_url")
 
 
-def client(timeout: float = 20.0) -> httpx.AsyncClient:
+def _proxy(provider: str, url: str | None) -> httpx.Proxy | None:
+    """Oraliq server manzili. Xato yozilgan bo'lsa — `bad_proxy` (manzil matnga chiqmaydi: parol bor)."""
+    if not url:
+        return None
+    try:
+        proxy = httpx.Proxy(url)
+    except (ValueError, httpx.InvalidURL):
+        raise ConnectorError(provider, "bad_proxy") from None
+    if proxy.url.scheme not in ("http", "https") or not proxy.url.host:
+        raise ConnectorError(provider, "bad_proxy")
+    return proxy
+
+
+def client(timeout: float = 20.0, proxy: httpx.Proxy | None = None) -> httpx.AsyncClient:
     return httpx.AsyncClient(
         transport=_transport,
+        # Testdagi soxta transport ustun: aks holda httpx haqiqiy proksiga ulanardi
+        proxy=proxy if _transport is None else None,
         timeout=httpx.Timeout(timeout, connect=10.0),
         headers={"User-Agent": "business-platform/0.1"},
         follow_redirects=False,
@@ -108,12 +123,14 @@ async def request(
     files: Any = None,
     headers: Mapping[str, str] | None = None,
     timeout: float = 20.0,  # noqa: ASYNC109 - httpx vaqt chegarasi
+    proxy: str | None = None,
 ) -> httpx.Response:
+    via = _proxy(provider, proxy)
     last_status: int | None = None
     last_error: str | None = None
     for attempt in range(1, attempts + 1):
         try:
-            async with client(timeout) as http:
+            async with client(timeout, via) as http:
                 response = await http.request(
                     method,
                     url,

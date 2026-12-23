@@ -668,6 +668,8 @@ seed:
       active: true
       min_interval_minutes: 240
       settings:
+        # Portal chet el IP'larini yopgan: server O'zbekistonda bo'lmasa TENDER_PROXY_URL orqali
+        via_proxy: true
         items_path: data
         page_param: pageIndex
         params: { pageSize: 50 }

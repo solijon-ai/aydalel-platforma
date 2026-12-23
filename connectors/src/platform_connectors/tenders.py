@@ -19,6 +19,10 @@ har biri umumiy sozlama ustiga o'z qiymatlarini yozadi; `key` — lot ID'siga qo
 o'z qidiruvi orqali, tenant tender filtrlari kalit so'zlari bilan olinadi. Bir ro'yxat manzili
 o'zgargan bo'lsa qolganlari baribir olinadi; portal javob bermasa qolganlariga urinilmaydi.
 
+Portal chet el IP'larini yopgan bo'lsa (cooperation.uz) manbada `via_proxy: true` — so'rovlar
+`TENDER_PROXY_URL`dagi O'zbekistondagi oraliq server orqali ketadi (berilmagan bo'lsa — to'g'ridan-
+to'g'ri). TLS portalgacha uzilmaydi: oraliq server so'rov mazmunini ko'rmaydi.
+
 Maydon yo'li: `a.b.0.c`; `a.*.b` — hamma elementdan ro'yxat; `x|y` — birinchi to'lgani.
 
 Matn maydonlaridagi turkcha harflar ("Yöl bordyurı" — buyurtmachi turk klaviaturasida yozgan)
@@ -314,6 +318,7 @@ async def _fetch(
     params: dict[str, Any],
     body: dict[str, Any] | None,
     timeout: float = DEFAULT_TIMEOUT,  # noqa: ASYNC109 - httpx vaqt chegarasi
+    proxy: str | None = None,
 ) -> Any:
     # Manzil kompaniya sozlamasidan keladi: ichki tarmoqqa so'rov yuborilmasin (SSRF)
     await http.assert_public_url(PROVIDER, url)
@@ -325,6 +330,7 @@ async def _fetch(
         json=body if method == "POST" else None,
         headers={"Accept": "application/json"},
         timeout=timeout,
+        proxy=proxy,
     )
     return http.ensure_ok(PROVIDER, response)
 
@@ -353,7 +359,7 @@ def _search_terms(terms: Sequence[str], config: dict[str, Any]) -> list[str]:
 
 
 async def _batches(
-    base_url: str, config: dict[str, Any], terms: Sequence[str]
+    base_url: str, config: dict[str, Any], terms: Sequence[str], proxy: str | None
 ) -> AsyncIterator[list[TenderItem]]:
     """Bitta ro'yxat: sahifama-sahifa (qidiruvli bo'lsa — har kalit so'z bo'yicha)."""
     delay = max(float(config.get("delay_seconds", 3)), 1.0)
@@ -368,7 +374,7 @@ async def _batches(
         variant = {**config, target: {**(config.get(target) or {}), **query}}
         for page in range(1, pages + 1):
             params, body = _page_request(variant, page, method)
-            payload = await _fetch(url, method, params, body, timeout)
+            payload = await _fetch(url, method, params, body, timeout, proxy)
             batch = parse_items(payload, variant)
             if not batch and _rows(payload, variant):
                 # Qatorlar bor, lekin birortasi ham o'qilmadi: portal formati o'zgargan.
@@ -386,11 +392,15 @@ def _portal_down(error: http.ConnectorError) -> bool:
 
 
 async def collect(
-    base_url: str, config: dict[str, Any], terms: Sequence[str] = ()
+    base_url: str,
+    config: dict[str, Any],
+    terms: Sequence[str] = (),
+    proxy: str | None = None,
 ) -> tuple[list[TenderItem], list[AwardItem]]:
     """Ro'yxat sahifalarini yumshoq tezlikda oladi. Sozlanmagan manba — xato `not_configured`.
 
     `terms` — tenant tender filtrlari kalit so'zlari (`search_param`li ro'yxatlar uchun).
+    `proxy` — oraliq server; faqat sozlamasida `via_proxy: true` bo'lgan manba ishlatadi.
 
     Hech narsa olinmasa — `ConnectorError`. Keyingi sahifa, boshqa ro'yxat yoki g'oliblar
     olinmasa — `PartialCollect` (olingan lotlar ichida): ular yo'qolmaydi, xato ham yoziladi.
@@ -399,11 +409,12 @@ async def collect(
     lists = [{**shared, **entry} for entry in config.get("lists") or [{}]]
     if not all(entry.get("list_url") for entry in lists):
         raise http.ConnectorError(PROVIDER, "not_configured")
+    proxy = proxy if config.get("via_proxy") is True else None
     items: dict[str, TenderItem] = {}
     failure: http.ConnectorError | None = None
     for entry in lists:
         try:
-            async for batch in _batches(base_url, entry, terms):
+            async for batch in _batches(base_url, entry, terms, proxy):
                 for item in batch:
                     items.setdefault(item.external_id, item)
         except http.ConnectorError as exc:
@@ -424,6 +435,7 @@ async def collect(
                 dict(config.get("awards_params") or {}),
                 dict(config.get("awards_body") or {}),
                 timeout,
+                proxy,
             )
         except http.ConnectorError as exc:
             raise PartialCollect(exc, list(items.values()), []) from exc

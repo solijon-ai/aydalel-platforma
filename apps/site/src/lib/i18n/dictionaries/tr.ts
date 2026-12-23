@@ -458,7 +458,7 @@ const tr: Dictionary = {
       },
       {
         title: "Saklama",
-        text: "Özbekistan vatandaşlarının kişisel verileri Özbekistan'daki sunucularda saklanır ve üçüncü taraflara satılmaz.",
+        text: "Kişisel veriler Almanya'daki (Avrupa Birliği) sunucularda saklanır ve üçüncü taraflara satılmaz.",
       },
       {
         title: "Haklarınız",

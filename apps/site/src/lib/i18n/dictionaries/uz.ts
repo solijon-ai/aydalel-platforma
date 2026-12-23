@@ -474,7 +474,7 @@ const uz = {
       },
       {
         title: "Saqlash",
-        text: "O'zbekiston fuqarolarining shaxsga doir ma'lumotlari O'zbekiston hududidagi serverlarda saqlanadi va uchinchi shaxslarga sotilmaydi.",
+        text: "Shaxsga doir ma'lumotlar Germaniyadagi (Yevropa Ittifoqi) serverlarda saqlanadi va uchinchi shaxslarga sotilmaydi.",
       },
       {
         title: "Huquqlaringiz",

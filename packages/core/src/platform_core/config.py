@@ -105,6 +105,10 @@ class Settings(BaseSettings):
     # Platforma LLM kaliti (tenant o'z `llm` ulanishini bermagan bo'lsa).
     llm_api_key: SecretStr = SecretStr("")
 
+    # O'zbekistondagi oraliq server (HTTP proksi): faqat `via_proxy: true` tender manbalari uchun.
+    # Bo'sh — hamma portalga to'g'ridan-to'g'ri. SecretStr: manzilda login/parol bo'lishi mumkin.
+    tender_proxy_url: SecretStr = SecretStr("")
+
     # PDF shrifti (kirill + lotin). Bo'sh bo'lsa tizimdagi DejaVu / Arial qidiriladi.
     pdf_font: str = ""
     pdf_font_bold: str = ""

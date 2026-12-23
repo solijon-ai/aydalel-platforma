@@ -1098,3 +1098,109 @@ async def test_tender_fetch_refuses_internal_urls(fake_http: FakeHttp, url: str)
     with pytest.raises(connector_http.ConnectorError) as err:
         await tender_connector.collect(url, {"list_url": "/lots", "max_pages": 1})
     assert err.value.code == "unsafe_url"
+
+
+# --- Oraliq server (chet el IP'larini yopgan portal) ---------------------------------------
+
+
+async def test_tender_proxy_only_for_marked_sources(
+    fake_http: FakeHttp, no_delay: list[float], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Oraliq server faqat `via_proxy: true` manbada ishlatiladi; boshqalari to'g'ridan-to'g'ri."""
+    from platform_connectors import http as connector_http
+    from platform_connectors import tenders as tender_connector
+
+    used: list[str | None] = []
+    original = connector_http.client
+
+    def client(timeout: float = 20.0, proxy: httpx.Proxy | None = None) -> httpx.AsyncClient:
+        used.append(str(proxy.url) if proxy else None)
+        return original(timeout, proxy)
+
+    monkeypatch.setattr(connector_http, "client", client)
+    fake_http.on("tender.example.com", {"data": []})
+    base = "https://tender.example.com"
+    config = {"list_url": "/lots", "max_pages": 1, "items_path": "data", "awards_url": "/won"}
+    relay = "http://203.0.113.7:3128"
+
+    await tender_connector.collect(base, config, (), relay)
+    assert used == [None, None]
+    used.clear()
+    await tender_connector.collect(base, {**config, "via_proxy": True}, (), relay)
+    assert used == [relay, relay]  # lotlar ham, g'oliblar ham
+    used.clear()
+    await tender_connector.collect(base, {**config, "via_proxy": True})
+    assert used == [None, None]
+
+
+@pytest.mark.parametrize(
+    "url", ["relay:3128", "ftp://u:secret@relay", "http://", "http://relay:port"]
+)
+async def test_bad_proxy_url_is_reported_without_secret(url: str) -> None:
+    from platform_connectors import http as connector_http
+
+    with pytest.raises(connector_http.ConnectorError) as err:
+        await connector_http.request("tenders", "GET", "https://tender.example.com", proxy=url)
+    assert err.value.code == "bad_proxy"
+    assert "secret" not in str(err.value)
+
+
+async def test_request_really_goes_through_proxy() -> None:
+    """Haqiqiy mahalliy proksi: so'rov portalga emas, oraliq serverga boradi."""
+    import asyncio
+
+    from platform_connectors import http as connector_http
+
+    seen: list[str] = []
+
+    async def handle(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+        head = await reader.readuntil(b"\r\n\r\n")
+        seen.append(head.split(b"\r\n", 1)[0].decode())
+        writer.write(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}")
+        await writer.drain()
+        writer.close()
+
+    server = await asyncio.start_server(handle, "127.0.0.1", 0)
+    port = server.sockets[0].getsockname()[1]
+    try:
+        response = await connector_http.request(
+            "tenders", "GET", "http://portal.invalid/lots", proxy=f"http://127.0.0.1:{port}"
+        )
+    finally:
+        server.close()
+    assert response.status_code == 200
+    assert seen == ["GET http://portal.invalid/lots HTTP/1.1"]
+
+
+async def test_reapply_template_adds_only_via_proxy_to_configured_source() -> None:
+    """Oldin sozlangan cooperation.uz manbasiga faqat `via_proxy` qo'shiladi, qolgani o'zgarmaydi."""
+    from platform_core.models.radar import TenderSource
+    from platform_core.services import radar
+
+    company = await make_company()
+
+    async def seed(**row: Any) -> tuple[int, dict[str, Any]]:
+        async with db_context(tenant_id=company.tenant_id) as session:
+            source = (
+                await session.scalars(
+                    select(TenderSource).where(TenderSource.code == "cooperation")
+                )
+            ).one()
+            source.settings = row["settings"]
+            source.base_url = row["base_url"]
+            await session.flush()
+            template = radar._SourceRow(
+                code="cooperation",
+                name="cooperation.uz",
+                base_url="https://cabinet.cooperation.uz/api",
+                settings={"via_proxy": True, "list_url": "/yangi"},
+            )
+            changed = await radar.sources_seed(session, company.tenant_id, [template])
+            return changed, dict(source.settings)
+
+    own = {"list_url": "/o'zimniki"}
+    url = "https://cabinet.cooperation.uz/api"
+    assert await seed(settings=own, base_url=url) == (1, {**own, "via_proxy": True})
+    off = {**own, "via_proxy": False}
+    assert await seed(settings=off, base_url=url) == (0, off)
+    assert await seed(settings=own, base_url="https://boshqa.uz") == (0, own)

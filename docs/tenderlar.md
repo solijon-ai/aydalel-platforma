@@ -11,7 +11,7 @@ standartlari `templates/dealer_wholesale/template.yaml`da.
 |---|---|---|---|
 | etender.uzex.uz | UZEX tanlov/tenderlar | **Yoqilgan** | Ochiq JSON: `POST https://apietender.uzex.uz/api/common/TradeList` (lotlar), `/DealsList` (g'oliblar). robots.txt ruxsat beradi |
 | tender.mc.uz | Qurilish vazirligi tenderlari | **Yoqilgan** | Ochiq JSON: `GET https://apisitender.mc.uz/api/tenders`. robots.txt ruxsat beradi. G'olib nomi ochiq emas (faqat ID) |
-| cooperation.uz | Kooperatsiya portali: davlat tashkilotlari va yirik korxonalar mahalliy ishlab chiqaruvchidan oladi | **Yoqilgan** | Ochiq JSON: `https://cabinet.cooperation.uz/api/...` (yangi versiya — new.cooperation.uz). robots.txt ruxsat beradi, kirish shart emas. Tafsiloti pastda |
+| cooperation.uz | Kooperatsiya portali: davlat tashkilotlari va yirik korxonalar mahalliy ishlab chiqaruvchidan oladi | **Yoqilgan** | Ochiq JSON: `https://cabinet.cooperation.uz/api/...` (yangi versiya — new.cooperation.uz). robots.txt ruxsat beradi, kirish shart emas. **Chet eldagi serverdan ochilmaydi** — oraliq server kerak. Tafsiloti pastda |
 | e-auksion.uz | Davlat mulki, yer, kon huquqi **sotiladigan** auksion | Ulanmagan | Xarid emas, sotuv portali; ro'yxat filtri sayt imzosini (`zz_md5`) talab qiladi. Tafsiloti pastda |
 | xarid.uzex.uz | Davlat xaridlari (asosiy) | O'chiq | API brauzer bo'lmagan so'rovlarni bloklaydi (`Unknown User-Agent` + shifrlangan `Validation` sarlavhasi). Chetlab o'tilmaydi — **UZEX bilan rasmiy kelishuv kerak** |
 | xt-xarid.uz | Davlat xaridlari (XT-Xarid) | O'chiq | robots.txt `/api/` ni taqiqlaydi — **operatordan API ruxsati kerak** |
@@ -38,6 +38,23 @@ mahalliy auksion va **xarid rejasi**. Lot nomi oldida turi yoziladi ("Xarid reja
 - "Faol savdolar" (`GetLotsInTrade`, elektron do'kon) ulanmagan: buyurtmachi ham, narx ham
   ko'rsatilmaydi va qatnashish uchun o'z taklifimiz katalogda turishi kerak. Buning yo'li —
   kompaniya portalda ro'yxatdan o'tib, granit/bordyur/bruschatkani katalogga joylashi.
+
+#### Chet eldagi serverdan ulash (oraliq server)
+
+2026-12-23 da tekshirildi: Germaniyadagi serverdan so'rov portal tarmog'ining chegarasigacha boradi va
+javobsiz qoladi (`ConnectTimeout`), O'zbekistondan esa darhol ochiladi. Asosiy serverni ko'chirish shart
+emas: O'zbekistondagi eng kichik server (1 vCPU, 1 GB RAM, **o'z IP manzili bilan**) faqat shu portal
+so'rovlarini uzatadi. U yerda ma'lumot, parol yoki kalit turmaydi, TLS portalgacha uzilmaydi.
+
+1. Oraliq serverda (Ubuntu 24.04): `infra/relay/setup.sh` faylini ko'chirib,
+   `sudo bash setup.sh <asosiy-server-IP>`. Skript avval portal shu serverdan ochilishini tekshiradi;
+   ochilmasa hech narsa o'rnatmaydi.
+2. Skript chiqargan `TENDER_PROXY_URL=...` qatori asosiy serverdagi `.env.prod`ga yoziladi.
+3. `git pull --ff-only && make prod-deploy && make prod-reapply-template` (oxirgisi mavjud manbaga
+   `via_proxy` ni qo'shadi). Keyingi yig'ishda lotlar keladi (Radar → Manbalar).
+
+Asosiy server O'zbekistonda bo'lsa hech narsa kerak emas: `TENDER_PROXY_URL` bo'sh qoladi.
+Boshqa portal ham yopilsa: manbaga `via_proxy: true`, skriptga `ALLOW_HOSTS="portal1 portal2"`.
 
 ### e-auksion.uz — nega ulanmagan
 
@@ -84,7 +101,8 @@ customer_name, customer_inn, region, amount, currency, published_at, deadline_at
 `awards_url`, `awards_method`, `awards_params`, `awards_body`, `awards_items_path`, `award_fields`
 (tender_external_id, title, lot_number, winner_name, winner_inn, amount, awarded_at, participants,
 region), `timeout_seconds` (standart 30), `fix_latin` (standart `true`: "Yöl bordyurı" kabi turkcha
-harflar o'zbek lotinga — "Yo'l bordyuri"; lotin so'z ichidagi kirill "Е" ham).
+harflar o'zbek lotinga — "Yo'l bordyuri"; lotin so'z ichidagi kirill "Е" ham), `via_proxy` (`true` —
+so'rovlar `TENDER_PROXY_URL` orqali).
 
 Maydon yo'li: `a.b.0.c`; `products.*.enktCode` — hamma elementdan; `name.uz|name.ru` — birinchi to'lgani.
 

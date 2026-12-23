@@ -463,7 +463,7 @@ const en: Dictionary = {
       },
       {
         title: "Storage",
-        text: "Personal data of citizens of Uzbekistan is stored on servers located in Uzbekistan and is never sold to third parties.",
+        text: "Personal data is stored on servers in Germany (European Union) and is never sold to third parties.",
       },
       {
         title: "Your rights",

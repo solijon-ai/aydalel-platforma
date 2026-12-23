@@ -1110,7 +1110,8 @@ async def event_lead(
 
 async def sources_seed(session: AsyncSession, tenant_id: UUID, rows: list[Any]) -> int:
     """Yo'q manbalarni qo'shadi; mavjud, lekin hali sozlanmagan (`settings` bo'sh) manbaga
-    shablondagi tayyor sozlamani yozadi. Tenant o'zi sozlagan manbaga tegilmaydi."""
+    shablondagi tayyor sozlamani yozadi. Tenant o'zi sozlagan manbaga tegilmaydi; faqat
+    `via_proxy` (portalga qaysi tarmoqdan boriladi) yo'q bo'lsa va manzil o'sha bo'lsa qo'shiladi."""
     data = [r.model_dump() for r in rows]
     added = await template_data.insert_missing(session, TenderSource, tenant_id, data)
     configured = {r["code"]: r for r in data if r.get("settings")}
@@ -1125,9 +1126,16 @@ async def sources_seed(session: AsyncSession, tenant_id: UUID, rows: list[Any]) 
             )
         ).all()
         for source in existing:
-            if source.settings:
-                continue
             row = configured[source.code]
+            if source.settings:
+                if (
+                    row["settings"].get("via_proxy")
+                    and "via_proxy" not in source.settings
+                    and source.base_url == row["base_url"]
+                ):
+                    source.settings = {**source.settings, "via_proxy": True}
+                    added += 1
+                continue
             source.base_url = row["base_url"]
             source.settings = row["settings"]
             source.active = row["active"]
