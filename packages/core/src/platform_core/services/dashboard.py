@@ -25,6 +25,7 @@ from platform_core.models import Membership, MembershipRole, Role, RolePermissio
 from platform_core.models.ads import AdSpendDaily
 from platform_core.models.crm import Deal, Pipeline, PipelineStage
 from platform_core.models.finance import AggDealsDaily, Expense, ExpenseCategory, Payment
+from platform_core.models.radar import Tender
 from platform_core.money import ZERO, q2
 from platform_core.rbac import Principal
 from platform_core.services import finance, notifications, settings
@@ -156,13 +157,20 @@ async def collect_recommendations(
     show_margin: bool,
     overdue_base: Decimal,
     sources: dict[UUID, dict[str, str]],
+    funnel: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
-    """`recommendations` + hisobotlar ekranining voronka qoidalari va mas'ulsiz bitimlar."""
+    """`recommendations` + hisobotlar ekranining voronka qoidalari va mas'ulsiz bitimlar.
+
+    `funnel` — shu davr voronkasi allaqachon hisoblangan bo'lsa (ikki marta so'ralmasin).
+    """
     # Kechiktirilgan import: modul yuklanish tartibi (va resurslar ro'yxati) o'zgarmasin.
     from platform_core.services import advice, sales_method
 
     config = await settings.get_settings_for(session, tenant_id)
-    funnel = await sales_method.funnel(session, tenant_id, report.period.start, report.period.end)
+    if funnel is None:
+        funnel = await sales_method.funnel(
+            session, tenant_id, report.period.start, report.period.end
+        )
     funnel_items = advice.funnel_advice(
         funnel,
         report,
@@ -294,6 +302,9 @@ async def director(
             for r in debt_rows[:10]
         ],
     }
+    from platform_core.services import sales_method  # kechiktirilgan: modul yuklanish tartibi
+
+    data["funnel"] = await sales_method.funnel(session, tenant.id, period.start, period.end)
     data["recommendations"] = await collect_recommendations(
         session,
         tenant.id,
@@ -302,11 +313,76 @@ async def director(
         show_margin=show_margin,
         overdue_base=overdue,
         sources=sources,
+        funnel=data["funnel"],
     )
     data["open_pipeline"] = await _open_pipeline(session, tenant)
+    to_base = metrics.BaseConverter(session, tenant)
+    data["radar"] = await _radar(session, principal, to_base)
+    data["fx_missing"] = sorted({*data["fx_missing"], *to_base.missing})
     data["sales_team"] = await _sales_team(session, tenant.id)
     data["plan"] = await _company_plan(session, tenant, report)
     return data
+
+
+# Radarda alohida ko'rsatiladigan lotlar soni (jami son va summa — hammasi bo'yicha).
+RADAR_LOTS = 48
+
+
+async def _radar(
+    session: AsyncSession, principal: Principal, to_base: metrics.BaseConverter
+) -> dict[str, Any] | None:
+    """Muddati o'tmagan ochiq tenderlar: soni, summasi (asosiy valyutada) va eng mos lotlar.
+
+    `radar.read` ruxsati yo'q (yoki modul o'chirilgan) bo'lsa — None. Kursi yo'q valyutadagi yoki
+    summasi e'lon qilinmagan lot `amount` siz qaytadi va jami summaga kirmaydi.
+    """
+    if not principal.can("radar.read"):
+        return None
+    today = await tenant_today_for(session, principal.tenant_id)
+    rows = (
+        await session.execute(
+            select(
+                Tender.id,
+                Tender.title,
+                Tender.region,
+                Tender.amount,
+                Tender.currency,
+                Tender.deadline_at,
+                Tender.score,
+                Tender.status,
+            )
+            .where(
+                Tender.tenant_id == principal.tenant_id,
+                Tender.status.in_(("new", "participating")),
+                Tender.deadline_at >= datetime.now(UTC),
+                Tender.deleted_at.is_(None),
+            )
+            .order_by(Tender.score.desc(), Tender.deadline_at, Tender.id)
+        )
+    ).all()
+    tz = ZoneInfo(to_base.tenant.timezone)
+    lots: list[dict[str, Any]] = []
+    total = ZERO
+    for row in rows:
+        amount = None
+        if row.amount is not None:
+            converted = await to_base(row.amount, row.currency, today)
+            amount = None if row.currency in to_base.missing else q2(converted)
+        total += amount or ZERO
+        lots.append(
+            {
+                "id": str(row.id),
+                "title": row.title,
+                "region": row.region,
+                "amount": None if amount is None else str(amount),
+                "days_left": max(0, (row.deadline_at.astimezone(tz).date() - today).days),
+                "score": row.score,
+                "participating": row.status == "participating",
+            }
+        )
+    # Qatnashayotganlarimiz doim ko'rinadi, keyin — eng mos (bahosi baland) lotlar.
+    lots.sort(key=lambda lot: not lot["participating"])
+    return {"count": len(lots), "amount": str(q2(total)), "lots": lots[:RADAR_LOTS]}
 
 
 async def _company_plan(

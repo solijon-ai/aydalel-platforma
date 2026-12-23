@@ -45,7 +45,7 @@ export function ChartContainer({
         style={style}
         className={cn(
           "aspect-auto w-full text-xs",
-          "[&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground",
+          "[&_.recharts-cartesian-axis-tick-value]:fill-muted-foreground",
           "[&_.recharts-cartesian-grid_line]:stroke-border/70",
           "[&_.recharts-curve.recharts-tooltip-cursor]:stroke-border",
           "[&_.recharts-rectangle.recharts-tooltip-cursor]:fill-muted/60",

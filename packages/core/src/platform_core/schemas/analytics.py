@@ -168,32 +168,6 @@ class CompanyPlanOut(BaseModel):
     forecast: Decimal
 
 
-class DirectorOut(ReportOut):
-    by_owner: list[DirectorOwnerOut]  # type: ignore[assignment]
-    compare: DirectorCompareOut
-    debts: DirectorDebtsOut
-    recommendations: list[RecommendationOut]
-    open_pipeline: OpenPipelineOut
-    speed_norm: SpeedNormOut | None = None
-    # Bitim yuritadigan faol xodimlar soni (rolida `deals.manage`)
-    sales_team: int | None = None
-    # Joriy oyning kompaniya sotuv rejasi; belgilanmagan bo'lsa — null
-    plan: CompanyPlanOut | None = None
-
-
-class TrendPointOut(BaseModel):
-    # Guruh boshi: kun, hafta (dushanba) yoki oy (1-kuni)
-    day: date
-    leads: int
-    won: int
-    revenue: Decimal
-    cash: Decimal
-    # Chiqim: xarajatlar + reklama + mijozlarga qaytarilgan pul
-    outflow: Decimal = Decimal(0)
-    # `finance.view_margin` bo'lsagina:
-    profit: Decimal | None = None
-
-
 class FunnelStageOut(BaseModel):
     code: Literal["leads", "scheduled", "held", "offered", "won"]
     count: int
@@ -209,3 +183,53 @@ class FunnelOut(BaseModel):
     # So'rovlar `min_leads` dan kam bo'lsa "tor joy" xulosasi chiqarilmaydi (null).
     bottleneck: Literal["scheduled", "held", "offered", "won"] | None
     min_leads: int = 20
+
+
+class RadarLotOut(BaseModel):
+    id: UUID
+    title: str
+    region: str | None
+    # Asosiy valyutada; e'lon qilinmagan yoki kursi yo'q bo'lsa — null
+    amount: Decimal | None
+    days_left: int
+    # Mos kelish bahosi, 0–10
+    score: int
+    participating: bool
+
+
+class DirectorRadarOut(BaseModel):
+    """Muddati o'tmagan ochiq tenderlar: jami soni va summasi, eng mos lotlar."""
+
+    count: int
+    amount: Decimal
+    lots: list[RadarLotOut]
+
+
+class DirectorOut(ReportOut):
+    by_owner: list[DirectorOwnerOut]  # type: ignore[assignment]
+    compare: DirectorCompareOut
+    debts: DirectorDebtsOut
+    recommendations: list[RecommendationOut]
+    open_pipeline: OpenPipelineOut
+    speed_norm: SpeedNormOut | None = None
+    # Bitim yuritadigan faol xodimlar soni (rolida `deals.manage`)
+    sales_team: int | None = None
+    # Joriy oyning kompaniya sotuv rejasi; belgilanmagan bo'lsa — null
+    plan: CompanyPlanOut | None = None
+    # Davrda kelgan so'rovlar voronkasi: so'rov → uchrashuv → taklif → sotuv
+    funnel: FunnelOut | None = None
+    # `radar.read` bo'lsagina:
+    radar: DirectorRadarOut | None = None
+
+
+class TrendPointOut(BaseModel):
+    # Guruh boshi: kun, hafta (dushanba) yoki oy (1-kuni)
+    day: date
+    leads: int
+    won: int
+    revenue: Decimal
+    cash: Decimal
+    # Chiqim: xarajatlar + reklama + mijozlarga qaytarilgan pul
+    outflow: Decimal = Decimal(0)
+    # `finance.view_margin` bo'lsagina:
+    profit: Decimal | None = None

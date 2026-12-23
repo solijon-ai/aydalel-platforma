@@ -15,12 +15,31 @@ import { cmp, parseDec } from "@/lib/decimal";
 import { formatDelta, formatNumber, signOf, type UiLang } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
+/** Brauzerlar o'zbekcha qisqa sonni bilmaydi ("68.7K" chiqaradi) — birliklar shu yerda. */
+const UZ_UNITS = [
+  { from: 1e12, unit: "trln" },
+  { from: 1e9, unit: "mlrd" },
+  { from: 1e6, unit: "mln" },
+  { from: 1e3, unit: "ming" },
+] as const;
+
 /** Grafik o'qi uchun qisqa son: 12 400 → "12,4 ming" (faqat ko'rsatish; hisob-kitob emas). */
-export function compact(value: number, lang: UiLang): string {
+export function compact(value: number, lang: UiLang, digits = 1): string {
+  if (lang === "uz") {
+    // 999 950 dan boshlab "1000 ming" emas, "1 mln" (bir xonagacha yaxlitlash hisobga olinadi)
+    const size = Math.round(Math.abs(value) * 100) / 100;
+    const step = UZ_UNITS.find((u) => size >= u.from * (u.from > 1e3 ? 0.99995 : 1));
+    const scaled = step ? value / step.from : value;
+    const text = formatNumber(scaled.toFixed(digits), lang, digits)
+      .replace(/(,\d*?)0+$/, "$1")
+      .replace(/,$/, "");
+    // Uzilmas bo'shliq: grafik o'qida son va birlik ikki qatorga bo'linmaydi
+    return step ? `${text}\u00a0${step.unit}` : text;
+  }
   try {
-    return new Intl.NumberFormat(lang === "en" ? "en" : lang === "ru" ? "ru" : "uz", {
+    return new Intl.NumberFormat(lang, {
       notation: "compact",
-      maximumFractionDigits: 1,
+      maximumFractionDigits: digits,
     }).format(value);
   } catch {
     return formatNumber(value, lang, 0);

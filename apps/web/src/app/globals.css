@@ -256,7 +256,51 @@
   animation: fade-up 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
+/* Direktor pulti: to'q panel va tenderlar radari. Nur faqat `transform` bilan aylanadi —
+   sahifa qayta chizilmaydi, kuchsiz kompyuterda ham yengil. */
+.hero-surface {
+  background:
+    radial-gradient(60rem 28rem at 88% 12%, oklch(0.46 0.13 276 / 0.55), transparent 70%),
+    radial-gradient(40rem 24rem at 8% 110%, oklch(0.42 0.09 200 / 0.4), transparent 70%),
+    linear-gradient(115deg, oklch(0.2 0.045 266), oklch(0.27 0.07 272));
+}
+.radar-disc {
+  background: radial-gradient(circle, oklch(0.42 0.11 274 / 0.55), oklch(0.22 0.05 268 / 0.5) 72%);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14);
+  overflow: hidden;
+}
+@keyframes radar-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.radar-sweep {
+  background: conic-gradient(
+    transparent 0 74%,
+    oklch(0.78 0.12 274 / 0.08) 78%,
+    oklch(0.78 0.12 274 / 0.5) 100%
+  );
+  animation: radar-turn 7s linear infinite;
+  will-change: transform;
+}
+@keyframes radar-ping {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  60% {
+    transform: scale(1.5);
+  }
+}
+.radar-dot {
+  box-shadow: 0 0 0 2px oklch(0.24 0.06 270);
+  animation: radar-ping 0.5s ease-out both;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .radar-sweep {
+    display: none;
+  }
   * {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;

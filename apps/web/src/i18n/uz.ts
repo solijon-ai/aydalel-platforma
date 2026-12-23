@@ -189,7 +189,6 @@ export const uz = {
   "dashboard.speedToLead": "So'rovga javob",
   "dashboard.spend": "Xarajat",
   "dashboard.todo": "Nima qilish kerak",
-  "dashboard.trend": "Kunlik trend",
   "dashboard.vsPrevious": "oldingi davrga nisbatan",
   "dashboard.why": "Nega",
   "dashboard.won": "Yopilgan bitimlar",
@@ -997,15 +996,10 @@ export const uz = {
   "enum.importEntity.costs": "Tannarx",
   "enum.importEntity.bank": "Bank ko'chirmasi",
   "enum.importEntity.social": "LinkedIn statistikasi",
-  "dashboard.compare.prev": "Oldingi davr ({range}): {value}",
-  "dashboard.compare.none": "Taqqoslash uchun ma'lumot yo'q",
-  "dashboard.trendWeekly": "Haftalik trend",
-  "dashboard.trendMonthly": "Oylik trend",
   "dashboard.trendHintWeek": "Oxirgi {n} kun, haftalar bo'yicha",
   "dashboard.trendHintMonth": "Oxirgi {n} oy, oylar bo'yicha",
   "dashboard.team.noManagers": "Sotuv menejeri yo'q — xodim qo'shing",
   "dashboard.team.noManagersHint": "Menejer qo'shilgach, kim qancha sotgani shu yerda ko'rinadi.",
-  "dashboard.team.addMember": "Xodim qo'shish",
   "dashboard.speedNorm": "Me'yor — {warn}; {escalate} dan oshsa — jiddiy",
   "dashboard.onboarding.title": "Ishga tushirish tugallanmagan: {done}/{total}",
   "dashboard.onboarding.hint":
@@ -2600,7 +2594,6 @@ export const uz = {
   "dashboard.subtitleLoading": "Ma'lumotlar yuklanmoqda…",
   "dashboard.attention": "E'tiboringizni kutmoqda",
   "dashboard.pendingApprovals": "Tasdiq kutayotgan so'rovlar",
-  "dashboard.overdueDebt": "Muddati o'tgan qarz",
   "list.moreActions": "Boshqa amallar",
   "list.openCard": "Kartani ochish",
   "list.emptyGoTo": "«{section}» bo'limiga o'tish",
@@ -2679,8 +2672,6 @@ export const uz = {
   "dashboard.help.won": "Davr ichida yutilgan bitimlar soni.",
   "dashboard.help.leads":
     "Davr ichida kelgan yangi so'rovlar. Konversiya — ulardan qanchasi bitimga aylandi.",
-  "dashboard.help.trend":
-    "Kunlar bo'yicha o'zgarish: qaysi kunlari sotuv yoki so'rov ko'p bo'lgani ko'rinadi.",
   "dashboard.help.recs":
     "Tizim raqamlardan o'zi topgan muammo va imkoniyatlar. Har birida — nega va nima qilish kerak.",
   "dashboard.help.sources":
@@ -2695,7 +2686,6 @@ export const uz = {
   "dashboard.help.expenses": "Davr ichidagi barcha xarajatlar: oylik, ijara, transport, reklama.",
   "dashboard.help.netProfit":
     "Bitimlar foydasidan barcha xarajatlar ayirilgandan keyin qolgan pul.",
-  "dashboard.help.openPipeline": "Hali yopilmagan bitimlar summasi — kelgusi sotuv imkoniyati.",
   "dashboard.help.response":
     "Yangi so'rovga menejer o'rtacha necha daqiqada javob berdi. Maqsad — 15 daqiqagacha.",
   "guide.eyebrow": "Panel bo'yicha yo'riqnoma",
@@ -2755,8 +2745,6 @@ export const uz = {
   "dashboard.hero.vsPrev": "o'tgan davrga nisbatan",
   "dashboard.hero.collected": "Pul yig'ildi",
   "dashboard.trendHint2": "Oxirgi {n} kun, kunlar bo'yicha",
-  "dashboard.modeMoney": "Pul",
-  "dashboard.modePeople": "Mijozlar",
   "dashboard.insights": "Tavsiyalar",
   "dashboard.insightsHint": "Tizim raqamlardan topdi — bosing va nima qilishni ko'ring",
   "dashboard.allReports": "Batafsil",
@@ -2788,33 +2776,44 @@ export const uz = {
   "dashboard.focus.more": "Yana {n} ta",
   "dashboard.focus.less": "Kamroq ko'rsatish",
   "dashboard.focus.salesTitle": "Savdo voronkasi",
-  "dashboard.focus.collected": "Sotuvning {v} qismi yig'ildi",
-  "dashboard.focus.openDeals": "{n} ta ochiq bitim",
-  "dashboard.focus.debtTotal": "Jami qarz: {amount}",
-  "dashboard.focus.noData": "Bu davr uchun ma'lumot yo'q",
   "dashboard.fromLeads": "{n} ta so'rovdan",
   "dashboard.netHint": "Barcha xarajatlardan keyin",
   "shell.breadcrumb": "Joriy bo'lim",
   "dashboard.currency": "Valyuta",
   "dashboard.sourcesTitle": "Pul qaysi kanaldan keladi",
-  "dashboard.stages.hint": "Davr natijasi va ochiq bitimlar bosqichlari",
-  "dashboard.stages.help":
-    "Yuqorida — tanlangan davrda kelgan so'rovlar va ulardan yopilganlari. Ustunlar — hozir ochiq turgan bitimlar qaysi bosqichda nechta. Bitta bosqichda ko'p yig'ilib qolsa, ish o'sha yerda to'xtagan.",
   "dashboard.channels.title": "Mijozlar qayerdan keladi",
   "dashboard.channels.hint": "Har bir manbaning ulushi",
+  "dashboard.hero.collectedShort": "{v} yig'ildi",
+  "dashboard.hero.peak": "eng yuqori: {v} ({day})",
+  "dashboard.hero.compared": "foizlar {range} ga nisbatan",
+  "dashboard.radar.name": "Tenderlar radari",
+  "dashboard.radar.nameHelp":
+    "Har nuqta — bitta ochiq lot. Markazga yaqin bo'lsa, muddati yaqin; nuqta katta bo'lsa, summasi katta. Bosing — lot ochiladi.",
+  "dashboard.radar.openLots": "{n} ta ochiq lotning umumiy summasi",
+  "dashboard.radar.best": "Eng mos (8+ ball)",
+  "dashboard.radar.participating": "Qatnashyapmiz",
+  "dashboard.radar.new": "Yangi",
+  "dashboard.radar.noAmount": "summasi ko'rsatilmagan",
+  "dashboard.funnel.hint": "Shu davrda kelgan so'rovlar qaysi bosqichgacha yetdi",
+  "dashboard.funnel.help":
+    "Oqim torayishi — mijoz yo'qotilgan joy. Foiz — oldingi bosqichdan o'tganlar ulushi. \"Tor joy\" — eng past foizli bosqich.",
+  "dashboard.funnel.rate": "Oldingi bosqichdan o'tganlar ulushi",
+  "dashboard.funnel.open": "Ochiq bitimlar hozir qaysi bosqichda",
+  "dashboard.cashflow.net": "Farqi",
+  "dashboard.waiting.title": "Keyingi grafiklar",
+  "dashboard.waiting.hint": "Ma'lumot kiritilishi bilan shu ekranda o'zi ochiladi",
+  "dashboard.waiting.teamHint":
+    "Menejerlarga so'rov biriktirilsa, kim qancha sotgani shu yerda chiqadi.",
   "dashboard.cashflow.title": "Kirim va chiqim",
   "dashboard.cashflow.in": "Kirim",
   "dashboard.cashflow.out": "Chiqim",
   "dashboard.cashflow.help":
     "Kirim — mijozlardan tushgan to'lovlar. Chiqim — xarajatlar, reklama va mijozlarga qaytarilgan pul. Chiqim ustuni balandroq bo'lsa, o'sha davrda kassa kamaygan.",
   "dashboard.plan.title": "Oylik sotuv rejasi",
-  "dashboard.plan.hint": "Kompaniya bo'yicha",
   "dashboard.plan.help":
     "Joriy oy rejasining qancha qismi bajarilgani. Yoydagi qora chiziqcha — joriy sur'atda oy oxirida qayerga yetishingiz.",
-  "dashboard.plan.none": "Bu oy uchun reja belgilanmagan",
   "dashboard.plan.noneHint":
     "Oylik summa kiritilsa, bajarilishi va oy oxiri prognozi shu yerda ko'rinadi.",
-  "dashboard.plan.set": "Rejani belgilash",
   "dashboard.plan.done": "bajarildi",
   "dashboard.plan.fact": "Sotildi",
   "dashboard.plan.target": "Reja",
@@ -2827,7 +2826,6 @@ export const uz = {
   "dashboard.empty.leads": "Bu davrda so'rov kelmagan",
   "dashboard.empty.leadsHint":
     "Sayt, bot yoki menejer orqali yangi so'rov kelsa, shu yerda ko'rinadi.",
-  "dashboard.empty.cash": "Bu davrda kirim ham, chiqim ham kiritilmagan",
   "dashboard.empty.cashHint":
     "To'lov va xarajatlar kiritib borilsa, pul harakati shu yerda ko'rinadi.",
   "dashboard.empty.debtsHint":

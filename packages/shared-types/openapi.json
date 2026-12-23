@@ -46243,6 +46243,26 @@
         "type": "null"
        }
       ]
+     },
+     "funnel": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/FunnelOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "radar": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/DirectorRadarOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
      }
     },
     "type": "object",
@@ -46451,6 +46471,33 @@
     ],
     "title": "DirectorPreviousOut",
     "description": "Oldingi (taqqoslanadigan) davr qiymatlari — o'zgarish foizi yonida ko'rsatish uchun."
+   },
+   "DirectorRadarOut": {
+    "properties": {
+     "count": {
+      "type": "integer",
+      "title": "Count"
+     },
+     "amount": {
+      "type": "string",
+      "title": "Amount"
+     },
+     "lots": {
+      "items": {
+       "$ref": "#/components/schemas/RadarLotOut"
+      },
+      "type": "array",
+      "title": "Lots"
+     }
+    },
+    "type": "object",
+    "required": [
+     "count",
+     "amount",
+     "lots"
+    ],
+    "title": "DirectorRadarOut",
+    "description": "Muddati o'tmagan ochiq tenderlar: jami soni va summasi, eng mos lotlar."
    },
    "EmailSequenceIn": {
     "properties": {
@@ -62857,6 +62904,64 @@
      "items"
     ],
     "title": "QuoteOutPage"
+   },
+   "RadarLotOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "region": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Region"
+     },
+     "amount": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Amount"
+     },
+     "days_left": {
+      "type": "integer",
+      "title": "Days Left"
+     },
+     "score": {
+      "type": "integer",
+      "title": "Score"
+     },
+     "participating": {
+      "type": "boolean",
+      "title": "Participating"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "title",
+     "region",
+     "amount",
+     "days_left",
+     "score",
+     "participating"
+    ],
+    "title": "RadarLotOut"
    },
    "RecommendationOut": {
     "properties": {

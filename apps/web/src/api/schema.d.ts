@@ -9073,6 +9073,8 @@ export interface components {
             /** Sales Team */
             sales_team?: number | null;
             plan?: components["schemas"]["CompanyPlanOut"] | null;
+            funnel?: components["schemas"]["FunnelOut"] | null;
+            radar?: components["schemas"]["DirectorRadarOut"] | null;
         };
         /** DirectorOwnerOut */
         DirectorOwnerOut: {
@@ -9124,6 +9126,18 @@ export interface components {
             cash_in: string;
             /** Profit */
             profit?: string | null;
+        };
+        /**
+         * DirectorRadarOut
+         * @description Muddati o'tmagan ochiq tenderlar: jami soni va summasi, eng mos lotlar.
+         */
+        DirectorRadarOut: {
+            /** Count */
+            count: number;
+            /** Amount */
+            amount: string;
+            /** Lots */
+            lots: components["schemas"]["RadarLotOut"][];
         };
         /** EmailSequenceIn */
         EmailSequenceIn: {
@@ -13606,6 +13620,26 @@ export interface components {
             next_cursor?: string | null;
             /** Total */
             total?: number | null;
+        };
+        /** RadarLotOut */
+        RadarLotOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /** Region */
+            region: string | null;
+            /** Amount */
+            amount: string | null;
+            /** Days Left */
+            days_left: number;
+            /** Score */
+            score: number;
+            /** Participating */
+            participating: boolean;
         };
         /** RecommendationOut */
         RecommendationOut: {

@@ -2,7 +2,7 @@
 
 /**
  * Direktor ekrani diagrammalarining umumiy bo'laklari: sana yozuvlari, legenda, jadval ko'rinishi,
- * gorizontal ustun, kichik chiziq (KPI), qarz muddati chizig'i. Faqat ko'rsatish uchun.
+ * gorizontal ustun, qarz muddati ranglari. Faqat ko'rsatish uchun.
  *
  * Ranglar (`--color-viz-*`, globals.css) tekshirilgan tartibda: yonma-yon ranglar rang ajratishi
  * sust odamga ham farqlanadi. Bitta narsa hamma grafikda bitta rangda: sotuv — 1, kirim — 2,
@@ -11,13 +11,10 @@
 import { ArrowRight, ChartColumn, Table2, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
-import { Area, AreaChart } from "recharts";
 import { useMonthLabel } from "@/components/ui/calendar";
-import { ChartContainer } from "@/components/ui/chart";
 import { useI18n } from "@/i18n/I18nProvider";
 import { splitNames } from "@/lib/calendar";
 import { formatDate } from "@/lib/format";
-import { formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
 /** Grafik guruhlanishi: chorakda — haftalar, yilda — oylar (365 nuqta o'qib bo'lmaydi). */
@@ -201,7 +198,7 @@ export function SeriesTable({
   data: { day: string; [key: string]: string | number }[];
   series: Series[];
   group: TrendGroup;
-  format: (v: number) => string;
+  format: (v: number, key: string) => string;
 }) {
   const { t } = useI18n();
   const labels = useTrendLabels(group);
@@ -224,7 +221,7 @@ export function SeriesTable({
               <td className="whitespace-nowrap px-3 py-1.5">{labels.point(row.day)}</td>
               {series.map((s) => (
                 <td key={s.key} className="px-3 py-1.5 text-right">
-                  {format(Number(row[s.key] ?? 0))}
+                  {format(Number(row[s.key] ?? 0), s.key)}
                 </td>
               ))}
             </tr>
@@ -283,42 +280,7 @@ export function BarRow({
   );
 }
 
-// ═══ KPI kartasi ichidagi kichik grafiklar ══════════════════════════════════════════════════
-
-/** O'qsiz kichik chiziq: yo'nalish ko'rinadi, aniq qiymat — katta grafikda. */
-export function Spark({
-  data,
-  color,
-  label,
-}: {
-  data: { day: string; value: number }[];
-  color: string;
-  label: string;
-}) {
-  const id = React.useId();
-  if (data.length < 2 || data.every((p) => !p.value))
-    return <div aria-hidden className="h-12 border-b" />;
-  return (
-    <ChartContainer config={{ value: { label, color } }} className="h-12" label={label}>
-      <AreaChart data={data} margin={{ top: 4, right: 0, bottom: 0, left: 0 }}>
-        <defs>
-          <linearGradient id={id} x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0%" stopColor={color} stopOpacity={0.22} />
-            <stop offset="100%" stopColor={color} stopOpacity={0} />
-          </linearGradient>
-        </defs>
-        <Area
-          dataKey="value"
-          type="monotone"
-          stroke={color}
-          strokeWidth={2}
-          fill={`url(#${id})`}
-          animationDuration={900}
-        />
-      </AreaChart>
-    </ChartContainer>
-  );
-}
+// ═══ Qarz muddati ═══════════════════════════════════════════════════════════════════════════
 
 const AGING = ["current", "0_30", "31_60", "60_plus"] as const;
 type AgingKey = (typeof AGING)[number];
@@ -335,42 +297,4 @@ export function agingRows(
   aging: Record<string, string>,
 ): { key: AgingKey; raw: string; value: number }[] {
   return AGING.map((key) => ({ key, raw: aging[key] ?? "0", value: Number(aging[key] ?? 0) }));
-}
-
-/** Qarz kartasi ostidagi bitta bo'lingan chiziq: muddati kelmagan va kechikkanlar ulushi. */
-export function AgingStrip({
-  aging,
-  currency,
-}: {
-  aging: Record<string, string>;
-  currency: string;
-}) {
-  const { te, lang } = useI18n();
-  const rows = agingRows(aging).filter((r) => r.value > 0);
-  const total = rows.reduce((s, r) => s + r.value, 0);
-  const text = rows
-    .map((r) => `${te("aging", r.key)}: ${formatMoney(r.raw, currency, lang)}`)
-    .join(" · ");
-  return (
-    <div className="flex h-12 items-end pb-1">
-      <div
-        role="img"
-        aria-label={text}
-        title={text || undefined}
-        className="flex h-2 w-full gap-0.5"
-      >
-        {total > 0 ? (
-          rows.map((r) => (
-            <span
-              key={r.key}
-              className="h-full first:rounded-l-full last:rounded-r-full"
-              style={{ width: `${(r.value / total) * 100}%`, background: AGING_COLOR[r.key] }}
-            />
-          ))
-        ) : (
-          <span className="h-full w-full rounded-full bg-muted" />
-        )}
-      </div>
-    </div>
-  );
 }

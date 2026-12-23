@@ -364,6 +364,26 @@ export interface DirectorData {
   speed_norm?: { warn: number; escalate: number } | null;
   /** Bitim yuritadigan faol xodimlar soni */
   sales_team?: number | null;
+  /** Davrda kelgan so'rovlar voronkasi (har bosqich oldingisining ichida) */
+  funnel?: S["FunnelOut"] | null;
+  /** Ochiq tenderlar; `radar.read` ruxsati yoki modul bo'lmasa — null */
+  radar?: DirectorRadar | null;
+}
+
+/** Muddati o'tmagan ochiq tenderlar (summalar asosiy valyutada). */
+export interface DirectorRadar {
+  count: number;
+  amount: string;
+  lots: {
+    id: string;
+    title: string;
+    region: string | null;
+    /** E'lon qilinmagan yoki kursi yo'q bo'lsa — null */
+    amount: string | null;
+    days_left: number;
+    score: number;
+    participating: boolean;
+  }[];
 }
 
 /** Oldingi davrning o'zi — o'zgarish foizi yonida ko'rsatiladi. */

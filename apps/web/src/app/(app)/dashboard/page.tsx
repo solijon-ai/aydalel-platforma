@@ -4,15 +4,15 @@ import { useQuery } from "@tanstack/react-query";
 import {
   ArrowRight,
   Banknote,
-  BriefcaseBusiness,
   CircleCheck,
+  Filter,
   Gavel,
-  HandCoins,
   Lightbulb,
   Receipt,
   Rocket,
   Stamp,
-  TrendingUp,
+  Target,
+  UserPlus,
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -21,24 +21,24 @@ import { api, request, unwrap } from "@/api/client";
 import { useResourceAll, useResourceList } from "@/api/hooks";
 import type { DirectorData, Page, TrendPoint } from "@/api/types";
 import { useAuth } from "@/auth/AuthProvider";
-import { Money } from "@/components/data/display";
 import { Alert } from "@/components/ui/alert";
 import { InfoTip } from "@/components/ui/info-tip";
 import { useDocumentTitle } from "@/components/ui/misc";
 import { ErrorState, Skeleton } from "@/components/ui/states";
-import { compact, DeltaPill } from "@/features/analyticsKit";
 import { DirectorGuide, GuideButton } from "@/features/directorGuide";
-import { AgingStrip, Spark, type TrendGroup } from "@/features/directorChartKit";
+import type { TrendGroup } from "@/features/directorChartKit";
 import {
+  activeOwners,
   CashflowTile,
   ChannelsTile,
   DebtsTile,
-  PipelineTile,
+  FunnelTile,
   PlanTile,
   TeamTile,
-  TrendTile,
 } from "@/features/directorCharts";
-import { CountMoney, Tile, TileHeader } from "@/features/directorVisuals";
+import { DirectorHero, type HeroMetric } from "@/features/directorHero";
+import { Tile, TileHeader } from "@/features/directorVisuals";
+import { hasStats, StatStrip, type WaitingItem, WaitingTile } from "@/features/directorWaiting";
 import {
   conversionFactor,
   convertDirector,
@@ -59,10 +59,12 @@ import { findNavItem, isItemVisible } from "@/nav/filter";
 
 /*
  * Direktor ekrani — faqat eng muhimi, yuqoridan pastga:
- *   1) 4 ta asosiy raqam kichik grafigi bilan: sotuv, kassa, foyda, muddati o'tgan qarz;
- *   2) katta trend grafigi va yonida "E'tibor bering" (nima → nima qilish);
- *   3) voronka bosqichlari va kanallar; 4) kirim-chiqim va qarzlar; 5) jamoa va oylik reja;
- *   6) qolgan ko'rsatkichlar qatori. Diagrammalar — `features/directorCharts.tsx`.
+ *   1) "pult" (`features/directorHero.tsx`): 4 ta asosiy raqam, tanlanganining grafigi va
+ *      tenderlar radari;
+ *   2) chapda voronka, kanallar, kirim-chiqim; o'ngda "E'tibor bering" (nima → nima qilish),
+ *      oylik reja, qarzlar, jamoa; 3) qolgan ko'rsatkichlar qatori.
+ * Ma'lumoti yo'q plitka bo'sh turmaydi: "Keyingi grafiklar" ro'yxatiga tushadi va qolganlari
+ * joyini to'ldiradi. Diagrammalar — `features/directorCharts.tsx`.
  */
 
 type Period = "today" | "week" | "month" | "quarter" | "year";
@@ -120,8 +122,8 @@ function overdueTotal(d: DirectorData): number {
   return OVERDUE_BUCKETS.reduce((s, k) => s + Number(d.debts.aging[k] ?? 0), 0);
 }
 
-function debtTotal(d: DirectorData): number {
-  return Object.values(d.debts.aging).reduce<number>((s, v) => s + Number(v ?? 0), 0);
+function hasDebts(d: DirectorData): boolean {
+  return Object.values(d.debts.aging).some((v) => Number(v ?? 0) > 0);
 }
 
 // ═══ Sarlavha: salom, davr, valyuta ══════════════════════════════════════════════════════════
@@ -145,7 +147,7 @@ function Segmented<T extends string>({
     <div
       role={kind === "tab" ? "tablist" : "radiogroup"}
       aria-label={label}
-      className="inline-flex rounded-full border bg-card p-1 shadow-sm"
+      className="inline-flex rounded-full border border-white/10 bg-white/[0.06] p-1"
     >
       {options.map((o) => (
         <button
@@ -176,6 +178,7 @@ function Header({
   currencies,
   onCurrency,
   rateNote,
+  prevRange,
 }: {
   d: DirectorData;
   period: Period;
@@ -185,6 +188,8 @@ function Header({
   onCurrency: (c: string) => void;
   /** "1 USD = 12 750 so'm · 28.11.2026" — asosiy valyutadan boshqasi tanlanganda */
   rateNote: string | null;
+  /** "01.11–30.11" — foizlar shu davrga nisbatan */
+  prevRange: string | null;
 }) {
   const { t, lang } = useI18n();
   const { me } = useAuth();
@@ -204,11 +209,12 @@ function Header({
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {range}
+          {prevRange ? ` · ${t("dashboard.hero.compared", { range: prevRange })}` : ""}
           {rateNote ? ` · ${rateNote}` : ""}
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <GuideButton />
+        <GuideButton variant="hero" />
         <Segmented
           kind="tab"
           label={t("dashboard.periodLabel")}
@@ -296,97 +302,7 @@ function OnboardingStrip() {
   );
 }
 
-// ═══ 1. Asosiy raqamlar ═════════════════════════════════════════════════════════════════════
-
-function KpiCard({
-  icon: Icon,
-  label,
-  help,
-  value,
-  title,
-  delta,
-  compare,
-  hint,
-  link,
-  chart,
-  tone = "neutral",
-}: {
-  icon: LucideIcon;
-  label: string;
-  help: string;
-  value: React.ReactNode;
-  /** To'liq qiymat (son uzun bo'lsa kesiladi — sichqoncha bilan ko'rinadi) */
-  title?: string;
-  delta?: string | null;
-  /** Foiz yonida: oldingi davr qiymati yoki "taqqoslash uchun ma'lumot yo'q" */
-  compare?: string | null;
-  hint?: React.ReactNode;
-  link?: { href: string; label: string };
-  /** Son ostidagi kichik grafik (shu davr harakati) */
-  chart?: React.ReactNode;
-  tone?: "neutral" | "danger" | "success";
-}) {
-  const tones = {
-    neutral: "bg-primary/10 text-primary",
-    danger: "bg-destructive/10 text-destructive",
-    success: "bg-success/12 text-success",
-  };
-  return (
-    <section className="flex min-w-0 flex-col gap-3 rounded-2xl border bg-card p-4 shadow-card sm:p-5">
-      <div className="flex items-center justify-between gap-2">
-        <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground sm:gap-2 sm:text-sm">
-          <span
-            className={cn(
-              "hidden size-8 shrink-0 place-items-center rounded-lg sm:grid",
-              tones[tone],
-            )}
-          >
-            <Icon className="size-4" aria-hidden />
-          </span>
-          <span className="leading-tight">{label}</span>
-          <InfoTip text={help} />
-        </span>
-      </div>
-      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-        <p
-          title={title}
-          className={cn(
-            "min-w-0 truncate font-display text-xl font-bold leading-tight tracking-tight sm:text-2xl 2xl:text-[1.75rem]",
-            tone === "danger" && "text-destructive",
-          )}
-        >
-          {value}
-        </p>
-        {delta !== undefined && delta !== null ? <DeltaPill value={delta} /> : null}
-      </div>
-      {compare ? (
-        <p title={compare} className="-mt-2 truncate text-xs tabular-nums text-muted-foreground">
-          {compare}
-        </p>
-      ) : null}
-      {chart ? <div className="mt-auto">{chart}</div> : null}
-      <div
-        className={cn(
-          "flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs text-muted-foreground",
-          !chart && "mt-auto",
-        )}
-      >
-        <span className="min-w-0 truncate">{hint}</span>
-        {link ? (
-          <Link
-            href={link.href}
-            className="inline-flex shrink-0 items-center gap-1 font-medium text-primary hover:underline"
-          >
-            {link.label}
-            <ArrowRight className="size-3" aria-hidden />
-          </Link>
-        ) : null}
-      </div>
-    </section>
-  );
-}
-
-// ═══ 2. E'tibor bering: qaror kutayotgan ishlar va tavsiyalar ═══════════════════════════════
+// ═══ E'tibor bering: qaror kutayotgan ishlar va tavsiyalar ═══════════════════════════════
 
 const RANK = { high: 0, medium: 1, low: 2 } as const;
 const MAX_ACTIONS = 5;
@@ -550,67 +466,6 @@ function FocusTile({ d }: { d: DirectorData }) {
   );
 }
 
-// ═══ Boshqa ko'rsatkichlar qatori ═══════════════════════════════════════════════════════════
-
-function StatStrip({ d }: { d: DirectorData }) {
-  const { t, lang } = useI18n();
-  const cur = d.currency;
-  const items: { label: string; help: string; value: React.ReactNode }[] = [
-    ...(d.net_profit !== undefined && d.net_profit !== null
-      ? [
-          {
-            label: t("dashboard.netProfit"),
-            help: t("dashboard.help.netProfit"),
-            value: <Money value={d.net_profit} currency={cur} />,
-          },
-        ]
-      : []),
-    {
-      label: t("dashboard.avgDeal"),
-      help: t("dashboard.help.avgDeal"),
-      value: formatMoney(d.totals.avg_deal, cur, lang),
-    },
-    {
-      label: t("dashboard.expenses"),
-      help: t("dashboard.help.expenses"),
-      value: <Money value={d.expenses} currency={cur} />,
-    },
-    {
-      label: t("dashboard.adSpend"),
-      help: t("dashboard.help.adSpend"),
-      value: <Money value={d.ad_spend} currency={cur} />,
-    },
-    {
-      label: t("dashboard.cac"),
-      help: t("dashboard.help.adSpend"),
-      value: formatMoney(d.cac, cur, lang),
-    },
-    {
-      label: t("dashboard.newCustomers"),
-      help: t("reports.help.newCustomers"),
-      value: formatNumber(d.new_customers, lang, 0),
-    },
-  ];
-  return (
-    <section
-      aria-label={t("dashboard.otherMetrics")}
-      className="rounded-2xl border bg-card px-5 py-4 shadow-card"
-    >
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-4 md:grid-cols-3 xl:flex xl:justify-between">
-        {items.map((it) => (
-          <div key={it.label} className="min-w-0">
-            <dt className="flex items-center gap-1 text-xs text-muted-foreground">
-              <span className="truncate">{it.label}</span>
-              <InfoTip text={it.help} />
-            </dt>
-            <dd className="mt-0.5 truncate font-display text-lg font-bold">{it.value}</dd>
-          </div>
-        ))}
-      </dl>
-    </section>
-  );
-}
-
 // ═══ Sahifa ═══════════════════════════════════════════════════════════════════════════════
 
 export default function DashboardPage() {
@@ -653,23 +508,149 @@ export default function DashboardPage() {
 
   const points = convertTrend(trend.data ?? [], factor);
   const cashPoints = convertTrend(cash.data ?? [], factor);
-  const spark = (key: "revenue" | "cash" | "profit") =>
-    points.map((p) => ({ day: p.day, value: Number(p[key] ?? 0) }));
   const cur = d.currency;
   const margin = canViewMargin && d.totals.profit !== undefined && d.totals.profit !== null;
-  const money = (v: string, c: string) => formatMoney(v, c, lang);
-  const overdue = overdueTotal(d);
-  // "+12%" yonida: oldingi davr qiymati; oldingi davr nol bo'lsa — taqqoslab bo'lmaydi.
+  // Oldingi davr sanalari — "+12%" nimaga nisbatan ekani sarlavhada bir marta yoziladi.
   const prev = d.compare.previous;
-  const prevRange = prev
-    ? `${formatDate(prev.start, lang).slice(0, 5)}–${formatDate(lastDay(prev.end), lang).slice(0, 5)}`
-    : "";
-  const compareText = (delta: string | null | undefined, value: string | null | undefined) =>
-    !prev
-      ? null
-      : delta === null || delta === undefined || value === null || value === undefined
-        ? t("dashboard.compare.none")
-        : t("dashboard.compare.prev", { range: prevRange, value: money(value, cur) });
+  const compared = Object.values(d.compare).some((v) => typeof v === "string");
+  const prevRange =
+    prev && compared
+      ? `${formatDate(prev.start, lang).slice(0, 5)}–${formatDate(lastDay(prev.end), lang).slice(0, 5)}`
+      : null;
+
+  const metrics: HeroMetric[] = [
+    {
+      key: "revenue",
+      label: t("dashboard.revenue"),
+      help: t("dashboard.help.revenue"),
+      value: d.totals.revenue,
+      delta: d.compare.revenue,
+      note: t("dashboard.wonDeals", { n: d.totals.won }),
+    },
+    {
+      key: "cash",
+      label: t("dashboard.cashIn"),
+      help: t("dashboard.help.cash"),
+      value: d.cash_in,
+      delta: d.compare.cash_in,
+      note: t("dashboard.hero.collectedShort", {
+        v: formatRatio(String(share(d.cash_in, d.totals.revenue)), lang, 0),
+      }),
+    },
+    ...(margin
+      ? [
+          {
+            key: "profit" as const,
+            label: t("dashboard.profit"),
+            help: t("dashboard.help.profit"),
+            value: d.totals.profit ?? "0",
+            delta: d.compare.profit,
+            note: `${t("dashboard.margin")}: ${formatRatio(d.totals.margin, lang)}`,
+          },
+        ]
+      : []),
+    {
+      key: "leads",
+      label: t("dashboard.leads"),
+      help: t("dashboard.help.leads"),
+      value: String(d.totals.leads),
+      delta: d.compare.leads,
+      note: `${t("dashboard.conversion")}: ${formatRatio(d.totals.conversion, lang, 0)}`,
+    },
+  ];
+
+  const tiles: Record<string, Block> = {
+    funnel: {
+      wide: true,
+      ready: d.totals.leads > 0 || d.open_pipeline.count > 0,
+      node: <FunnelTile d={d} />,
+      waiting: {
+        icon: Filter,
+        title: t("dashboard.focus.salesTitle"),
+        hint: t("dashboard.empty.leadsHint"),
+        href: "/deals",
+      },
+    },
+    focus: { wide: false, ready: true, node: <FocusTile d={d} /> },
+    channels: {
+      wide: true,
+      ready: d.by_source.some((r) => r.leads > 0 || r.won > 0 || Number(r.spend) > 0),
+      node: <ChannelsTile rows={d.by_source} currency={cur} margin={Boolean(margin)} />,
+    },
+    plan: {
+      wide: false,
+      ready: Boolean(d.plan),
+      node: d.plan ? <PlanTile plan={d.plan} currency={cur} /> : null,
+      waiting: {
+        icon: Target,
+        title: t("dashboard.plan.title"),
+        hint: t("dashboard.plan.noneHint"),
+        href: can("kpi.manage") ? "/kpi/plans" : null,
+      },
+    },
+    cashflow: {
+      wide: true,
+      ready: cash.isPending || cashPoints.some((p) => Number(p.cash) || Number(p.outflow)),
+      node: (
+        <CashflowTile
+          days={CASH_WINDOW[period].days}
+          group={CASH_WINDOW[period].group}
+          trend={cashPoints}
+          currency={cur}
+          loading={cash.isPending}
+        />
+      ),
+      waiting: {
+        icon: Banknote,
+        title: t("dashboard.cashflow.title"),
+        hint: t("dashboard.empty.cashHint"),
+        href: "/money/payments",
+      },
+    },
+    debts: {
+      wide: false,
+      ready: hasDebts(d),
+      node: <DebtsTile d={d} />,
+      waiting: {
+        icon: Receipt,
+        title: t("dashboard.noDebts"),
+        hint: t("dashboard.empty.debtsHint"),
+        href: null,
+      },
+    },
+    team: {
+      wide: false,
+      ready: activeOwners(d.by_owner).length > 0,
+      node: <TeamTile rows={d.by_owner} currency={cur} />,
+      waiting: {
+        icon: UserPlus,
+        title: t(d.sales_team === 0 ? "dashboard.team.noManagers" : "dashboard.team"),
+        hint: t(
+          d.sales_team === 0 ? "dashboard.team.noManagersHint" : "dashboard.waiting.teamHint",
+        ),
+        href: d.sales_team === 0 && can("members.manage") ? "/settings/members" : null,
+      },
+    },
+  };
+  const waiting: WaitingItem[] = Object.entries(tiles).flatMap(([key, b]) =>
+    b.ready || !b.waiting ? [] : [{ key, ...b.waiting }],
+  );
+  if (waiting.length > 0)
+    tiles.waiting = { wide: false, ready: true, node: <WaitingTile items={waiting} /> };
+  const ready = Object.entries(tiles).filter(([, b]) => b.ready);
+  const left = ready.filter(([, b]) => b.wide);
+  const right = ready.filter(([, b]) => !b.wide);
+  // Keng ekranda ikki mustaqil ustun (yonma-yon plitka balandligi bo'sh joy qoldirmaydi);
+  // telefonda bitta ustun — `tiles` dagi muhimlik tartibida.
+  const place = ([key, b]: (typeof ready)[number]) => (
+    <div
+      key={key}
+      className="min-w-0 lg:flex-auto"
+      style={{ order: Object.keys(tiles).indexOf(key) }}
+    >
+      {b.node}
+    </div>
+  );
 
   return (
     <div
@@ -678,18 +659,30 @@ export default function DashboardPage() {
         query.isFetching && "opacity-70",
       )}
     >
-      <Header
-        d={d}
-        period={period}
-        onPeriod={setPeriod}
-        currencies={currencies}
-        onCurrency={setCurrency}
-        rateNote={rateNote}
+      <DirectorHero
+        header={
+          <Header
+            d={d}
+            period={period}
+            onPeriod={setPeriod}
+            currencies={currencies}
+            onCurrency={setCurrency}
+            rateNote={rateNote}
+            prevRange={prevRange}
+          />
+        }
+        metrics={metrics}
+        trend={points}
+        days={TREND_DAYS[period]}
+        group={TREND_GROUP[period]}
+        currency={cur}
+        loading={trend.isPending}
+        radar={d.radar && d.radar.count > 0 ? d.radar : null}
       />
 
-      <OnboardingStrip />
-
       <DirectorGuide />
+
+      <OnboardingStrip />
 
       {d.fx_missing.length > 0 ? (
         <Alert variant="warning">
@@ -697,140 +690,30 @@ export default function DashboardPage() {
         </Alert>
       ) : null}
 
-      {/* 1. Asosiy raqamlar */}
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        <KpiCard
-          icon={TrendingUp}
-          label={t("dashboard.revenue")}
-          help={t("dashboard.help.revenue")}
-          value={<CountMoney value={d.totals.revenue} currency={cur} format={money} />}
-          title={money(d.totals.revenue, cur)}
-          delta={d.compare.revenue}
-          compare={compareText(d.compare.revenue, prev?.revenue)}
-          hint={t("dashboard.wonDeals", { n: d.totals.won })}
-          chart={
-            <Spark
-              data={spark("revenue")}
-              color="var(--color-viz-1)"
-              label={t("dashboard.revenue")}
-            />
-          }
-        />
-        <KpiCard
-          icon={Banknote}
-          label={t("dashboard.cashIn")}
-          help={t("dashboard.help.cash")}
-          value={<CountMoney value={d.cash_in} currency={cur} format={money} />}
-          title={money(d.cash_in, cur)}
-          delta={d.compare.cash_in}
-          compare={compareText(d.compare.cash_in, prev?.cash_in)}
-          hint={t("dashboard.focus.collected", {
-            v: formatRatio(String(share(d.cash_in, d.totals.revenue)), lang, 0),
-          })}
-          chart={
-            <Spark data={spark("cash")} color="var(--color-viz-2)" label={t("dashboard.cashIn")} />
-          }
-        />
-        {margin ? (
-          <KpiCard
-            icon={HandCoins}
-            label={t("dashboard.profit")}
-            help={t("dashboard.help.profit")}
-            value={<CountMoney value={d.totals.profit} currency={cur} format={money} />}
-            title={money(d.totals.profit ?? "0", cur)}
-            delta={d.compare.profit}
-            compare={compareText(d.compare.profit, prev?.profit)}
-            hint={`${t("dashboard.margin")}: ${formatRatio(d.totals.margin, lang)}`}
-            chart={
-              <Spark
-                data={spark("profit")}
-                color="var(--color-viz-5)"
-                label={t("dashboard.profit")}
-              />
-            }
-            tone="success"
-          />
-        ) : (
-          <KpiCard
-            icon={BriefcaseBusiness}
-            label={t("dashboard.openPipeline")}
-            help={t("dashboard.help.openPipeline")}
-            value={<CountMoney value={d.open_pipeline.amount} currency={cur} format={money} />}
-            title={money(d.open_pipeline.amount, cur)}
-            hint={t("dashboard.focus.openDeals", { n: d.open_pipeline.count })}
-          />
-        )}
-        <KpiCard
-          icon={Receipt}
-          label={t("dashboard.overdueDebt")}
-          help={t("dashboard.help.debts")}
-          value={<CountMoney value={String(overdue)} currency={cur} format={money} />}
-          title={money(String(overdue), cur)}
-          hint={t("dashboard.focus.debtTotal", {
-            amount: compact(debtTotal(d), lang),
-          })}
-          link={{ href: "/money/debts", label: t("common.viewAll") }}
-          chart={<AgingStrip aging={d.debts.aging} currency={cur} />}
-          tone={overdue > 0 ? "danger" : "neutral"}
-        />
-      </div>
+      {left.length > 0 ? (
+        <div className="flex flex-col gap-4 lg:grid lg:grid-cols-12">
+          <div className="contents min-w-0 gap-4 lg:col-span-7 lg:flex lg:flex-col">
+            {left.map(place)}
+          </div>
+          <div className="contents min-w-0 gap-4 lg:col-span-5 lg:flex lg:flex-col">
+            {right.map(place)}
+          </div>
+        </div>
+      ) : (
+        <div className="grid gap-4 lg:grid-cols-2">{right.map(place)}</div>
+      )}
 
-      {/* 2. Trend va nima qilish kerak */}
-      <div className="grid items-stretch gap-4 xl:grid-cols-12">
-        <div className="min-w-0 xl:col-span-8">
-          <TrendTile
-            days={TREND_DAYS[period]}
-            group={TREND_GROUP[period]}
-            trend={points}
-            currency={cur}
-            loading={trend.isPending}
-          />
-        </div>
-        <div className="min-w-0 xl:col-span-4">
-          <FocusTile d={d} />
-        </div>
-      </div>
-
-      {/* 3. Voronka va kanallar */}
-      <div className="grid items-stretch gap-4 lg:grid-cols-12">
-        <div className="min-w-0 lg:col-span-5">
-          <PipelineTile d={d} />
-        </div>
-        <div className="min-w-0 lg:col-span-7">
-          <ChannelsTile rows={d.by_source} currency={cur} margin={Boolean(margin)} />
-        </div>
-      </div>
-
-      {/* 4. Pul: kirim-chiqim va qarzlar */}
-      <div className="grid items-stretch gap-4 lg:grid-cols-12">
-        <div className="min-w-0 lg:col-span-7">
-          <CashflowTile
-            days={CASH_WINDOW[period].days}
-            group={CASH_WINDOW[period].group}
-            trend={cashPoints}
-            currency={cur}
-            loading={cash.isPending}
-          />
-        </div>
-        <div className="min-w-0 lg:col-span-5">
-          <DebtsTile d={d} />
-        </div>
-      </div>
-
-      {/* 5. Jamoa va oylik reja */}
-      <div className="grid items-stretch gap-4 lg:grid-cols-12">
-        <div className="min-w-0 lg:col-span-7">
-          <TeamTile rows={d.by_owner} currency={cur} salesTeam={d.sales_team} />
-        </div>
-        <div className="min-w-0 lg:col-span-5">
-          <PlanTile plan={d.plan} currency={cur} />
-        </div>
-      </div>
-
-      {/* 6. Qolgan ko'rsatkichlar */}
-      <StatStrip d={d} />
+      {hasStats(d) ? <StatStrip d={d} /> : null}
     </div>
   );
+}
+
+/** Ekran plitkasi: ma'lumoti bo'lsa — `node`, bo'lmasa `waiting` ro'yxatga tushadi. */
+interface Block {
+  wide: boolean;
+  ready: boolean;
+  node: React.ReactNode;
+  waiting?: Omit<WaitingItem, "key">;
 }
 
 /** "1 USD = 12 750 so'm · 28.11.2026" (ikkala valyuta so'mga nisbatan bazadagi kurs bilan). */
@@ -850,15 +733,10 @@ function formatRateNote(
 function DashboardSkeleton() {
   return (
     <div className="flex flex-col gap-5">
-      <Skeleton className="h-16 rounded-2xl" />
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {Array.from({ length: 4 }, (_, i) => (
-          <Skeleton key={i} className="h-48 rounded-2xl" />
-        ))}
-      </div>
-      <div className="grid gap-4 xl:grid-cols-12">
-        <Skeleton className="h-96 rounded-2xl xl:col-span-8" />
-        <Skeleton className="h-96 rounded-2xl xl:col-span-4" />
+      <Skeleton className="h-[34rem] rounded-3xl" />
+      <div className="grid gap-4 lg:grid-cols-12">
+        <Skeleton className="h-96 rounded-2xl lg:col-span-7" />
+        <Skeleton className="h-96 rounded-2xl lg:col-span-5" />
       </div>
     </div>
   );

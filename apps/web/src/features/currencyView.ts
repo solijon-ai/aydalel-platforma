@@ -104,6 +104,13 @@ export function convertDirector(d: DirectorData, target: string, factor: string)
           forecast: m(d.plan.forecast),
         }
       : d.plan,
+    radar: d.radar
+      ? {
+          ...d.radar,
+          amount: m(d.radar.amount),
+          lots: d.radar.lots.map((l) => ({ ...l, amount: l.amount === null ? null : m(l.amount) })),
+        }
+      : d.radar,
     compare: {
       ...d.compare,
       previous: d.compare.previous

@@ -15,6 +15,7 @@ from sqlalchemy import select, update
 from platform_core.db.session import db_context
 from platform_core.models.crm import Deal, Notification, Task
 from platform_core.models.finance import DebtLimit, FxRate, Invoice, Payment, StockBatch
+from platform_core.models.radar import Tender
 from platform_core.services import dashboard, finance, gateways
 from platform_core.timeutil import DEFAULT_TIMEZONE, tenant_today
 from platform_workers import handlers
@@ -807,6 +808,67 @@ async def test_director_dashboard_and_daily_report(client_factory: Any) -> None:
         assert sum(w["leads"] for w in weeks) == 2
         bad = await client.get(f"{API}/analytics/trend", headers=owner, params={"group": "hour"})
         assert bad.status_code == 422
+
+
+async def test_director_radar_and_funnel(client: httpx.AsyncClient) -> None:
+    """Radar: faqat ochiq, muddati o'tmagan va shu kompaniyaning lotlari; ruxsatsiz — null."""
+    company, other = await make_company(), await make_company()
+    owner, _ = await login_owner(client, company)
+    await _rate(company, "USD", "12500")
+    now = datetime.now(UTC)
+
+    async def lots(target: Company, *rows: dict[str, Any]) -> None:
+        async with db_context(tenant_id=target.tenant_id) as session:
+            for i, row in enumerate(rows):
+                values = {"deadline_at": now + timedelta(days=5), "score": 7, **row}
+                session.add(
+                    Tender(
+                        tenant_id=target.tenant_id,
+                        source_code="manual",
+                        external_id=f"x{i}",
+                        **values,
+                    )
+                )
+
+    await lots(
+        company,
+        {"title": "Eng mos", "amount": Decimal("125000000"), "score": 9, "region": "Navoiy"},
+        {"title": "Qatnashamiz", "amount": Decimal("1000"), "currency": "USD", "score": 3}
+        | {"status": "participating"},
+        {"title": "Kursi yo'q", "amount": Decimal("500"), "currency": "CNY"},
+        {"title": "Summasiz", "amount": None},
+        {"title": "O'tkazib yuborilgan", "amount": Decimal("9"), "status": "skipped"},
+        {"title": "Muddati o'tgan", "amount": Decimal("9"), "deadline_at": now - timedelta(days=1)},
+        {"title": "O'chirilgan", "amount": Decimal("9"), "deleted_at": now},
+    )
+    await lots(other, {"title": "Begona", "amount": Decimal("777")})
+    await client.post(f"{API}/deals", headers=owner, json={"title": "So'rov"})
+
+    async def board() -> dict[str, Any]:
+        response = await client.get(f"{API}/analytics/director", headers=owner)
+        assert response.status_code == 200, response.text
+        return dict(response.json())
+
+    data = await board()
+    radar = data["radar"]
+    # 125 000 000 so'm / 12 500 = 10 000 USD, ustiga 1 000 USD; kursi yo'q lot qo'shilmaydi.
+    assert radar["count"] == 4 and radar["amount"] == "11000.00"
+    assert [lot["title"] for lot in radar["lots"][:2]] == ["Qatnashamiz", "Eng mos"]
+    best = radar["lots"][1]
+    assert best["amount"] == "10000.00" and best["score"] == 9 and best["region"] == "Navoiy"
+    assert best["days_left"] in (4, 5) and best["participating"] is False
+    amounts = {lot["title"]: lot["amount"] for lot in radar["lots"]}
+    assert amounts["Kursi yo'q"] is None and amounts["Summasiz"] is None
+    assert "CNY" in data["fx_missing"]
+    funnel = data["funnel"]
+    assert [s["code"] for s in funnel["stages"]] == ["leads", "scheduled", "held", "offered", "won"]
+    assert funnel["stages"][0]["count"] == 1 and funnel["bottleneck"] is None
+
+    tenant = (await client.get(f"{API}/tenant", headers=owner)).json()
+    modules = [m for m in tenant["enabled_modules"] if m != "radar"]
+    off = await client.patch(f"{API}/tenant", headers=owner, json={"enabled_modules": modules})
+    assert off.status_code == 200, off.text
+    assert (await board())["radar"] is None
 
 
 async def test_payment_reminders_create_tasks(client: httpx.AsyncClient) -> None:
