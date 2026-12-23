@@ -1,5 +1,5 @@
 # api, worker va migrate uchun bitta obraz.
-FROM python:3.12-slim
+FROM python:3.15-slim
 
 # uv PyPI'dan: ghcr.io obrazini Docker xostning IPv6 yo'li bilan tortadi, u serverda juda sekin (deploy
 # qotib qolgan). RUN esa konteyner tarmog'ida — IPv4 bilan yuklaydi.
