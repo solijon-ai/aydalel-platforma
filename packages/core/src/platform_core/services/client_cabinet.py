@@ -35,7 +35,16 @@ from platform_core.models.ai import StoredFile
 from platform_core.models.crm import Contact, ContactIdentity, Deal, DealItem, PipelineStage
 from platform_core.models.finance import Delivery, Invoice, Quote
 from platform_core.models.inbox import Channel
-from platform_core.services import audit, deals, documents, files, finance, settings, tasks
+from platform_core.services import (
+    attribution,
+    audit,
+    deals,
+    documents,
+    files,
+    finance,
+    settings,
+    tasks,
+)
 from platform_core.services.staff_bot import BotButton, BotReply
 
 PREFIX = "cc:"
@@ -47,6 +56,8 @@ COMMANDS = {
     "/debt": "debt",
     "/repeat": "repeat",
     "/manager": "manager",
+    # "Mening hovlim" (loyiha va smeta) — Mini App tugmasi; bazada yo'q mijozga ham ochiq.
+    "/project": "yard",
 }
 DOC_PURPOSE = "client_document"
 _DOC_TTL = 3600
@@ -130,11 +141,85 @@ def invoice_scope(contact: Contact) -> ColumnElement[bool]:
     )
 
 
-def _menu(lang: str) -> list[list[BotButton]]:
+def _yard_row(lang: str, yard_url: str | None) -> list[list[BotButton]]:
+    if not yard_url:
+        return []
+    return [[BotButton(translate("client_bot.btn_yard", lang), web_app_url=yard_url)]]
+
+
+def _menu(lang: str, yard_url: str | None = None) -> list[list[BotButton]]:
     def b(action: str) -> BotButton:
         return BotButton(translate(f"client_bot.btn_{action}", lang), callback_data=PREFIX + action)
 
-    return [[b("orders"), b("docs")], [b("debt"), b("repeat")], [b("manager")]]
+    return [
+        *_yard_row(lang, yard_url),
+        [b("orders"), b("docs")],
+        [b("debt"), b("repeat")],
+        [b("manager")],
+    ]
+
+
+async def _yard_url(
+    session: AsyncSession,
+    tenant_id: UUID,
+    channel: Channel,
+    lang: str,
+    site: attribution.SiteStart | None = None,
+) -> str | None:
+    """«Mening hovlim» Mini App manzili — modul yoqilgan va sayt manzili sozlangan bo'lsa."""
+    from platform_core.services import yard
+
+    if not await yard.is_enabled(session, tenant_id):
+        return None
+    if site is not None:  # botga saytdan kelgan: so'rov manbasi — sayt (qaysi sahifa)
+        return yard.app_url(
+            lang, channel.id, source="site", medium="telegram_bot", campaign=site.page
+        )
+    return yard.app_url(lang, channel.id)
+
+
+def start_payload(update: dict[str, Any]) -> str | None:
+    """Shaxsiy chatdagi `/start [parametr]` → parametr ("" — parametrsiz); boshqa xabar → None."""
+    message = update.get("message")
+    if not isinstance(message, dict) or (message.get("chat") or {}).get("type") != "private":
+        return None
+    parts = str(message.get("text") or "").strip().split(maxsplit=1)
+    if not parts or parts[0].split("@")[0].lower() != "/start":
+        return None
+    return parts[1][:64] if len(parts) == 2 else ""
+
+
+async def start_reply(
+    session: AsyncSession, tenant_id: UUID, channel: Channel, update: dict[str, Any]
+) -> list[BotReply]:
+    """`/start` ga darhol javob: salom va «Mening hovlim» tugmasi (xabar yagona oynaga ham tushadi).
+
+    Xaridi bor mijozga — kabinet menyusi. Saytdan kelgan bo'lsa (`site-<sahifa>`), loyiha manbasi
+    "sayt" bo'lib yoziladi.
+    """
+    payload = start_payload(update)
+    message = update.get("message") or {}
+    sender = message.get("from") or {}
+    if payload is None or not sender.get("id") or sender.get("is_bot"):
+        return []
+    chat_id = int((message.get("chat") or {}).get("id") or sender["id"])
+    tenant = await session.get(Tenant, tenant_id)
+    contact = await identify(session, tenant_id, channel.kind, str(sender["id"]))
+    lang = _lang_for(contact, sender, tenant)
+    yard_url = await _yard_url(
+        session, tenant_id, channel, lang, attribution.parse_site_start(payload)
+    )
+    text = translate("client_bot.welcome", lang, {"company": _e(tenant.name if tenant else "")})
+    # Xaridi bor mijoz (yutilgan bitim) — kabinet menyusi; yangi so'rov (ochiq bitim) — loyiha tugmasi.
+    bought = (
+        select(Deal.id).where(deal_scope(contact), Deal.stage_kind == "won").limit(1)
+        if contact is not None
+        else None
+    )
+    customer = bought is not None and (await session.scalar(bought)) is not None
+    if customer:
+        return [BotReply(chat_id, text, _menu(lang, yard_url))]
+    return [BotReply(chat_id, text, _yard_row(lang, yard_url))]
 
 
 def _lang_for(contact: Contact | None, sender: dict[str, Any], tenant: Tenant | None) -> str:
@@ -165,11 +250,31 @@ async def handle_update(
     tenant = await session.get(Tenant, tenant_id)
     contact = await identify(session, tenant_id, channel.kind, str(sender["id"]))
     lang = _lang_for(contact, sender, tenant)
-    if contact is None or tenant is None:
-        return [BotReply(chat_id, translate("client_bot.unknown", lang), answer_callback_id=answer)]
-
     action = COMMANDS.get(command) or command.removeprefix(PREFIX)
     name, _, arg = action.partition(":")
+    yard_url = await _yard_url(session, tenant_id, channel, lang)
+    if name == "yard":
+        if yard_url is None:
+            return [
+                BotReply(chat_id, translate("client_bot.yard_off", lang), answer_callback_id=answer)
+            ]
+        return [
+            BotReply(
+                chat_id,
+                translate("client_bot.yard_intro", lang),
+                _yard_row(lang, yard_url),
+                answer_callback_id=answer,
+            )
+        ]
+    if contact is None or tenant is None:
+        return [
+            BotReply(
+                chat_id,
+                translate("client_bot.unknown", lang),
+                _yard_row(lang, yard_url),
+                answer_callback_id=answer,
+            )
+        ]
     if name == "orders":
         text = await _orders(session, contact, lang)
     elif name == "docs":
@@ -186,7 +291,7 @@ async def handle_update(
         text = await _call_manager(session, contact, lang)
     else:
         text = translate("client_bot.menu", lang, {"name": _e(contact.full_name)})
-    return [BotReply(chat_id, text, _menu(lang), answer_callback_id=answer)]
+    return [BotReply(chat_id, text, _menu(lang, yard_url), answer_callback_id=answer)]
 
 
 # --- Buyurtmalar ---

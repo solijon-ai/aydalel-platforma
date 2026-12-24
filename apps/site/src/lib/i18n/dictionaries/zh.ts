@@ -10,6 +10,9 @@ const zh: Dictionary = {
   nav: {
     products: "产品",
     calculator: "计算器",
+    yard: "我的庭院",
+    telegramBot: "Telegram 机器人",
+    telegramBotHint: "在 Telegram 机器人中获取估算和咨询",
     viewer: "3D 预览",
     projects: "项目",
     houses: "模块化房屋",

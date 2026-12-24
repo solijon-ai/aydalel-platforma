@@ -35,6 +35,7 @@ from platform_api.routers import (
     search,
     tenant,
     webhooks,
+    yard,
 )
 from platform_core.config import get_settings
 from platform_core.db.session import default_engine
@@ -98,6 +99,7 @@ def create_app() -> FastAPI:
         public,
         finance,
         furniture,
+        yard,
         sales,
         marketing,
         radar,

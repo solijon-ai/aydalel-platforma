@@ -82,7 +82,8 @@ export default async function LangLayout({
   const profile = await getProfile(lang);
   const settings = parseSiteSettings(profile?.site, lang);
   const name = siteName(profile);
-  const modules = profile?.modules ?? [];
+  // `yard` — modul emas, profil belgisi: menyuda «Mening hovlim» havolasi uchun
+  const modules = [...(profile?.modules ?? []), ...(profile?.yard ? ["yard"] : [])];
 
   return (
     <html lang={lang} className={fontVariables} suppressHydrationWarning>
@@ -103,7 +104,14 @@ export default async function LangLayout({
         </a>
         {/* DOM'da boshida (klaviatura bilan darhol yetib boriladi), ko'rinishda — pastda */}
         <ConsentBanner lang={lang} labels={dict.consent} />
-        <Header lang={lang} dict={dict} name={name} logoUrl={settings.logoUrl} modules={modules} />
+        <Header
+          lang={lang}
+          dict={dict}
+          name={name}
+          logoUrl={settings.logoUrl}
+          modules={modules}
+          clientBot={profile?.client_bot ?? null}
+        />
         <main id="main" tabIndex={-1} className="outline-none">
           {children}
         </main>

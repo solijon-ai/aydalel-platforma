@@ -1787,6 +1787,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/{slug}/yard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Public Yard
+         * @description Zonalar va har biriga mos mahsulotlar ("...dan boshlab" narx, qalinlik, rasm).
+         */
+        get: operations["public_yard_api_v1_public__slug__yard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/{slug}/yard/estimate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Public Yard Estimate
+         * @description Taxminiy smeta: miqdor, narx (faqat narx bazasidan), og'irlik, paddon va mashina.
+         */
+        post: operations["public_yard_estimate_api_v1_public__slug__yard_estimate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/{slug}/yard/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Public Yard Submit
+         * @description Loyiha → mijoz + bitim (manba) + qatorlar + menejerga vazifa; bot ichida — PDF chatga.
+         */
+        post: operations["public_yard_submit_api_v1_public__slug__yard_submit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/deals/{deal_id}/script": {
         parameters: {
             query?: never;
@@ -9073,6 +9133,8 @@ export interface components {
             /** Sales Team */
             sales_team?: number | null;
             plan?: components["schemas"]["CompanyPlanOut"] | null;
+            funnel?: components["schemas"]["FunnelOut"] | null;
+            radar?: components["schemas"]["DirectorRadarOut"] | null;
         };
         /** DirectorOwnerOut */
         DirectorOwnerOut: {
@@ -9124,6 +9186,18 @@ export interface components {
             cash_in: string;
             /** Profit */
             profit?: string | null;
+        };
+        /**
+         * DirectorRadarOut
+         * @description Muddati o'tmagan ochiq tenderlar: jami soni va summasi, eng mos lotlar.
+         */
+        DirectorRadarOut: {
+            /** Count */
+            count: number;
+            /** Amount */
+            amount: string;
+            /** Lots */
+            lots: components["schemas"]["RadarLotOut"][];
         };
         /** EmailSequenceIn */
         EmailSequenceIn: {
@@ -11556,7 +11630,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "price_request" | "sample_request" | "catalog_download" | "partner_request" | "callback" | "calculator" | "export_inquiry" | "house_request" | "chat" | "furniture_preorder" | "furniture_set";
+            kind: "price_request" | "sample_request" | "catalog_download" | "partner_request" | "callback" | "calculator" | "export_inquiry" | "house_request" | "chat" | "furniture_preorder" | "furniture_set" | "yard_project";
             /** Name */
             name: string;
             /** Phone */
@@ -13607,6 +13681,26 @@ export interface components {
             /** Total */
             total?: number | null;
         };
+        /** RadarLotOut */
+        RadarLotOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /** Region */
+            region: string | null;
+            /** Amount */
+            amount: string | null;
+            /** Days Left */
+            days_left: number;
+            /** Score */
+            score: number;
+            /** Participating */
+            participating: boolean;
+        };
         /** RecommendationOut */
         RecommendationOut: {
             /** Code */
@@ -14708,6 +14802,13 @@ export interface components {
                     [key: string]: unknown;
                 };
             };
+            /** Client Bot */
+            client_bot?: string | null;
+            /**
+             * Yard
+             * @default false
+             */
+            yard?: boolean;
         };
         /** SocialStatsIn */
         SocialStatsIn: {
@@ -16113,6 +16214,192 @@ export interface components {
             webhook_url: string;
             /** Verify Token */
             verify_token?: string | null;
+        };
+        /** YardConfigOut */
+        YardConfigOut: {
+            /** Zones */
+            zones: components["schemas"]["YardZoneOut"][];
+            /** Waste Pct */
+            waste_pct: string;
+            /** Measure Visit */
+            measure_visit: boolean;
+        };
+        /** YardEstimateIn */
+        YardEstimateIn: {
+            /**
+             * Lang
+             * @default uz
+             * @enum {string}
+             */
+            lang?: "uz" | "ru" | "en" | "tr" | "zh";
+            /** Zones */
+            zones: components["schemas"]["YardZoneIn"][];
+        };
+        /** YardEstimateOut */
+        YardEstimateOut: {
+            /** Zones */
+            zones: components["schemas"]["YardZoneResultOut"][];
+            /** Totals */
+            totals: {
+                [key: string]: string;
+            };
+            /** Price Partial */
+            price_partial: boolean;
+            /** Weight Kg */
+            weight_kg: string | null;
+            /** Weight Partial */
+            weight_partial: boolean;
+            /** Pallets */
+            pallets: number;
+            /** Vehicle */
+            vehicle: string | null;
+            /** Vehicles Needed */
+            vehicles_needed: number;
+            /** Waste Pct */
+            waste_pct: string;
+        };
+        /** YardProductOut */
+        YardProductOut: {
+            /** Sku */
+            sku: string;
+            /** Name */
+            name: string;
+            /** Unit */
+            unit: string;
+            /** Category */
+            category?: string | null;
+            /** Thickness Cm */
+            thickness_cm?: string | null;
+            /** Photo */
+            photo?: string | null;
+            /** Attributes */
+            attributes?: string[];
+            /** Price From */
+            price_from?: {
+                [key: string]: string;
+            };
+        };
+        /** YardSubmitIn */
+        YardSubmitIn: {
+            /**
+             * Lang
+             * @default uz
+             * @enum {string}
+             */
+            lang?: "uz" | "ru" | "en" | "tr" | "zh";
+            /** Zones */
+            zones: components["schemas"]["YardZoneIn"][];
+            /** Name */
+            name: string;
+            /** Phone */
+            phone: string;
+            /** City */
+            city?: string | null;
+            /** Message */
+            message?: string | null;
+            /**
+             * Measure Visit
+             * @default false
+             */
+            measure_visit?: boolean;
+            attribution?: components["schemas"]["Attribution"];
+            consent?: components["schemas"]["Consent"];
+            telegram?: components["schemas"]["YardTelegramIn"] | null;
+            /** Website */
+            website?: string | null;
+        };
+        /** YardSubmitOut */
+        YardSubmitOut: {
+            /**
+             * Ok
+             * @default true
+             */
+            ok?: boolean;
+            /** Reference */
+            reference: string;
+            /**
+             * Pdf Sent
+             * @default false
+             */
+            pdf_sent?: boolean;
+        };
+        /**
+         * YardTelegramIn
+         * @description Mini App bot ichida ochilganda: imzo shu kanal (mijozlar boti) tokeni bilan tekshiriladi.
+         */
+        YardTelegramIn: {
+            /** Init Data */
+            init_data: string;
+            /**
+             * Channel Id
+             * Format: uuid
+             */
+            channel_id: string;
+        };
+        /**
+         * YardZoneIn
+         * @description Bitta zona: tanlangan mahsulot va o'lchami (turiga qarab maydonlar).
+         */
+        YardZoneIn: {
+            /** Code */
+            code: string;
+            /** Sku */
+            sku?: string | null;
+            /** Area M2 */
+            area_m2?: number | string | null;
+            /** Length M */
+            length_m?: number | string | null;
+            /** Width M */
+            width_m?: number | string | null;
+            /** Count */
+            count?: number | null;
+            /** Depth M */
+            depth_m?: number | string | null;
+        };
+        /** YardZoneOut */
+        YardZoneOut: {
+            /** Code */
+            code: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "area" | "length" | "steps";
+            /** Name */
+            name: string;
+            /** Products */
+            products: components["schemas"]["YardProductOut"][];
+        };
+        /** YardZoneResultOut */
+        YardZoneResultOut: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Sku */
+            sku?: string | null;
+            /** Product */
+            product?: string | null;
+            /** Area M2 */
+            area_m2?: string | null;
+            /** Length M */
+            length_m?: string | null;
+            /** Count */
+            count?: number | null;
+            /** Quantity */
+            quantity?: string | null;
+            /** Unit */
+            unit?: string | null;
+            /** Unit Price */
+            unit_price?: {
+                [key: string]: string;
+            };
+            /** Total */
+            total?: {
+                [key: string]: string;
+            };
+            /** Weight Kg */
+            weight_kg?: string | null;
         };
         /** _ApprovalFieldsOut */
         _ApprovalFieldsOut: {
@@ -19964,6 +20251,109 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FurniturePreorderOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_yard_api_v1_public__slug__yard_get: {
+        parameters: {
+            query?: {
+                lang?: string;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["YardConfigOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_yard_estimate_api_v1_public__slug__yard_estimate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["YardEstimateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["YardEstimateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_yard_submit_api_v1_public__slug__yard_submit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["YardSubmitIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["YardSubmitOut"];
                 };
             };
             /** @description Validation Error */

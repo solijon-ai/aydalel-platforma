@@ -561,6 +561,8 @@ async def ai_on_message(session: AsyncSession, event: OutboxEvent) -> None:
             await ai.apply_translation(session, message, tenant.default_language, result)
     if conversation.handler != "ai" or "ai_assistant" not in tenant.enabled_modules:
         return
+    if (message.body or "").startswith("/start"):  # bot o'zi salom beradi (client_cabinet)
+        return
     already = await session.scalar(
         select(Message.id).where(
             Message.tenant_id == tenant.id,

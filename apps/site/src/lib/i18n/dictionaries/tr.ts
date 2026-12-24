@@ -10,6 +10,9 @@ const tr: Dictionary = {
   nav: {
     products: "Ürünler",
     calculator: "Hesaplayıcı",
+    yard: "Bahçem",
+    telegramBot: "Telegram botu",
+    telegramBotHint: "Telegram botunda teklif ve danışmanlık",
     viewer: "3D görünüm",
     projects: "Projeler",
     houses: "Modüler evler",

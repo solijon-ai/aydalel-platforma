@@ -128,6 +128,7 @@ class LeadIn(In):
         "chat",
         "furniture_preorder",
         "furniture_set",
+        "yard_project",
     ]
     name: Name
     phone: RawPhone | None = None
@@ -166,6 +167,8 @@ class SiteProfileOut(BaseModel):
     modules: list[str]
     site: dict[str, Any]  # tenant sozlamasidagi `site` bo'limi (erkin shakl)
     content: dict[str, dict[str, Any]]  # SiteContent.key → kontent bloki
+    client_bot: str | None = None  # ulangan mijozlar boti nomi — saytdan botga yo'naltirish
+    yard: bool = False  # «Mening hovlim» sahifasi ishlaydimi
 
 
 class CatalogAttributeOut(BaseModel):

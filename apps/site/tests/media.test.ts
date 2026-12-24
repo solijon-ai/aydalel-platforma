@@ -29,6 +29,8 @@ const profile = (modules: string[]): SiteProfile => ({
   modules,
   site: {},
   content: {},
+  client_bot: null,
+  yard: false,
 });
 
 describe("kategoriya surati (mahsulot surati bo'lmaganda)", () => {

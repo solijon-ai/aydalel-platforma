@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import logging
 from typing import Annotated, Any
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Request, Response
 from pydantic import BaseModel
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from platform_api.crud import page_model
 from platform_api.deps import (
@@ -21,9 +23,13 @@ from platform_connectors.http import ConnectorError
 from platform_core import resources
 from platform_core.config import get_settings
 from platform_core.errors import Conflict, ValidationFailed
+from platform_core.i18n import translate
+from platform_core.models import Tenant
 from platform_core.rbac import Principal
 from platform_core.schemas.inbox import MessageOut, SendMessageIn
-from platform_core.services import audit, inbox, integrations
+from platform_core.services import audit, inbox, integrations, yard
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(tags=["inbox"])
 
@@ -118,6 +124,9 @@ async def connect_channel(channel_id: UUID, session: SessionDep, principal: Chan
         await integrations.record_failure(session, integration, str(exc))
         raise Conflict("inbox.connect_failed") from exc
     channel.external_id = str(me.get("id", channel.external_id or ""))
+    if me.get("username"):  # saytdagi "Telegram bot" tugmasi shu nomdan havola yasaydi
+        channel.settings = {**(channel.settings or {}), "bot_username": str(me["username"])}
+    await _yard_menu_button(session, principal, bot, channel.id)
     await integrations.record_success(session, integration)
     await audit.record(
         session,
@@ -129,6 +138,26 @@ async def connect_channel(channel_id: UUID, session: SessionDep, principal: Chan
         new={"kind": channel.kind},
     )
     return ConnectOut(webhook_url=url, bot={"username": me.get("username"), "id": me.get("id")})
+
+
+async def _yard_menu_button(
+    session: AsyncSession, principal: Principal, bot: telegram.TelegramBot, channel_id: UUID
+) -> None:
+    """Bot menyusi tugmasi → "Mening hovlim" Mini App (modul yoqilgan va sayt manzili bo'lsa).
+
+    Ixtiyoriy qulaylik: o'rnatilmasa ham bot ishlaydi (`/project` buyrug'i va menyu tugmasi bor).
+    """
+    if not await yard.is_enabled(session, principal.tenant_id):
+        return
+    tenant = await session.get(Tenant, principal.tenant_id)
+    lang = tenant.default_language if tenant is not None else "uz"
+    url = yard.app_url(lang, channel_id)
+    if url is None:
+        return
+    try:
+        await bot.set_chat_menu_button(translate("client_bot.menu_yard", lang), url)
+    except ConnectorError:
+        logger.warning("mijozlar boti menyu tugmasi o'rnatilmadi")
 
 
 class WebhookInfoOut(BaseModel):

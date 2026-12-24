@@ -23,7 +23,7 @@ export function sitemapEntries(
   /** Har tilda o'z yo'li bor sahifalar (kategoriya sahifalari) */
   localized: readonly LocalizedPage[] = [],
   /** "Mening mebelim": `/mebel` va xona/modul/to'plam yo'llari — faqat `furniture` moduli bilan */
-  options: { furniture?: boolean; furniturePaths?: readonly string[] } = {},
+  options: { furniture?: boolean; furniturePaths?: readonly string[]; yard?: boolean } = {},
 ): MetadataRoute.Sitemap {
   const pages: {
     path: string;
@@ -50,6 +50,10 @@ export function sitemapEntries(
             changeFrequency: "weekly" as const,
           })),
         ]
+      : []),
+    // «Mening hovlim» — faqat `stone_tools` moduli va hovli zonalari sozlangan kompaniyada.
+    ...(options.yard
+      ? [{ path: "/hovli", locales: LOCALES, priority: 0.6, changeFrequency: "weekly" as const }]
       : []),
     { path: "/privacy", locales: LOCALES, priority: 0.2, changeFrequency: "yearly" },
   ];

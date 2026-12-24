@@ -5682,6 +5682,169 @@
     "x-access": "public"
    }
   },
+  "/api/v1/public/{slug}/yard": {
+   "get": {
+    "tags": [
+     "yard"
+    ],
+    "summary": "Public Yard",
+    "description": "Zonalar va har biriga mos mahsulotlar (\"...dan boshlab\" narx, qalinlik, rasm).",
+    "operationId": "public_yard_api_v1_public__slug__yard_get",
+    "parameters": [
+     {
+      "name": "slug",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Slug"
+      }
+     },
+     {
+      "name": "lang",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^(uz|ru|en|tr|zh)$",
+       "default": "uz",
+       "title": "Lang"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/YardConfigOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "x-access": "public"
+   }
+  },
+  "/api/v1/public/{slug}/yard/estimate": {
+   "post": {
+    "tags": [
+     "yard"
+    ],
+    "summary": "Public Yard Estimate",
+    "description": "Taxminiy smeta: miqdor, narx (faqat narx bazasidan), og'irlik, paddon va mashina.",
+    "operationId": "public_yard_estimate_api_v1_public__slug__yard_estimate_post",
+    "parameters": [
+     {
+      "name": "slug",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Slug"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/YardEstimateIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/YardEstimateOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "x-access": "public"
+   }
+  },
+  "/api/v1/public/{slug}/yard/submit": {
+   "post": {
+    "tags": [
+     "yard"
+    ],
+    "summary": "Public Yard Submit",
+    "description": "Loyiha → mijoz + bitim (manba) + qatorlar + menejerga vazifa; bot ichida — PDF chatga.",
+    "operationId": "public_yard_submit_api_v1_public__slug__yard_submit_post",
+    "parameters": [
+     {
+      "name": "slug",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Slug"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/YardSubmitIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/YardSubmitOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "x-access": "public"
+   }
+  },
   "/api/v1/deals/{deal_id}/script": {
    "get": {
     "tags": [
@@ -55512,7 +55675,8 @@
        "house_request",
        "chat",
        "furniture_preorder",
-       "furniture_set"
+       "furniture_set",
+       "yard_project"
       ],
       "title": "Kind"
      },
@@ -67157,6 +67321,22 @@
       },
       "type": "object",
       "title": "Content"
+     },
+     "client_bot": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Client Bot"
+     },
+     "yard": {
+      "type": "boolean",
+      "title": "Yard",
+      "default": false
      }
     },
     "type": "object",
@@ -72625,6 +72805,614 @@
      "webhook_url"
     ],
     "title": "WebhookInfoOut"
+   },
+   "YardConfigOut": {
+    "properties": {
+     "zones": {
+      "items": {
+       "$ref": "#/components/schemas/YardZoneOut"
+      },
+      "type": "array",
+      "title": "Zones"
+     },
+     "waste_pct": {
+      "type": "string",
+      "title": "Waste Pct"
+     },
+     "measure_visit": {
+      "type": "boolean",
+      "title": "Measure Visit"
+     }
+    },
+    "type": "object",
+    "required": [
+     "zones",
+     "waste_pct",
+     "measure_visit"
+    ],
+    "title": "YardConfigOut"
+   },
+   "YardEstimateIn": {
+    "properties": {
+     "lang": {
+      "type": "string",
+      "enum": [
+       "uz",
+       "ru",
+       "en",
+       "tr",
+       "zh"
+      ],
+      "title": "Lang",
+      "default": "uz"
+     },
+     "zones": {
+      "items": {
+       "$ref": "#/components/schemas/YardZoneIn"
+      },
+      "type": "array",
+      "maxItems": 12,
+      "minItems": 1,
+      "title": "Zones"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "zones"
+    ],
+    "title": "YardEstimateIn"
+   },
+   "YardEstimateOut": {
+    "properties": {
+     "zones": {
+      "items": {
+       "$ref": "#/components/schemas/YardZoneResultOut"
+      },
+      "type": "array",
+      "title": "Zones"
+     },
+     "totals": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Totals"
+     },
+     "price_partial": {
+      "type": "boolean",
+      "title": "Price Partial"
+     },
+     "weight_kg": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Weight Kg"
+     },
+     "weight_partial": {
+      "type": "boolean",
+      "title": "Weight Partial"
+     },
+     "pallets": {
+      "type": "integer",
+      "title": "Pallets"
+     },
+     "vehicle": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Vehicle"
+     },
+     "vehicles_needed": {
+      "type": "integer",
+      "title": "Vehicles Needed"
+     },
+     "waste_pct": {
+      "type": "string",
+      "title": "Waste Pct"
+     }
+    },
+    "type": "object",
+    "required": [
+     "zones",
+     "totals",
+     "price_partial",
+     "weight_kg",
+     "weight_partial",
+     "pallets",
+     "vehicle",
+     "vehicles_needed",
+     "waste_pct"
+    ],
+    "title": "YardEstimateOut"
+   },
+   "YardProductOut": {
+    "properties": {
+     "sku": {
+      "type": "string",
+      "title": "Sku"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "unit": {
+      "type": "string",
+      "title": "Unit"
+     },
+     "category": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Category"
+     },
+     "thickness_cm": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Thickness Cm"
+     },
+     "photo": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Photo"
+     },
+     "attributes": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Attributes"
+     },
+     "price_from": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Price From"
+     }
+    },
+    "type": "object",
+    "required": [
+     "sku",
+     "name",
+     "unit"
+    ],
+    "title": "YardProductOut"
+   },
+   "YardSubmitIn": {
+    "properties": {
+     "lang": {
+      "type": "string",
+      "enum": [
+       "uz",
+       "ru",
+       "en",
+       "tr",
+       "zh"
+      ],
+      "title": "Lang",
+      "default": "uz"
+     },
+     "zones": {
+      "items": {
+       "$ref": "#/components/schemas/YardZoneIn"
+      },
+      "type": "array",
+      "maxItems": 12,
+      "minItems": 1,
+      "title": "Zones"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 300,
+      "minLength": 1,
+      "title": "Name"
+     },
+     "phone": {
+      "type": "string",
+      "maxLength": 40,
+      "title": "Phone"
+     },
+     "city": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 300
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "City"
+     },
+     "message": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 2000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Message"
+     },
+     "measure_visit": {
+      "type": "boolean",
+      "title": "Measure Visit",
+      "default": false
+     },
+     "attribution": {
+      "$ref": "#/components/schemas/Attribution"
+     },
+     "consent": {
+      "$ref": "#/components/schemas/Consent"
+     },
+     "telegram": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/YardTelegramIn"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "website": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 200
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Website"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "zones",
+     "name",
+     "phone"
+    ],
+    "title": "YardSubmitIn"
+   },
+   "YardSubmitOut": {
+    "properties": {
+     "ok": {
+      "type": "boolean",
+      "title": "Ok",
+      "default": true
+     },
+     "reference": {
+      "type": "string",
+      "title": "Reference"
+     },
+     "pdf_sent": {
+      "type": "boolean",
+      "title": "Pdf Sent",
+      "default": false
+     }
+    },
+    "type": "object",
+    "required": [
+     "reference"
+    ],
+    "title": "YardSubmitOut"
+   },
+   "YardTelegramIn": {
+    "properties": {
+     "init_data": {
+      "type": "string",
+      "maxLength": 8192,
+      "minLength": 1,
+      "title": "Init Data"
+     },
+     "channel_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Channel Id"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "init_data",
+     "channel_id"
+    ],
+    "title": "YardTelegramIn",
+    "description": "Mini App bot ichida ochilganda: imzo shu kanal (mijozlar boti) tokeni bilan tekshiriladi."
+   },
+   "YardZoneIn": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_.-]{0,62}$",
+      "title": "Code"
+     },
+     "sku": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 80
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sku"
+     },
+     "area_m2": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 100000.0,
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Area M2"
+     },
+     "length_m": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 10000.0,
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Length M"
+     },
+     "width_m": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 1000.0,
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Width M"
+     },
+     "count": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 1000.0,
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Count"
+     },
+     "depth_m": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 5.0,
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Depth M"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "code"
+    ],
+    "title": "YardZoneIn",
+    "description": "Bitta zona: tanlangan mahsulot va o'lchami (turiga qarab maydonlar)."
+   },
+   "YardZoneOut": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "area",
+       "length",
+       "steps"
+      ],
+      "title": "Kind"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "products": {
+      "items": {
+       "$ref": "#/components/schemas/YardProductOut"
+      },
+      "type": "array",
+      "title": "Products"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "kind",
+     "name",
+     "products"
+    ],
+    "title": "YardZoneOut"
+   },
+   "YardZoneResultOut": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "sku": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sku"
+     },
+     "product": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Product"
+     },
+     "area_m2": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Area M2"
+     },
+     "length_m": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Length M"
+     },
+     "count": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Count"
+     },
+     "quantity": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Quantity"
+     },
+     "unit": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Unit"
+     },
+     "unit_price": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Unit Price"
+     },
+     "total": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Total"
+     },
+     "weight_kg": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Weight Kg"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "name"
+    ],
+    "title": "YardZoneResultOut"
    },
    "_ApprovalFieldsOut": {
     "properties": {

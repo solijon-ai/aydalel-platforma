@@ -7,6 +7,8 @@ Barcha tegishlar saqlanadi; bitimga biriktiriladigan manba — tenant qoidasi bo
 
 from __future__ import annotations
 
+import re
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
 from urllib.parse import urlparse
@@ -35,6 +37,37 @@ _REFERRERS = {
     "linkedin.com": "linkedin",
 }
 _CLICK_IDS = (("gclid", "google"), ("fbclid", "facebook"), ("ttclid", "tiktok"))
+
+# Saytdagi "Telegram bot" tugmasi: `t.me/<bot>?start=site-<sahifa>[-<visitor_id>]` (64 belgigacha).
+SITE_START_PREFIX = "site-"
+SITE_SOURCE = "site"
+_SITE_START = re.compile(r"^site-([a-z0-9]{1,16})(?:-([A-Za-z0-9_-]{8,40}))?$")
+
+
+@dataclass(frozen=True)
+class SiteStart:
+    """Botga saytdan kelgan: qaysi sahifadan va qaysi brauzerdan (anonim tashriflarni bog'lash)."""
+
+    page: str
+    visitor_id: str | None
+
+
+def parse_site_start(payload: str | None) -> SiteStart | None:
+    match = _SITE_START.match(payload or "")
+    if match is None:
+        return None
+    return SiteStart(page=match.group(1), visitor_id=match.group(2))
+
+
+def site_start_attribution(start: SiteStart) -> Attribution:
+    """Manba — sayt; kanal — bot (UTM: site / telegram_bot / sahifa)."""
+    return Attribution(
+        source_code=SITE_SOURCE,
+        utm_source=SITE_SOURCE,
+        utm_medium="telegram_bot",
+        utm_campaign=start.page,
+        visitor_id=start.visitor_id,
+    )
 
 
 def _channel_from_referrer(referrer: str | None) -> str | None:

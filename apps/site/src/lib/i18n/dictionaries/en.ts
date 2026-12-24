@@ -10,6 +10,9 @@ const en: Dictionary = {
   nav: {
     products: "Products",
     calculator: "Calculator",
+    yard: "My yard",
+    telegramBot: "Telegram bot",
+    telegramBotHint: "Estimate and advice in our Telegram bot",
     viewer: "3D view",
     projects: "Projects",
     houses: "Modular houses",

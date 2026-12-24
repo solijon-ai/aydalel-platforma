@@ -86,6 +86,21 @@ settings:
     seller: { address: "Navoiy viloyati, Karmana" }
   # Obyekt bosqichlari: retention keyingi bosqich uchun taklif beradi (7.16).
   object_stages: [floor, stairs, facade, landscaping]
+  # "Mening hovlim" (mijozlar boti va sayt): zonalar, o'lchov turi (area — m², length — metr,
+  # steps — pog'ona soni × eni × chuqurligi) va mos mahsulot kategoriyalari.
+  # waste_pct — kesish/sinish zaxirasi: texnolog tasdiqlagach yoziladi (0 — zaxira qo'shilmaydi).
+  yard_planner:
+    waste_pct: 0
+    thickness_attribute: thickness_cm
+    measure_visit: true
+    zones:
+      - { code: path, kind: area, categories: [paving, granite], name: { uz: "Hovli yo'lagi", ru: Дорожки во дворе, en: Yard paths, tr: Bahçe yolları, zh: 庭院小路 } }
+      - { code: parking, kind: area, categories: [paving, granite], name: { uz: Mashina turadigan joy, ru: Парковка, en: Parking area, tr: Otopark alanı, zh: 停车区 } }
+      - { code: terrace, kind: area, categories: [granite], name: { uz: Ayvon / terrasa, ru: Терраса / веранда, en: Terrace / porch, tr: Teras / veranda, zh: 露台 / 门廊 } }
+      - { code: stairs, kind: steps, categories: [steps, granite], name: { uz: Zinapoya, ru: Лестница, en: Stairs, tr: Merdiven, zh: 台阶 } }
+      - { code: facade, kind: area, categories: [granite, strip], name: { uz: Fasad / sokol, ru: Фасад / цоколь, en: Facade / plinth, tr: Cephe / subasman, zh: 外墙 / 勒脚 } }
+      - { code: border, kind: length, categories: [curb], name: { uz: "Bordyur (yo'lak va gulzor chegarasi)", ru: "Бордюр (края дорожек и клумб)", en: "Curbs (path and flowerbed edges)", tr: "Bordür (yol ve çiçeklik kenarları)", zh: 路缘石（小路和花坛边缘） } }
+      - { code: floor, kind: area, categories: [granite], name: { uz: Uy ichi pol, ru: Пол в доме, en: Indoor floor, tr: İç mekân zemini, zh: 室内地面 } }
   # "Mening mebelim": list hisobi parametrlari (taxminiy). Narx — materiallarda / katalogda.
   furniture:
     waste_pct: 10

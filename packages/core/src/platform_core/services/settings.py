@@ -72,6 +72,8 @@ DEFAULTS: dict[str, Any] = {
     "menu_hidden": {},
     # Sayt (9-bo'lim): aloqa ma'lumotlari, ishonch raqamlari (mijoz tasdiqlagani).
     "site": {},
+    # "Mening hovlim" (7.18): zonalar va mos mahsulotlar — shablondan; bo'sh bo'lsa o'chiq.
+    "yard_planner": {},
     # Tenderlar va ko'rgazmalar (7.14)
     "tender_reminder_days": [3, 1],
     # Yangi lot haqida xabar (va direktor ekranidagi "qaror kutayotgan" soni) shu bahodan

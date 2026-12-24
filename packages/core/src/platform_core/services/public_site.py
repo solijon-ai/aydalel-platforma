@@ -7,6 +7,7 @@ narx, qoldiq soni chiqmaydi (faqat "bor / buyurtmaga").
 
 from __future__ import annotations
 
+import re
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 from decimal import Decimal
@@ -24,6 +25,7 @@ from platform_core.models import Tenant
 from platform_core.models.ads import Consent, SiteContent
 from platform_core.models.crm import Company, CustomFieldDefinition, Price, PriceList, Product
 from platform_core.models.furniture import FurnitureCollectionItem, FurnitureProductLink
+from platform_core.models.inbox import Channel
 from platform_core.schemas.ads import LeadIn
 from platform_core.services import (
     assignment,
@@ -69,6 +71,8 @@ async def tenant_by_slug(slug: str) -> UUID:
 
 
 async def profile(session: AsyncSession, tenant_id: UUID, lang: str) -> dict[str, Any]:
+    from platform_core.services import yard  # yard → public_site (aylana import bo'lmasin)
+
     tenant = await session.get(Tenant, tenant_id)
     if tenant is None:
         raise NotFound()
@@ -101,7 +105,33 @@ async def profile(session: AsyncSession, tenant_id: UUID, lang: str) -> dict[str
         ],
         "site": {k: v for k, v in site.items() if not k.startswith("_")},
         "content": {c.key: c.content for c in content},
+        # Saytdan botga yo'naltirish: ulangan mijozlar botining nomi (yo'q bo'lsa — tugma chiqmaydi)
+        "client_bot": await client_bot_username(session, tenant_id),
+        "yard": await yard.is_enabled(session, tenant_id),
     }
+
+
+_BOT_USERNAME = re.compile(r"^[A-Za-z][A-Za-z0-9_]{3,31}$")
+
+
+async def client_bot_username(session: AsyncSession, tenant_id: UUID) -> str | None:
+    """Oxirgi ulangan faol Telegram mijozlar botining nomi (`@` siz)."""
+    rows = await session.scalars(
+        select(Channel)
+        .where(
+            Channel.tenant_id == tenant_id,
+            Channel.kind == "telegram",
+            Channel.status == "active",
+            Channel.integration_id.is_not(None),
+            Channel.deleted_at.is_(None),
+        )
+        .order_by(Channel.updated_at.desc())
+    )
+    for channel in rows:
+        name = str((channel.settings or {}).get("bot_username") or "")
+        if _BOT_USERNAME.match(name):
+            return name
+    return None
 
 
 async def _public_attribute_labels(

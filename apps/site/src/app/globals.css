@@ -701,3 +701,21 @@ html[data-loading] body {
     transform: translateX(250%);
   }
 }
+
+/* «Mening hovlim» bot ichida (Telegram Mini App): sayt menyusi va pastki qism keraksiz — oyna bot. */
+html[data-tg="1"] body > header,
+html[data-tg="1"] body > footer,
+html[data-tg="1"] [data-tg-hide] {
+  display: none;
+}
+
+/* Smetani chop etish / PDF: faqat sahifa mazmuni (menyu, pastki qism, banner, tugmalarsiz). */
+@media print {
+  body > :not(main),
+  [data-print-hide] {
+    display: none !important;
+  }
+  .sticky {
+    position: static !important;
+  }
+}

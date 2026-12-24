@@ -61,6 +61,7 @@ async def telegram_client_bot(
 ) -> dict[str, bool]:
     """Mijozlar boti (har tenantda o'z tokeni bilan)."""
     _, update = await _json(request)
+    welcome: list[staff_bot.BotReply] = []
     async with db_context(tenant_id=tenant_id) as session:
         try:
             channel = await integrations.get_channel(session, tenant_id, channel_id)
@@ -96,8 +97,12 @@ async def telegram_client_bot(
             await webhooks.finish(session, event_id, status="ignored")
             return {"ok": True}
         await inbox.ingest(session, tenant_id=tenant_id, channel=channel, inbound=inbound)
+        # `/start` (saytdagi tugma yoki birinchi kirish) — darhol salom va «Mening hovlim» tugmasi.
+        welcome = await client_cabinet.start_reply(session, tenant_id, channel, update)
         await integrations.record_success(session, integration)
         await webhooks.finish(session, event_id)
+    if welcome:
+        await _deliver_client(token, welcome)
     return {"ok": True}
 
 

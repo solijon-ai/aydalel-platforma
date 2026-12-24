@@ -313,18 +313,16 @@ public_site.CATALOG_ENRICHERS.append(_catalog_availability)
 # --- Tosh kalkulyatori (stone_tools moduli, 7.9 / 7.15) ---
 
 
-async def stone_calculation(
-    session: AsyncSession, tenant_id: UUID, body: StoneCalcIn
-) -> StoneCalcOut:
-    """m² × qalinlik × zichlik → og'irlik, paddonlar, mashina turi, konteynerlar.
+def stone_kg_per_m2(
+    config: dict[str, Any], thickness_cm: Decimal, density_t_m3: Decimal | None = None
+) -> Decimal:
+    """1 m² og'irligi (kg): qalinlik × zichlik (tenant sozlamasi `stone.density_t_m3`)."""
+    density = density_t_m3 or Decimal(str(config.get("density_t_m3", "2.7")))
+    return q2(density * 1000 * thickness_cm / 100)
 
-    Granit ≈ 2,7 t/m³: 1 sm ≈ 27 kg/m², 3 sm ≈ 81 kg/m². Zichlik, paddon sig'imi, mashinalar
-    va konteyner chegaralari tenant sozlamasidan (`stone`) olinadi.
-    """
-    config = (await settings.get_settings_for(session, tenant_id)).get("stone") or {}
-    density = body.density_t_m3 or Decimal(str(config.get("density_t_m3", "2.7")))
-    kg_per_m2 = q2(density * 1000 * body.thickness_cm / 100)
-    weight = q2(kg_per_m2 * body.area_m2)
+
+def stone_transport(config: dict[str, Any], weight: Decimal) -> tuple[int, str | None, int]:
+    """Og'irlik → paddonlar soni, mashina turi va mashinalar soni (`stone` sozlamasidan)."""
     pallet_max = Decimal(str(config.get("pallet_max_kg", 1500)))
     pallets = max(1, math.ceil(weight / pallet_max))
     vehicles = sorted(config.get("vehicles") or [], key=lambda v: v["max_kg"])
@@ -334,6 +332,21 @@ async def stone_calculation(
         largest = vehicles[-1]
         vehicle = largest["code"]
         vehicles_needed = math.ceil(weight / Decimal(str(largest["max_kg"])))
+    return pallets, vehicle, vehicles_needed
+
+
+async def stone_calculation(
+    session: AsyncSession, tenant_id: UUID, body: StoneCalcIn
+) -> StoneCalcOut:
+    """m² × qalinlik × zichlik → og'irlik, paddonlar, mashina turi, konteynerlar.
+
+    Granit ≈ 2,7 t/m³: 1 sm ≈ 27 kg/m², 3 sm ≈ 81 kg/m². Zichlik, paddon sig'imi, mashinalar
+    va konteyner chegaralari tenant sozlamasidan (`stone`) olinadi.
+    """
+    config = (await settings.get_settings_for(session, tenant_id)).get("stone") or {}
+    kg_per_m2 = stone_kg_per_m2(config, body.thickness_cm, body.density_t_m3)
+    weight = q2(kg_per_m2 * body.area_m2)
+    pallets, vehicle, vehicles_needed = stone_transport(config, weight)
     container = config.get("container") or {"max_m2": 500, "max_kg": 25000}
     containers = 0
     if body.export:

@@ -10,6 +10,9 @@ const uz = {
   nav: {
     products: "Mahsulotlar",
     calculator: "Kalkulyator",
+    yard: "Mening hovlim",
+    telegramBot: "Telegram bot",
+    telegramBotHint: "Telegram botda smeta va maslahat",
     viewer: "3D ko'rish",
     projects: "Obyektlar",
     houses: "Modulli uylar",

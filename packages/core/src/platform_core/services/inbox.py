@@ -205,7 +205,9 @@ async def ingest(
     session: AsyncSession, *, tenant_id: UUID, channel: Channel, inbound: InboundMessage
 ) -> IngestResult:
     """Kiruvchi xabar: mijoz (kanal ID → telefon → yangi) → suhbat → xabar → kerak bo'lsa bitim."""
-    source_id = await _source_for(session, tenant_id, channel, inbound.referral)
+    site_start = attribution.parse_site_start(inbound.referral.get("start"))
+    referral = {**inbound.referral, "source": attribution.SITE_SOURCE} if site_start else None
+    source_id = await _source_for(session, tenant_id, channel, referral or inbound.referral)
     contact, contact_created = await contacts.resolve_contact(
         session,
         tenant_id=tenant_id,
@@ -216,7 +218,16 @@ async def ingest(
         source_id=source_id,
         language=inbound.language,
     )
-    if contact_created or inbound.referral:
+    if site_start is not None:
+        await attribution.record(
+            session,
+            tenant_id=tenant_id,
+            attribution=attribution.site_start_attribution(site_start),
+            channel=channel.kind,
+            contact_id=contact.id,
+        )
+        await attribution.link_visitor(session, tenant_id, site_start.visitor_id, contact.id)
+    elif contact_created or inbound.referral:
         await attribution.record(
             session,
             tenant_id=tenant_id,

@@ -1,6 +1,12 @@
 # "Mening hovlim" — mijozlar botida uy loyihasi (taklif)
 
-Holat: **g'oya, hali qurilmagan.** Mijozlar boti uchun Telegram'da token ham hali yo'q (BotFather).
+Holat: **1-bosqich (MVP) qurilgan** (2026-12-24): saytda `/<til>/hovli`, botda «🏡 Mening hovlim»
+tugmasi (Mini App), `/project` buyrug'i va `/start` salomi; saytdan botga havola (taklif 1).
+Ishlashi uchun BotFather'da mijozlar boti ochilib, tokeni panelda ulanishi kerak (11-bo'lim).
+
+Texnik qismlar: `services/yard.py` (hisob, bitim, vazifa, PDF), `routers/yard.py`
+(`/public/{slug}/yard`, `/estimate`, `/submit`), zonalar va qoidalar — shablondagi `yard_planner`
+(`stone_tools` moduli). Narx faqat ommaviy narx ro'yxatidan, isrof % sukut bo'yicha 0.
 
 ## 1. G'oya bir gapda
 
@@ -122,8 +128,11 @@ birinchi eskizdan oldin ham ishlashi kerak.
   Bazada atigi 5 ta tegish va saytdan 2 ta so'rov (dekabr) — qayerda tashlab ketilayotgani ko'rinmaydi.
 
 **Takliflar:**
-1. Asosiy tugma hamma joyda: "Hovlingiz dizayni va smetasi — Telegram'da". Bot havolasi start
-   parametri bilan (`?start=<sahifa>_<visitor_id>`) — manba va UTM bitimgacha yetadi (7.8).
+1. ✅ **Qurilgan.** Sarlavhada «Telegram bot» tugmasi va `/hovli` sahifasida «Telegram botda
+   ochish». Havola: `t.me/<bot>?start=site-<sahifa>-<visitor_id>` (kuzatuv rad etilgan bo'lsa
+   visitor_idsiz). Botda manba = `site`, UTM `site / telegram_bot / <sahifa>`, saytdagi oldingi
+   anonim tashriflar mijozga bog'lanadi. Bot nomi ulashda `getMe`dan saqlanadi
+   (`channels.settings.bot_username`) — tugma faqat bot ulangan bo'lsa chiqadi.
 2. Telefonda pastda doimiy panel: Telegram · WhatsApp · Qo'ng'iroq.
 3. Kalkulyator natijasi → "Natijani Telegram'ga olish": hisob botda loyiha bo'lib ochiladi.
 4. Formada faqat telefon (yoki bir bosishda Telegram).

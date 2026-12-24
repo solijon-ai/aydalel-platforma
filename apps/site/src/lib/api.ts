@@ -8,6 +8,7 @@
 import "server-only";
 
 import { ApiUnavailableError, fetchJson, isBuildPhase } from "./apiFetch";
+import { isBotUsername } from "./bot";
 import { REVALIDATE_SECONDS, serverApiUrl, tenantSlug } from "./config";
 import { DEFAULT_LOCALE, LOCALES, type Locale } from "./i18n/locales";
 import { parseHouses, type PublicHouses } from "./houses";
@@ -42,6 +43,10 @@ export interface SiteProfile {
   modules: string[];
   site: Record<string, unknown>;
   content: Record<string, unknown>;
+  /** Ulangan mijozlar botining nomi (`@` siz) — saytdan botga yo'naltirish; yo'q bo'lsa null. */
+  client_bot: string | null;
+  /** «Mening hovlim» (`/hovli`) ishlaydimi: modul yoqilgan va zonalar sozlangan. */
+  yard: boolean;
 }
 
 const TIMEOUT_MS = 6000;
@@ -115,6 +120,8 @@ export async function getProfile(lang: Locale): Promise<SiteProfile | null> {
     modules: asStrings(raw.modules),
     site: asRecord(raw.site),
     content: asRecord(raw.content),
+    client_bot: isBotUsername(raw.client_bot) ? raw.client_bot : null,
+    yard: raw.yard === true,
   };
 }
 

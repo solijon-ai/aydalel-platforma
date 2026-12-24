@@ -12,6 +12,10 @@ export interface NavLink {
 export function navLinks(lang: Locale, dict: Dictionary, modules: readonly string[]): NavLink[] {
   return [
     { href: `/${lang}/products`, label: dict.nav.products, route: true },
+    // «Mening hovlim»: layout `yard` ni modullar qatoriga qo'shadi (profil `yard: true` bo'lsa)
+    ...(modules.includes("yard")
+      ? [{ href: `/${lang}/hovli`, label: dict.nav.yard, route: true }]
+      : []),
     ...(modules.includes("stone_tools")
       ? [{ href: `/${lang}#calculator`, label: dict.nav.calculator }]
       : []),

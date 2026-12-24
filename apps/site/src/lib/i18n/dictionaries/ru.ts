@@ -10,6 +10,9 @@ const ru: Dictionary = {
   nav: {
     products: "Продукция",
     calculator: "Калькулятор",
+    yard: "Мой двор",
+    telegramBot: "Telegram-бот",
+    telegramBotHint: "Смета и консультация в Telegram-боте",
     viewer: "3D-просмотр",
     projects: "Объекты",
     houses: "Модульные дома",

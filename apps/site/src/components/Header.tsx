@@ -8,6 +8,7 @@ import { DetailsMenu } from "./DetailsMenu";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { ThemeToggle } from "./ThemeToggle";
 import { SmartImage } from "./SmartImage";
+import { TelegramBotLink, TelegramIcon } from "./TelegramBotLink";
 
 export function Header({
   lang,
@@ -15,12 +16,15 @@ export function Header({
   name,
   logoUrl,
   modules,
+  clientBot = null,
 }: {
   lang: Locale;
   dict: Dictionary;
   name: string;
   logoUrl?: string;
   modules: string[];
+  /** Mijozlar boti nomi: bo'lsa — "Telegram bot" tugmasi (saytdan botga yo'naltirish). */
+  clientBot?: string | null;
 }) {
   const links = navLinks(lang, dict, modules);
   const locales = LOCALES.map((code) => ({ code, name: LOCALE_NAMES[code] }));
@@ -61,6 +65,16 @@ export function Header({
           })}
         </nav>
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          {clientBot ? (
+            <TelegramBotLink
+              username={clientBot}
+              title={dict.nav.telegramBotHint}
+              className="inline-flex h-10 items-center gap-2 rounded-full bg-[#16679a] px-3 text-sm font-semibold text-white transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:px-4"
+            >
+              <TelegramIcon />
+              <span className="sr-only sm:not-sr-only">{dict.nav.telegramBot}</span>
+            </TelegramBotLink>
+          ) : null}
           <ThemeToggle labels={dict.theme} />
           <LanguageSwitcher current={lang} locales={locales} label={dict.nav.language} />
           {/* Mobil menyu: havola tanlanganda, tashqariga bosilganda va Escape bilan yopiladi */}
