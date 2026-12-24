@@ -23,11 +23,10 @@ from platform_connectors.http import ConnectorError
 from platform_core import resources
 from platform_core.config import get_settings
 from platform_core.errors import Conflict, ValidationFailed
-from platform_core.i18n import translate
 from platform_core.models import Tenant
 from platform_core.rbac import Principal
 from platform_core.schemas.inbox import MessageOut, SendMessageIn
-from platform_core.services import audit, inbox, integrations, yard
+from platform_core.services import audit, client_cabinet, inbox, integrations, yard
 
 logger = logging.getLogger(__name__)
 
@@ -126,7 +125,7 @@ async def connect_channel(channel_id: UUID, session: SessionDep, principal: Chan
     channel.external_id = str(me.get("id", channel.external_id or ""))
     if me.get("username"):  # saytdagi "Telegram bot" tugmasi shu nomdan havola yasaydi
         channel.settings = {**(channel.settings or {}), "bot_username": str(me["username"])}
-    await _yard_menu_button(session, principal, bot, channel.id)
+    await _configure_client_bot(session, principal, bot, channel.id)
     await integrations.record_success(session, integration)
     await audit.record(
         session,
@@ -140,24 +139,35 @@ async def connect_channel(channel_id: UUID, session: SessionDep, principal: Chan
     return ConnectOut(webhook_url=url, bot={"username": me.get("username"), "id": me.get("id")})
 
 
-async def _yard_menu_button(
+async def _configure_client_bot(
     session: AsyncSession, principal: Principal, bot: telegram.TelegramBot, channel_id: UUID
 ) -> None:
-    """Bot menyusi tugmasi → "Mening hovlim" Mini App (modul yoqilgan va sayt manzili bo'lsa).
+    """Mijozlar boti profili: kompaniya nomi bilan tavsif, "/" buyruqlari va menyu tugmasi.
 
-    Ixtiyoriy qulaylik: o'rnatilmasa ham bot ishlaydi (`/project` buyrug'i va menyu tugmasi bor).
+    Xodimlar boti alohida (umumiy) — mijoz qaysi botda ekanini profildan darhol ko'radi.
+    «Mening hovlim» yoqilgan va sayt manzili bo'lsa menyu tugmasi Mini App'ni ochadi.
+    Ixtiyoriy qulaylik: biror qadam rad etilsa ham bot ishlaydi.
     """
-    if not await yard.is_enabled(session, principal.tenant_id):
-        return
     tenant = await session.get(Tenant, principal.tenant_id)
     lang = tenant.default_language if tenant is not None else "uz"
-    url = yard.app_url(lang, channel_id)
-    if url is None:
-        return
-    try:
-        await bot.set_chat_menu_button(translate("client_bot.menu_yard", lang), url)
-    except ConnectorError:
-        logger.warning("mijozlar boti menyu tugmasi o'rnatilmadi")
+    url = (
+        yard.app_url(lang, channel_id)
+        if await yard.is_enabled(session, principal.tenant_id)
+        else None
+    )
+    commands = [*client_cabinet.MENU_COMMANDS, *([client_cabinet.YARD_COMMAND] if url else [])]
+    setup = await telegram.configure_client_bot(
+        bot,
+        company=tenant.name if tenant is not None else "",
+        lang=lang,
+        commands=commands,
+        menu_url=url,
+    )
+    if "failed" in (setup.menu_button, setup.commands, setup.profile):
+        logger.warning(
+            "mijozlar boti profili to'liq o'rnatilmadi",
+            extra={"menu": setup.menu_button, "commands": setup.commands, "profile": setup.profile},
+        )
 
 
 class WebhookInfoOut(BaseModel):

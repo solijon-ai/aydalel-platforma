@@ -107,7 +107,11 @@ async def put_setting(
     )
     logger.info(
         "xodimlar boti sozlandi",
-        extra={"menu_button": setup.menu_button, "commands": setup.commands},
+        extra={
+            "menu_button": setup.menu_button,
+            "commands": setup.commands,
+            "profile": setup.profile,
+        },
     )
     return await _out(session, setup.webhook)
 

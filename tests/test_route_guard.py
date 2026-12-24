@@ -49,6 +49,10 @@ PUBLIC = {
     ("GET", "/api/v1/public/{slug}/houses"),
     ("POST", "/api/v1/public/{slug}/houses/calculate"),
     ("POST", "/api/v1/public/{slug}/houses/request"),
+    # «Mening hovlim»: zonalar, smeta, loyiha yuborish — stone_tools moduli (test_yard.py).
+    ("GET", "/api/v1/public/{slug}/yard"),
+    ("POST", "/api/v1/public/{slug}/yard/estimate"),
+    ("POST", "/api/v1/public/{slug}/yard/submit"),
     # To'lov tizimlari: Payme — Basic auth, Click — md5 imzo (test_finance.py).
     ("POST", "/api/v1/webhooks/payme/{tenant_id}"),
     ("POST", "/api/v1/webhooks/click/{tenant_id}/{action}"),

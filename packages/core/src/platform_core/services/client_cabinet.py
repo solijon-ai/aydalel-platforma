@@ -59,6 +59,16 @@ COMMANDS = {
     # "Mening hovlim" (loyiha va smeta) — Mini App tugmasi; bazada yo'q mijozga ham ochiq.
     "/project": "yard",
 }
+# Bot "/" menyusi (Telegram `setMyCommands`): buyruq → tavsif kaliti (i18n). /start — salom.
+MENU_COMMANDS: tuple[tuple[str, str], ...] = (
+    ("start", "client_bot.cmd_start"),
+    ("menu", "client_bot.cmd_menu"),
+    ("orders", "client_bot.cmd_orders"),
+    ("docs", "client_bot.cmd_docs"),
+    ("debt", "client_bot.cmd_debt"),
+    ("manager", "client_bot.cmd_manager"),
+)
+YARD_COMMAND = ("project", "client_bot.cmd_project")
 DOC_PURPOSE = "client_document"
 _DOC_TTL = 3600
 _REPEAT_TAG = "repeat_order"

@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import logging
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any, Literal
@@ -25,6 +26,8 @@ PROVIDER = "telegram"
 # Telegram cheklovlari: menyu tugmasi matni va buyruq tavsifi uzunligi.
 MENU_TEXT_MAX = 64
 COMMAND_DESCRIPTION_MAX = 256
+DESCRIPTION_MAX = 512  # bot profili: Start bosilishidan oldin ko'rinadigan matn
+SHORT_DESCRIPTION_MAX = 120  # bot profili: "About" qatori
 
 
 def webhook_secret(bot_token: str, scope: str) -> str:
@@ -165,6 +168,26 @@ class TelegramBot:
             },
         )
 
+    async def set_chat_menu_default(self) -> None:
+        """Menyu tugmasini standart holatga (buyruqlar ro'yxati) qaytarish."""
+        await self.call("setChatMenuButton", {"menu_button": {"type": "commands"}})
+
+    async def set_my_description(self, text: str, *, language_code: str | None = None) -> None:
+        """Bo'sh chatda (Start bosilishidan oldin) ko'rinadigan tavsif."""
+        payload: dict[str, Any] = {"description": text[:DESCRIPTION_MAX]}
+        if language_code:
+            payload["language_code"] = language_code
+        await self.call("setMyDescription", payload)
+
+    async def set_my_short_description(
+        self, text: str, *, language_code: str | None = None
+    ) -> None:
+        """Bot profilidagi qisqa tavsif ("About") va ulashilgan havola ostidagi matn."""
+        payload: dict[str, Any] = {"short_description": text[:SHORT_DESCRIPTION_MAX]}
+        if language_code:
+            payload["language_code"] = language_code
+        await self.call("setMyShortDescription", payload)
+
     async def set_my_commands(
         self, commands: list[tuple[str, str]], *, language_code: str | None = None
     ) -> None:
@@ -190,6 +213,16 @@ class StaffBotSetup:
     webhook: SetupState
     menu_button: SetupState
     commands: SetupState
+    profile: SetupState  # tavsif: "xodimlar uchun, mijozlar uchun emas"
+
+
+@dataclass(frozen=True, slots=True)
+class ClientBotSetup:
+    """Mijozlar botini sozlash natijasi (webhookdan keyingi qulayliklar; har biri alohida)."""
+
+    menu_button: SetupState
+    commands: SetupState
+    profile: SetupState
 
 
 def _https(url: str) -> bool:
@@ -227,20 +260,85 @@ async def configure_staff_bot(
             logger.warning("xodimlar boti menyu tugmasi o'rnatilmadi", extra={"error": exc.code})
             menu = "failed"
 
-    commands: SetupState = "set"
-    # Standart ro'yxat (asosiy til) va har bir til uchun alohida (Telegram ilovasi tiliga qarab)
+    commands = await _set_commands(bot, STAFF_COMMANDS, "xodimlar")
+    # Ikki bot chalkashmasin: profilda "bu bot xodimlar uchun" deb yoziladi (mijoz adashib kirsa
+    # Start bosmasdanoq ko'radi). Bot umumiy (hamma kompaniyalar uchun) — kompaniya nomi yo'q.
+    profile = await _set_profile(
+        bot,
+        lambda lang: (translate("bot.description", lang), translate("bot.short_description", lang)),
+        "xodimlar",
+    )
+    return StaffBotSetup(webhook=webhook, menu_button=menu, commands=commands, profile=profile)
+
+
+async def configure_client_bot(
+    bot: TelegramBot,
+    *,
+    company: str,
+    lang: str,
+    commands: Sequence[tuple[str, str]],
+    menu_url: str | None = None,
+) -> ClientBotSetup:
+    """Mijozlar boti: menyu tugmasi, buyruqlar va profil tavsifi (kompaniya nomi bilan).
+
+    `menu_url` — «Mening hovlim» Mini App (HTTPS bo'lsa menyu tugmasi uni ochadi, bo'lmasa menyu
+    standart buyruqlar ro'yxatiga qaytariladi). Har qadam ixtiyoriy: rad etilsa ham bot ishlaydi.
+    """
+    menu: SetupState = "set"
+    try:
+        if menu_url and _https(menu_url):
+            await bot.set_chat_menu_button(translate("client_bot.menu_yard", lang), menu_url)
+        else:
+            await bot.set_chat_menu_default()
+    except http.ConnectorError as exc:
+        logger.warning("mijozlar boti menyu tugmasi o'rnatilmadi", extra={"error": exc.code})
+        menu = "failed"
+    yard = any(name == "project" for name, _key in commands)
+
+    def texts(language: str) -> tuple[str, str]:
+        description = translate("client_bot.description", language, {"company": company})
+        if yard:
+            description += "\n\n" + translate("client_bot.description_yard", language)
+        short = translate("client_bot.short_description", language, {"company": company})
+        return description, short
+
+    return ClientBotSetup(
+        menu_button=menu,
+        commands=await _set_commands(bot, commands, "mijozlar"),
+        profile=await _set_profile(bot, texts, "mijozlar"),
+    )
+
+
+async def _set_commands(
+    bot: TelegramBot, commands: Sequence[tuple[str, str]], who: str
+) -> SetupState:
+    """Buyruqlar ro'yxati: standart (asosiy til) va har til uchun (Telegram ilovasi tiliga qarab)."""
     for language in (None, *SUPPORTED):
         lang = language or DEFAULT
         try:
             await bot.set_my_commands(
-                [(name, translate(key, lang)) for name, key in STAFF_COMMANDS],
+                [(name, translate(key, lang)) for name, key in commands],
                 language_code=language,
             )
         except http.ConnectorError as exc:
-            logger.warning("xodimlar boti buyruqlari o'rnatilmadi", extra={"error": exc.code})
-            commands = "failed"
-            break
-    return StaffBotSetup(webhook=webhook, menu_button=menu, commands=commands)
+            logger.warning("%s boti buyruqlari o'rnatilmadi", who, extra={"error": exc.code})
+            return "failed"
+    return "set"
+
+
+async def _set_profile(
+    bot: TelegramBot, texts: Callable[[str], tuple[str, str]], who: str
+) -> SetupState:
+    """Profil tavsifi (to'liq va qisqa) — standart va har til uchun."""
+    for language in (None, *SUPPORTED):
+        description, short = texts(language or DEFAULT)
+        try:
+            await bot.set_my_description(description, language_code=language)
+            await bot.set_my_short_description(short, language_code=language)
+        except http.ConnectorError as exc:
+            logger.warning("%s boti profili o'rnatilmadi", who, extra={"error": exc.code})
+            return "failed"
+    return "set"
 
 
 def parse_update(update: dict[str, Any]) -> InboundMessage | None:

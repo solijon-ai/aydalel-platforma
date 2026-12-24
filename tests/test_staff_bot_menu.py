@@ -29,7 +29,9 @@ async def test_configure_sets_webhook_menu_button_and_commands(fake_http: FakeHt
     setup = await telegram.configure_staff_bot(
         bot, webhook_url=HOOK, secret_token="s3cret", tma_url=TMA
     )
-    assert setup == telegram.StaffBotSetup(webhook="set", menu_button="set", commands="set")
+    assert setup == telegram.StaffBotSetup(
+        webhook="set", menu_button="set", commands="set", profile="set"
+    )
 
     webhook = _body(fake_http.sent("/setWebhook")[-1])
     assert webhook["url"] == HOOK
@@ -49,6 +51,14 @@ async def test_configure_sets_webhook_menu_button_and_commands(fake_http: FakeHt
     ru = next(c for c in commands if c.get("language_code") == "ru")
     assert {"command": "app", "description": "Открыть приложение"} in ru["commands"]  # type: ignore[operator]
 
+    # Profil: "xodimlar uchun, mijozlar uchun emas" — mijozlar boti bilan chalkashmasin
+    descriptions = [_body(r) for r in fake_http.sent("/setMyDescription")]
+    shorts = [_body(r) for r in fake_http.sent("/setMyShortDescription")]
+    assert [d.get("language_code") for d in descriptions] == [None, "uz", "ru", "en", "zh"]
+    assert len(shorts) == 5
+    assert "Mijozlar uchun emas" in str(descriptions[0]["description"])
+    assert all(len(str(s["short_description"])) <= 120 for s in shorts)
+
 
 async def test_menu_and_commands_failure_does_not_break_webhook(fake_http: FakeHttp) -> None:
     rejected = httpx.Response(400, json={"ok": False, "error_code": 400})
@@ -60,7 +70,9 @@ async def test_menu_and_commands_failure_does_not_break_webhook(fake_http: FakeH
         secret_token="s3cret",
         tma_url=TMA,
     )
-    assert setup == telegram.StaffBotSetup(webhook="set", menu_button="failed", commands="failed")
+    assert setup == telegram.StaffBotSetup(
+        webhook="set", menu_button="failed", commands="failed", profile="set"
+    )
     assert fake_http.sent("/setWebhook")
 
 
@@ -127,6 +139,7 @@ async def test_cli_bot_setup_reinstalls_everything(
     assert code == 0, report
     assert "webhook: set" in report
     assert "menyu tugmasi (Mini App): set" in report
+    assert "profil tavsifi (xodimlar uchun): set" in report
     assert token not in report
     assert _body(fake_http.sent("/setWebhook")[-1])["url"] == HOOK
     assert fake_http.sent("/setChatMenuButton")

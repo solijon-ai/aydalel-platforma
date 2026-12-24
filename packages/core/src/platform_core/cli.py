@@ -150,12 +150,13 @@ async def _bot_setup() -> tuple[str, int]:
         f"webhook: {setup.webhook}",
         f"menyu tugmasi (Mini App): {setup.menu_button}",
         f"buyruqlar (/start, /app, /tasks): {setup.commands}",
+        f"profil tavsifi (xodimlar uchun): {setup.profile}",
     ]
     if setup.webhook == "skipped":
         lines.append("PUBLIC_API_URL sozlanmagan — webhook o'rnatilmadi")
     if setup.menu_button == "skipped":
         lines.append("TMA_URL bo'sh yoki https:// emas — menyu tugmasi qo'yilmadi")
-    failed = "failed" in (setup.webhook, setup.menu_button, setup.commands)
+    failed = "failed" in (setup.webhook, setup.menu_button, setup.commands, setup.profile)
     return "\n".join(lines), 1 if failed or setup.webhook == "skipped" else 0
 
 

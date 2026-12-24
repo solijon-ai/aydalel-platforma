@@ -465,6 +465,35 @@ async def test_connecting_bot_sets_yard_menu_button(
     button = json.loads(menu.content)["menu_button"]
     assert button["text"] == "Mening hovlim"
     assert button["web_app"]["url"].startswith(f"{SITE}/uz/hovli?ch={UUID(channel_id)}")
+    # Mijozlar boti profili: kompaniya nomi bilan va "/" buyruqlari (/project bilan)
+    commands = [json.loads(r.content) for r in fake_http.sent("setMyCommands")]
+    assert [c.get("language_code") for c in commands] == [None, "uz", "ru", "en", "zh"]
+    names = [item["command"] for item in commands[0]["commands"]]
+    assert names == ["start", "menu", "orders", "docs", "debt", "manager", "project"]
+    (description, *_rest) = [json.loads(r.content) for r in fake_http.sent("setMyDescription")]
+    async with db_context(tenant_id=company.tenant_id) as session:
+        tenant = await session.get(Tenant, company.tenant_id)
+    assert tenant is not None and tenant.name in description["description"]
+    assert "Mening hovlim" in description["description"]
+    shorts = [json.loads(r.content) for r in fake_http.sent("setMyShortDescription")]
+    assert len(shorts) == 5 and all(len(s["short_description"]) <= 120 for s in shorts)
+
+
+async def test_client_bot_without_yard_gets_plain_menu(
+    client: httpx.AsyncClient, fake_http: FakeHttp, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    company = await make_company("services")  # «Mening hovlim» yo'q shablon
+    owner, _ = await login_owner(client, company)
+    channel_id = await _channel(client, company, owner)
+    monkeypatch.setattr(get_settings(), "public_api_url", "https://api.example.uz")
+    response = await client.post(f"{API}/channels/{channel_id}/connect", headers=owner)
+    assert response.status_code == 200, response.text
+    (menu,) = fake_http.sent("setChatMenuButton")
+    assert json.loads(menu.content)["menu_button"] == {"type": "commands"}
+    commands = json.loads(fake_http.sent("setMyCommands")[0].content)["commands"]
+    assert "project" not in [item["command"] for item in commands]
+    (description, *_rest) = [json.loads(r.content) for r in fake_http.sent("setMyDescription")]
+    assert "Mening hovlim" not in description["description"]
 
 
 # --- Saytdan botga yo'naltirish --------------------------------------------------------------------

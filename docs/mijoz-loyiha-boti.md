@@ -2,7 +2,7 @@
 
 Holat: **1-bosqich (MVP) qurilgan** (2026-12-24): saytda `/<til>/hovli`, botda «🏡 Mening hovlim»
 tugmasi (Mini App), `/project` buyrug'i va `/start` salomi; saytdan botga havola (taklif 1).
-Ishlashi uchun BotFather'da mijozlar boti ochilib, tokeni panelda ulanishi kerak (11-bo'lim).
+Ishlashi uchun mijozlar boti (@aydalelgroupbot) tokeni panelda ulanishi kerak (11–12-bo'limlar).
 
 Texnik qismlar: `services/yard.py` (hisob, bitim, vazifa, PDF), `routers/yard.py`
 (`/public/{slug}/yard`, `/estimate`, `/submit`), zonalar va qoidalar — shablondagi `yard_planner`
@@ -142,7 +142,20 @@ birinchi eskizdan oldin ham ishlashi kerak.
 7. Analitika: Yandex Metrika + GA4 + Meta Pixel (hisoblarni egasi ochadi, ID'larni beradi).
 8. Namuna, paddon va stenddagi QR kodlar → bot (manba bilan).
 
-## 11. Aydalel tomonidan kerak bo'ladigan narsalar
+## 11. Ikki bot — har birining vazifasi
+
+| Bot | Kim uchun | Qayerda ulanadi |
+|---|---|---|
+| Xodimlar boti (Aydalel'da @aydalelbot) | Faqat xodimlar: vazifalar, Mini App, kunlik hisobot. Hamma kompaniyalar uchun bitta | Platforma sozlamalari → Xodimlar boti (`make prod-bot-setup`) |
+| Mijozlar boti (Aydalel'da @aydalelgroupbot) | Mijozlar: savol, buyurtma holati, hujjat, «Mening hovlim». Har kompaniyaning o'zi | Panel → Xabarlar → Kanallar → Telegram → token → Ulash |
+
+Bittaga birlashtirilmaydi: Telegram'da bitta botda bitta webhook bo'ladi, xodimlar boti umumiy,
+mijozlar boti kompaniyaniki; mijoz xodim funksiyalariga yetib bormasligi kerak (ADR 0002).
+Chalkashmasligi uchun profil tavsifi avtomatik qo'yiladi: xodimlar botida «xodimlar uchun,
+mijozlar uchun emas», mijozlar botida kompaniya nomi va buyruqlar ro'yxati. Xodimlar botiga
+adashib kirgan mijozga mijozlar botiga yozish aytiladi.
+
+## 12. Aydalel tomonidan kerak bo'ladigan narsalar
 
 1. BotFather'da mijozlar boti (nomi, rasmi). Tokenni paneldagi sozlamaga egasi o'zi kiritadi.
 2. Mahsulotlarning aniq narxlari: narxsiz natija "menejer aytadi" bo'lib qoladi.
