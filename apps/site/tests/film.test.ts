@@ -6,6 +6,7 @@ import {
   filmFrameSrc,
   frameAt,
   FILM_TIER_STEP,
+  filmAutoStart,
   filmTier,
   HOUSE_FILM,
   loadOrder,
@@ -75,6 +76,23 @@ describe("scroll film", () => {
     expect(filmTier({ cores: 4, narrow: true })).toBe("lite");
     // Kuchli telefon ham — `lite` (decode va trafik ikki baravar kam)
     expect(filmTier({ cores: 8, narrow: true, memoryGb: 8, effectiveType: "4g" })).toBe("lite");
+  });
+
+  it("aloqa tezligi (downlink): '4g' ko'rsatilsa ham sekin aloqa eskiz/lite oladi", () => {
+    // O'lchovda ko'rilgan holat: effectiveType "4g", downlink 0,45 Mbit/s
+    expect(filmTier({ effectiveType: "4g", downlinkMbps: 0.45 })).toBe("sketch");
+    expect(filmTier({ effectiveType: "4g", downlinkMbps: 1.5 })).toBe("lite");
+    expect(filmTier({ effectiveType: "4g", downlinkMbps: 10 })).toBe("full");
+    // Noma'lum yoki noto'g'ri qiymat — e'tiborga olinmaydi
+    expect(filmTier({ downlinkMbps: 0 })).toBe("full");
+    expect(filmTier({ downlinkMbps: Number.NaN })).toBe("full");
+    expect(viewerAutoLoad({ downlinkMbps: 1.5 })).toBe(false);
+  });
+
+  it("jimlikda film o'zi yuklanmaydi — faqat kompyuterda yaxshi aloqada (eskiz)", () => {
+    expect(filmAutoStart("full")).toBe(true);
+    expect(filmAutoStart("lite")).toBe(false);
+    expect(filmAutoStart("sketch")).toBe(false);
   });
 
   it("eng yaqin yuklangan kadr", () => {

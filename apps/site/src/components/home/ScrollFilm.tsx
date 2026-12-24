@@ -6,6 +6,7 @@ import {
   coverRect,
   densityStep,
   FILM_TIER_STEP,
+  filmAutoStart,
   filmFrameSrc,
   filmTier,
   frameAt,
@@ -26,10 +27,12 @@ import { filmHints } from "@/lib/motion";
  * scroll kadrni tanlaydi — oldinga ham, orqaga ham, xohlagan tezlikda. Bir nechta klip ketma-ket
  * ulanadi (har klip oldingisining oxirgi kadridan boshlangan — chok sezilmaydi).
  *
- * Kadrlar yuklanishi: avval har 8-kadr ("eskiz", film darhol scroll'ga javob beradi). Qolgani
- * faqat sahifa yuklanib bo'lgach yoki foydalanuvchi scroll qila boshlagach zichlashadi — birinchi
- * ekran (LCP) bilan raqobatlashmaydi. Zichlik qurilmaga qarab (`filmTier`): trafikni tejash,
- * sekin tarmoq yoki "harakatni kamaytirish"da faqat eskiz; kuchsiz telefonda har 2-kadr.
+ * Kadrlar yuklanishi: avval har 8-kadr ("eskiz", film darhol scroll'ga javob beradi) — faqat
+ * foydalanuvchining birinchi harakatidan keyin (kompyuterda yaxshi aloqada jimlikdan keyin ham).
+ * Qolgani faqat film haqiqatan aylantirilganda zichlashadi — sahifani ochib qo'ygan odamga butun
+ * film yuklanmaydi va birinchi ekran (LCP) bilan raqobatlashmaydi. Zichlik qurilma va tarmoqqa
+ * qarab (`filmTier`): trafikni tejash, sekin aloqa (< 1 Mbit/s) yoki "harakatni kamaytirish"da
+ * faqat eskiz; telefon yoki < 2 Mbit/s aloqada har 2-kadr.
  * Scroll kadrlar orasida to'xtasa, ikki qo'shni kadr aralashtirib chiziladi — film "rasmlar
  * ketma-ketligi"dek sakramaydi.
  * Kadrlar siqilgan holda (Blob) saqlanadi va faqat joriy kadr atrofidagi "oyna" `ImageBitmap` ga
@@ -211,7 +214,8 @@ export function ScrollFilm({
     const frames = new Map<number, Frame>();
     const ready: boolean[] = new Array(total).fill(false);
     const decoding = new Set<number>();
-    const step = FILM_TIER_STEP[filmTier(filmHints())];
+    const tier = filmTier(filmHints());
+    const step = FILM_TIER_STEP[tier];
     // Oyna: joriy kadrdan har tomonga shuncha kadr ochiq turadi (telefonda kamroq — xotira)
     const reach = (narrow ? 12 : 24) * step;
     const keep = reach + 6 * step;
@@ -525,8 +529,10 @@ export function ScrollFilm({
     let sketchMs = 0;
     let sketchDone = 0;
     // Kadrlar sahifaning birinchi ko'rinishi bilan raqobatlashmasin: yuklash sahifa yuklangach,
-    // foydalanuvchining birinchi harakatida (scroll, teginish, sichqoncha) yoki 2,5 s jimlikdan
-    // keyin boshlanadi. Film tepasidagi poster va jonli halqa shu vaqtgacha sahnani to'ldiradi.
+    // foydalanuvchining birinchi harakatida (scroll, g'ildirak, teginish, klaviatura) boshlanadi.
+    // Sichqonchani qimirlatish harakat emas. Jimlikda (2,5 s) faqat `full` darajada (`filmAutoStart`)
+    // — va baribir faqat eskiz: to'liq kadrlar faqat film haqiqatan aylantirilganda (`onScroll` →
+    // `densify`). Ungacha poster va jonli halqa sahnani to'ldiradi.
     let open = false;
     const fill = () => {
       while (alive && open && started && running < CONCURRENCY && next < limit) loadNext();
@@ -565,20 +571,19 @@ export function ScrollFilm({
       limit = Math.max(loadOrder(total, densityStep(speed, step)).length, sketch);
       fill();
     };
-    // Zichlash: sahifa to'liq yuklangach (bo'sh vaqtda) yoki birinchi scroll'da
-    let idleTimer = 0;
+    // Zichlash faqat film aylantirilganda (`onScroll`): sahifani ochib qo'ygan odamga butun film
+    // (o'nlab MB) yuklanmaydi
     let gateTimer = 0;
-    const GATE_EVENTS = ["scroll", "wheel", "touchstart", "pointermove", "keydown"] as const;
+    const GATE_EVENTS = ["scroll", "wheel", "touchstart", "keydown"] as const;
     const openGate = () => {
       if (open || !alive) return;
       open = true;
       window.clearTimeout(gateTimer);
       for (const name of GATE_EVENTS) window.removeEventListener(name, openGate);
       fill();
-      idleTimer = window.setTimeout(densify, 1200);
     };
     const onLoaded = () => {
-      gateTimer = window.setTimeout(openGate, 2500);
+      if (filmAutoStart(tier)) gateTimer = window.setTimeout(openGate, 2500);
       for (const name of GATE_EVENTS) {
         window.addEventListener(name, openGate, { passive: true, once: true });
       }
@@ -631,7 +636,6 @@ export function ScrollFilm({
       cancelAnimationFrame(raf);
       for (const frame of frames.values()) releaseFrame(frame);
       frames.clear();
-      window.clearTimeout(idleTimer);
       window.clearTimeout(gateTimer);
       for (const name of GATE_EVENTS) window.removeEventListener(name, openGate);
       window.removeEventListener("load", onLoaded);

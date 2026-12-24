@@ -174,15 +174,39 @@ export interface FilmHints {
   memoryGb?: number;
   /** Tor ekran (telefon). */
   narrow?: boolean;
+  /**
+   * `navigator.connection.downlink` (Mbit/s, brauzer bahosi). `effectiveType` asosan kechikishga
+   * (RTT) qaraydi: 0,45 Mbit/s aloqa ham "4g" deb ko'rsatilishi mumkin — shuning uchun alohida.
+   */
+  downlinkMbps?: number;
 }
+
+/** Shundan sekin aloqada faqat eskiz (har 8-kadr): 1 Mbit/s da 9 MB film ~1,5 daqiqa yuklanadi. */
+export const SKETCH_BELOW_MBPS = 1;
+/** Shundan sekin aloqada har 2-kadr. */
+export const LITE_BELOW_MBPS = 2;
 
 export function filmTier(hints: FilmHints): FilmTier {
   const net = hints.effectiveType;
+  const mbps = hints.downlinkMbps;
+  const known = typeof mbps === "number" && Number.isFinite(mbps) && mbps > 0;
   if (hints.saveData || hints.reducedMotion || net === "slow-2g" || net === "2g") return "sketch";
+  if (known && mbps < SKETCH_BELOW_MBPS) return "sketch";
   // Telefon (tor ekran) — doim `lite`: "kuchli" telefonda ham 300+ kadrni decode qilish scroll'ni
   // qotiradi, mobil trafik ham qimmat
   if (net === "3g" || (hints.memoryGb ?? 8) <= 4 || hints.narrow) return "lite";
+  if (known && mbps < LITE_BELOW_MBPS) return "lite";
   return "full";
+}
+
+/**
+ * Foydalanuvchi hech narsa qilmasa ham (bir necha soniya jimlikdan keyin) film eskizi yuklana
+ * boshlasinmi. Faqat `full` darajada (kompyuter, yaxshi aloqa): telefon va sekin aloqada kadrlar
+ * faqat haqiqiy harakatdan (scroll, teginish, klaviatura) keyin — sahifani ochib qo'ygan odamning
+ * trafigi va birinchi ekran tezligi filmga sarflanmasin.
+ */
+export function filmAutoStart(tier: FilmTier): boolean {
+  return tier === "full";
 }
 
 /**

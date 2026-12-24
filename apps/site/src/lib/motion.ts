@@ -28,14 +28,16 @@ export function filmHints(): {
   cores: number | undefined;
   memoryGb: number | undefined;
   narrow: boolean;
+  downlinkMbps: number | undefined;
 } {
   const nav = navigator as Navigator & {
-    connection?: { saveData?: boolean; effectiveType?: string };
+    connection?: { saveData?: boolean; effectiveType?: string; downlink?: number };
     deviceMemory?: number;
   };
   return {
     saveData: Boolean(nav.connection?.saveData),
     effectiveType: nav.connection?.effectiveType,
+    downlinkMbps: nav.connection?.downlink,
     reducedMotion: prefersReducedMotion(),
     cores: navigator.hardwareConcurrency,
     memoryGb: nav.deviceMemory,
