@@ -35,11 +35,6 @@ jobs:
       - name: Turlar (mypy --strict)
         run: uv run mypy
 
-      - name: Bog'liqliklar zaifligi (pip-audit)
-        run: |
-          uv export --frozen --no-dev --no-emit-workspace --format requirements-txt > requirements.audit.txt
-          uvx pip-audit --requirement requirements.audit.txt --disable-pip
-
       # Testlar haqiqiy PostgreSQL'da: rollar va RLS lokaldagi bilan bir xil yaratiladi.
       - name: PostgreSQL va Redis
         run: |
@@ -59,6 +54,29 @@ jobs:
 
       - name: Testlar (izolyatsiya, ruxsatlar, audit)
         run: uv run pytest
+
+  # Alohida job: kutubxonada yangi zaiflik e'lon qilinsa CI qizaradi, lekin testlar baribir ishlaydi
+  # (avval shu qadam testlardan oldin turgani uchun ular umuman ishga tushmay qolgan edi).
+  audit:
+    name: zaifliklar (pip-audit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.7"
+          enable-cache: true
+
+      # Istisnolar (har biri sababi bilan; tuzatilgan versiya chiqqach olib tashlanadi):
+      #   CVE-2026-137940 (pillow 13.0.0, tuzatilgan versiyasi hali yo'q) — faqat `ImageMath`da butun
+      #   sonni -1 ga bo'lishda jarayon yiqiladi. Pillow bizga fpdf2 orqali keladi; ImageMath'ni na u,
+      #   na bizning kod ishlatadi (tests/test_security_units.py shuni qo'riqlaydi).
+      - name: Bog'liqliklar zaifligi (pip-audit)
+        run: |
+          uv export --frozen --no-dev --no-emit-workspace --format requirements-txt > requirements.audit.txt
+          uvx pip-audit --requirement requirements.audit.txt --disable-pip --ignore-vuln CVE-2026-137940
 
   # Panel, sayt va Mini App — har biri alohida ilova (o'z lockfile'i bilan).
   frontend:

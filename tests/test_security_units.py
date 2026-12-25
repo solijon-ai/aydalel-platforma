@@ -374,3 +374,16 @@ def test_strip_sensitive_cleans_nested_json() -> None:
         "estimate": {"total": "100", "items": [{}]},
         "summary": {"need": "plitka"},
     }
+
+
+def test_vulnerable_pillow_imagemath_is_not_reachable() -> None:
+    """CI'dagi pip-audit istisnosi (CVE-2026-137940, pillow) faqat `ImageMath` ishlatilmaganda o'rinli.
+    Kim uni bizning kodda yoki fpdf2 ichida ishlata boshlasa — istisno olib tashlanishi kerak."""
+    import fpdf
+
+    ours = [SRC / name for name in ("apps/api/src", "apps/workers/src", "connectors/src")]
+    roots = [*ours, SRC / "packages/core/src", Path(fpdf.__file__).parent]
+    files = [path for root in roots for path in root.rglob("*.py")]
+    assert len(files) > 100, "manba papkalari topilmadi — tekshiruv hech narsani ko'rmayapti"
+    found = [str(p) for p in files if "ImageMath" in p.read_text(encoding="utf-8")]
+    assert found == []
