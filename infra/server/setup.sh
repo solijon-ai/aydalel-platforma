@@ -109,60 +109,14 @@ printf '[Journal]\nSystemMaxUse=500M\n' > /etc/systemd/journald.conf.d/aydalel.c
 systemctl restart systemd-journald
 
 step "7. Rejali ishlar (cron)"
-mkdir -p "$BACKUP_DIR" "$BACKUP_DIR/wal" /var/lib/aydalel
-chmod 700 "$BACKUP_DIR" /var/lib/aydalel
-RUN="bash $APP_DIR/infra/server/cron-run.sh"
-cat > /etc/cron.d/aydalel <<EOF
-# Aydalel platformasi — rejali ishlar (vaqt: Asia/Tashkent). Yaratuvchi: infra/server/setup.sh
-# Xato bo'lsa egaga Telegram xabari (ALERT_TELEGRAM_* .env.prod'da).
-SHELL=/bin/bash
-PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-
-# Uptime monitoring (sayt, panel, API, Mini App, konteynerlar, disk, WAL arxivi)
-*/5 * * * * root bash $APP_DIR/infra/server/monitor.sh >> /var/log/aydalel-monitor.log 2>&1
-
-# WAL arxivini offsite'ga yuklash (offsite sozlanmagan bo'lsa — hech narsa qilmaydi)
-*/5 * * * * root $RUN wal bash $APP_DIR/infra/backup/offsite.sh wal >> /var/log/aydalel-wal.log 2>&1
-
-# Zaxiralar yangiligi (26 soatdan eski bo'lsa — ogohlantirish)
-17 * * * * root bash $APP_DIR/infra/server/check-backups.sh >> /var/log/aydalel-monitor.log 2>&1
-
-# Baza zaxirasi (shifrlangan, 30 kun saqlanadi)
-30 2 * * * root $RUN db-backup make -C $APP_DIR prod-backup >> /var/log/aydalel-backup.log 2>&1
-
-# Fayllar ombori zaxirasi (shifrlangan, 14 kun saqlanadi)
-0 3 * * * root $RUN storage-backup bash $APP_DIR/infra/backup/storage_backup.sh >> /var/log/aydalel-backup.log 2>&1
-
-# Base backup (PITR uchun, haftada bir; offsite sozlanmagan bo'lsa o'tkazib yuboriladi)
-15 3 * * 0 root $RUN basebackup bash $APP_DIR/infra/backup/basebackup.sh >> /var/log/aydalel-backup.log 2>&1
-
-# Offsite nusxa (boshqa joyga; sozlanmagan bo'lsa logga ogohlantirish yoziladi)
-45 3 * * * root $RUN offsite bash $APP_DIR/infra/backup/offsite.sh >> /var/log/aydalel-backup.log 2>&1
-
-# Osilib qolgan Docker obrazlari va build keshini tozalash.
-# "-a" ishlatilmaydi: SHA bilan belgilangan oldingi versiyalar (make prod-rollback) saqlanib qolsin.
-0 4 * * 0 root docker image prune -f --filter "until=168h" >/dev/null 2>&1; docker builder prune -af --filter "until=168h" >/dev/null 2>&1
-
-# Zaxiradan tiklash sinovi (oyiga bir marta)
-0 5 1 * * root $RUN restore-test make -C $APP_DIR prod-backup-test >> /var/log/aydalel-backup.log 2>&1
-EOF
-chmod 644 /etc/cron.d/aydalel
+# Jadval va loglar aylanishi — infra/server/cron.sh (deploy ham har safar chaqiradi)
+bash "$APP_DIR/infra/server/cron.sh"
 # cron yangi vaqt zonasini faqat qayta ishga tushganda oladi
 systemctl restart cron
-cat > /etc/logrotate.d/aydalel <<'EOF'
-/var/log/aydalel-backup.log /var/log/aydalel-monitor.log /var/log/aydalel-wal.log {
-  weekly
-  rotate 8
-  compress
-  missingok
-  notifempty
-}
-EOF
-echo "cron: /etc/cron.d/aydalel"
 grep -qE '^OFFSITE_TYPE=.+' "$ENV_FILE" \
   || echo "DIQQAT: offsite zaxira sozlanmagan (OFFSITE_* .env.prod'da) — zaxiralar faqat shu diskda."
 grep -qE '^ALERT_TELEGRAM_CHAT_ID=.+' "$ENV_FILE" \
-  || echo "DIQQAT: ALERT_TELEGRAM_CHAT_ID bo'sh — xatolar haqida Telegram xabari kelmaydi."
+  || echo "Eslatma: ALERT_TELEGRAM_CHAT_ID bo'sh — xatolar haqidagi xabar panelda kiritilgan xodimlar boti orqali Telegram'i ulangan platforma adminlariga boradi."
 
 step "Tayyor"
 echo "Vaqt:      $(date '+%Y-%m-%d %H:%M %Z')"

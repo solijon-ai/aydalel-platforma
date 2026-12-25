@@ -4,6 +4,8 @@
 #
 # .env.prod: ALERT_TELEGRAM_BOT_TOKEN (bo'sh bo'lsa STAFF_BOT_TOKEN) va ALERT_TELEGRAM_CHAT_ID
 # (egasining Telegram ID'si; botga avval /start yozilgan bo'lishi shart).
+# Ular berilmagan bo'lsa — panelda kiritilgan xodimlar boti orqali Telegram'i ulangan platforma
+# adminlariga (`python -m platform_core.cli alert`).
 # Sozlanmagan bo'lsa xabar faqat stderr/logga chiqadi va skript xatosiz tugaydi —
 # ogohlantirish yo'qligi asosiy ishni to'xtatmasligi kerak.
 set -uo pipefail
@@ -19,7 +21,15 @@ text="[$(hostname -s 2>/dev/null || hostname) $(date '+%Y-%m-%d %H:%M')] $msg"
 text="${text:0:3800}"  # Telegram chegarasi 4096 belgi
 
 if [ -z "$token" ] || [ -z "$chat" ]; then
-  echo "OGOHLANTIRISH: Telegram ogohlantirish sozlanmagan (ALERT_TELEGRAM_BOT_TOKEN/ALERT_TELEGRAM_CHAT_ID). Xabar: $text" >&2
+  # Zaxira yo'l: xodimlar boti tokeni panelda (bazada, shifrlangan) — xabar platforma adminlarining
+  # tasdiqlangan Telegram'iga `cli alert` orqali boradi (.env.prod'ga token yozish shart emas).
+  # Baza ishlamasa bu ham yuborilmaydi — xabar logda qoladi.
+  if command -v docker >/dev/null 2>&1 \
+    && timeout 120 "${PROD[@]}" --profile tools run --rm --no-deps -T cli \
+      python -m platform_core.cli alert "$text" >/dev/null 2>&1; then
+    exit 0
+  fi
+  echo "OGOHLANTIRISH: Telegram ogohlantirish yuborilmadi (ALERT_TELEGRAM_* yo'q, panel orqali ham bo'lmadi). Xabar: $text" >&2
   exit 0
 fi
 

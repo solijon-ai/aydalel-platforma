@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from collections.abc import AsyncIterator
 from uuid import UUID, uuid4
 
@@ -25,6 +26,7 @@ from tests.helpers import (
     login_owner,
     login_staff,
     make_company,
+    prove_identity,
 )
 from tests.test_auth_api import error_code
 from tests.test_security_units import make_init_data
@@ -288,6 +290,45 @@ async def test_cli_grants_and_revokes_platform_admin(owner_engine: AsyncEngine) 
     assert "olindi" in await _cli("--email", email, "--revoke")
     async with db_context(engine=owner_engine) as session:
         assert (await session.scalars(select(PlatformAdmin))).all() == []
+
+
+async def test_cli_alert_reaches_only_platform_admins_with_verified_telegram(
+    owner_engine: AsyncEngine, fake_http: FakeHttp
+) -> None:
+    """Server ogohlantirishi (notify.sh → `cli alert`): panelda saqlangan xodimlar boti orqali,
+    faqat Telegram'i tasdiqlangan platforma adminlariga; oddiy kompaniya egasiga bormaydi."""
+    token = await platform_settings.get("staff_bot_token")
+    assert token, "testlarda STAFF_BOT_TOKEN .env'da bo'lishi kerak"
+
+    # Admin yo'q — yuborilmaydi, xato kodi bilan (log ogohlantirishi qoladi)
+    report, code = await cli._alert("Disk 90%")
+    assert code == 1 and "platforma admini yo'q" in report
+    assert not fake_http.sent("/sendMessage")
+
+    admin = await make_company()
+    bystander = await make_company()
+    await prove_identity(bystander.owner_email)  # Telegram'i bor, lekin admin emas
+    await _grant(owner_engine, admin.owner_account_id)
+    # Admin, lekin Telegram'i ulanmagan — hali ham hech kimga
+    report, code = await cli._alert("Disk 90%")
+    assert code == 1 and not fake_http.sent("/sendMessage")
+
+    admin_tg = await prove_identity(admin.owner_email)
+    report, code = await cli._alert("  XATO: api <down> & qayta ishga tushmadi  ")
+    assert code == 0, report
+    assert report == "Ogohlantirish yuborildi: 1/1"
+    sent = [json.loads(r.content) for r in fake_http.sent("/sendMessage")]
+    assert [(m["chat_id"], m["text"]) for m in sent] == [
+        (admin_tg, "XATO: api <down> & qayta ishga tushmadi")
+    ]
+    assert "parse_mode" not in sent[0]  # log matni HTML sifatida buzilmasin
+    assert token not in report
+
+    # Telegram rad etsa — xato kodi (notify.sh logga yozib qo'yadi)
+    fake_http.on("/sendMessage", lambda _req: httpx.Response(403, json={"ok": False}))
+    report, code = await cli._alert("Disk 90%")
+    assert (report, code) == ("Ogohlantirish yuborildi: 0/1", 1)
+    assert (await cli._alert("   "))[1] == 2
 
 
 async def test_tenant_admin_cannot_reset_platform_admins_password(

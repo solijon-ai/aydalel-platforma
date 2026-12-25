@@ -91,6 +91,17 @@ prune_old_tags() {
   done
 }
 
+# Rejali ishlar jadvali yangi versiyaga moslanadi (monitoring, zaxira tekshiruvi va h.k.). Xato
+# deploy'ni to'xtatmaydi: xizmatlar allaqachon yangilangan.
+install_cron() {
+  if [ "$(id -u)" -ne 0 ]; then
+    log "OGOHLANTIRISH: root emas — rejali ishlar yangilanmadi (sudo bash infra/server/cron.sh)"
+    return 0
+  fi
+  bash "$APP_DIR/infra/server/cron.sh" | while read -r line; do log "$line"; done \
+    || log "OGOHLANTIRISH: rejali ishlar yangilanmadi (bash infra/server/cron.sh)"
+}
+
 # Deploy oldidan zaxira: `make prod-backup` (backup.sh) bilan bir xil format va nom (*.dump.enc), lekin
 # ishlab turgan postgres konteyneri ichida olinadi — compose tarmoqlari yoki postgres sozlamalari
 # yangi versiyada o'zgargan bo'lsa ham ishlaydi (eski konteynerga tegmaydi).
@@ -147,6 +158,7 @@ deploy() {
 
   echo "$sha" >> "$HISTORY"
   prune_old_tags
+  install_cron
   log "Deploy tayyor: $sha"
 }
 

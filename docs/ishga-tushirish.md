@@ -3,19 +3,28 @@
 Kod tayyor. Quyidagilar tashqi tizimlar, hujjatlar yoki mijoz qarorini talab qiladi — ularsiz
 tegishli funksiya o'chiq turadi (qolgan tizim ishlayveradi).
 
+Belgilar 2026-12-25 dagi tekshiruv bo'yicha (serverda faqat o'qish rejimida ko'rilgan).
+
 ## 1. Server va qonunchilik
 
-- [ ] O'zbekistondagi server (PostgreSQL 18, Redis, MinIO, ClamAV) — `infra/compose.prod.yaml`, qadamlar: `docs/server-deploy.md`.
+- [x] Server (PostgreSQL 18, Redis, fayllar ombori, ClamAV) — `infra/compose.prod.yaml`, qadamlar: `docs/server-deploy.md`.
+      Server hozir **Germaniyada**: ko'chirmaslik qaror qilingan (`docs/server-kochirish.md`), shaxsga doir
+      ma'lumotlar bo'yicha oqibati huquqshunos bilan aniqlanadi (4.8).
 - [ ] Baza shaxsga doir ma'lumotlar davlat reyestrida ro'yxatdan o'tkaziladi (CLAUDE.md 4.8).
-- [ ] HTTPS (TLS 1.2+), `COOKIE_SECURE=true`, `ENV=prod`, yangi `JWT_SECRET` va `MASTER_KEY`.
-- [ ] Fayl ombori: `FILE_STORAGE=s3`, `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`; `platform` bucket oldindan yaratiladi.
+- [x] HTTPS (TLS 1.2+), `COOKIE_SECURE=true`, `ENV=prod`, yangi `JWT_SECRET` va `MASTER_KEY`.
+- [x] Fayl ombori: `FILE_STORAGE=s3`, `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`; `platform` bucket oldindan yaratiladi.
       **MinIO'da `MINIO_KMS_SECRET_KEY` shart** (`nom:base64(32 bayt)`): platforma har faylni server tomonda
       shifrlab yozadi (SSE-S3), kalit sozlanmasa yuklash "KMS is not configured" xatosi bilan to'xtaydi.
       Lokalda MinIO 2025.7 bilan sinalgan: kalitsiz — xato, kalit bilan — yozish/o'qish ishlaydi (AES256).
-- [ ] Antivirus: `CLAMAV_HOST` (clamd, 3310-port). Bo'sh bo'lsa fayllar tekshirilmaydi — prod'da majburiy.
-      Haqiqiy ClamAV bilan lokalda sinalmagan (imzo bazasini yuklab olish kerak).
-- [ ] Zaxira: `make server-setup` cron'i (kunlik zaxira, oylik tiklash sinovi) + **offsite** (`OFFSITE_*` .env.prod'da,
-      WAL arxivi/PITR shu bilan yoqiladi) + Telegram ogohlantirishlar (`ALERT_TELEGRAM_CHAT_ID`).
+- [x] Antivirus: `CLAMAV_HOST` (clamd, 3310-port). Bo'sh bo'lsa fayllar tekshirilmaydi — prod'da majburiy.
+      Serverda konteyner ishlab turibdi (healthy); zararli namuna (EICAR) bilan prod'da sinalmagan.
+- [x] Kunlik zaxira (baza va fayllar) shu serverning diskiga olinadi.
+- [ ] Monitoring va zaxira yangiligini tekshirish: serverdagi jadval eski versiyadan qolgan, bular unda yo'q.
+      Keyingi `make prod-deploy` jadvalni o'zi yangilaydi (`infra/server/cron.sh`); ogohlantirish xodimlar boti
+      orqali platforma adminining Telegram'iga boradi (`ALERT_TELEGRAM_*` shart emas).
+- [ ] Zaxiradan tiklash sinovi: serverda hali biror marta o'tkazilmagan — `make prod-backup-test`.
+- [ ] **Offsite zaxira** (`OFFSITE_*` .env.prod'da, WAL arxivi/PITR shu bilan yoqiladi) — sozlanmagan: disk buzilsa
+      baza ham, zaxira ham yo'qoladi. Boshqa joydagi ombor (S3, SFTP) kerak.
       `MASTER_KEY`, `STORAGE_SSE_KEK`, `BACKUP_PASSPHRASE` — parol menejerida alohida. Batafsil: `docs/server-deploy.md`, 7–9.
 - [ ] Mustaqil xavfsizlik tekshiruvi (pentest).
 - [ ] Huquqshunos: Meta CAPI va LLM'ga ma'lumot yuborish, maxfiylik siyosati matni.
@@ -40,8 +49,8 @@ platform-admin --email ... --revoke`.
 | Payme / Click | merchant kalitlari; Payme: `/api/v1/webhooks/payme/{tenant}`, Click: `/api/v1/webhooks/click/{tenant}/{prepare,complete}` | Invoys raqami — hisob maydoni |
 | Telefoniya | provayder tanlanadi (CLAUDE.md 16); umumiy webhook + HMAC | `extensions` sozlamasi: ichki raqam → xodim |
 | SMTP | eksport xatlari uchun | Faqat rozilik bergan kontaktlarga |
-| LLM | Panel → Platforma → "Platforma sozlamalari" (umumiy kalit), tenant `llm` ulanishi yoki `LLM_API_KEY` (.env) | Yo'q bo'lsa: bot suhbatni odamga beradi, xulosa qoidalardan |
-| Tender portallari | etender.uzex.uz, tender.mc.uz va cooperation.uz yoqilgan; mavjud kompaniyaga `make prod-reapply-template`. xarid.uzex.uz va xt-xarid.uz — operator ruxsati kerak | `docs/tenderlar.md` |
+| LLM (hali kiritilmagan) | Panel → Platforma → "Platforma sozlamalari" (umumiy kalit), tenant `llm` ulanishi yoki `LLM_API_KEY` (.env) | Yo'q bo'lsa: bot suhbatni odamga beradi, xulosa qoidalardan |
+| Tender portallari | etender.uzex.uz, tender.mc.uz va cooperation.uz yoqilgan; mavjud kompaniyaga `make prod-reapply-template`. cooperation.uz va (2026-12-24 dan) tender.mc.uz chet eldagi serverdan ochilmaydi — oraliq server kerak. xarid.uzex.uz va xt-xarid.uz — operator ruxsati kerak | `docs/tenderlar.md` |
 | 1C | kunlik eksport fayli → Import (mahsulotlar, narxlar) | HTTP-servis keyinroq |
 
 ## 3. Aydalel ma'lumotlari

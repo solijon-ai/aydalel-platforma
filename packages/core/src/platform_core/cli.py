@@ -7,6 +7,7 @@
     python -m platform_core.cli platform-admin --email admin@kompaniya.uz
     python -m platform_core.cli platform-admin --email admin@kompaniya.uz --revoke
     python -m platform_core.cli bot-setup
+    python -m platform_core.cli alert "Server: disk 90% to'ldi"
 """
 
 from __future__ import annotations
@@ -67,6 +68,12 @@ def _parser() -> argparse.ArgumentParser:
         "bot-setup",
         help="xodimlar boti: webhook, Mini App menyu tugmasi va buyruqlarni qayta o'rnatadi",
     )
+
+    alert = commands.add_parser(
+        "alert",
+        help="server ogohlantirishini xodimlar boti orqali platforma adminlarining Telegram'iga yuboradi",
+    )
+    alert.add_argument("text")
     return parser
 
 
@@ -160,6 +167,71 @@ async def _bot_setup() -> tuple[str, int]:
     return "\n".join(lines), 1 if failed or setup.webhook == "skipped" else 0
 
 
+async def _admin_chats() -> list[int]:
+    """Telegram'i tasdiqlangan platforma adminlari (jadval egasi nomidan: ilova roli faqat o'z
+    qatorini ko'radi). Har shaxsning hisobi o'z sessiyasida o'qiladi (`account_self` policy)."""
+    from sqlalchemy import select
+
+    from platform_core.config import get_settings
+    from platform_core.db.session import create_engine, db_context
+    from platform_core.models import Account
+    from platform_core.models.platform import PlatformAdmin
+
+    owner_url = get_settings().database_owner_url
+    if not owner_url:
+        return []
+    engine = create_engine(owner_url, pooled=False)
+    chats: list[int] = []
+    try:
+        async with db_context(engine=engine) as session:
+            admin_ids = list(await session.scalars(select(PlatformAdmin.account_id)))
+        for account_id in admin_ids:
+            async with db_context(account_id=account_id, engine=engine) as session:
+                account = await session.get(Account, account_id)
+                if (
+                    account is not None
+                    and account.telegram_id is not None
+                    and account.telegram_verified_at is not None
+                ):
+                    chats.append(account.telegram_id)
+    finally:
+        await engine.dispose()
+    return chats
+
+
+async def _alert(text: str) -> tuple[str, int]:
+    """Server ogohlantirishi (monitoring, zaxira, deploy) — `infra/server/notify.sh` chaqiradi, agar
+    `.env.prod`da alohida `ALERT_TELEGRAM_*` berilmagan bo'lsa. Bot tokeni panelda saqlangan
+    (`platform_settings`), shuning uchun serverga uni qo'lda yozish shart emas. Matn oddiy matn
+    sifatida yuboriladi (HTML emas): log qatorlaridagi `<`, `&` belgilar xabarni buzmasin."""
+    try:
+        from platform_connectors import telegram
+        from platform_connectors.http import ConnectorError
+    except ImportError:
+        return "platform_connectors o'rnatilmagan — buyruqni backend obrazida ishga tushiring", 1
+
+    from platform_core.services import platform_settings
+
+    text = text.strip()
+    if not text:
+        return "Bo'sh xabar", 2
+    token = await platform_settings.get("staff_bot_token")
+    if not token:
+        return "Xodimlar boti tokeni kiritilmagan — ogohlantirish yuborilmadi", 1
+    chats = await _admin_chats()
+    if not chats:
+        return "Telegram'i ulangan platforma admini yo'q — ogohlantirish yuborilmadi", 1
+    bot = telegram.TelegramBot(token)
+    sent = 0
+    for chat in chats:
+        try:
+            await bot.send_message(chat, text[:3800], html=False)
+            sent += 1
+        except ConnectorError:
+            continue
+    return f"Ogohlantirish yuborildi: {sent}/{len(chats)}", 0 if sent else 1
+
+
 async def _subscribe(args: argparse.Namespace) -> str:
     from sqlalchemy import select
 
@@ -245,6 +317,10 @@ def main(argv: list[str] | None = None) -> int:
             print(asyncio.run(_platform_admin(args)))
         elif args.command == "bot-setup":
             report, code = asyncio.run(_bot_setup())
+            print(report)
+            return code
+        elif args.command == "alert":
+            report, code = asyncio.run(_alert(args.text))
             print(report)
             return code
     except AppError as exc:

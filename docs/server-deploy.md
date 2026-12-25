@@ -53,7 +53,8 @@ Har bir ish xato bilan tugasa egaga Telegram xabari keladi (`infra/server/notify
 davom etsa 6 soatda bir eslatadi, tuzalganda "TIKLANDI" deb yozadi. Loglar: `/var/log/aydalel-backup.log`,
 `/var/log/aydalel-monitor.log`, `/var/log/aydalel-wal.log`.
 
-`make server-setup` qayta ishga tushirish xavfsiz — yangi versiyada cron o'zgarsa, shu buyruq qayta beriladi.
+`make server-setup` qayta ishga tushirish xavfsiz. Cron jadvalini alohida yangilash shart emas: har
+`make prod-deploy` oxirida uni o'zi moslaydi (`infra/server/cron.sh`).
 SSH parol bilan kirish **o'zgartirilmaydi** (pastga qarang).
 
 ### SSH: faqat kalit bilan kirish (ixtiyoriy, tavsiya etiladi)
@@ -305,6 +306,10 @@ chiqqach: `$P up -d --wait`, tekshiring, so'ng `postgresql.auto.conf` dagi uchta
 `make prod-basebackup` (yangi timeline).
 
 ### 7.4. Ogohlantirishlar (Telegram)
+
+Sozlash shart emas: panelda (Platforma → Platforma sozlamalari) xodimlar boti kiritilgan va platforma
+adminining Telegram'i ulangan bo'lsa, xabar unga shu bot orqali boradi (`cli alert`). Baza ishlamay qolganda
+ham xabar kelishi uchun quyidagilarni bering — shunda bazaga murojaat qilinmaydi.
 
 `.env.prod`: `ALERT_TELEGRAM_CHAT_ID` — egasining Telegram ID'si (`@userinfobot`), `ALERT_TELEGRAM_BOT_TOKEN` —
 bo'sh bo'lsa xodimlar boti (`STAFF_BOT_TOKEN`). Egasi shu botga avval `/start` yozishi kerak. Sinov:
