@@ -22,7 +22,8 @@ Belgilar 2026-12-25 dagi tekshiruv bo'yicha (serverda faqat o'qish rejimida ko'r
 - [x] Monitoring va zaxira yangiligini tekshirish (2026-12-25 dagi deploy bilan yoqildi): har `make prod-deploy`
       serverdagi jadvalni o'zi yangilaydi (`infra/server/cron.sh`); ogohlantirish xodimlar boti orqali platforma
       adminining Telegram'iga boradi (`ALERT_TELEGRAM_*` shart emas).
-- [ ] Zaxiradan tiklash sinovi: serverda hali biror marta o'tkazilmagan — `make prod-backup-test`.
+- [x] Zaxiradan tiklash sinovi (2026-12-25, serverda `make prod-backup-test`): zaxira vaqtinchalik bazaga xatosiz
+      tiklandi, 117 jadval, hammasida RLS bor. Keyin har oyning 1-sanasida o'zi takrorlanadi.
 - [ ] **Offsite zaxira** (`OFFSITE_*` .env.prod'da, WAL arxivi/PITR shu bilan yoqiladi) — sozlanmagan: disk buzilsa
       baza ham, zaxira ham yo'qoladi. Boshqa joydagi ombor (S3, SFTP) kerak.
       `MASTER_KEY`, `STORAGE_SSE_KEK`, `BACKUP_PASSPHRASE` — parol menejerida alohida. Batafsil: `docs/server-deploy.md`, 7–9.
