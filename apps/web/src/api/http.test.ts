@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createAuthClient, type TokenPayload } from "./http";
+import { browserExclusive, createAuthClient, type Exclusive, type TokenPayload } from "./http";
 
 const BASE = "http://api.test";
 
@@ -131,6 +131,86 @@ describe("createAuthClient", () => {
     expect(attempt).toBe(2);
     expect(sleep).toHaveBeenCalledTimes(1);
     expect(client.getToken()).toBe("C");
+  });
+
+  it("keeps every tab signed in when several tabs refresh at once", async () => {
+    // Server modeli: cookie bitta, har yangilashda almashadi; eski cookie — 409 (auth.py).
+    let cookie = 0;
+    let served = 0;
+    const server = async (): Promise<Response> => {
+      const sent = cookie;
+      await new Promise((r) => setTimeout(r, 1));
+      if (sent !== served) return json(409, errorBody("auth.refresh_race"));
+      served += 1;
+      cookie = served;
+      return json(200, token(`T${served}`));
+    };
+    const tabs = (exclusive?: Exclusive) =>
+      Array.from({ length: 5 }, () =>
+        createAuthClient({
+          baseUrl: BASE,
+          fetch: makeFetch(server).fn,
+          getLanguage: () => "uz",
+          sleep: async () => undefined,
+          exclusive,
+        }),
+      );
+    // Navbatsiz (Web Locks yo'q): to'qnashuv qayta urinish bilan hal bo'ladi
+    const unlocked = tabs((run) => run());
+    expect(await Promise.all(unlocked.map((t) => t.refresh()))).toEqual(Array(5).fill(true));
+
+    // Navbat bilan: to'qnashuv umuman bo'lmaydi
+    let races = 0;
+    let tail: Promise<unknown> = Promise.resolve();
+    const queue: Exclusive = (run) => {
+      const next = tail.then(run);
+      tail = next.catch(() => undefined);
+      void next.then((r) => {
+        if ((r as Response).status === 409) races += 1;
+      });
+      return next;
+    };
+    expect(await Promise.all(tabs(queue).map((t) => t.refresh()))).toEqual(Array(5).fill(true));
+    expect(races).toBe(0);
+  });
+
+  it("stops after a bounded number of refresh races", async () => {
+    let attempt = 0;
+    const { fn } = makeFetch(() => {
+      attempt += 1;
+      return json(409, errorBody("auth.refresh_race"));
+    });
+    const sleep = vi.fn(async (ms: number) => void ms);
+    const client = createAuthClient({ baseUrl: BASE, fetch: fn, getLanguage: () => "uz", sleep });
+    expect(await client.refresh()).toBe(false);
+    expect(attempt).toBe(6);
+    // Serverdagi 10 soniyalik oyna ichida tugaydi (aks holda sessiya "o'g'irlangan" deb yopiladi)
+    expect(sleep.mock.calls.reduce((sum, c) => sum + c[0], 0)).toBeLessThan(5000);
+  });
+
+  it("waits for the lock, but goes on without it when another tab holds it", async () => {
+    vi.useFakeTimers();
+    const request = vi.fn(
+      (_name: string, opts: { signal: AbortSignal }) =>
+        new Promise((_, reject) => {
+          opts.signal.addEventListener("abort", () => reject(new Error("timeout")));
+        }),
+    );
+    const controller = new AbortController();
+    vi.spyOn(AbortSignal, "timeout").mockReturnValue(controller.signal);
+    vi.stubGlobal("navigator", { locks: { request } });
+    try {
+      const run = vi.fn(async () => 7);
+      const result = browserExclusive(run);
+      expect(run).not.toHaveBeenCalled();
+      controller.abort();
+      expect(await result).toBe(7);
+      expect(run).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+      vi.useRealTimers();
+    }
   });
 
   it("waits and retries refresh on 429 / 5xx / network errors instead of logging out", async () => {

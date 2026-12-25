@@ -72,7 +72,12 @@ export interface AuthClientOptions {
   /** Sinovlar uchun: kutish funksiyasi */
   sleep?: (ms: number) => Promise<void>;
   now?: () => number;
+  /** Sinovlar uchun: brauzer tablari orasidagi navbat (standart — Web Locks). */
+  exclusive?: Exclusive;
 }
+
+/** Amalni barcha tablar bo'yicha bir vaqtda faqat bittasida bajaradi. */
+export type Exclusive = <T>(run: () => Promise<T>) => Promise<T>;
 
 export interface AuthClient {
   fetch: (request: Request) => Promise<Response>;
@@ -106,10 +111,48 @@ function retryDelay(response: Response | null, attempt: number): number {
   return 1000 * 2 ** attempt;
 }
 
+/**
+ * Boshqa tab bilan to'qnashuv (409 `auth.refresh_race`)da necha marta qayta uriniladi. Bir marta
+ * yetmaydi: 3+ tab baravar ochilsa, ikkinchi urinish ham uchinchi tab bilan to'qnashadi va
+ * foydalanuvchi sababsiz kirish sahifasiga chiqib qolardi. Jami ~4 s — serverdagi
+ * `refresh_reuse_grace_seconds` (10 s) ichida.
+ */
+const RACE_RETRIES = 5;
+
+const REFRESH_LOCK = "aydalel-auth-refresh";
+/** Boshqa tab navbatni ushlab qolsa (tarmoq osilgan) — shuncha kutib, navbatsiz davom etiladi. */
+const LOCK_WAIT_MS = 5000;
+
+/**
+ * Refresh cookie barcha tablarda bitta va har yangilashda almashadi, shuning uchun so'rovlar
+ * navbat bilan ketadi: har tab doim eng yangi cookie'ni yuboradi. Web Locks yo'q bo'lsa —
+ * navbatsiz (to'qnashuvni qayta urinish hal qiladi).
+ */
+export const browserExclusive: Exclusive = async (run) => {
+  const locks = globalThis.navigator?.locks;
+  if (!locks) return run();
+  let started = false;
+  try {
+    return await locks.request(
+      REFRESH_LOCK,
+      { signal: AbortSignal.timeout(LOCK_WAIT_MS) },
+      async () => {
+        started = true;
+        return await run();
+      },
+    );
+  } catch (error) {
+    // Navbat kelmadi — navbatsiz; `run`ning o'z xatosi esa tashqariga chiqadi.
+    if (started) throw error;
+    return run();
+  }
+};
+
 export function createAuthClient(options: AuthClientOptions): AuthClient {
   const doFetch = options.fetch ?? ((input, init) => globalThis.fetch(input, init));
   const sleep = options.sleep ?? ((ms: number) => new Promise((r) => setTimeout(r, ms)));
   const now = options.now ?? (() => Date.now());
+  const exclusive = options.exclusive ?? browserExclusive;
   let token: string | null = null;
   let expiresAt = 0;
   let inflight: Promise<boolean> | null = null;
@@ -128,15 +171,17 @@ export function createAuthClient(options: AuthClientOptions): AuthClient {
   }
 
   async function doRefresh(): Promise<boolean> {
-    let raced = false;
+    let races = 0;
     for (let transient = 0; transient <= TRANSIENT_RETRIES;) {
       let response: Response | null = null;
       try {
-        response = await doFetch(url("/api/v1/auth/refresh"), {
-          method: "POST",
-          credentials: "include",
-          headers: { "Accept-Language": options.getLanguage() },
-        });
+        response = await exclusive(() =>
+          doFetch(url("/api/v1/auth/refresh"), {
+            method: "POST",
+            credentials: "include",
+            headers: { "Accept-Language": options.getLanguage() },
+          }),
+        );
       } catch {
         response = null; // tarmoq uzildi — vaqtinchalik
       }
@@ -144,11 +189,11 @@ export function createAuthClient(options: AuthClientOptions): AuthClient {
         setToken((await response.json()) as TokenPayload);
         return true;
       }
-      if (response?.status === 409 && !raced) {
+      if (response?.status === 409 && races < RACE_RETRIES) {
         const err = await readError(response);
         if (err.code === "auth.refresh_race") {
-          raced = true;
-          await sleep(250);
+          races += 1;
+          await sleep(250 * races);
           continue;
         }
       }
