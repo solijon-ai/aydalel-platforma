@@ -10,7 +10,7 @@ standartlari `templates/dealer_wholesale/template.yaml`da.
 | Portal | Nima | Holat | Ma'lumot olish yo'li |
 |---|---|---|---|
 | etender.uzex.uz | UZEX tanlov/tenderlar | **Yoqilgan** | Ochiq JSON: `POST https://apietender.uzex.uz/api/common/TradeList` (lotlar), `/DealsList` (g'oliblar). robots.txt ruxsat beradi |
-| tender.mc.uz | Qurilish vazirligi tenderlari | **Yoqilgan** | Ochiq JSON: `GET https://apisitender.mc.uz/api/tenders`. robots.txt ruxsat beradi. G'olib nomi ochiq emas (faqat ID) |
+| tender.mc.uz | Qurilish vazirligi tenderlari | **Yoqilgan** | Ochiq JSON: `GET https://apisitender.mc.uz/api/tenders`. robots.txt ruxsat beradi. G'olib nomi ochiq emas (faqat ID). **2026-12-24 dan chet eldagi serverdan ochilmaydi** — cooperation.uz bilan bir xil oraliq server orqali (`via_proxy: true`) |
 | cooperation.uz | Kooperatsiya portali: davlat tashkilotlari va yirik korxonalar mahalliy ishlab chiqaruvchidan oladi | **Yoqilgan** | Ochiq JSON: `https://cabinet.cooperation.uz/api/...` (yangi versiya — new.cooperation.uz). robots.txt ruxsat beradi, kirish shart emas. **Chet eldagi serverdan ochilmaydi** — oraliq server kerak. Tafsiloti pastda |
 | e-auksion.uz | Davlat mulki, yer, kon huquqi **sotiladigan** auksion | Ulanmagan | Xarid emas, sotuv portali; ro'yxat filtri sayt imzosini (`zz_md5`) talab qiladi. Tafsiloti pastda |
 | xarid.uzex.uz | Davlat xaridlari (asosiy) | O'chiq | API brauzer bo'lmagan so'rovlarni bloklaydi (`Unknown User-Agent` + shifrlangan `Validation` sarlavhasi). Chetlab o'tilmaydi — **UZEX bilan rasmiy kelishuv kerak** |
@@ -55,6 +55,11 @@ so'rovlarini uzatadi. U yerda ma'lumot, parol yoki kalit turmaydi, TLS portalgac
 
 Asosiy server O'zbekistonda bo'lsa hech narsa kerak emas: `TENDER_PROXY_URL` bo'sh qoladi.
 Boshqa portal ham yopilsa: manbaga `via_proxy: true`, skriptga `ALLOW_HOSTS="portal1 portal2"`.
+
+2026-12-25: tender.mc.uz ham yopildi (oxirgi muvaffaqiyatli yig'ish 2026-12-24 06:26, keyin
+`ConnectTimeout`; O'zbekistondan `200`). Shablonda unga ham `via_proxy: true`, skriptning
+standart `ALLOW_HOSTS` — `cabinet.cooperation.uz apisitender.mc.uz`. Bitta oraliq server ikkalasiga
+yetadi. `TENDER_PROXY_URL` bo'sh turganda `via_proxy` manbalar avvalgidek to'g'ridan-to'g'ri boradi.
 
 ### e-auksion.uz — nega ulanmagan
 

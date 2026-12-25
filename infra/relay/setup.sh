@@ -2,7 +2,8 @@
 # Tender portali uchun O'zbekistondagi oraliq server (Ubuntu 24.04, root). Qayta ishga tushirish xavfsiz.
 #   sudo bash setup.sh <asosiy-server-IP>
 #
-# Nega: cooperation.uz chet el IP'laridan ochilmaydi, asosiy server esa chet elda. Shu kichik server
+# Nega: cooperation.uz va tender.mc.uz (2026-12-24 dan) chet el IP'laridan ochilmaydi, asosiy server
+# esa chet elda. Shu kichik server
 # faqat BITTA ishni qiladi: asosiy serverdan kelgan so'rovni ruxsat etilgan portalga uzatadi.
 #   - faqat asosiy server IP'sidan ulanish qabul qilinadi (faervol + tinyproxy)
 #   - faqat ALLOW_HOSTS dagi portallarga, faqat 443-port
@@ -11,7 +12,7 @@ set -euo pipefail
 
 SERVER_IP="${1:-}"
 PORT="${RELAY_PORT:-3128}"
-ALLOW_HOSTS="${ALLOW_HOSTS:-cabinet.cooperation.uz}"
+ALLOW_HOSTS="${ALLOW_HOSTS:-cabinet.cooperation.uz apisitender.mc.uz}"
 CHECK_URL="${CHECK_URL:-https://cabinet.cooperation.uz/api/tender/public?pageIndex=1&pageSize=1}"
 CHECK_TEXT="${CHECK_TEXT:-\"data\"}"
 

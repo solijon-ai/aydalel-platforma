@@ -652,6 +652,9 @@ seed:
       active: true
       min_interval_minutes: 120
       settings:
+        # 2026-12-24 dan portal ham chet el IP'larini yopdi (O'zbekistondan ochiladi):
+        # server O'zbekistonda bo'lmasa TENDER_PROXY_URL orqali
+        via_proxy: true
         list_url: /api/tenders
         page_param: page
         params: { per_page: 50, encrypt_data: "false", sort_by: desc, order_by: confirmed_date }
