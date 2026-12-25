@@ -103,7 +103,7 @@ jobs:
           npm install --global "$(node -p "require('./package.json').packageManager")"
           echo "PNPM_STORE=$(pnpm store path)" >> "$GITHUB_ENV"
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ${{ env.PNPM_STORE }}
           key: pnpm-${{ matrix.app }}-${{ hashFiles(format('apps/{0}/pnpm-lock.yaml', matrix.app)) }}
