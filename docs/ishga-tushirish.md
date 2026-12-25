@@ -19,9 +19,9 @@ Belgilar 2026-12-25 dagi tekshiruv bo'yicha (serverda faqat o'qish rejimida ko'r
 - [x] Antivirus: `CLAMAV_HOST` (clamd, 3310-port). Bo'sh bo'lsa fayllar tekshirilmaydi — prod'da majburiy.
       Serverda konteyner ishlab turibdi (healthy); zararli namuna (EICAR) bilan prod'da sinalmagan.
 - [x] Kunlik zaxira (baza va fayllar) shu serverning diskiga olinadi.
-- [ ] Monitoring va zaxira yangiligini tekshirish: serverdagi jadval eski versiyadan qolgan, bular unda yo'q.
-      Keyingi `make prod-deploy` jadvalni o'zi yangilaydi (`infra/server/cron.sh`); ogohlantirish xodimlar boti
-      orqali platforma adminining Telegram'iga boradi (`ALERT_TELEGRAM_*` shart emas).
+- [x] Monitoring va zaxira yangiligini tekshirish (2026-12-25 dagi deploy bilan yoqildi): har `make prod-deploy`
+      serverdagi jadvalni o'zi yangilaydi (`infra/server/cron.sh`); ogohlantirish xodimlar boti orqali platforma
+      adminining Telegram'iga boradi (`ALERT_TELEGRAM_*` shart emas).
 - [ ] Zaxiradan tiklash sinovi: serverda hali biror marta o'tkazilmagan — `make prod-backup-test`.
 - [ ] **Offsite zaxira** (`OFFSITE_*` .env.prod'da, WAL arxivi/PITR shu bilan yoqiladi) — sozlanmagan: disk buzilsa
       baza ham, zaxira ham yo'qoladi. Boshqa joydagi ombor (S3, SFTP) kerak.
